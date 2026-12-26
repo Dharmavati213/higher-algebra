@@ -1,0 +1,15 @@
+{
+  "edition": "September 18, 2017",
+  "source": "https://www.math.ias.edu/~lurie/papers/HA.pdf",
+  "reported_pdf_sha256": "112b145a95a62daefb8275851cac9ab6430004cfc8f751a33a8d981fd7ad68c3",
+  "archive_sha256": "45893d46208db42932c4a9286860fbe69dce75798b63c0435df538ad2814c0be",
+  "archive_htt_commit": "d785e711c84a8f7cd1aa1673666729a0dd96da7d",
+  "htt_commit": "49aa15618acb953ee3f1f2df92f300e5260f7d8f",
+  "htt_ledger_sha256": "8401b2e11b4d58c39491337eb58760639b0f6e9359dee5f1ada8c4f08b5eb362",
+  "review_index_sha256": "8c99714cd3fffed410158f0c9f43df522d19648a6c67b398c5a2a37e15a94078",
+  "ha_htt_sha256": "b7e87506e3dd01e423a320425357244b6b7a2af058abfcc752cef4da8d997b1f",
+  "sha256": {
+    "items.csv": "49088dce24b922afe08bbaba7f426d9065e7092f8b0ceaa4ec1ea3afdbffef56",
+    "edges.csv": "901e0c028167b6a15e50aa18dfcb7bc53b5a9a8aa00e5413e99fd95ec6a2f1bd"
+  }
+}

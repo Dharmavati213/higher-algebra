@@ -1,0 +1,59 @@
+# Higher Algebra in Lean
+
+This is the pre-release infrastructure for the [Higher Algebra track](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29).
+The track is paused. No book results are claimed. The [catalog](catalog/README.md)
+indexes 2,866 numbered items from the [2017 edition](https://www.math.ias.edu/~lurie/papers/HA.pdf).
+It records citation evidence separately from formalization and review.
+
+## Build and check
+
+Use Git, Python 3.10+ and Lean 4.36.0. From this checkout run
+
+```sh
+python -B -m unittest discover -s tests
+python tools/verify.py --static
+python -B tests/acceptance.py
+python tools/verify.py
+```
+
+The first two commands need no Lean dependencies. The third builds synthetic
+examples in a temporary package using only the Lean toolchain. The final
+command may download [HTT and ten locked dependencies](docs/dependencies.md)
+on a fresh checkout. It builds the four roots, checks installed dependency
+versions, import boundaries, axioms, [declaration correspondence](docs/correspondence.md)
+and [review digests](docs/reviews.md). A plain Lake build omits the audits.
+The bootstrap does not import all of HTT. [HACheck/Smoke.lean](HACheck/Smoke.lean)
+is an infrastructure test, excluded from book coverage.
+
+Inspect one item with `python tools/items.py 1.1.4.5`. After a successful
+full run, see `.lake/ha-coverage.csv` and `.lake/ha-status.json`. Use
+`--require-verified REF` for a specific delivery. A normal passing build
+permits unfinished items.
+
+## One package, four libraries
+
+| Layer | Purpose | Local dependencies of individual modules |
+| --- | --- | --- |
+| [HigherAlgebra](HigherAlgebra/README.md) | Reusable API, organized by subject | HigherAlgebra only. The Defs subtree only imports from Defs. |
+| [HASpec](HASpec/README.md) | Independently reviewed source statements | HASpec and HigherAlgebra.Defs |
+| [HABook](HABook/README.md) | Proofs of the source statements and comparisons | HASpec, HigherAlgebra and HABook |
+| [HACheck](HACheck/Smoke.lean) | Regression tests | Individual modules from all layers |
+
+The four root files are generated. Library users can import just the
+implementation they need. Individual files cannot import any project root
+or the upstream aggregates Mathlib, LeanFormalizations or HigherToposTheory.
+The audit uses actual module origins, so a different declaration namespace
+does not opt a file out. It allows only `propext`, `Classical.choice`
+and `Quot.sound` as reported by Lean's axiom collector.
+
+A named theorem of the reviewed target witnesses the source claim. For
+an exact match, a second check compares the fully quantified type by
+definitional equality. See the [quantum-topology precedent](https://github.com/formal-math-library/quantum-topology/blob/4934c65/library/Check/R0001.lean).
+Here the source is a proposition with no placeholder proof. Checking a type
+does not validate the translation or close unproved assumptions.
+
+See [AGENTS.md](AGENTS.md) and [role checks](docs/changes.md) before
+working in parallel. The [GitHub workflow](.github/workflows/checks.yml)
+checks structure and unit tests on PRs and offers a manual Lean fixture.
+Integration still requires the full local check on the combined revision.
+No shared builder or cache publisher is activated here.

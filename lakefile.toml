@@ -1,0 +1,24 @@
+name = "HigherAlgebra"
+defaultTargets = ["HigherAlgebra", "HASpec", "HABook", "HACheck"]
+fixedToolchain = true
+
+[leanOptions]
+autoImplicit = false
+
+# Keep the complete upstream dependency set in lake-manifest.json.
+[[require]]
+name = "HigherToposTheory"
+git = "https://github.com/higher-category-formalization/higher-topos-theory.git"
+rev = "49aa15618acb953ee3f1f2df92f300e5260f7d8f"
+
+[[lean_lib]]
+name = "HigherAlgebra"
+
+[[lean_lib]]
+name = "HASpec"
+
+[[lean_lib]]
+name = "HABook"
+
+[[lean_lib]]
+name = "HACheck"
