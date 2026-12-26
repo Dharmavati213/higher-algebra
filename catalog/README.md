@@ -20,7 +20,7 @@ leave them untouched.
   6.2.3.21 ↔ 6.2.3.26. Review each pair together.
 - `zip_status` and `snapshot_status` concern only HTT targets, at the
   [original ledger](https://github.com/higher-category-formalization/higher-topos-theory/blob/d785e711c84a8f7cd1aa1673666729a0dd96da7d/docs/ledger.csv)
-  and [comparison ledger](https://github.com/higher-category-formalization/higher-topos-theory/blob/49aa15618acb953ee3f1f2df92f300e5260f7d8f/docs/ledger.csv).
+  and [comparison ledger](https://github.com/higher-category-formalization/higher-topos-theory/blob/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/docs/ledger.csv).
   Inspect the hypotheses and notes before using even a proved entry.
 - `review_flags` joins observations with ` | `. The flags are `cycle`,
   `htt_refuted` and `htt_planned` for candidate edges, and `source_conflict`

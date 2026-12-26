@@ -1,31 +1,38 @@
 # Dependency baseline
 
 This checkout uses Lean 4.36.0. It pins
-[HigherToposTheory at 49aa15618](https://github.com/higher-category-formalization/higher-topos-theory/tree/49aa15618acb953ee3f1f2df92f300e5260f7d8f)
+[HigherToposTheory at 4d9f02a3e](https://github.com/higher-category-formalization/higher-topos-theory/tree/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe)
 as its only direct dependency. That is the snapshot used for the comparison
 of the 248 HTT items cited by HA. The upstream
-[manifest](https://github.com/higher-category-formalization/higher-topos-theory/blob/49aa15618acb953ee3f1f2df92f300e5260f7d8f/lake-manifest.json)
+[manifest](https://github.com/higher-category-formalization/higher-topos-theory/blob/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/lake-manifest.json)
 locks ten packages, including Shared at `add9228c0df77a23adcc9653d123929c556bdde1`
 and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 Retain those exact revisions even if the upstream development branches advance.
 
-## Evidence checked on 2026-12-26
+## Evidence for this revision
 
-- The [Book root run](https://github.com/higher-category-formalization/higher-topos-theory/actions/runs/51882177098)
+- The [Book root run](https://github.com/higher-category-formalization/higher-topos-theory/actions/runs/51994750911)
   passed its Python and root generation checks. It does not run the Lean build.
-- The [public cache manifest](https://pub-61199f833e894b3a98ffa1e00018d306.r2.dev/higher-topos-theory/v4.36.0/49aa15618acb953ee3f1f2df92f300e5260f7d8f/manifest.json)
+- The [public cache manifest](https://pub-61199f833e894b3a98ffa1e00018d306.r2.dev/higher-topos-theory/v4.36.0/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/manifest.json)
   reports that root, build and audit passed on Linux x86_64. Its commit, Git tree
   and configuration digests matched the local checkout. The receipt is unsigned.
   The HA bootstrap does not install this archive or rebuild the full HTT library.
-- Lake resolved all eleven Git packages and the local four-library bootstrap
-  passed `lake --wfail build` without importing the upstream aggregate.
+- The inherited package revisions, Lake configuration digest and Lean toolchain
+  are unchanged from the previous baseline. Lake resolved all eleven Git
+  packages. The four HA libraries built with warnings treated as errors,
+  and the declaration audit passed without importing the HTT aggregate.
+- Compared with [the previous snapshot](https://github.com/higher-category-formalization/higher-topos-theory/tree/49aa15618acb953ee3f1f2df92f300e5260f7d8f),
+  four cited HTT items moved from planned to proved (5.5.3.8, 7.2.2.11,
+  7.2.2.12 and 7.3.4.7). The eight citation rows that reference them
+  now reflect those statuses. HTT 5.4.1.2 remains partial. The cited
+  refutations are unchanged. Review hypotheses before using these results.
 
 | Input | Digest |
 | --- | --- |
-| Git tree | `57ceda3f3894648681a7944ec96c8875f6140e28` |
+| Git tree | `52cba7fb6193b8a8e1242e01819600dd5ed587eb` |
 | HTT lake-manifest.json, SHA-256 | `52dca5ed8fa70d6098b444fa9465e33e4a2bb13cb8871868e3942071d918c972` |
 | HTT lakefile.toml, SHA-256 of file name, NUL byte and content | `b91ecbdb83d3e4841192a0ccf09779e19b38e2ddc4bfa6ff156a2808d0e7203a` |
-| HTT docs/ledger.csv, SHA-256 | `8401b2e11b4d58c39491337eb58760639b0f6e9359dee5f1ada8c4f08b5eb362` |
+| HTT docs/ledger.csv, SHA-256 | `2e5002e6a1b517a7ffe2f6cc727a1645f75cc50e1f40143ab6a9a5f003077229` |
 
 ## Refresh procedure for maintainers
 

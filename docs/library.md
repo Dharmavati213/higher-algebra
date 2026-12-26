@@ -35,7 +35,7 @@ Discuss common upstream changes with the project that owns the API.
 
 Shared's [IsZero and IsPointed](https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/InitialObjects.lean#L29-L34)
 include the existence of a zero vertex. HTT's
-[pointedObjects](https://github.com/higher-category-formalization/higher-topos-theory/blob/49aa15618acb953ee3f1f2df92f300e5260f7d8f/HigherToposTheory/Chapter7/PointedObjects.lean#L31-L38)
+[pointedObjects](https://github.com/higher-category-formalization/higher-topos-theory/blob/4d9f02a3e067a81d4ee297dd304b4a8c05ef37fe/HigherToposTheory/Chapter7/PointedObjects.lean#L31-L38)
 constructs a subcomplex of arrows with final source. Check types before
 identifying concepts that share vocabulary.
 
