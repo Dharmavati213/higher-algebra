@@ -80,7 +80,9 @@ compiled Lean modules. File hashes normalize CRLF. This is deliberately
 conservative at module granularity, so comments and unrelated changes within
 a shared imported module also invalidate reviews.
 
-When a digest changes, inspect the affected items in the error report. Reopen
+Before changing shared code, run the [consumer lookup](library.md#trace-consumers)
+on the verified base. When a digest changes, inspect the affected items in
+the error report. Reopen
 the relevant review at a new revision and reassess its consumers. A script
 must not blindly copy fresh hashes into records. An invalid proof or target
 can stop verification before new hashes are available.

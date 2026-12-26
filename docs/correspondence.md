@@ -21,7 +21,9 @@ Each public HASpec definition of type `Prop` and each public HABook theorem
 needs one record. Private and internal names do not count. Keep helper
 theorems private or place reusable results in HigherAlgebra. Multiple items
 can reference the same implementation. The implementation must come from
-outside the source, correspondence and test layers.
+outside the source, correspondence and test layers. Subject-local
+`Defs.lean` files may contain helpers needed to construct a definition.
+The correspondence checker rejects these files as implementation providers.
 
 Both proof modes require a direct occurrence of the implementation theorem
 in the elaborated book proof. An indirect reference through a helper can

@@ -57,7 +57,8 @@ private def check (env : Environment) (row : Row) : CommandElabM Unit := do
   let (impl, im) ← lookup env row.implementation
   unless (`HABook).isPrefixOf bm && bm == row.book_module.toName do
     throwError "{proof.name} belongs to {bm}, expected {row.book_module}"
-  if [`HASpec, `HABook, `HACheck].any (·.isPrefixOf im) then
+  if HigherAlgebraAudit.interfaceModule im ||
+      [`HASpec, `HABook, `HACheck].any (·.isPrefixOf im) then
     throwError "{impl.name} belongs to a forbidden implementation module {im}"
   let .thmInfo thm := proof | throwError "{proof.name} must be a theorem"
   let .thmInfo _ := impl | throwError "{impl.name} must be a theorem"

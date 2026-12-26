@@ -30,7 +30,7 @@ class ChangesTest(unittest.TestCase):
         self.write(self.item, json.dumps(self.data))
         self.write(".gitignore", ".lake/\n")
         self.write("HASpec/Base.lean", "-- fixture\n")
-        self.write("HigherAlgebra/Defs/X.lean", "-- fixture\n")
+        self.write("HigherAlgebra/Subject/Part/Defs.lean", "-- fixture\n")
         self.git("add", ".")
         self.git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                  "-c", "commit.gpgSign=false", "-c", "core.hooksPath=disabled-hooks",
@@ -62,7 +62,7 @@ class ChangesTest(unittest.TestCase):
         self.assertIn(other, self.violations("proof"))
 
     def test_scopes_and_deletion(self):
-        self.write("HigherAlgebra/Defs/X.lean", "-- change\n")
+        self.write("HigherAlgebra/Subject/Part/Defs.lean", "-- change\n")
         self.git("add", "HigherAlgebra")
         for f in ["HASpec.lean", "HigherAlgebra/Defs.lean", "tools/check.py",
                   "lakefile.toml", "catalog/items.csv"]:
@@ -71,6 +71,41 @@ class ChangesTest(unittest.TestCase):
         self.assertEqual(len(self.violations("proof")), 7)
         self.assertEqual(len(self.violations("statement")), 7)
         self.assertEqual(self.violations("integration"), [])
+
+    def test_two_workers_and_provider(self):
+        defs = "HigherAlgebra/Subject/Part/Defs.lean"
+        api = "HigherAlgebra/Subject/Basic.lean"
+        other = "HigherAlgebra/Subject/Other.lean"
+        # Reserve individual leaves before either participant edits anything.
+        def check(role, *mine, peer=()):
+            return changes.inspect(self.root, self.base, role, owned=mine, reserved=peer)
+
+        self.assertEqual(check("library", api, peer=[other])["violations"], [])
+        self.assertEqual(check("library", api, peer=[api.lower()])["conflicts"], [api])
+        self.assertEqual(check("proof", defs)["violations"], [defs])
+        self.assertEqual(check("definitions", api)["violations"], [api])
+        self.assertEqual(check("proof", self.item, peer=[self.item])["conflicts"], [self.item])
+        with self.assertRaisesRegex(ValueError, "explicit"):
+            check("definitions")
+        self.write(defs, "-- new shared definition\n")
+        self.assertEqual(check("definitions", defs)["violations"], [])
+        self.assertEqual(self.violations("proof"), [defs])
+        self.assertEqual(self.violations("library"), [defs])
+        self.write(api, "-- API\n")
+        self.assertEqual(check("definitions", defs)["outside_assignment"], [api])
+        self.write(other, "-- outside\n")
+        report = check("library", api, peer=[other])
+        self.assertEqual(report["conflicts"], [other])
+        self.assertEqual(report["violations"], sorted([defs, other]))
+
+    def test_layout_does_not_grant_unintended_access(self):
+        for path in ("HigherAlgebra/Defs.lean", "HigherAlgebra/Defs/Basic.lean",
+                     "HigherAlgebra/X/defs.lean", "HigherAlgebra/Ch01/Basic.lean"):
+            with self.subTest(path=path):
+                self.assertEqual(changes.file_scope(path), "integration")
+        for path in ("../foo", "a/**", "a\\b", "./x", "/x", "a//b", "."):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                changes.paths([path])
 
     def test_fail_closed(self):
         with self.assertRaises(ValueError):

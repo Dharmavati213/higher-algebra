@@ -1,17 +1,45 @@
 """Check deterministic entry points. Only the integrator uses --write."""
 import argparse
 from pathlib import Path
+import re
 import subprocess
 
 REPO = Path(__file__).resolve().parents[1]
 LAYERS = ("HigherAlgebra", "HASpec", "HABook", "HACheck")
+BOOK_SEGMENT = re.compile(r"(?:Ch(?:apter)?[0-9]+|App(?:endix)?[AB]|S[0-9]{2}|I[0-9]{3,})", re.I)
+
+
+def library_scope(parts):
+    """Classify a library path without its root or .lean extension."""
+    if len(parts) < 2 or any(BOOK_SEGMENT.fullmatch(p) for p in parts):
+        raise ValueError(f"Use HigherAlgebra/<subject>/.../<concept>.lean: {parts}")
+    if any(p.casefold() == "defs" for p in parts[:-1]) or (
+            parts[-1].casefold() == "defs" and parts[-1] != "Defs"):
+        raise ValueError(f"Reserve Defs for the exact leaf name Defs.lean: {parts}")
+    return "definitions" if parts[-1] == "Defs" else "library"
+
+
+def module_order(layer, relative):
+    # Chapter and item numbers are padded. Alphabetical order alone puts
+    # the two appendices ahead of all chapters.
+    appendix = layer in ("HASpec", "HABook") and relative.parts[0] in ("AppA", "AppB")
+    return appendix, relative.as_posix()
 
 
 def leaves(root, layer):
-    for path in sorted((root / layer).rglob("*.lean"), key=lambda p: p.as_posix()):
+    spellings = {}
+    folder = root / layer
+    for path in sorted(folder.rglob("*.lean"), key=lambda p: module_order(layer, p.relative_to(folder))):
         parts = path.relative_to(root).with_suffix("").parts
         if not all(s.isascii() and s.isidentifier() for s in parts):
             raise ValueError(f"Use simple module names: {path}")
+        if layer == "HigherAlgebra":
+            library_scope(parts[1:])
+            for i in range(2, len(parts) + 1):
+                prefix = ".".join(parts[:i])
+                other = spellings.setdefault(prefix.casefold(), prefix)
+                if other != prefix:
+                    raise ValueError(f"Inconsistent module casing: {other} and {prefix}")
         yield ".".join(parts)
 
 
