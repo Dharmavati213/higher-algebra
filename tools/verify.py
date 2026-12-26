@@ -7,6 +7,7 @@ import sys
 
 import items
 import pins
+import roots
 
 ROOT = items.ROOT
 
@@ -20,13 +21,18 @@ def report(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def check_book(root, index, entries, rows):
+def check_book(root, index, entries, rows, *, worker=False):
     """Run Lean on the exact rows just selected from the catalog."""
     out = root / ".lake"
     lean = ("lake", "env", "lean", "-DwarningAsError=true")
-    run(root, *lean, "tools/Audit.lean")
+    if worker:
+        audit, correspondence = roots.worker_auditors(root)
+        run(root, "lake", "--wfail", "--rehash", "lean", audit, "--", "-DwarningAsError=true")
+    else:
+        correspondence = "tools/Correspondence.lean"
+        run(root, *lean, "tools/Audit.lean")
     report(out / "ha-correspondence.json", rows)
-    run(root, *lean, "tools/Correspondence.lean")
+    run(root, *lean, correspondence)
     hashes = items.review_hashes(root, index, entries, rows)
     report(out / "ha-review.json", hashes)
     stale = items.stale_reviews(entries, hashes)
@@ -39,6 +45,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--static", action="store_true",
                         help="check repository structure only, no Lean checks or coverage credit")
+    parser.add_argument("--worker", action="store_true",
+                        help="check leaves under .lake without changing tracked imports")
+    parser.add_argument("--base", help="compare shared files against this worker base (default HEAD)")
     parser.add_argument("--require-verified", action="append", default=[], metavar="REF",
                         help="require this source item to be verified (repeatable)")
     parser.add_argument("--require-all-started", action="store_true",
@@ -48,7 +57,14 @@ def main():
     if not args.static:
         out.mkdir(exist_ok=True)
         report(out / "ha-status.json", {"passed": False})
-    run(ROOT, sys.executable, "tools/roots.py", "--check")
+    if args.worker:
+        roots.worker_check(ROOT, args.base or "HEAD")
+        if args.static:
+            roots.worker_auditors(ROOT)
+    else:
+        if args.base:
+            parser.error("--base is only for --worker")
+        run(ROOT, sys.executable, "tools/roots.py", "--check")
     pins.check(ROOT, static=True)
     index = items.catalog(ROOT)
     entries = items.records(ROOT, index)
@@ -66,9 +82,10 @@ def main():
         required.update(entries)
     missing = sorted(r for r in required if entries.get(r, {}).get("state") != "verified")
     items.require(not missing, f"missing verified correspondence: {', '.join(missing)}")
-    run(ROOT, "lake", "--wfail", "--rehash", "build")
+    if not args.worker:
+        run(ROOT, "lake", "--wfail", "--rehash", "build")
+    check_book(ROOT, index, entries, rows, worker=args.worker)
     pins.check(ROOT)
-    check_book(ROOT, index, entries, rows)
 
     with (out / "ha-coverage.csv").open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -78,6 +95,7 @@ def main():
             record = entries.get(ref, {"state": "unstarted"})
             writer.writerow([ref, item["kind"], *(record.get(k, "") for k in fields)])
     report(out / "ha-status.json", {"passed": True, "inventory": len(index),
+                                    "scope": "worker" if args.worker else "integration",
                                     "states": counts, "required": sorted(required)})
     print(f"Verified links with review records: {counts['verified']}/{len(index)} catalog items.")
 

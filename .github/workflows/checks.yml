@@ -17,15 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
+          fetch-depth: 2
           persist-credentials: false
       - run: python3 -B -m unittest discover -s tests
-      - name: Check committed roots on integration and main
-        if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/integrator/')
-        run: python3 tools/roots.py --check
-      - name: Generate roots in the disposable checkout and check metadata
+      - name: Check the submitted tree before any generation
+        env:
+          WORKER: ${{ github.event_name == 'pull_request' && !(github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'agent/integrator/')) }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          python3 tools/roots.py
-          python3 tools/verify.py --static
+          if [ "$WORKER" = true ]; then
+            python3 tools/verify.py --static --worker --base "$BASE_SHA"
+          else
+            python3 tools/verify.py --static
+          fi
 
   lean-fixture:
     if: github.event_name == 'workflow_dispatch'

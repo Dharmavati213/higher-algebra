@@ -5,7 +5,16 @@ The track is paused. No book results are claimed. The [catalog](catalog/README.m
 indexes 2,866 numbered items from the [2017 edition](https://www.math.ias.edu/~lurie/papers/HA.pdf).
 It records citation evidence separately from formalization and review.
 
+The project's original work and Lin's contributed [catalog data](catalog/README.md)
+are available under the [MIT License](LICENSE). The cited books and upstream
+dependencies retain their own terms.
+
 ## Build and check
+
+On an item branch, use `python tools/verify.py --worker --base BASE_SHA`.
+Use the accepted base commit for BASE_SHA. All new modules are checked
+through temporary imports inside `.lake/`. No generated Git files need
+to change. See [parallel integration](docs/changes.md) for the merge process.
 
 Use Git, Python 3.10+ and Lean 4.36.0. From this checkout run
 
@@ -39,7 +48,8 @@ permits unfinished items.
 | [HABook](HABook/README.md) | Proofs of the source statements and comparisons | HASpec, HigherAlgebra and HABook |
 | [HACheck](HACheck/Smoke.lean) | Regression tests | Individual modules from all layers |
 
-The four root files are generated. Library users can import just the
+The integrator generates the four public roots on the combined tree.
+Library users can import just the
 implementation they need. Individual files cannot import any project root
 or the upstream aggregates Mathlib, LeanFormalizations or HigherToposTheory.
 The audit uses actual module origins, so a different declaration namespace

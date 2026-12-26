@@ -46,7 +46,7 @@ a source review in a proof PR.
    with a real item ID and declaration name. This creates one draft without
    overwriting an existing file. Put the specification in the indicated
    HASpec module, with all arguments quantified inside the proposition.
-2. Regenerate roots locally and run `python tools/verify.py`. Have the reviewer
+2. Run `python tools/verify.py --worker --base BASE_SHA`. Have the reviewer
    check the edition, all clauses, universes, assumptions and chosen definitions.
    After approval set state to reviewed and add the review URL plus that item's
    `review` value from `.lake/ha-review.json`. Re-run verification.
@@ -56,12 +56,13 @@ a source review in a proof PR.
    `exact` or `derived`. Run the verifier again. See [Lean checks](correspondence.md).
 4. After independent implementation and applicability review, add the
    `proof_review` URL and digest from the linked run and set state to verified.
-   Run `python tools/verify.py --require-verified REF` for each promised item
+   Run `python tools/verify.py --worker --base BASE_SHA --require-verified REF` for each promised item
    (the flag is repeatable). A claim narrowed to a special case cannot close
    the source statement. Leave it open and keep the conditional lemma in
    HigherAlgebra.
 5. Review the candidate diff before regenerating roots on the integration
-   branch. The integrator tests the combined tree and records the tested SHA.
+   branch. The integrator runs `python tools/roots.py --write` once on the
+   combined tree, verifies the required IDs without `--worker` and records the tested SHA.
 
 The first format supports a single proposition per item. A conjunction can
 cover multiple clauses. For a definition one can state a precise comparison

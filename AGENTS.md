@@ -25,10 +25,11 @@ or a generated row never grants a work claim.
 - No placeholder proofs, custom axioms or warning suppression. Do not edit
   the lock, shared generated files or coverage totals in an item PR.
   For a changed module run `lake build +HABook.Ch01.S01.S01.I009`
-  with the appropriate module name. For a new file, regenerate roots locally
-  with `python tools/roots.py` before running `python tools/verify.py`.
-  Keep the regenerated root diff out of worker commits.
-- The integrator regenerates roots on the combined tree, verifies it,
+  with the appropriate module name. Run `python tools/verify.py --worker --base BASE_SHA`.
+  This builds and audits all current leaves without editing the four public roots.
+  Do not regenerate or commit roots on a worker branch.
+- The integrator runs `python tools/roots.py --write` once on the combined
+  tree, runs `python tools/verify.py` without the worker flag,
   commits the generated files and records evidence on that exact revision.
   Independent review and the Hub gates remain necessary. No deployment or
   change to Hub pins follows from a local pass.

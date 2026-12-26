@@ -37,14 +37,14 @@ def exercise(root):
             raise RuntimeError(p.stdout)
 
     def build():
-        run(sys.executable, "tools/roots.py")
+        run(sys.executable, "tools/roots.py", "--write")
         run("lake", "--wfail", "build")
 
-    def check(item):
+    def check(item, *, worker=False):
         verify.report(root / "metadata/fixture.json", item)
         entries = items.records(root, index)
         rows = items.correspondence(root, index, entries)
-        verify.check_book(root, index, entries, rows)
+        verify.check_book(root, index, entries, rows, worker=worker)
         return items.load_json(root / ".lake/ha-review.json")["fixture"]
 
     def evidence(value):
@@ -64,10 +64,11 @@ theorem wider (_ : True) (P : Prop) (p : T P) : P := p""")
     write("HABook/Item.lean", """import HASpec.Item
 import HigherAlgebra.Test
 theorem bridge : Statement := result""")
-    build()
     item.update(state="linked", review=evidence(source_hash), proof="bridge",
                 implementation="result", mode="exact")
-    proof_hash = check(item)["proof_review"]
+    proof_hash = check(item, worker=True)["proof_review"]
+    run(sys.executable, "tools/roots.py", "--check", reject="regenerate")
+    build()
     item.update(state="verified", proof_review=evidence(proof_hash))
     check(item)
     print("Verified synthetic exact correspondence.", flush=True)
