@@ -59,7 +59,8 @@ def check(root, static=False):
     config = [s.strip() for s in lines if s.strip() and not s.lstrip().startswith("#")]
     expected = ['name = "HigherAlgebra"',
                 'defaultTargets = ["HigherAlgebra", "HASpec", "HABook", "HACheck"]',
-                'fixedToolchain = true', '[leanOptions]', 'autoImplicit = false',
+                'fixedToolchain = true', 'license = "MIT"', 'licenseFiles = ["LICENSE"]',
+                '[leanOptions]', 'autoImplicit = false',
                 '[[require]]', f'name = "{HTT}"', f'git = "{URL}"', f'rev = "{pin}"']
     for lib in ("HigherAlgebra", "HASpec", "HABook", "HACheck"):
         expected.extend(["[[lean_lib]]", f'name = "{lib}"'])

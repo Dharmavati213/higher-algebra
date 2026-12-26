@@ -37,5 +37,11 @@ The maintainer's separate setup workspace holds the local input files and
 `export_catalog.py`. Running `python -B export_catalog.py ARCHIVE --check`
 there verifies byte-for-byte regeneration. The downstream Lean build does
 not need the ZIP. The export omits source summaries, scripts and viewer assets.
-Confirm provenance and redistribution terms before publication. No license
-for the archive is inferred.
+
+## Attribution and license
+
+Lin supplied the Higher Algebra item and citation data used to build this
+catalog. The repository's [MIT License](../LICENSE) covers the catalog data
+contributed by Lin and the project's original work on these tables. Include
+the license notice when redistributing the catalog. The license does not
+extend to the cited books, upstream dependencies or other archive contents.

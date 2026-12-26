@@ -1,6 +1,8 @@
 name = "HigherAlgebra"
 defaultTargets = ["HigherAlgebra", "HASpec", "HABook", "HACheck"]
 fixedToolchain = true
+license = "MIT"
+licenseFiles = ["LICENSE"]
 
 [leanOptions]
 autoImplicit = false
