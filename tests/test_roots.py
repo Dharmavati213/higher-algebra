@@ -88,7 +88,11 @@ class ParallelRoots(unittest.TestCase):
             path = self.repo / layer / "Ch01/S01/S01/I009.lean"
             path.parent.mkdir(parents=True)
             path.touch()
-            self.assertEqual(list(roots.leaves(self.repo, layer)), [layer + ".Ch01.S01.S01.I009"])
+            app = self.repo / layer / "AppA/S01/I002.lean"
+            app.parent.mkdir(parents=True)
+            app.touch()
+            self.assertEqual(list(roots.leaves(self.repo, layer)),
+                             [layer + ".Ch01.S01.S01.I009", layer + ".AppA.S01.I002"])
 
     def test_inconsistent_case(self):
         # Use distinct filenames so this also works on case-insensitive hosts.

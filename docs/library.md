@@ -9,6 +9,8 @@ Book readers start with a reference. For example, the catalog maps 1.1.1.9
 to `Ch01/S01/S01/I009.lean` under both HASpec and HABook. These paths and
 `metadata/1.1.1.9.json` belong to the source item. Its `implementation`
 field names a reusable declaration. Several items may name the same one.
+The generated HASpec and HABook roots list chapters first, then appendices
+A and B in catalog order. This ordering imposes no dependencies between items.
 
 Library users start with a concept. Can someone using a different book
 find it and import it with only the assumptions they need? The citation

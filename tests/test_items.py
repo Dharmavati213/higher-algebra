@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools import items
+from tools import items, roots
 
 
 class ItemTests(unittest.TestCase):
@@ -25,6 +25,12 @@ class ItemTests(unittest.TestCase):
         index = items.catalog(items.ROOT)
         self.assertEqual(index["1.1.4.5"]["review_flags"], "htt_refuted")
         self.assertEqual(items.summary(index, {})["unstarted"], 2866)
+
+    def test_book_imports_follow_the_complete_catalog(self):
+        files = [Path(*item["module_suffix"].split(".")).with_suffix(".lean")
+                 for item in items.catalog(items.ROOT).values()]
+        for layer in ("HASpec", "HABook"):
+            self.assertEqual(sorted(files, key=lambda p: roots.module_order(layer, p)), files)
 
     def test_duplicate_or_unknown_record(self):
         self.meta.write_text('{"ref":"a","ref":"b"}')

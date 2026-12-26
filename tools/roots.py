@@ -19,9 +19,17 @@ def library_scope(parts):
     return "definitions" if parts[-1] == "Defs" else "library"
 
 
+def module_order(layer, relative):
+    # Chapter and item numbers are padded. Alphabetical order alone puts
+    # the two appendices ahead of all chapters.
+    appendix = layer in ("HASpec", "HABook") and relative.parts[0] in ("AppA", "AppB")
+    return appendix, relative.as_posix()
+
+
 def leaves(root, layer):
     spellings = {}
-    for path in sorted((root / layer).rglob("*.lean"), key=lambda p: p.as_posix()):
+    folder = root / layer
+    for path in sorted(folder.rglob("*.lean"), key=lambda p: module_order(layer, p.relative_to(folder))):
         parts = path.relative_to(root).with_suffix("").parts
         if not all(s.isascii() and s.isidentifier() for s in parts):
             raise ValueError(f"Use simple module names: {path}")
