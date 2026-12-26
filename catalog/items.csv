@@ -40,7 +40,7 @@ ref,kind,module_suffix,source,review_flags
 1.1.3.3,lemma,Ch01.S01.S03.I003,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.3,
 1.1.3.4,proposition,Ch01.S01.S03.I004,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.4,
 1.1.3.5,remark,Ch01.S01.S03.I005,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.5,
-1.1.3.6,proposition,Ch01.S01.S03.I006,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.6,htt_planned
+1.1.3.6,proposition,Ch01.S01.S03.I006,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.6,
 1.1.3.7,corollary,Ch01.S01.S03.I007,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.3.7,
 1.1.4.1,proposition,Ch01.S01.S04.I001,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.4.1,
 1.1.4.2,proposition,Ch01.S01.S04.I002,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.1.4.2,
@@ -285,10 +285,10 @@ ref,kind,module_suffix,source,review_flags
 1.4.3.3,remark,Ch01.S04.S03.I003,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.3,
 1.4.3.4,proposition,Ch01.S04.S03.I004,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.4,
 1.4.3.5,remark,Ch01.S04.S03.I005,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.5,
-1.4.3.6,proposition,Ch01.S04.S03.I006,https://www.math.ias.edu/~lurie/papers/HA.pdf#page=151,htt_planned
+1.4.3.6,proposition,Ch01.S04.S03.I006,https://www.math.ias.edu/~lurie/papers/HA.pdf#page=151,
 1.4.3.7,proposition,Ch01.S04.S03.I007,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.7,
 1.4.3.8,remark,Ch01.S04.S03.I008,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.8,
-1.4.3.9,proposition,Ch01.S04.S03.I009,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.9,htt_refuted | htt_planned
+1.4.3.9,proposition,Ch01.S04.S03.I009,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.3.9,htt_refuted
 1.4.4.1,proposition,Ch01.S04.S04.I001,https://www.math.ias.edu/~lurie/papers/HA.pdf#page=154,
 1.4.4.2,corollary,Ch01.S04.S04.I002,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.4.2,
 1.4.4.3,remark,Ch01.S04.S04.I003,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.1.4.4.3,
@@ -1310,7 +1310,7 @@ ref,kind,module_suffix,source,review_flags
 4.8.1.14,corollary,Ch04.S08.S01.I014,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.14,
 4.8.1.15,proposition,Ch04.S08.S01.I015,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.15,
 4.8.1.16,lemma,Ch04.S08.S01.I016,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.16,
-4.8.1.17,proposition,Ch04.S08.S01.I017,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.17,htt_planned
+4.8.1.17,proposition,Ch04.S08.S01.I017,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.17,
 4.8.1.18,remark,Ch04.S08.S01.I018,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.18,
 4.8.1.19,example,Ch04.S08.S01.I019,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.19,
 4.8.1.20,example,Ch04.S08.S01.I020,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.4.8.1.20,
@@ -2410,7 +2410,7 @@ ref,kind,module_suffix,source,review_flags
 7.2.3.27,proposition,Ch07.S02.S03.I027,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.3.27,
 7.2.4.1,definition,Ch07.S02.S04.I001,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.1,
 7.2.4.2,proposition,Ch07.S02.S04.I002,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.2,
-7.2.4.3,proposition,Ch07.S02.S04.I003,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.3,htt_planned
+7.2.4.3,proposition,Ch07.S02.S04.I003,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.3,
 7.2.4.4,proposition,Ch07.S02.S04.I004,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.4,
 7.2.4.5,corollary,Ch07.S02.S04.I005,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.5,
 7.2.4.6,lemma,Ch07.S02.S04.I006,https://www.math.ias.edu/~lurie/papers/HA.pdf#nameddest=theorem.7.2.4.6,
