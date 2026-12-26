@@ -13,7 +13,10 @@ or a generated row never grants a work claim.
   with their owner instead of adding parallel versions.
 - Use the same suffix in HASpec and HABook. For example, 1.1.1.9 maps to
   `Ch01/S01/S01/I009.lean`, and A.1.2 to `AppA/S01/I002.lean`.
-  Name HigherAlgebra modules by subject. Keep imports narrow.
+  Follow [library design and ownership](docs/library.md) for HigherAlgebra.
+  Use subject-local `Defs.lean` files only for shared interfaces. Search
+  pinned dependencies and outstanding work before introducing new names.
+  Trace the consumers of existing modules before changing them.
 - Review the source statement independently, including every hypothesis,
   universe and clause. Freeze the reviewed revision and its definition
   dependencies. Proof workers must not change the target. A necessary
@@ -34,6 +37,6 @@ or a generated row never grants a work claim.
   Independent review and the Hub gates remain necessary. No deployment or
   change to Hub pins follows from a local pass.
 - Follow [the review schema](docs/reviews.md) and run the
-  [role check](docs/changes.md) against the accepted base before root
+  [role and path check](docs/changes.md) against the accepted base before root
   generation. Require `python tools/verify.py --require-verified REF` for
   each item proposed as complete. A green metadata workflow is insufficient.

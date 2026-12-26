@@ -2,4 +2,5 @@
 import HigherAlgebra
 import HASpec
 import HABook
+import HACheck.Imports
 import HACheck.Smoke

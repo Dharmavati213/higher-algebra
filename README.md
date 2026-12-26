@@ -43,10 +43,14 @@ permits unfinished items.
 
 | Layer | Purpose | Local dependencies of individual modules |
 | --- | --- | --- |
-| [HigherAlgebra](HigherAlgebra/README.md) | Reusable API, organized by subject | HigherAlgebra only. The Defs subtree only imports from Defs. |
-| [HASpec](HASpec/README.md) | Independently reviewed source statements | HASpec and HigherAlgebra.Defs |
+| [HigherAlgebra](HigherAlgebra/README.md) | Reusable API by subject and mathematical dependency | HigherAlgebra only. Subject-local Defs files may import only other Defs files locally. |
+| [HASpec](HASpec/README.md) | Independently reviewed source statements | HASpec and subject-local Defs files |
 | [HABook](HABook/README.md) | Proofs of the source statements and comparisons | HASpec, HigherAlgebra and HABook |
 | [HACheck](HACheck/Smoke.lean) | Regression tests | Individual modules from all layers |
+
+[Library design and ownership](docs/library.md) explains where to put a shared
+API, how to trace its consumers and how to split work without editing an index.
+HASpec and HABook keep the same numbered paths from the catalog.
 
 The integrator generates the four public roots on the combined tree.
 Library users can import just the

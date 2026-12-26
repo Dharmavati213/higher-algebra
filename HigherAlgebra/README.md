@@ -1,6 +1,12 @@
 # Reusable mathematics
 
-Organize modules by subject and name declarations by meaning. Put definitions
-shared with the source statements under `HigherAlgebra.Defs.*`. Keep this
-subset independent of the rest of the implementation. Import narrow modules.
-The library must build without HASpec, HABook or HACheck.
+Organize modules by mathematical subject, then by the assumptions and
+constructions each result needs. Keep book references in HASpec, HABook and
+item records. One library result can serve many numbered items.
+
+Use `HigherAlgebra/<Subject>/…/Defs.lean` for a small interface that source
+statements need. Place results beside it in descriptive modules. A subject
+that only extends an upstream API may need no local definitions at all.
+
+Read [library design and ownership](../docs/library.md) before proposing a
+new API. Track 04 is paused under [Hub #29](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29).

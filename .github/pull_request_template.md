@@ -1,8 +1,9 @@
 ## Scope
 
 - Hub work unit, assigned role and base commit
-- Owned paths, affected source IDs and downstream consumers
-- Reuse search and any shared definition or dependency changes
+- Owned paths and declaration names, overlapping claims checked, affected source IDs
+- Pinned APIs considered, required assumptions, integration order and downstream consumers
+- For a shared definition, link its owner and list affected consumers on the accepted base
 
 ## Evidence
 

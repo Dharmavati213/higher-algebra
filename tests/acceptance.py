@@ -7,6 +7,7 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tools"))
+import impact
 import items
 import verify
 
@@ -18,12 +19,14 @@ def exercise(root):
         (root / name).mkdir()
     for file in ("Audit.lean", "Correspondence.lean", "roots.py"):
         shutil.copy(REPO / "tools" / file, root / "tools")
+    shutil.copy(REPO / "HACheck/Imports.lean", root / "HACheck")
     config = 'name = "Fixture"\ndefaultTargets = ["HACheck"]\n'
     for lib in libraries:
         config += f'[[lean_lib]]\nname = "{lib}"\n'
     (root / "lakefile.toml").write_text(config, encoding="utf8")
 
     def write(path, text):
+        (root / path).parent.mkdir(exist_ok=True, parents=True)
         (root / path).write_text(text + "\n", encoding="utf8")
 
     def run(*cmd, reject=None):
@@ -50,19 +53,23 @@ def exercise(root):
     def evidence(value):
         return {"sha256": value, "url": "https://example.invalid/fixture"}
 
-    index = {"fixture": dict(ref="fixture", kind="lemma", source="synthetic", module_suffix="Item")}
-    write("HigherAlgebra/Defs.lean", "def T (P : Prop) := P")
-    write("HASpec/Item.lean", """import HigherAlgebra.Defs
+    suffix = "Ch99.S01.S01.I001"
+    index = {"fixture": dict(ref="fixture", kind="lemma", source="synthetic", module_suffix=suffix)}
+    defs = "HigherAlgebra/Logic/Identity/Defs.lean"
+    write(defs, """def T (P : Prop) := P
+theorem helper (P : Prop) (p : T P) : P := p""")
+    write("HASpec/Ch99/S01/S01/I001.lean", """import HigherAlgebra.Logic.Identity.Defs
 def Statement : Prop := ∀ P : Prop, T P → P""")
     build()
     item = dict(ref="fixture", state="draft", spec="Statement")
     source_hash = check(item)["review"]
-    write("HigherAlgebra/Test.lean", """import HigherAlgebra.Defs
+    write("HigherAlgebra/Logic/Elimination.lean", """import HigherAlgebra.Logic.Identity.Defs
 theorem result (P : Prop) (p : T P) : P := p
 theorem other (P : Prop) (p : T P) : P := p
 theorem wider (_ : True) (P : Prop) (p : T P) : P := p""")
-    write("HABook/Item.lean", """import HASpec.Item
-import HigherAlgebra.Test
+    book = "HABook/Ch99/S01/S01/I001.lean"
+    write(book, """import HASpec.Ch99.S01.S01.I001
+import HigherAlgebra.Logic.Elimination
 theorem bridge : Statement := result""")
     item.update(state="linked", review=evidence(source_hash), proof="bridge",
                 implementation="result", mode="exact")
@@ -71,6 +78,13 @@ theorem bridge : Statement := result""")
     build()
     item.update(state="verified", proof_review=evidence(proof_hash))
     check(item)
+    verify.report(root / ".lake/ha-status.json", {"passed": True, "impact_digest": impact.fingerprint(root)})
+    plan = impact.lookup(root, ["HigherAlgebra.Logic.Identity.Defs"])
+    if plan["spec_refs"] != ["fixture"] or plan["proof_refs"] != ["fixture"]:
+        raise RuntimeError("compiled interface consumers missing")
+    plan = impact.lookup(root, ["HigherAlgebra.Logic.Elimination"])
+    if plan["spec_refs"] or plan["proof_refs"] != ["fixture"]:
+        raise RuntimeError("implementation leaked into source review")
     print("Verified synthetic exact correspondence.", flush=True)
 
     lean = ("lake", "env", "lean")
@@ -79,6 +93,7 @@ theorem bridge : Statement := result""")
     row = items.load_json(path)[0]
     for changes, message in [
         (dict(implementation="other"), "does not directly reference"),
+        (dict(implementation="helper"), "forbidden implementation module"),
         (dict(implementation="wider"), "type mismatch"),
         (dict(book_module="HABook.Other"), "belongs to"),
     ]:
@@ -87,15 +102,15 @@ theorem bridge : Statement := result""")
     verify.report(path, [])
     run(*corr, reject="unregistered")
 
-    write("HABook/Item.lean", """import HASpec.Item
-import HigherAlgebra.Test
+    write(book, """import HASpec.Ch99.S01.S01.I001
+import HigherAlgebra.Logic.Elimination
 theorem bridge : Statement := wider True.intro""")
     build()
     item.update(state="linked", implementation="wider", mode="derived")
     del item["proof_review"]
     check(item)
     print("Verified synthetic specialization.", flush=True)
-    write("HigherAlgebra/Defs.lean", "def T (P : Prop) := id P")
+    write(defs, "def T (P : Prop) := id P")
     build()
     try:
         check(item)
@@ -106,11 +121,15 @@ theorem bridge : Statement := wider True.intro""")
     else:
         raise RuntimeError("changed dependency passed review")
 
-    write("HigherAlgebra/Bad.lean", "import HASpec.Item")
+    bad = "HigherAlgebra/Other/Defs.lean"
+    write(bad, "import HigherAlgebra.Logic.Elimination")
     run(sys.executable, "tools/roots.py", "--check", reject="regenerate")
     build()
     run(*lean, "tools/Audit.lean", reject="forbidden import")
-    write("HigherAlgebra/Bad.lean", "axiom unapproved : False")
+    write(bad, "import HASpec.Ch99.S01.S01.I001")
+    build()
+    run(*lean, "tools/Audit.lean", reject="forbidden import")
+    write(bad, "axiom unapproved : False")
     build()
     run(*lean, "tools/Audit.lean", reject="forbidden axiom")
 

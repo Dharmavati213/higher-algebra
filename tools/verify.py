@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 
+import impact
 import items
 import pins
 import roots
@@ -96,6 +97,7 @@ def main():
             writer.writerow([ref, item["kind"], *(record.get(k, "") for k in fields)])
     report(out / "ha-status.json", {"passed": True, "inventory": len(index),
                                     "scope": "worker" if args.worker else "integration",
+                                    "impact_digest": impact.fingerprint(ROOT),
                                     "states": counts, "required": sorted(required)})
     print(f"Verified links with review records: {counts['verified']}/{len(index)} catalog items.")
 

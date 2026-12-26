@@ -6,7 +6,8 @@ integration history. Neither value should be controlled by the candidate.
 An initial local draft with no Git history has no comparison base.
 
 ```sh
-python tools/changes.py --repo /path/to/candidate --base FULL_COMMIT_SHA --role proof
+python tools/changes.py --repo /path/to/candidate --base FULL_COMMIT_SHA --role library \
+  --owned HigherAlgebra/Topic/Construction.lean --reserved HigherAlgebra/Topic/Defs.lean
 ```
 
 The JSON report lists each changed path, the review it needs, the metadata
@@ -17,12 +18,25 @@ review are separate checks.
 
 | Role | Allowed worker changes |
 | --- | --- |
+| definitions | Only explicitly assigned subject-local `Defs.lean` files. Requires a coordinated definition review and downstream checks. |
+| library | Implementation files under HigherAlgebra, excluding Defs. Suitable for an API with several book consumers. |
 | statement | Individual HASpec modules and draft or reviewed item records without proof fields. New records may set their reference. |
 | proof | Individual HigherAlgebra modules outside Defs, HABook modules, and proof fields on existing reviewed records. The result must be linked or verified. |
 | integration | Reports all changes for review, including generated roots, shared definitions, deletions, policy, locks and tools. Does not sign off on changes. |
 
+Pass one `--owned` per assigned file and one `--reserved` per path held
+by another session. Use exact repository-relative paths with forward slashes.
+The checker compares both lists even before edits, ignores case for conflicts,
+and requires exact spelling for edits. Changes outside the assignment and
+overlapping reservations fail the check. Without `--owned`, only role and
+explicit reservation checks run. The definitions role always requires a list.
+The tool does not query GitHub or acquire a lease. Check declaration names
+across files and use the live Hub record for both lists. For a joint change
+to an interface and its consumers, review the separate patches by role,
+then check the combined integration candidate.
+
 Proof fields are `proof`, `implementation`, `mode` and `proof_review`. Either
-worker can update `state` within the applicable lifecycle. A proof worker
+item worker can update `state` within the applicable lifecycle. A proof worker
 cannot rewrite the source review or spec even if they know the new digest.
 Reopening a statement after a proof has landed requires coordinated integration.
 
