@@ -1,5 +1,9 @@
 {
   "ref": "1.1.2.11",
-  "state": "draft",
-  "spec": "HASpec.distinguishedTriangle"
+  "state": "reviewed",
+  "spec": "HASpec.distinguishedTriangle",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5134#issuecomment-8149031253",
+    "sha256": "1b88e763c06c20ab91a2f39a7f707391d18ef098c3a7bdd028e3d681bda8e88f"
+  }
 }
