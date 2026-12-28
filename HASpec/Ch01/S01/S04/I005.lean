@@ -85,7 +85,8 @@ converse of the printed (2) holds as well. -/
       overMappingSpaceVertexEquiv (Over.mk (𝟙 S)) (Over.mk p) f
     let edgeOf (f : Sections _⦋0⦌) (e : S _⦋1⦌) : (Δ[1] : SSet.{u}) ⟶ pullback p (edge e) :=
       pullback.lift (edge e ≫ (section_ f).left) (𝟙 _)
-        (by rw [Category.assoc, Category.id_comp]; exact congrArg (edge e ≫ ·) (Over.w (section_ f)))
+        (by rw [Category.assoc, Category.id_comp]
+            exact congrArg (edge e ≫ ·) (Over.w (section_ f)))
     (Sections.Quasicategory ∧ Stable Sections) ∧
     ((∀ (C : SSet.{u}) [C.Quasicategory], Stable C → ∀ f : C ⟶ Sections,
         (∀ s : S _⦋0⦌, Exact (f ≫ evaluation s)) → Exact f) ∧
