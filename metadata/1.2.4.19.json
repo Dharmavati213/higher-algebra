@@ -1,5 +1,9 @@
 {
   "ref": "1.2.4.19",
-  "state": "draft",
-  "spec": "HASpec.truncatedKanExtension"
+  "state": "reviewed",
+  "spec": "HASpec.truncatedKanExtension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5195#issuecomment-8153129456",
+    "sha256": "64edf3c43c9bc9b837b01ffc12c5f7e7ee0c9e5b101383d95c7c6945e3820760"
+  }
 }
