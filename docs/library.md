@@ -1,7 +1,8 @@
 # Library design and ownership
 
-[Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
-remains paused. These examples assign no work and promise no results.
+Check [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
+and the live Hub work unit for prerequisites and ownership. These examples
+assign no work and promise no results.
 
 ## Two ways to find a result
 
@@ -97,7 +98,7 @@ It rejects stale local reports. Check outstanding branches, external
 consumers and semantic dependencies separately. Run full verification
 again on the candidate.
 
-## Work in parallel after resumption
+## Work in parallel
 
 1. Search pinned dependencies, local declarations and outstanding PRs.
    Record public names, assumptions, consumers, base SHA, writable paths,

@@ -1,7 +1,11 @@
 # Higher Algebra in Lean
 
-This is the pre-release infrastructure for the [Higher Algebra track](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29).
-The track is paused. No book results are claimed. The [catalog](catalog/README.md)
+Lean work on [Higher Algebra](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
+is active. Start with the Hub's [ready Track 04 Lean work units](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues?q=is%3Aissue+is%3Aopen+label%3Atrack%3A04-ha+label%3Alane%3Alean+label%3Akind%3Awork-unit+label%3Astatus%3Aready).
+Check prerequisites and [claim one on the Hub](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/parallel-workflow.md#github-claims)
+before editing. Individual holds and the [Rzk library pause](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/30) remain in force.
+
+The [catalog](catalog/README.md)
 indexes 2,866 numbered items from the [2017 edition](https://www.math.ias.edu/~lurie/papers/HA.pdf).
 It records citation evidence separately from formalization and review.
 Use [provisional classifications](docs/triage.md) to locate statements inside

@@ -9,4 +9,6 @@ statements need. Place results beside it in descriptive modules. A subject
 that only extends an upstream API may need no local definitions at all.
 
 Read [library design and ownership](../docs/library.md) before proposing a
-new API. Track 04 is paused under [Hub #29](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29).
+new API. Coordinate shared providers and their consumers through
+[Hub #29](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
+and the relevant work units.
