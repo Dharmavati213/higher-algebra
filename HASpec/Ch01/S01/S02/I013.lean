@@ -31,9 +31,9 @@ distinguished triangle.
 
 The source takes `-𝟙` in the group of maps from `X[1]` to itself, which is a fundamental group of a
 mapping space. Here it is taken in the additive structure of the homotopy category. This structure
-is unique because there are finite products. The first clause compares the two groups. It says that
-the transpose of `σ` classifies `-𝟙`, and by 1.1.2.10 the transpose classifies the inverse of the
-identity in the fundamental group. -/
+is unique because there are finite products. The first clause compares the inverses of the identity
+in the two groups. It says that the transpose of `σ` classifies `-𝟙`, and by 1.1.2.10 the transpose
+classifies the inverse of the identity in the fundamental group. -/
 @[expose] public def HASpec.verticalTriangleDistinguished : Prop :=
   let corner {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : C _⦋0⦌ :=
     σ.app (op ⦋0⦌) (squareShapeVertex 0 1)
