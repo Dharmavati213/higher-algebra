@@ -1,5 +1,9 @@
 {
   "ref": "2.1.2.20",
-  "state": "draft",
-  "spec": "HASpec.symmetricMonoidalOperations"
+  "state": "reviewed",
+  "spec": "HASpec.symmetricMonoidalOperations",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5136#issuecomment-8149975911",
+    "sha256": "fd59151855d0f5aacba814f8b911afed75c020093b6b38892a8eaf0f3a487f4c"
+  }
 }
