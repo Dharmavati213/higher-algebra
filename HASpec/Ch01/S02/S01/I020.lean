@@ -44,8 +44,8 @@ equivalence. `minus` is `C⁻`, the full subcategory on the union of all `C≥n`
    `C≥0` to the class `≥0`, and from `C⁻` to the subcategory `⁻`, of the completion.
 4. `C⁻` is stable with the restricted t-structure, and it is right bounded, so every object of it
    lies in some class `≥n`. Its inclusion in `C` induces an equivalence `i` of right completions.
-The equivalence on `C⁻` in 3 and the equivalence `i` in 4 preserve and detect the two classes of the
-t-structures.
+   This `i` and the equivalence on `C⁻` in 3 preserve and detect the two classes of the
+   t-structures.
 5. Suppose that `C` has countable coproducts and that `C≤0` is stable under them. Then `C` is right
    complete if and only if every object that lies in `C≤n` for all integers `n` is a zero object.
 
