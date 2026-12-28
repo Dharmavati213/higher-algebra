@@ -1,5 +1,9 @@
 {
   "ref": "2.1.2.5",
-  "state": "draft",
-  "spec": "HASpec.liftedFactorizationSystem"
+  "state": "reviewed",
+  "spec": "HASpec.liftedFactorizationSystem",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5082#issuecomment-8146243972",
+    "sha256": "45ed24e16269b4555098c42f802c640378f189c00eb156f9c70e8e83f192be53"
+  }
 }
