@@ -12,9 +12,9 @@ universe u
 
 namespace HABook
 
-/-- Higher Algebra, Definition 1.1.1.4. The zero vertex at 01 is the apex of the cospan and of the
-span on the same square, so adding it to the pullback and pushout tests gives the two sequence
-tests. -/
+/-- Higher Algebra, Definition 1.1.1.4. The vertex 01 of the square is the source of one leg of the
+cospan and the target of one leg of the span. Adding the condition that it is zero to the pullback
+and pushout tests gives the two sequence tests. -/
 theorem triangleSequences : HASpec.triangleSequences.{u} := by
   intro C _ _ σ triangle s cone cocone
   obtain ⟨hpull, hpush, hcone, hcocone⟩ := HigherAlgebra.Limits.squareComparison σ
