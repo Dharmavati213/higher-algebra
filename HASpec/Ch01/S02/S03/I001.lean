@@ -27,6 +27,9 @@ lower the degree by one.
 * The complexes with `X k` zero for `k > n` form a full subcategory. Keeping the degrees `n - m`
   is an equivalence from it to `CochainComplex A ℕ`, where the differentials raise `m` by one.
 
+The two equivalences with complexes indexed by the natural numbers are not in the source. They are
+added for use in the later items.
+
 Additivity is read as a `Preadditive` structure and finite biproducts. An embedding of complex
 shapes is determined by its function `e.f` on degrees. -/
 def chainComplexes : Prop :=
