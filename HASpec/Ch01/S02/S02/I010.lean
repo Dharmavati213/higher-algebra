@@ -35,18 +35,18 @@ added, and that its restriction to the pairs `(⊥, n)` is `X`. `Gap I C` is the
 2. Restriction to the pairs of integers sends complexes on `WithBot Z` to `ℤ`-complexes. So the
    `ℤ`-complexes obtained from `X` form the image of this contractible space.
 3. `Over θ` says that the morphism `θ` from `Y` to `Y'`, in the homotopy category of functors,
-   restricts to the identity of `X`. For two extensions there is exactly one such morphism. It is
-   an isomorphism. The identity has this property and composites keep it.
+   restricts to the identity of `X`. For two extensions there is exactly one such morphism. It is an
+   isomorphism. The identity has this property and composites keep it.
 4. Let `H` be a natural transformation which represents this morphism. Let `S` and `S'` be spectral
-   sequences `Associated` to the two `ℤ`-complexes in the sense of 1.2.2.9. There is exactly one
-   isomorphism `Φ` from `S` to `S'` which is compatible with `H`. This means that on every page `Φ`
-   commutes with the two maps of the image factorization of `transition` and the maps which `H`
-   induces on `π (p + q)`.
+   sequences `Associated` to the two `ℤ`-complexes in the sense of 1.2.2.9, by isomorphisms `u` and
+   `u'`. There is exactly one isomorphism `Φ` from `S` to `S'` which is compatible with `H`. This
+   means that on every page `Φ` commutes with the two maps of the image factorization of
+   `transition` and the maps which `H` induces on `π (p + q)`.
 
 An isomorphism of spectral sequences commutes with the differentials and with the isomorphisms from
-the homology of a page to the next page. This is part of Mathlib's notion. The condition in clause
-4 excludes other isomorphisms, for example the negative of `Φ`. Clause 3 shows that the
-isomorphisms for three extensions are compatible.
+the homology of a page to the next page. This is part of Mathlib's notion. The condition in clause 4
+excludes other isomorphisms, for example the negative of `Φ`, unless it is equal to `Φ`. Clause 3
+and the uniqueness in clause 4 show that the isomorphisms for three extensions are compatible.
 
 `Stable`, `IsTStructure`, `Pi₀`, `Boundary`, `connecting`, `transition`, `E`, `Differential` and
 `Canonical`, and the choices `s`, `ι`, `π₀` and `e`, are those of 1.2.2.6 and 1.2.2.7. -/

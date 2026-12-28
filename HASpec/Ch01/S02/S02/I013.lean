@@ -26,7 +26,8 @@ colimits.
 
 The following claims do not use compatibility.
 
-1. `C≥0` admits sequential colimits, and its inclusion in `C` preserves them.
+1. `C≥0` admits sequential colimits, and its inclusion in `C` preserves them. The second part is an
+   addition.
 2. The nerve of `A` is a localization of `C≥0`. The functor from `nerve A` to `C≥0` is fully
    faithful, and it has a left adjoint, which is `π₀` restricted to `C≥0`.
 3. The nerve of `A` admits sequential colimits. Equivalently `A` has colimits of functors from `ℕ`.

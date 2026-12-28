@@ -25,11 +25,11 @@ open scoped Simplicial
 
 universe v w
 
-/-- Higher Algebra, Proposition 1.2.2.14 (p. 52). Let `C` be a stable quasicategory with a
+/-- Higher Algebra, Proposition 1.2.2.14 (pp. 52–53). Let `C` be a stable quasicategory with a
 t-structure which admits sequential colimits and is compatible with them. Let `X` be a filtered
-object of `C` with `X n` zero for all small `n`. Then the spectral sequence of `X` converges to the
-homotopy objects of the colimit of `X`. The proof in the source explains what this means, and the
-statement follows that text.
+object of `C` with `X n` zero for all `n` below some bound. Then the spectral sequence of `X`
+converges to the homotopy objects of the colimit of `X`. The proof in the source explains what this
+means, and the statement follows that text.
 
 First, `X` has a colimit. Let `κ` be any colimit diagram of `X`, with cone point `colim`, and let
 `leg n` be its map from `X n` to `colim`. Let `Y` be any extension of `X` and let `S` be any
@@ -38,8 +38,8 @@ is `F m n`, the image of the map which `leg m` induces on `π n`.
 
 1. For fixed `p` and `q` there is an `r₀` such that all differentials out of `(p, q)` on the page
    `r` are zero for `r ≥ r₀`.
-2. The `F m n` are subobjects of `π n colim` which increase with `m`. They are zero for all small
-   `m`, and `π n colim` is their colimit, by the inclusions.
+2. The `F m n` are subobjects of `π n colim` which increase with `m`. They are zero for all `m`
+   below some bound, and `π n colim` is their colimit, by the inclusions.
 3. Let `r₀` be any bound as in clause 1. For `r ≥ r₀` there is exactly one map from the page `r` to
    the page `r + 1` at `(p, q)` which satisfies `Canon`. This condition says that the map sends a
    cycle to its homology class, followed by the structure isomorphism of `S`. These maps are
@@ -56,9 +56,10 @@ is `F m n`, the image of the map which `leg m` induces on `π n`.
 `Boundary`, `connecting`, `transition`, `E`, `Differential` and `Canonical`, and the choices `s`,
 `ι`, `π₀` and `e`, are those of 1.2.2.6 and 1.2.2.7.
 
-In the proof of (i) the source of a zero map is printed as a quotient of
-`π (p + q) X(p - 2r, p - r)`. The degree should be `p + q - 1`. This does not affect the
-proposition. -/
+In the proof of (i) the target `E r (p - r) (q + r - 1)` of the differential is printed as a
+quotient of `π (p + q) X(p - 2r, p - r)`. The degree should be `p + q - 1`. In the proof of (iii)
+the page `E r p q` is printed as an image in `π (p + q) X(p - 1, p + r)`. By 1.2.2.6 the target
+should be `X(p - 1, p + r - 1)`. Neither point affects the proposition. -/
 @[expose] public def HASpec.filteredSpectralSequenceConverges : Prop :=
   let vertex {C : SSet.{max w v}} (σ : (Δ[1] : SSet.{max w v}) ⊗ Δ[1] ⟶ C) (i j : Fin 2) : C _⦋0⦌ :=
     σ.app (op ⦋0⦌) (squareShapeVertex i j)
