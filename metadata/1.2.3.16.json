@@ -1,5 +1,9 @@
 {
   "ref": "1.2.3.16",
-  "state": "draft",
-  "spec": "HASpec.normalizedCokernel"
+  "state": "reviewed",
+  "spec": "HASpec.normalizedCokernel",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5071#issuecomment-8145801586",
+    "sha256": "84759caab15094e40076f5b08c396aca6744c616baa59ae9965a8a6fde8c5771"
+  }
 }
