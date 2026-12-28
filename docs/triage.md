@@ -1,7 +1,8 @@
 # Provisional source classifications
 
-Use these [section sheets](../triage/) to decide what to inspect. Track 04 remains
-[paused](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29).
+Use these [section sheets](../triage/) to decide what to inspect. Check
+[Hub #29](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
+and the individual work unit for prerequisites and eligibility.
 All readings are provisional. They confer no ownership, truth judgment,
 review credit, readiness or progress. Keep [citation flags](../catalog/README.md)
 and [formal verification](reviews.md) separate.

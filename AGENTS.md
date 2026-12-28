@@ -2,15 +2,20 @@
 
 Read the current [Hub goals](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories#current-project-goals)
 and [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
-before work. While paused, keep changes limited to maintainer infrastructure.
+before work. Track 04 is active for Lean. Respect individual holds and the
+[Rzk library pause](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/30).
 [Provisional classifications](docs/triage.md) guide inspection. A citation,
 classification or generated row never grants a work claim or coverage credit.
 Keep the [accepted dependency baseline](docs/dependencies.md) stable.
 
-## After formal resumption
+## Lean work units
 
-- Follow the Hub claim, lease, worktree and independent review protocol.
-  Record the item, owned paths and dependency pins before editing. Reserve
+- Choose a `lane:lean` and `track:04-ha` work unit with `status:ready`.
+  Check the live prerequisites and competing providers. Wait for
+  [Hub claim confirmation](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/parallel-workflow.md#github-claims)
+  before editing. Record the session, branch, UTC lease, role, exact paths,
+  public names, HA base and provider revisions. Use an isolated worktree
+  and build directory. Reserve
   shared definitions and common lemmas once, with named consumers. Coordinate
   with their owner. Distribute independent work by file, public name and
   consumer. Keep [shared interfaces stable](docs/library.md#stable-interfaces).

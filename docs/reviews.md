@@ -1,7 +1,6 @@
 # From a source statement to a checked correspondence
 
-These instructions describe the workflow after the maintainer resumes the
-track. A review is a decision by an independent reviewer. A digest identifies
+An independent reviewer decides whether to approve a statement or proof. A digest identifies
 what they reviewed. No command here grants approval.
 
 ## Inspect a source item
