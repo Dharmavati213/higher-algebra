@@ -1,6 +1,6 @@
 {
   "ref": "1.1.2.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.additiveCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5024#issuecomment-8141273170",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.additiveCategory",
   "implementation": "HigherAlgebra.Additive.nonempty_preadditive_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5045#issuecomment-8143484579",
+    "sha256": "e4fd8495e3bff403d7de2377122705b066e51adf8ec8b3a567f21c63926701e8"
+  }
 }
