@@ -29,16 +29,23 @@ equivalence. `minus` is `C⁻`, the full subcategory on the union of all `C≥n`
 
 1. Duality. The opposite of `C` is stable, and the classes of the t-structure change places. The
    opposite of the right completion of `C` is isomorphic to the left completion of the opposite of
-   `C`. The value at `n` on one side is the value at `-n` on the other. `C` is right complete
-   exactly when its opposite is left complete. So all of 1.2.1.17 to 1.2.1.19 can be applied to the
-   opposite of `C`. The second part of 1.2.1.18, on functors, is only covered in this way.
+   `C`. The isomorphism `e` takes a functor `F` to its opposite, composed with the negation `ν` of
+   `Z`. Here `ν` is an isomorphism from the opposite of `Z` to `Z`, and it is determined by its
+   values on the integers. The equation for `e` compares two maps from the opposite of
+   `Z × completed` to the opposite of `C`. One is the opposite of `(n, F) ↦ F n`, and the other is
+   `(n, F) ↦ (e F) (-n)`. This is an equation in all simplicial degrees, and it determines `e`.
+   `C` is right complete exactly when its opposite is left complete. So all of 1.2.1.17 to 1.2.1.19
+   can be applied to the opposite of `C`. The second part of 1.2.1.18, on functors, is only covered
+   in this way.
 2. The right completion is stable. The functors with values in `C≥0` and in `C≤0` form a
    t-structure on it, and it is right complete.
-3. Functors `θ` as above exist, and any two are equivalent. Every one is exact and restricts to
-   equivalences from `C≥0` to the class `≥0`, and from `C⁻` to the subcategory `⁻`, of the
-   completion.
-4. `C⁻` is stable with the restricted t-structure, and its inclusion in `C` induces an equivalence
-   of right completions.
+3. Functors `θ` as above exist, and any two are equivalent. Every one is exact and maps `C≥0` to
+   the class `≥0` and `C≤0` to the class `≤0` of the completion. It restricts to equivalences from
+   `C≥0` to the class `≥0`, and from `C⁻` to the subcategory `⁻`, of the completion.
+4. `C⁻` is stable with the restricted t-structure, and it is right bounded, so every object of it
+   lies in some class `≥n`. Its inclusion in `C` induces an equivalence `i` of right completions.
+The equivalence on `C⁻` in 3 and the equivalence `i` in 4 preserve and detect the two classes of the
+t-structures.
 5. Suppose that `C` has countable coproducts and that `C≤0` is stable under them. Then `C` is right
    complete if and only if every object that lies in `C≤n` for all integers `n` is a zero object.
 
@@ -119,6 +126,11 @@ lists the conditions of 1.1.1.9, and `completion`, `Canonical` and `LeftComplete
     ∃ η : SSet.Homotopy (uncurry (θ ≫ (cocompletion P).ι)) (snd Z C), ∀ (n : ℤ) (x : C _⦋0⦌),
       IsLocalizationMorphism (opposite (shift P (-n)))
         (opEdgeMap (lift (SSet.const (point n, x)) (𝟙 Δ[1]) ≫ η.h))
+  let TExact {C D : SSet.{u}} (P Q : ObjectProperty C.HomotopyCategory)
+      (P' Q' : ObjectProperty D.HomotopyCategory) (F : C ⟶ D) : Prop :=
+    Exact F ∧ ∀ X, (P X → P' ((SSet.mapHomotopyCategory F).obj X)) ∧
+      (Q X → Q' ((SSet.mapHomotopyCategory F).obj X))
+  let RightBounded {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory) : Prop := ∀ X, bounded P X
   let RightComplete {C : SSet.{u}} (P : ObjectProperty C.HomotopyCategory) : Prop :=
     ∃ θ : C ⟶ cocompletion P, Cocanonical P θ ∧ SSet.categoricalEquivalences θ
   ∀ (C : SSet.{u}) [C.Quasicategory] (P Q : ObjectProperty C.HomotopyCategory), Stable C →
@@ -132,24 +144,34 @@ lists the conditions of 1.1.1.9, and `completion`, `Canonical` and `LeftComplete
     (Stable C.op ∧ IsTStructure (opposite Q) (opposite P) ∧
       (∀ n : ℤ, shift (opposite P) n = opposite (shift P (-n)) ∧
         shift (opposite Q) n = opposite (shift Q (-n))) ∧
-      (∃ e : completed.op ≅ completion (opposite P), ∀ n : ℤ,
-        e.hom ≫ (completion (opposite P)).ι ≫ evalAtVertex (point n) C.op =
-          SSet.opFunctor.map ((cocompletion P).ι ≫ evalAtVertex (point (-n)) C)) ∧
+      (∃ ν : Z.op ≅ Z,
+        (∀ n : ℤ, ν.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm (point n)) = point (-n)) ∧
+        ∃ e : completed.op ≅ completion (opposite P),
+          SSet.opFunctor.map (uncurry (cocompletion P).ι) =
+            lift (SSet.opFunctor.map (fst Z completed) ≫ ν.hom)
+                (SSet.opFunctor.map (snd Z completed)) ≫
+              uncurry (e.hom ≫ (completion (opposite P)).ι)) ∧
       (RightComplete P ↔ LeftComplete (opposite P))) ∧
     (Stable completed ∧ IsTStructure P₂ Q₂ ∧ RightComplete P₂) ∧
     ((∃ θ : C ⟶ completed, Cocanonical P θ) ∧
       (∀ θ θ' : C ⟶ completed, Cocanonical P θ → Cocanonical P θ' → AreHomotopic θ θ') ∧
-      ∀ θ : C ⟶ completed, Cocanonical P θ → Exact θ ∧
+      ∀ θ : C ⟶ completed, Cocanonical P θ → TExact P Q P₂ Q₂ θ ∧
         (∃ θ₀ : (fullSubcategory C P : SSet.{u}) ⟶ fullSubcategory completed P₂,
           θ₀ ≫ (fullSubcategory completed P₂).ι = (fullSubcategory C P).ι ≫ θ ∧
             SSet.categoricalEquivalences θ₀) ∧
         ∃ θ₁ : (minus : SSet.{u}) ⟶ fullSubcategory completed (bounded P₂),
           θ₁ ≫ (fullSubcategory completed (bounded P₂)).ι = minus.ι ≫ θ ∧
-            SSet.categoricalEquivalences θ₁) ∧
-    (Stable (minus : SSet.{u}) ∧ IsTStructure P₁ Q₁ ∧
+            SSet.categoricalEquivalences θ₁ ∧
+            ∀ X, (P₁ X ↔ restrict (fullSubcategory completed (bounded P₂)) P₂
+                ((SSet.mapHomotopyCategory θ₁).obj X)) ∧
+              (Q₁ X ↔ restrict (fullSubcategory completed (bounded P₂)) Q₂
+                ((SSet.mapHomotopyCategory θ₁).obj X))) ∧
+    ((Stable (minus : SSet.{u}) ∧ IsTStructure P₁ Q₁ ∧ RightBounded P₁) ∧
       ∃ i : (cocompletion P₁ : SSet.{u}) ⟶ completed,
         i ≫ (cocompletion P).ι = (cocompletion P₁).ι ≫ (ihom Z).map minus.ι ∧
-          SSet.categoricalEquivalences i) ∧
+          SSet.categoricalEquivalences i ∧
+          ∀ X, (cothrough P₁ P₁ X ↔ P₂ ((SSet.mapHomotopyCategory i).obj X)) ∧
+            (cothrough P₁ Q₁ X ↔ Q₂ ((SSet.mapHomotopyCategory i).obj X))) ∧
     ((∀ (J : Type u) [Countable J] (q : (SimplicialObject.const (Type u)).obj J ⟶ C),
         ∃ p : simplicialJoin ((SimplicialObject.const (Type u)).obj J) (Δ[0] : SSet.{u}) ⟶ C,
           IsColimitDiagram p ∧ simplicialJoinInl _ _ ≫ p = q) →
