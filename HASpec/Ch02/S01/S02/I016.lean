@@ -33,9 +33,10 @@ over `⟨1⟩`. A multimorphism from the sequence to `U` is an edge `f : T ⟶ U
 * `G` is well defined up to equivalence. It does not depend on the choice of the functors of fibers,
   of `f` within its homotopy class, or of the sum `T`. The data for two sums `S` and `T` are
   compared by an edge `k : S ⟶ T` that is compatible with the edges to the `Tᵢ` and to `U`. For
-  `S = T` and `k` the identity this is the comparison of two choices for homotopic edges. Such an
-  edge `k` exists and is an equivalence by Remark 2.1.1.15. Replacing the `Tᵢ` or `U` by equivalent
-  objects is not compared.
+  `S = T` and `k` the identity this is the comparison of two choices for homotopic edges. An
+  edge `k` that is compatible with the edges to the `Tᵢ` exists and is an equivalence by Remark
+  2.1.1.15. Compatibility with the edges to `U` is an assumption. It says that the two multimorphisms
+  correspond under `k`. Replacing the `Tᵢ` or `U` by equivalent objects is not compared.
 
 The first claim is condition (b) of Proposition 2.1.2.12. It is repeated because the source prints
 it and because it makes `⊗_f` meaningful. The other two claims are what the remark adds. The source
