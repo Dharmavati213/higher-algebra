@@ -164,15 +164,6 @@ notation is that of 1.2.4.4. -/
     nerveMap (AsSmall.down ⋙ G ⋙ AsSmall.up)
   let val {J : Type} [SmallCategory J] {C : SSet.{max w v}} (F : N J ⟶ C) (a : J) : C _⦋0⦌ :=
     F.app _ (nerveEquiv.symm (AsSmall.up.obj a))
-  let ho {J : Type} [SmallCategory J] {C : SSet.{max w v}} (F : N J ⟶ C) :
-      J ⥤ C.HomotopyCategory :=
-    { obj a := mk (val F a)
-      map a := homMk ((nerve.edgeMk (AsSmall.up.map a)).map F)
-      map_id a := (congrArg (fun e ↦ homMk (SSet.Edge.map e F)) (nerve.edgeMk_id _)).trans
-        ((congrArg homMk (SSet.Edge.map_id _ F)).trans (SSet.HomotopyCategory.homMk_id _))
-      map_comp a b := (SSet.HomotopyCategory.homMk_comp_homMk
-        ((nerve.nonempty_compStruct_iff _ _ _).2
-          (Functor.map_comp AsSmall.up a b).symm |>.some.map F)).symm }
   let Value {J : Type} [SmallCategory J] {C : SSet.{max w v}} (F : N J ⟶ C) {a b : J} (r : a ⟶ b)
       {x y : C _⦋0⦌} (f : mk x ⟶ mk y) : Prop :=
     Represents (SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map r)).edge ≫ F) f
@@ -239,12 +230,12 @@ notation is that of 1.2.4.4. -/
   let completion {C : SSet.{max w v}} (Q : ObjectProperty C.HomotopyCategory) :
       ((ihom (nerve Z)).obj C).Subcomplex :=
     fullSubcategory ((ihom (nerve Z)).obj C) fun X ↦ IsTower Q (diagram X)
-  let Canonical {C : SSet.{max w v}} (Q : ObjectProperty C.HomotopyCategory)
+  let CanonicalCompletion {C : SSet.{max w v}} (Q : ObjectProperty C.HomotopyCategory)
       (θ : C ⟶ completion Q) : Prop :=
     ∃ η : SSet.Homotopy (snd (nerve Z) C) (uncurry (θ ≫ (completion Q).ι)), ∀ (n : ℤ) (x : C _⦋0⦌),
       IsLocalizationMorphism (shift Q (-n)) (lift (SSet.const (point n, x)) (𝟙 Δ[1]) ≫ η.h)
   let LeftComplete {C : SSet.{max w v}} (Q : ObjectProperty C.HomotopyCategory) : Prop :=
-    ∃ θ : C ⟶ completion Q, Canonical Q θ ∧ SSet.categoricalEquivalences θ
+    ∃ θ : C ⟶ completion Q, CanonicalCompletion Q θ ∧ SSet.categoricalEquivalences θ
   -- countable colimits
   let CountableColimits (C : SSet.{max w v}) : Prop :=
     ∀ K : SSet.{max w v}, (∀ n, Countable (K _⦋n⦌)) → ∀ p : K ⟶ C,

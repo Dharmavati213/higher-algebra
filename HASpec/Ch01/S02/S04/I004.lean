@@ -62,10 +62,11 @@ properties.
 
 The clause says that for every `q` there is exactly one `Θ` with these properties. So the statement
 determines the isomorphism. It is not possible to change `Θ` by signs or by other automorphisms.
-Naturality is needed for this. For one fixed `X` the first two properties do not determine `Θ`. The
-source obtains the isomorphism from 1.2.2.8 and 1.2.4.3. The isomorphisms of 1.2.4.3 commute with
-the differentials only after a change by the signs `(-1)^(p (p + 1) / 2)`, as explained there. This
-sign is `1` for `p = 0`. After this change they have the three properties, so they give `Θ`.
+Naturality is needed for this. For one fixed `X` the first two properties do not determine `Θ` in
+general. The source obtains the isomorphism from 1.2.2.8 and 1.2.4.3. The isomorphisms of 1.2.4.3
+commute with the differentials only after a change by the signs `(-1)^(p (p + 1) / 2)`, as explained
+there. This sign is `1` for `p = 0`. After this change, and after applying `π q` and the shift
+isomorphisms, they have the three properties, so they give `Θ`.
 
 **Convergence.** The source assumes that `C` has small colimits and that the t-structure is
 compatible with filtered colimits. Only the part of this for sequential colimits is needed, and it
