@@ -28,11 +28,13 @@ chain complex of 1.2.2.3 in the homotopy category `hC`.
 
 The notions `Stable`, `IsTStructure`, `Complex`, `Pi₀`, `Boundary`, `connecting`, `source`,
 `target`, `transition` and `E`, and the choices `s`, `ι`, `π₀` and `e`, are those of 1.2.2.6,
-written out again. `Differential` is the condition which determines `d r` by 1.2.2.6.
+written out again. `Differential` is the condition which determines `d r` by 1.2.2.6. By 1.2.2.6 the
+action and the maps `θ` and `d` exist, and `θ` and `d` are unique.
 
 `K n` is the object `C_n = X(n - 1, n)[-n]` of 1.2.2.3. `dK` is its differential `K n ⟶ K (n - 1)`.
-It is the boundary map `X(n - 1, n) ⟶ X(n - 2, n - 1)[1]` shifted by `-n`, followed by the
-identification of the shift by `1` and then by `-n` with the shift by `-(n - 1)`. No sign is added.
+It is the boundary map `X(n - 1, n) ⟶ T X(n - 2, n - 1)`, followed by the inverse of `ι`, shifted by
+`-n`, and then the identification of the shift by `1` and then by `-n` with the shift by `-(n - 1)`.
+No sign is added.
 
 1. `dK ≫ dK` is a zero map, that is, it factors through a zero object. So `K` is a chain complex.
 2. The functor `π q` is homological. For every cofiber sequence `x ⟶ y ⟶ z` in `C` the sequence

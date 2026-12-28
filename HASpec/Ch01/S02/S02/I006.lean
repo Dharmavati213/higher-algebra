@@ -34,17 +34,19 @@ two such objects in the homotopy category `hC`.
 **Shifts.** `s` is a functorial choice of suspension squares and `T` is the suspension functor on
 `hC` which it defines. The shift is any action of `ℤ` on `hC` whose shift by `1` is identified with
 `T` by `ι`. The first clause says that such an action exists. The second clause says that its shift
-by `n` is a power of `T`, or of the loop functor for `n < 0`, as in 1.1.2.7. The statement holds for
-every choice of `s`, of the action, of `ι`, of `π₀` and of `e`. `π n` is the functor `π₀` after the
-shift by `-n`, followed by `e` and by the usual functor `c` from the homotopy category of the nerve
-of `A` to `A`.
+by `n` is a power of `T`, or of the loop functor for `n < 0`, as in 1.1.2.7. These two clauses are
+not in the source. They show that the choice exists and has the right meaning. The statement holds
+for every choice of `s`, of the action, of `ι`, of `π₀` and of `e`. `π n` is the functor `π₀` after
+the shift by `-n`, followed by `e` and by the usual functor `c` from the homotopy category of the
+nerve of `A` to `A`.
 
 **Boundary map.** The square of 1.2.2.2 has `X(i, j)` at the vertex 00, `X(i, k)` at 10, `X(j, j)`
 at 01 and `X(j, k)` at 11. `Boundary` says that `θ : X(j, k) ⟶ T X(i, j)` is the map at the vertex
 11 of a map from this square to the suspension square of `X(i, j)` which is constant at `X(i, j)`.
 This is the sign of 1.1.2.14, and no other sign is added. The third clause says that there is
-exactly one such `θ`. `connecting` is `π n` of `θ`, followed by the identification of `X[1][-n]`
-with `X[-(n - 1)]` which belongs to the action of `ℤ`.
+exactly one such `θ`. `connecting` is `π n` of `θ` followed by the inverse of `ι`, and then the
+identification of `X[1][-n]` with `X[-(n - 1)]` which belongs to the action of `ℤ`. So it depends on
+`ι`. For example, `-ι` gives the opposite sign for all boundary maps and all `d_r`.
 
 **The long exact sequence.** The fourth clause says that for all `i ≤ j ≤ k` and all `n` the
 sequence `π n X(i, j) ⟶ π n X(i, k) ⟶ π n X(j, k) ⟶ π (n - 1) X(i, j) ⟶ π (n - 1) X(i, k)` is exact,

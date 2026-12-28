@@ -27,7 +27,8 @@ with a t-structure whose heart is equivalent to the nerve of an abelian category
 
 The notions `Stable`, `IsTStructure`, `Complex`, `Pi₀`, `Boundary`, `connecting`, `source`,
 `target`, `transition` and `E`, and the choices `s`, `ι`, `π₀` and `e`, are those of 1.2.2.6,
-written out again. `Differential` is the condition which determines `d r` by 1.2.2.6.
+written out again. `Differential` is the condition which determines `d r` by 1.2.2.6. By 1.2.2.6 the
+action and the maps `θ` and `d` exist, and `θ` and `d` are unique.
 
 1. The composite `d r ≫ d r` is zero, for all indices.
 2. The homology of `E r` at `(p, q)` is `E (r + 1) p q`. It is formed with the map `d r` into
@@ -48,8 +49,11 @@ quotient by the boundaries, and the induced map from the homology is the inverse
 the inclusion of the image. So the image factorization of the printed proof gives `φ`, and the
 negative of `φ` is not `Canonical` unless it is equal to `φ`.
 
-In the printed proof the boundaries are taken from `E r (p + r) (q + r - 1)`. This is a misprint for
-`E r (p + r) (q - r + 1)`. The proposition itself has the correct index. -/
+In the dual argument of the printed proof the source of the incoming differential is printed as
+`E r (p + r) (q + r - 1)`. This is a misprint for `E r (p + r) (q - r + 1)`. The proposition and the
+definition of the boundaries in the proof have the correct index. Later in the proof the map from
+`E r p q` to `π (p + q) X(p - 1, p + r)` is called a monomorphism. The target should be
+`π (p + q) X(p - 1, p + r - 1)`. -/
 @[expose] public def HASpec.spectralSequence : Prop :=
   let vertex {C : SSet.{max w v}} (σ : (Δ[1] : SSet.{max w v}) ⊗ Δ[1] ⟶ C) (i j : Fin 2) : C _⦋0⦌ :=
     σ.app (op ⦋0⦌) (squareShapeVertex i j)
