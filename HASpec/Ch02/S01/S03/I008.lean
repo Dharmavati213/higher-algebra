@@ -33,10 +33,11 @@ The second claim is that this fails when `F` is only a map of ∞-operads over `
 no example. The statement asks for one choice of `O`, `X`, `Y` and `F` such that (2) and (3) hold
 and (1) does not. So neither (2) nor (3) implies (1) for a general map of ∞-operads over `O`.
 
-An example has `O = N(Fin∗)`. The ordered set of natural numbers has two symmetric monoidal
-structures with unit `0`, the sum and the maximum. Since the maximum is at most the sum, the
-identity is a lax symmetric monoidal functor from the first to the second. It is the identity on
-underlying categories, but it is not an equivalence, because `1 + 1` is not at most `1`.
+An example has as `O` the ∞-operad `E₀` of Example 2.1.1.19, where an `O`-monoidal ∞-category
+amounts to an ∞-category with a chosen object. Take the ordered set `0 < 1`, with chosen object `1`
+for `X` and `0` for `Y`. Since `0 ≤ 1`, the identity of the ordered set gives a map of ∞-operads
+from `X` to `Y` over `O`. It is the identity on the fibers over `⟨1⟩`. It is not an equivalence,
+because the empty family has a map to `0` in `Y` and none in `X`.
 
 Fibers are strict pullbacks. `onFiber F h T` is the map induced by `F` on the fibers over `T`, where
 `h` says that `F` is a map over the base.
