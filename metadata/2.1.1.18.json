@@ -1,5 +1,9 @@
 {
   "ref": "2.1.1.18",
-  "state": "draft",
-  "spec": "HASpec.commutativeOperad"
+  "state": "reviewed",
+  "spec": "HASpec.commutativeOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5088#issuecomment-8146718742",
+    "sha256": "a721a7a86479aece43bbea753612a377925c2c96859fe2d0875d88d031768b0b"
+  }
 }
