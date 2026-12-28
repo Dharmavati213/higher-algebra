@@ -128,7 +128,8 @@ def derivedInfinityCategoryInjective : Prop :=
           (e'.1 n (Φ.hom.app (.op ⦋n⦌) s)).1 =
             ⟨fun i => ⟨dual (x.1 i.rev).obj, h _ (x.1 i.rev).property⟩, fun I {a b} {m} hI k =>
               ObjectProperty.homMk (x.2 (I.image Fin.rev) (by
-                  grind [card_image_of_injective, Fin.rev_injective] : IsSub _ b.rev a.rev m) (-(k + m)) ≫
+                  grind [card_image_of_injective, Fin.rev_injective] : IsSub _ b.rev a.rev m)
+                  (-(k + m)) ≫
                 ((x.1 a.rev).obj.XIsoOfEq (by lia : -(k + m) + m = -k)).hom).hom.op⟩
 
 end HASpec
