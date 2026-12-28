@@ -25,7 +25,8 @@ namespace HASpec
 /-- Higher Algebra, Example 2.1.3.3. Let `C` be a symmetric monoidal category. The nerve of `C` is
 regarded as a symmetric monoidal ∞-category as in Example 2.1.2.21. The ∞-category `CAlg` of its
 commutative algebra objects is equivalent to the nerve of the category of commutative monoid objects
-of `C`. The equivalence `Φ` is compatible with the underlying objects and the underlying maps.
+of `C`. The equivalence `Φ` is compatible with the underlying objects, the units, the
+multiplications and the underlying maps.
 
 The symmetric monoidal ∞-category is the nerve of the category `C⊗` of Construction 2.1.1.7, for the
 colored operad of Example 2.1.1.5, with its projection `π` to `Fin∗`. It is written out as follows.
@@ -46,9 +47,16 @@ sections of the projection on the ∞-operad maps. Its objects are the sections 
 to inert edges. The commutative algebra objects of `C` are the objects of Mathlib's `CommMon C`.
 They have a unit and a multiplication that is commutative, unital and associative.
 
-The last clause says that `Φ` followed by evaluation at `⟨1⟩` sends a map `f` of commutative monoid
-objects to the map of sequences of length one given by the underlying map of `f`. For identities
-this is the statement about objects.
+The source identifies an algebra with its underlying object, its unit and its multiplication. The
+last two clauses say this for `Φ`.
+* The section `Φ(M)` sends a map `α` of `Fin∗` to the map of constant sequences given by `mul M` on
+  the fibers of `α`. Here `mul M l` is the iterated multiplication of `M` over the list `l`. For
+  `⟨0⟩ ⟶ ⟨1⟩` it is the unit of `M`. For the active map `⟨2⟩ ⟶ ⟨1⟩` it is the multiplication of
+  `M`, up to the unit factor at the end of `T`.
+* `Φ` followed by evaluation at `⟨1⟩` sends a map `f` of commutative monoid objects to the map of
+  sequences of length one given by the underlying map of `f`.
+Without the first of these clauses, `Φ` could for some `C` be composed with an autoequivalence that
+changes the multiplications and keeps the underlying objects and maps.
 
 The source only says that the two can be identified. An equivalence of ∞-categories is our reading.
 The nerve of `C` and `N(Fin∗)` must lie in one universe, so `Fin∗` is taken in a universe that
@@ -131,7 +139,16 @@ def commutativeAlgebrasNerve : Prop :=
           CAlg.ι ≫ Limits.pullback.fst _ _ ≫
             lift (SSet.const (ComposableArrows.mk₀ (FinitePointed.obj 1))) (𝟙 _) ≫
               (ihom.ev FinitePointed.nerve).app _
+        let sect (A : (CAlg : SSet.{max u v}) _⦋0⦌) : FinitePointed.nerve.{max u v} ⟶ nerve Obj :=
+          (overMappingSpaceVertexEquiv _ _ A.1).left
+        let mul (M : CommMon C) {I : Type (max u v)} (l : List I) : T (fun _ ↦ M.X) l ⟶ M.X :=
+          List.rec (motive := fun l ↦ T (fun _ ↦ M.X) l ⟶ M.X) MonObj.one
+            (fun _ _ m ↦ M.X ◁ m ≫ MonObj.mul) l
         ∃ Φ : nerve (CommMon C) ⟶ (CAlg : SSet.{max u v}), categoricalEquivalences Φ ∧
+          (∀ (M : CommMon C) (S S' : FinitePointed.{max u v}) (α : S ⟶ S'),
+            (sect (Φ.app (op ⦋0⦌) (ComposableArrows.mk₀ M))).app (op ⦋1⦌) (ComposableArrows.mk₁ α) =
+              ComposableArrows.mk₁ ((h ⟨S, fun _ ↦ M.X⟩ ⟨S', fun _ ↦ M.X⟩).symm
+                ⟨α, fun j ↦ mul M (fiber α j)⟩)) ∧
           ∀ (M M' : CommMon C) (f : M ⟶ M'),
             (Φ ≫ ev).app (op ⦋1⦌) (ComposableArrows.mk₁ f) =
               ComposableArrows.mk₁ ((h ⟨FinitePointed.obj 1, fun _ ↦ M.X⟩
