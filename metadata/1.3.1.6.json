@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.1.6",
+  "state": "reviewed",
+  "spec": "HASpec.dgNerve",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5097#issuecomment-8147195802",
+    "sha256": "ff1caed3847c8453b2bf29403e45fc2683e1cc298a29a9ef3b593cbccd94f295"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.3.3",
+  "state": "reviewed",
+  "spec": "HASpec.derivedUniversalExtension",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5219#issuecomment-8155005623",
+    "sha256": "a989f91be5264b73a527628df7a31612a707f61189ebe250bb19bf4f42762b74"
+  }
+}

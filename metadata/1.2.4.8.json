@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.4.8",
+  "state": "reviewed",
+  "spec": "HASpec.stableIdempotentLifting",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5201#issuecomment-8152237240",
+    "sha256": "0bc22c139d6ef2e9bc4689b1b2648408f68bdd589cd2c8256d6499119f145b7f"
+  }
+}

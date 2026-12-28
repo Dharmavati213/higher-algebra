@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.12",
+  "state": "reviewed",
+  "spec": "HASpec.normalizedAdjunction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
+    "sha256": "d968ab57bbd0f1c00b0749cc8a3778dc852fa32b0a1bb7f74fdc8696b43a5932"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.1.26",
+  "state": "reviewed",
+  "spec": "HASpec.fibrantSimplicialColoredOperad",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
+    "sha256": "7b8f9e4c1725d0f8248535d1e3b499da0b5f4322e459a6c94e9abd4f047d63da"
+  }
+}

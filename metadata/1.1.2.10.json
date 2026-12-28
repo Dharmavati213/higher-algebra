@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.2.10",
+  "state": "reviewed",
+  "spec": "HASpec.transposedSquareNegative",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5102#issuecomment-8148182069",
+    "sha256": "b072bad7e0ff8e7228e20bd0cfa3779c8179e92ac2bceb4322c9227bec90f5ed"
+  }
+}

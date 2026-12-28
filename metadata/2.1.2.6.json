@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.2.6",
+  "state": "reviewed",
+  "spec": "HASpec.inertDecompositionLimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5112#issuecomment-8147805734",
+    "sha256": "4e55d239114770c3345a1548f2d7484464a5014047a9ca042de2e6062c24efad"
+  }
+}

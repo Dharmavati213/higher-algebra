@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.13",
+  "state": "reviewed",
+  "spec": "HASpec.doldKanAbelianGroups",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
+    "sha256": "bf1e87d27e8ff1cca34dbbfe0103cb8ff7834393b3ff12e68c1aec81a9394273"
+  }
+}

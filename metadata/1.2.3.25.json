@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.25",
+  "state": "reviewed",
+  "spec": "HASpec.alexanderWhitneyComposition",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5096#issuecomment-8146945465",
+    "sha256": "f3fa8fb92709595a0d59a35f05f39718cc9909c0c71f0885c424c2c70f9c068f"
+  }
+}

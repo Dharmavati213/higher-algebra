@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.2.21",
+  "state": "reviewed",
+  "spec": "HASpec.symmetricMonoidalNerve",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5136#issuecomment-8149975911",
+    "sha256": "ef7517d7e1ba886e3cad05b20854fe79246806082d8f58f59f6243407450b223"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.5.12",
+  "state": "reviewed",
+  "spec": "HASpec.trivialCofibrationMapping",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5081#issuecomment-8146172092",
+    "sha256": "1203206ee806a0217aa9151a87d8ecb990d7dc6908cae20fbf637af8484a2e96"
+  }
+}

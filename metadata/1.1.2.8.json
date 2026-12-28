@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.2.8",
+  "state": "reviewed",
+  "spec": "HASpec.suspensionLoopAdjunction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
+    "sha256": "86518baf8bb56b1c7fb0b6ade32fdc57004d79582d896a5d8243e0a960995116"
+  }
+}
