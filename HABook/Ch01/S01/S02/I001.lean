@@ -16,9 +16,9 @@ theorem additiveCategory : HASpec.additiveCategory.{v, u} := by
   intro A _
   refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
   · rintro ⟨_, hc, hz, hm, hi, H⟩
-    exact ⟨inferInstance, nonempty_preadditive_iff.2 ⟨hc, hz, hm, hi, H⟩⟩
+    exact ⟨inferInstance, (nonempty_preadditive_iff A).2 ⟨hc, hz, hm, hi, H⟩⟩
   · rintro ⟨_, h⟩
-    exact ⟨inferInstance, nonempty_preadditive_iff.1 h⟩
+    exact ⟨inferInstance, (nonempty_preadditive_iff A).1 h⟩
   · intro _ _ _ _ hi X Y
     have : ∀ X Y : A, IsIso (identityMatrix X Y) := hi
     exact ⟨matrixSum_assoc, matrixSum_comm, matrixSum_zero⟩

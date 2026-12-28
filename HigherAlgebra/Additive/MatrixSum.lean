@@ -14,7 +14,8 @@ map `X ⨿ Y ⟶ X ⨯ Y`. If all these maps are isomorphisms, two morphisms `f 
 
 This sum makes each hom set a commutative monoid and composition is bilinear for it. It is the
 addition of every preadditive structure. A category with finite products admits a preadditive
-structure exactly when the identity matrices are invertible and every morphism has a negative.
+structure exactly when it also has finite coproducts and a zero object, the identity matrices are
+invertible and every morphism has a negative.
 -/
 
 public section
@@ -61,20 +62,24 @@ section Biproducts
 
 variable [HasBinaryBiproducts A]
 
-theorem identityMatrix_eq (X Y : A) :
+/-- The identity matrix is the comparison from the coproduct to the product through the
+biproduct. -/
+theorem identityMatrix_eq_isoCoprod_inv_comp_isoProd_hom (X Y : A) :
     identityMatrix X Y = (biprod.isoCoprod X Y).inv ≫ (biprod.isoProd X Y).hom := by
   ext <;> simp [identityMatrix]
 
 /-- Identity matrices are invertible in a category with binary biproducts. -/
 theorem isIso_identityMatrix (X Y : A) : IsIso (identityMatrix X Y) := by
-  rw [identityMatrix_eq]; infer_instance
+  rw [identityMatrix_eq_isoCoprod_inv_comp_isoProd_hom]; infer_instance
 
+/-- The matrix sum computed with biproducts. -/
 theorem matrixSum_eq_lift_desc {X Y : A} [IsIso (identityMatrix Y Y)] (f g : X ⟶ Y) :
     matrixSum f g = biprod.lift f g ≫ biprod.desc (𝟙 Y) (𝟙 Y) := by
   have h : inv (identityMatrix Y Y) =
       (biprod.isoProd Y Y).inv ≫ (biprod.isoCoprod Y Y).hom := by
-    rw [← cancel_epi (identityMatrix Y Y), IsIso.hom_inv_id, identityMatrix_eq, Category.assoc,
-      Iso.hom_inv_id_assoc, Iso.inv_hom_id]
+    rw [← cancel_epi (identityMatrix Y Y), IsIso.hom_inv_id,
+      identityMatrix_eq_isoCoprod_inv_comp_isoProd_hom, Category.assoc, Iso.hom_inv_id_assoc,
+      Iso.inv_hom_id]
   have h₁ : prod.lift (𝟙 X) (𝟙 X) ≫ prod.map f g ≫ (biprod.isoProd Y Y).inv =
       biprod.lift f g := by
     ext <;> simp
@@ -101,21 +106,30 @@ private theorem homMonoid_add {X Y : A} (f g : X ⟶ Y) :
   let := hasBinaryBiproducts_of_isIso_identityMatrix (A := A)
   exact (add_eq_left_addition f g).trans (matrixSum_eq_lift_desc f g).symm
 
+/-- The matrix sum is associative. -/
 theorem matrixSum_assoc {X Y : A} (f g h : X ⟶ Y) :
     matrixSum (matrixSum f g) h = matrixSum f (matrixSum g h) := by
   simp only [← homMonoid_add]; exact (homMonoid X Y).add_assoc f g h
 
+/-- The matrix sum is commutative. -/
 theorem matrixSum_comm {X Y : A} (f g : X ⟶ Y) : matrixSum f g = matrixSum g f := by
   simp only [← homMonoid_add]; exact (homMonoid X Y).add_comm f g
 
+/-- The zero morphism is a right unit for the matrix sum. -/
 theorem matrixSum_zero {X Y : A} (f : X ⟶ Y) : matrixSum f 0 = f := by
   rw [← homMonoid_add]; exact (homMonoid X Y).add_zero f
 
+/-- The zero morphism is a left unit for the matrix sum. -/
+theorem zero_matrixSum {X Y : A} (f : X ⟶ Y) : matrixSum 0 f = f := by
+  rw [matrixSum_comm, matrixSum_zero]
+
+/-- Postcomposition distributes over the matrix sum. -/
 theorem matrixSum_comp {X Y Z : A} (f g : X ⟶ Y) (h : Y ⟶ Z) :
     matrixSum f g ≫ h = matrixSum (f ≫ h) (g ≫ h) := by
   let := hasBinaryBiproducts_of_isIso_identityMatrix (A := A)
   rw [← homMonoid_add, ← homMonoid_add]; exact add_comp f g h
 
+/-- Precomposition distributes over the matrix sum. -/
 theorem comp_matrixSum {X Y Z : A} (f : X ⟶ Y) (g h : Y ⟶ Z) :
     f ≫ matrixSum g h = matrixSum (f ≫ g) (f ≫ h) := by
   let := hasBinaryBiproducts_of_isIso_identityMatrix (A := A)
@@ -154,7 +168,7 @@ theorem add_eq_matrixSum [Preadditive A] [HasBinaryProducts A] [HasBinaryCoprodu
 
 /-- A category with finite products admits a preadditive structure exactly when it has finite
 coproducts, a zero object, invertible identity matrices and negatives for the matrix sum. -/
-theorem nonempty_preadditive_iff [HasFiniteProducts A] :
+theorem nonempty_preadditive_iff (A : Type u) [Category.{v} A] [HasFiniteProducts A] :
     Nonempty (Preadditive A) ↔
       ∃ (_ : HasFiniteCoproducts A) (_ : HasZeroObject A) (_ : HasZeroMorphisms A)
         (_ : ∀ X Y : A, IsIso (identityMatrix X Y)),
