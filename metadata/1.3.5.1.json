@@ -1,5 +1,9 @@
 {
   "ref": "1.3.5.1",
-  "state": "draft",
-  "spec": "HASpec.grothendieckAbelian"
+  "state": "reviewed",
+  "spec": "HASpec.grothendieckAbelian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5077#issuecomment-8146101157",
+    "sha256": "7ef821524fa7fd77651b06ede44fd171e278153173ebcfda4462949c2be0226e"
+  }
 }
