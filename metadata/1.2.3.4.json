@@ -1,5 +1,9 @@
 {
   "ref": "1.2.3.4",
-  "state": "draft",
-  "spec": "HASpec.chainTruncation"
+  "state": "reviewed",
+  "spec": "HASpec.chainTruncation",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5068#issuecomment-8145544978",
+    "sha256": "27aff61f90eb0089976b9d33856cf5df2bb43a0699398988359955bae597e48a"
+  }
 }

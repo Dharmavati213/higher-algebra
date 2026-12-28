@@ -1,5 +1,9 @@
 {
   "ref": "1.2.3.1",
-  "state": "draft",
-  "spec": "HASpec.chainComplexes"
+  "state": "reviewed",
+  "spec": "HASpec.chainComplexes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5068#issuecomment-8145544978",
+    "sha256": "9c04c8daa6cc6e81a7fde81d205c42f316f0f2c4cebd6beb173a68ccc45d3d2b"
+  }
 }
