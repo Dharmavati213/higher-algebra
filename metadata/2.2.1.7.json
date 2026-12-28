@@ -1,5 +1,9 @@
 {
   "ref": "2.2.1.7",
-  "state": "draft",
-  "spec": "HASpec.compatibleSymmetricLocalization"
+  "state": "reviewed",
+  "spec": "HASpec.compatibleSymmetricLocalization",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5204#issuecomment-8154090262",
+    "sha256": "34fd7fe93dd3cafa874f16c0a61c943448637786896ea73f0a8af544c35dfa01"
+  }
 }
