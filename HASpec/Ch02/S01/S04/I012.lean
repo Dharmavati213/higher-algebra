@@ -47,9 +47,11 @@ vertex `⟨1⟩`. There are four claims.
   of the last equivalence. It says that the functor `f : catInfinity ⟶ Op` is fully faithful, and
   that an ∞-operad `P` is in the essential image of `f` if and only if its structure map factors
   through `Triv`. The source does not say in which sense the two are equivalent. The statement is
-  the logical equivalence, and it also asserts the Quillen equivalence itself.
+  the logical equivalence, and it also asserts the Quillen equivalence itself. So both sides hold,
+  and the equivalence says no more than that Proposition 2.1.4.11 holds for every left adjoint `f`.
 * The model category `POp` is not right proper.
-* The object `pt` is not fibrant.
+* The object `pt` is not fibrant. The source gives the last two claims as the reason why the Quillen
+  equivalence is not completely formal. This comment is not formalized.
 
 The functor `f` is given up to equivalence by Remark 2.1.4.10. It is a left adjoint of `g`, and the
 statement is made for every left adjoint. The functor `g` sends an ∞-operad `P` to its underlying

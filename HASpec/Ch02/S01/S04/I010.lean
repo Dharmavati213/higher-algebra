@@ -57,7 +57,8 @@ forgets the map to `pt`. It is an equivalence of categories.
 * The same holds with all `Y = eqv C`. This is an ∞-category `C` with its equivalences marked.
 * `Y` is isomorphic to some `fib O p` if and only if it is isomorphic to some `eqv C`. The source
   derives one direction from Proposition 2.4.1.5. The construction there gives an ∞-operad only if
-  `C` has finite products, but the claim holds for every `C`, and it is stated for every `C`.
+  `C` has finite products, and even then its fiber over `⟨1⟩` is only equivalent to `C`. The claim
+  holds up to isomorphism for every `C`, and it is stated in this form.
 * The coherent nerve of the bifibrant marked simplicial sets is equivalent to `catInfinity`. The
   equivalence is the nerve of a simplicial functor. It sends `C` to `eqv C`, and on mapping spaces
   it is the identity on maps `C × Δⁿ ⟶ D`.
@@ -84,7 +85,8 @@ from `P` to `Q`. The ∞-category `catInfinity` of small ∞-categories is the o
   spaces it is given by restriction to the fibers, and the equation for `k` determines it.
 * `g` has a left adjoint. Let `f` be a left adjoint with unit `η`. For every ∞-category `C` the unit
   `C ⟶ g (f C)` corresponds under `F ⊣ G` to a weak equivalence from `F (eqv C)` to `(f C)♮`. So
-  `f C` is a fibrant replacement of `F (eqv C)`, and `f` is the functor induced by `F`.
+  `f C` is a fibrant replacement of `F (eqv C)`. The unit also determines `f` on maps, so `f` is the
+  functor induced by `F`.
 
 The model structure `M` is the one of Proposition 2.1.4.6. It is given here by its cofibrations (C),
 written `isC`, and its weak equivalences (W), written `isW`. These two classes determine it. The
