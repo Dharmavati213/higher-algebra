@@ -1,5 +1,9 @@
 {
   "ref": "1.2.4.6",
-  "state": "draft",
-  "spec": "HASpec.stableIdempotentCompleteIff"
+  "state": "reviewed",
+  "spec": "HASpec.stableIdempotentCompleteIff",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5201#issuecomment-8152237240",
+    "sha256": "ba0688ca1635463b962153fad17de4c63e97d41587ff162b86b677fc83fae2f1"
+  }
 }
