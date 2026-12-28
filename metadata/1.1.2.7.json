@@ -1,5 +1,9 @@
 {
   "ref": "1.1.2.7",
-  "state": "draft",
-  "spec": "HASpec.shiftFunctors"
+  "state": "reviewed",
+  "spec": "HASpec.shiftFunctors",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
+    "sha256": "72cf01a51828bdc36bbb56b4bf73ebf0f60fe500036a9970d9197cb0be1ddc08"
+  }
 }
