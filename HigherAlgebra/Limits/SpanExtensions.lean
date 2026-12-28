@@ -16,7 +16,8 @@ import all HigherToposTheory.Chapter6.ToposRepresentability
 
 A span whose second leg ends in a final vertex is a pointwise right Kan extension of its first leg.
 In a quasicategory with a final vertex, restriction to the first leg is therefore a trivial Kan
-fibration from such spans to arrows. Whether the span has a colimit depends only on the first leg.
+fibration from such spans to arrows. Whether such a span has a colimit depends only on the first
+leg.
 -/
 
 public section
@@ -71,7 +72,8 @@ private theorem range_leg : SSet.Subcomplex.range (SSet.horn₂₀.ι₀₁.{u})
     apply SSet.stdSimplex.ext
     intro j
     have key : ∀ k : Fin 3, k ≠ 2 →
-        (SimplexCategory.δ (2 : Fin 3)).toOrderHom ((SimplexCategory.σ (1 : Fin 2)).toOrderHom k) = k := by
+        (SimplexCategory.δ (2 : Fin 3)).toOrderHom
+          ((SimplexCategory.σ (1 : Fin 2)).toOrderHom k) = k := by
       decide
     exact key _ (hv j)
 
@@ -97,8 +99,10 @@ private theorem rightKan_of_final (F : (Λ[2, 0] : SSet.{u}) ⟶ C)
   · -- the span has no edge from the end of the second leg to the first leg
     have hle : SSet.stdSimplex.obj₀Equiv x.val ≤ SSet.stdSimplex.obj₀Equiv y.val := by
       have h := (SSet.stdSimplex.asOrderHom e.edge.val).monotone (Fin.zero_le 1)
-      have h1 := congrArg (fun z : (Λ[2, 0] : SSet.{u}) _⦋0⦌ => SSet.stdSimplex.obj₀Equiv z.val) e.src_eq
-      have h0 := congrArg (fun z : (Λ[2, 0] : SSet.{u}) _⦋0⦌ => SSet.stdSimplex.obj₀Equiv z.val) e.tgt_eq
+      have h1 := congrArg
+        (fun z : (Λ[2, 0] : SSet.{u}) _⦋0⦌ => SSet.stdSimplex.obj₀Equiv z.val) e.src_eq
+      have h0 := congrArg
+        (fun z : (Λ[2, 0] : SSet.{u}) _⦋0⦌ => SSet.stdSimplex.obj₀Equiv z.val) e.tgt_eq
       dsimp only at h1 h0
       rw [← h1, ← h0]
       exact h
@@ -125,30 +129,19 @@ theorem exists_span (f : (Δ[1] : SSet.{u}) ⟶ C) {t : C _⦋0⦌} (ht : IsFina
   have h := SSet.stdSimplex.yonedaEquiv_δ_comp (SSet.yonedaEquiv.symm e) (0 : Fin 2)
   rw [Equiv.apply_symm_apply] at h
   rw [← h]
-  change _ = (SSet.yonedaEquiv.symm e).app (op ⦋0⦌) (SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2)))
+  change _ = (SSet.yonedaEquiv.symm e).app (op ⦋0⦌)
+    (SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2)))
   congr 1
   apply SSet.stdSimplex.obj₀Equiv.injective
   rfl
 
-private theorem areHomotopic_unop {A B : SSet.{u}} [B.Quasicategory] {f g : A ⟶ B}
-    (h : AreHomotopic (SSet.opFunctor.map f) (SSet.opFunctor.map g)) : AreHomotopic f g := by
-  let : B.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
-  have h2 := ((areHomotopic_op h).comp_left (SSet.opFunctorCompOpFunctorIso.inv.app A)).comp_right
-    (SSet.opFunctorCompOpFunctorIso.hom.app B)
-  have e (k : A ⟶ B) : (SSet.opFunctorCompOpFunctorIso.inv.app A ≫
-      SSet.opFunctor.map (SSet.opFunctor.map k)) ≫ SSet.opFunctorCompOpFunctorIso.hom.app B = k := by
-    rw [Category.assoc]
-    have := SSet.opFunctorCompOpFunctorIso.hom.naturality k
-    change SSet.opFunctor.map (SSet.opFunctor.map k) ≫ _ = _ ≫ k at this
-    rw [this, Iso.inv_hom_id_app_assoc]
-  rwa [e, e] at h2
-
 /-- Two spans with the same first leg whose second legs end in final vertices are homotopic. -/
-private theorem areHomotopic_span {F F' : (Λ[2, 0] : SSet.{u}) ⟶ C} (hF : IsPointwiseRightKan legObjects F)
-    (hF' : IsPointwiseRightKan legObjects F') (h : SSet.horn₂₀.ι₀₁ ≫ F = SSet.horn₂₀.ι₀₁ ≫ F') :
+private theorem areHomotopic_span {F F' : (Λ[2, 0] : SSet.{u}) ⟶ C}
+    (hF : IsPointwiseRightKan legObjects F) (hF' : IsPointwiseRightKan legObjects F')
+    (h : SSet.horn₂₀.ι₀₁ ≫ F = SSet.horn₂₀.ι₀₁ ≫ F') :
     AreHomotopic F F' := by
   let := quasicategory_span.{u}
-  refine areHomotopic_unop (hF.areHomotopic_op hF' ?_)
+  refine areHomotopic_iff_op.1 (hF.areHomotopic_op hF' ?_)
   rw [← cancel_epi legIso.hom, ← Category.assoc, ← Category.assoc, legIso_hom_ι, h]
 
 private theorem isFinal_of_areHomotopic {A : SSet.{u}} {f g : A ⟶ C} (h : AreHomotopic f g)
@@ -163,7 +156,9 @@ private theorem rightKan_iff (hC : ∃ t : C _⦋0⦌, IsFinal C t) (F : (Λ[2, 
   have hF' : IsFinal C (F'.app (op ⦋0⦌) legEnd) := h2 ▸ ht
   exact isFinal_of_areHomotopic (areHomotopic_span (rightKan_of_final F' hF') h h1) legEnd hF'
 
-/-- Restriction to the first leg, on spans whose second leg ends in a final vertex. -/
+/-- Let `C` be a quasicategory with a final vertex and `M` a condition on arrows. Restriction to the
+first leg is a trivial Kan fibration from the spans whose second leg ends in a final vertex and
+whose first leg satisfies `M` to the arrows that satisfy `M`. -/
 theorem trivialKanFibrations_firstLeg (hC : ∃ t : C _⦋0⦌, IsFinal C t)
     {L : ObjectProperty ((ihom (Λ[2, 0] : SSet.{u})).obj C).HomotopyCategory}
     {M : ObjectProperty ((ihom (Δ[1] : SSet.{u})).obj C).HomotopyCategory}
@@ -186,7 +181,8 @@ theorem trivialKanFibrations_firstLeg (hC : ∃ t : C _⦋0⦌, IsFinal C t)
     rw [inducedRightCommaCone, coLinkEvaluation_inr_assoc, ← legIso_hom_ι, Category.assoc,
       Iso.inv_hom_id_assoc]
 
-/-- Having a colimit does not depend on the choice of the second leg. -/
+/-- Let two spans have the same first leg, and let both second legs end in final vertices. If one
+span has a colimit, so does the other. -/
 theorem exists_colimit_of_firstLeg_eq {F F' : (Λ[2, 0] : SSet.{u}) ⟶ C}
     (hF : IsFinal C (F.app (op ⦋0⦌) legEnd)) (hF' : IsFinal C (F'.app (op ⦋0⦌) legEnd))
     (h : SSet.horn₂₀.ι₀₁ ≫ F = SSet.horn₂₀.ι₀₁ ≫ F')

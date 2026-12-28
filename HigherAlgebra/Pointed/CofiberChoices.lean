@@ -4,8 +4,6 @@ public import HigherAlgebra.Pointed.CofiberSequences
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter5.FactorizationLocalization
-import HigherToposTheory.Chapter5.FunctorFactorizationSystem
-import HigherToposTheory.Chapter6.EffectiveEpimorphisms
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import LeanFormalizations.CompleteSegalSpaces.OrdinalGroupoidHorns
 import LeanFormalizations.Quasicategories.SimplicialSquareGluing
@@ -13,9 +11,10 @@ import LeanFormalizations.Quasicategories.SimplicialSquareGluing
 /-!
 # Choices of cofibers
 
-The cofiber sequences on a given arrow form an empty or contractible space. The map to the top edge
-is a Kan fibration exactly when every arrow has a cofiber. In that case it is a trivial Kan
-fibration, and its sections form a contractible space.
+The cofiber sequences on a given arrow of a quasicategory form an empty or contractible space. If
+the quasicategory is pointed, the map to the top edge is a Kan fibration exactly when every arrow
+has a cofiber. In that case it is a trivial Kan fibration, and its sections form a contractible
+space.
 -/
 
 public section
@@ -54,7 +53,8 @@ private theorem exists_square {C : SSet.{u}} [C.Quasicategory] {z : C _⦋0⦌} 
 private theorem whisker_δ_one {C : SSet.{u}} (τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     SSet.yonedaEquiv (SSet.stdSimplex.δ (1 : Fin 2) ≫ curry τ)
       = SSet.functionSpaceVertexEquiv _ C (SSet.ι₀ ≫ τ) := by
-  change _ = SSet.yonedaEquiv (curry (CartesianMonoidalCategory.fst _ (Δ[0] : SSet.{u}) ≫ SSet.ι₀ ≫ τ))
+  change _ = SSet.yonedaEquiv
+    (curry (CartesianMonoidalCategory.fst _ (Δ[0] : SSet.{u}) ≫ SSet.ι₀ ≫ τ))
   rw [← curry_natural_left, ← Category.assoc (CartesianMonoidalCategory.fst _ _)]
   congr 3
   apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.stdSimplex.δ_one_eq_const]
@@ -62,7 +62,8 @@ private theorem whisker_δ_one {C : SSet.{u}} (τ : (Δ[1] : SSet.{u}) ⊗ Δ[1]
 private theorem whisker_δ_zero {C : SSet.{u}} (τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
     SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2) ≫ curry τ)
       = SSet.functionSpaceVertexEquiv _ C (SSet.ι₁ ≫ τ) := by
-  change _ = SSet.yonedaEquiv (curry (CartesianMonoidalCategory.fst _ (Δ[0] : SSet.{u}) ≫ SSet.ι₁ ≫ τ))
+  change _ = SSet.yonedaEquiv
+    (curry (CartesianMonoidalCategory.fst _ (Δ[0] : SSet.{u}) ≫ SSet.ι₁ ≫ τ))
   rw [← curry_natural_left, ← Category.assoc (CartesianMonoidalCategory.fst _ _)]
   congr 3
   apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.stdSimplex.δ_zero_eq_const]
@@ -85,12 +86,14 @@ private theorem fib_vertex {X A : SSet.{u}} (θ : X ⟶ A) (v : A _⦋0⦌) :
 
 private theorem triv_terminal {K : SSet.{u}} (p : K ⟶ Δ[0]) (h : trivialKanFibrations p) :
     trivialKanFibrations (terminal.from K) := by
-  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} := SSet.stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
+  let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
+    SSet.stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
   have : terminal.from K = p ≫ e.hom := terminal.hom_ext _ _
   rw [this]
   exact trivialKanFibrations.comp_mem _ _ h (trivialKanFibrations.of_isIso _)
 
-private theorem triv_fiber {X A : SSet.{u}} (θ : X ⟶ A) (h : trivialKanFibrations θ) (v : Δ[0] ⟶ A) :
+private theorem triv_fiber {X A : SSet.{u}} (θ : X ⟶ A) (h : trivialKanFibrations θ)
+    (v : Δ[0] ⟶ A) :
     trivialKanFibrations (terminal.from (pullback θ v)) :=
   triv_terminal (pullback.snd θ v) (trivialKanFibrations.pullback_snd _ _ h)
 
@@ -103,7 +106,8 @@ private theorem triv_fiber_sub {X A : SSet.{u}} (D : A.Subcomplex) (θ' : X ⟶ 
     rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     rfl
   rw [hv']
-  have sq : IsPullback (pullback.fst (θ' ≫ D.ι) (v' ≫ D.ι)) (pullback.snd (θ' ≫ D.ι) (v' ≫ D.ι)) θ' v' := by
+  have sq : IsPullback (pullback.fst (θ' ≫ D.ι) (v' ≫ D.ι))
+      (pullback.snd (θ' ≫ D.ι) (v' ≫ D.ι)) θ' v' := by
     refine ⟨⟨?_⟩, ⟨PullbackCone.IsLimit.mk _ (fun s => pullback.lift s.fst s.snd (by
       rw [← Category.assoc, s.condition, Category.assoc])) (by simp) (by simp) ?_⟩⟩
     · rw [← cancel_mono D.ι]; simpa using pullback.condition (f := θ' ≫ D.ι) (g := v' ≫ D.ι)
@@ -126,9 +130,9 @@ private theorem triv_ihom {K X Y : SSet.{u}} {p : X ⟶ Y}
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- If the top edge map has the right lifting property against horn inclusions, every arrow has a
-cofiber. An arrow receives an edge from the constant arrow at a zero vertex, whose cofiber sequence
-is constant, and this edge lifts. -/
+/-- Let `C` be pointed. If the top edge map has the right lifting property against horn inclusions,
+every arrow has a cofiber. An arrow receives an edge from the constant arrow at a zero vertex, whose
+cofiber sequence is constant, and this edge lifts. -/
 theorem hasCofiber_of_rlp_topEdge (hC : IsPointed C)
     (h : SSet.modelCategoryQuillen.J.rlp (topEdge C)) (f : (Δ[1] : SSet.{u}) ⟶ C) :
     HasCofiber f := by
@@ -142,7 +146,8 @@ theorem hasCofiber_of_rlp_topEdge (hC : IsPointed C)
   let E := cofiberSequences C
   have hm : SSet.functionSpaceVertexEquiv _ C σ₀ ∈ E.obj (op ⦋0⦌) :=
     (mem_fullSubcategory_obj_zero _ _).2 (by
-      change IsCofiberSequence ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C σ₀))
+      change IsCofiberSequence
+        ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C σ₀))
       rwa [Equiv.symm_apply_apply])
   let v₀ : (E : SSet.{u}) _⦋0⦌ := ⟨_, hm⟩
   let e₀ : (Δ[0] : SSet.{u}) ⟶ (E : SSet.{u}) := SSet.const v₀
@@ -170,7 +175,8 @@ private theorem topEdge_app (y : (cofiberSequences C : SSet.{u}) _⦋0⦌) :
   rw [← SSet.functionSpaceVertexEquiv_pre, Equiv.apply_symm_apply]; rfl
 
 omit [C.Quasicategory] in
-/-- The fiber of the top edge map over an arrow has a vertex exactly when the arrow has a cofiber. -/
+/-- The fiber of the top edge map over an arrow has a vertex exactly when the arrow has a cofiber.
+-/
 theorem nonempty_fiber_topEdge_iff (f : (Δ[1] : SSet.{u}) ⟶ C) :
     Nonempty ((pullback (topEdge C)
       (SSet.yonedaEquiv.symm (SSet.functionSpaceVertexEquiv _ C f))) _⦋0⦌) ↔ HasCofiber f := by
@@ -188,11 +194,12 @@ theorem nonempty_fiber_topEdge_iff (f : (Δ[1] : SSet.{u}) ⟶ C) :
       rwa [Equiv.symm_apply_apply])⟩, ?_⟩
     rw [topEdge_app, Equiv.symm_apply_apply]
 
-/-- The cofiber sequences with a given top edge form a contractible Kan complex, if there are any. -/
-theorem trivialKanFibrations_fiber_topEdge (hC : IsPointed C) {f : (Δ[1] : SSet.{u}) ⟶ C}
-    (hf : HasCofiber f) :
+/-- The cofiber sequences with a given top edge form a contractible Kan complex, if there are any.
+The quasicategory is then pointed, because a cofiber sequence contains a zero vertex. -/
+theorem trivialKanFibrations_fiber_topEdge {f : (Δ[1] : SSet.{u}) ⟶ C} (hf : HasCofiber f) :
     trivialKanFibrations (terminal.from (pullback (topEdge C)
       (SSet.yonedaEquiv.symm (SSet.functionSpaceVertexEquiv _ C f)))) := by
+  have hC : IsPointed C := let ⟨_, hσ, _⟩ := hf; ⟨_, hσ.1⟩
   obtain ⟨θ, hθ, ht⟩ := exists_trivialKanFibrations_topEdge hC
   have hv : SSet.functionSpaceVertexEquiv _ C f ∈ (arrowsWithCofiber C).obj (op ⦋0⦌) :=
     (mem_fullSubcategory_obj_zero _ _).2 (by
@@ -202,7 +209,8 @@ theorem trivialKanFibrations_fiber_topEdge (hC : IsPointed C) {f : (Δ[1] : SSet
   rw [← hθ]
   exact triv_fiber_sub _ θ ht _ hv
 
-/-- If every arrow has a cofiber, the top edge map is a trivial Kan fibration. -/
+/-- In a pointed quasicategory where every arrow has a cofiber, the top edge map is a trivial Kan
+fibration. -/
 theorem trivialKanFibrations_topEdge (hC : IsPointed C)
     (h : ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasCofiber f) : trivialKanFibrations (topEdge C) := by
   obtain ⟨θ, hθ, ht⟩ := exists_trivialKanFibrations_topEdge hC
@@ -211,15 +219,17 @@ theorem trivialKanFibrations_topEdge (hC : IsPointed C)
   ext d x
   exact ⟨fun _ => trivial, fun _ v => h _⟩
 
-/-- The top edge map has the right lifting property against horn inclusions exactly when every arrow
-has a cofiber. -/
+/-- In a pointed quasicategory, the top edge map has the right lifting property against horn
+inclusions exactly when every arrow has a cofiber. This fails without a zero vertex, since there are
+then no cofiber sequences and the lifting property holds vacuously. -/
 theorem rlp_topEdge_iff (hC : IsPointed C) :
     SSet.modelCategoryQuillen.J.rlp (topEdge C) ↔
       ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasCofiber f :=
   ⟨hasCofiber_of_rlp_topEdge hC, fun h => (SSet.modelCategoryQuillen.fibration_iff _).1
     (fibration_of_trivialKanFibrations (trivialKanFibrations_topEdge hC h))⟩
 
-/-- If every arrow has a cofiber, the sections of the top edge map form a contractible Kan complex. -/
+/-- In a pointed quasicategory where every arrow has a cofiber, the sections of the top edge map
+form a contractible Kan complex. -/
 theorem trivialKanFibrations_sections_topEdge (hC : IsPointed C)
     (h : ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasCofiber f) :
     trivialKanFibrations (terminal.from (pullback

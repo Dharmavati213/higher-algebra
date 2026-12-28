@@ -14,7 +14,7 @@ open HigherAlgebra.Pointed in
 theorem cofiberUniqueness : HASpec.cofiberUniqueness.{u} := fun _ _ hC =>
   ⟨exists_trivialKanFibrations_topEdge hC,
     fun f => ⟨nonempty_fiber_topEdge_iff f, fun h =>
-      trivialKanFibrations_fiber_topEdge hC ((nonempty_fiber_topEdge_iff f).1 h)⟩,
+      trivialKanFibrations_fiber_topEdge ((nonempty_fiber_topEdge_iff f).1 h)⟩,
     rlp_topEdge_iff hC,
     fun h => ⟨trivialKanFibrations_topEdge hC h, trivialKanFibrations_sections_topEdge hC h⟩⟩
 

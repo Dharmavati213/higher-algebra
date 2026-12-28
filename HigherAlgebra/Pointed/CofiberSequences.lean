@@ -9,7 +9,6 @@ import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter4.InitialObjectDuality
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
-import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import all HigherToposTheory.Chapter4.PushoutPasting
 
 /-!
@@ -54,7 +53,8 @@ variable (C : SSet.{u})
     HasCofiber ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv f))
 
 /-- The map that sends a cofiber sequence to its top edge. -/
-@[expose] noncomputable def topEdge : (cofiberSequences C : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
+@[expose] noncomputable def topEdge :
+    (cofiberSequences C : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
   (cofiberSequences C).ι ≫ (pre SSet.ι₀).app C
 
 private theorem leg_top : SSet.horn₂₀.ι₀₁.{u} ≫ simplicialJoinInl _ (Δ[0] : SSet.{u}) ≫
@@ -65,10 +65,13 @@ private theorem leg_top : SSet.horn₂₀.ι₀₁.{u} ≫ simplicialJoinInl _ (
   apply ComposableArrows.ext₁
   all_goals rfl
 
-private theorem leg_end : (simplicialJoinInl _ (Δ[0] : SSet.{u}) ≫ horn20RightConeIsoSquare.hom).app (op ⦋0⦌)
-    (SSet.horn₂₀.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1)) = squareShapeVertex.{u} 0 1 := by
+private theorem leg_end :
+    (simplicialJoinInl _ (Δ[0] : SSet.{u}) ≫ horn20RightConeIsoSquare.hom).app (op ⦋0⦌)
+      (SSet.horn₂₀.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1)) =
+    squareShapeVertex.{u} 0 1 := by
   apply (ConcreteCategory.bijective_of_isIso (squareIsoNerve.{u}.hom.app (op ⦋0⦌))).1
-  have h := ConcreteCategory.congr_hom (NatTrans.congr_app horn20RightConeIsoSquare_hom_inl.{u} (op ⦋0⦌))
+  have h := ConcreteCategory.congr_hom
+    (NatTrans.congr_app horn20RightConeIsoSquare_hom_inl.{u} (op ⦋0⦌))
     (SSet.horn₂₀.ι₀₂.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1))
   refine Eq.trans h ?_
   apply ComposableArrows.ext₀
@@ -84,8 +87,8 @@ theorem isZero_of_isFinal {z x : C _⦋0⦌} (hz : IsZero C z) (hx : IsFinal C x
     ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso (t'.uniqueUpToIso t)).2
       ((SimplicialMap.isHInitial_iff_isInitial z).2 hz.1)), hx⟩
 
-/-- Sending a cofiber sequence to its top edge is a trivial Kan fibration onto the arrows that have a
-cofiber. -/
+/-- In a pointed quasicategory, sending a cofiber sequence to its top edge is a trivial Kan
+fibration onto the arrows that have a cofiber. -/
 theorem exists_trivialKanFibrations_topEdge (hC : IsPointed C) :
     ∃ θ : (cofiberSequences C : SSet.{u}) ⟶ (arrowsWithCofiber C : SSet.{u}),
       θ ≫ (arrowsWithCofiber C).ι = topEdge C ∧ trivialKanFibrations θ := by
@@ -106,19 +109,25 @@ theorem exists_trivialKanFibrations_topEdge (hC : IsPointed C) :
     IsZero C ((j ≫ c).app (op ⦋0⦌) Span.legEnd) ∧ IsColimitDiagram c
   let IsBase (F : (Λ[2, 0] : SSet.{u}) ⟶ C) : Prop :=
     IsZero C (F.app (op ⦋0⦌) Span.legEnd) ∧ ∃ c, j ≫ c = F ∧ IsColimitDiagram c
-  let PC : ObjectProperty ((ihom (simplicialJoin (Λ[2, 0] : SSet.{u}) (Δ[0] : SSet.{u}))).obj C).HomotopyCategory :=
+  let PC : ObjectProperty
+      ((ihom (simplicialJoin (Λ[2, 0] : SSet.{u}) (Δ[0] : SSet.{u}))).obj C).HomotopyCategory :=
     fun s => IsCone ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv s))
   let PB : ObjectProperty ((ihom (Λ[2, 0] : SSet.{u})).obj C).HomotopyCategory :=
     fun s => IsBase ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv s))
-  have hPC (c) : PC (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C c)) ↔ IsCone c := by
-    change IsCone ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C c)) ↔ _
+  have hPC (c) :
+      PC (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C c)) ↔ IsCone c := by
+    change IsCone
+      ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C c)) ↔ _
     rw [Equiv.symm_apply_apply]
-  have hPB (c) : PB (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C c)) ↔ IsBase c := by
-    change IsBase ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C c)) ↔ _
+  have hPB (c) :
+      PB (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C c)) ↔ IsBase c := by
+    change IsBase
+      ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.functionSpaceVertexEquiv _ C c)) ↔ _
     rw [Equiv.symm_apply_apply]
   -- Squares and cones on spans.
   have hsq (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : IsCone (e.hom ≫ σ) ↔ IsCofiberSequence σ := by
-    have h : (j ≫ e.hom ≫ σ).app (op ⦋0⦌) Span.legEnd = σ.app (op ⦋0⦌) (squareShapeVertex 0 1) := by
+    have h : (j ≫ e.hom ≫ σ).app (op ⦋0⦌) Span.legEnd =
+        σ.app (op ⦋0⦌) (squareShapeVertex 0 1) := by
       rw [← Category.assoc]
       exact congrArg (σ.app (op ⦋0⦌)) leg_end
     change IsZero C ((j ≫ e.hom ≫ σ).app (op ⦋0⦌) Span.legEnd) ∧ _ ↔ _
@@ -135,7 +144,8 @@ theorem exists_trivialKanFibrations_topEdge (hC : IsPointed C) :
         simp only [Category.assoc, Iso.hom_inv_id_assoc]
     · rintro ⟨h0, σ, hσ, h⟩
       have hσ' := (hsq σ).2 hσ
-      refine ⟨isZero_of_isFinal hz h0, Span.exists_colimit_of_firstLeg_eq hσ'.1.2 h0 ?_ ⟨_, rfl, hσ'.2⟩⟩
+      refine ⟨isZero_of_isFinal hz h0,
+        Span.exists_colimit_of_firstLeg_eq hσ'.1.2 h0 ?_ ⟨_, rfl, hσ'.2⟩⟩
       rw [← h, ← leg_top]
       simp only [Category.assoc]
       rfl

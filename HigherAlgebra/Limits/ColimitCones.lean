@@ -3,15 +3,15 @@ module
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter4.RelativeColimitConeKan
 public import HigherToposTheory.Chapter5.PointwiseLeftKanRestriction
-import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
 /-!
 # Colimit cones over varying diagrams
 
-A cone is a pointwise left Kan extension of its base exactly when it is a colimit cone. So
-restriction to the base is a trivial Kan fibration from colimit cones to diagrams that have a
-colimit, also after restricting both sides by a condition on the diagram.
+For diagrams in a quasicategory indexed by a quasicategory, a cone is a pointwise left Kan extension
+of its base exactly when it is a colimit cone. So restriction to the base is a trivial Kan fibration
+from colimit cones to diagrams that have a colimit, also after restricting both sides by a condition
+on the diagram.
 -/
 
 public section
@@ -49,13 +49,16 @@ theorem isPointwiseLeftKan_iff_isColimitDiagram (c : simplicialJoin K (Δ[0] : S
     fun hc x => (abs _).1 (hc.pointwise x)⟩
   rw [← rightConeBaseIso_inv_diagram K, Category.assoc]
 
-/-- Restriction of colimit cones to those base diagrams that have a colimit. -/
+/-- Let `M` be a condition on diagrams that implies the existence of a colimit. Restriction to the
+base is a trivial Kan fibration from the colimit cones whose base satisfies `M` to the diagrams that
+satisfy `M`. -/
 theorem trivialKanFibrations_colimitCones
     {L : ObjectProperty ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C).HomotopyCategory}
     {M : ObjectProperty ((ihom K).obj C).HomotopyCategory}
     (hL : ∀ c : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C,
       L (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv _ C c)) ↔ IsColimitDiagram c ∧
-        M (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv K C (simplicialJoinInl K Δ[0] ≫ c))))
+        M (SSet.HomotopyCategory.mk
+          (SSet.functionSpaceVertexEquiv K C (simplicialJoinInl K Δ[0] ≫ c))))
     (hM : ∀ d : K ⟶ C, M (SSet.HomotopyCategory.mk (SSet.functionSpaceVertexEquiv K C d)) →
       ∃ c, simplicialJoinInl K Δ[0] ≫ c = d ∧ IsColimitDiagram c)
     {s : (HigherToposTheory.fullSubcategory _ L : SSet.{u}) ⟶
@@ -72,7 +75,8 @@ theorem trivialKanFibrations_colimitCones
     (rightConeBaseIso_hom_ι K) (fun c => ?_) (fun d hd x => ?_) hs
   · rw [isPointwiseLeftKan_iff_isColimitDiagram]; exact hL c
   · obtain ⟨c, rfl, hc⟩ := hM d hd
-    refine ⟨inducedCommaCone (rightConeBaseObjects K) c x, ?_, (isPointwiseLeftKan_iff_isColimitDiagram c).2 hc x⟩
+    refine ⟨inducedCommaCone (rightConeBaseObjects K) c x, ?_,
+      (isPointwiseLeftKan_iff_isColimitDiagram c).2 hc x⟩
     rw [inducedCommaCone, linkEvaluation_inl_assoc, rightConeBaseIso_inv_diagram_assoc]
 
 end HigherAlgebra.Limits
