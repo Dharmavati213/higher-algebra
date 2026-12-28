@@ -37,10 +37,10 @@ Here `Aproj` is the full subcategory of projective objects.
 
 **The derived ∞-category.** It is Definition 1.3.2.7, with the same text for `Map`, `d`, `comp`,
 `IsSub`, `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus` as in Proposition 1.3.2.19. So `N` with
-`NerveData ChMinus N` is the differential graded nerve of the right bounded complexes in `Aproj`.
-By Definition 1.3.2.7 it exists and is unique. `cx x` is the complex in `A` at a vertex `x`, and
-`geZero` is the class `D⁻≥0(A)` of the t-structure of Proposition 1.3.2.19. It consists of the
-complexes with zero homology in negative degrees.
+`NerveData ChMinus N` is the differential graded nerve of the right bounded complexes in `Aproj`. By
+Definition 1.3.2.7 there is such an `N`, and it is unique up to isomorphism. `cx x` is the complex
+in `A` at a vertex `x`, and `geZero` is the class `D⁻≥0(A)` of the t-structure of Proposition
+1.3.2.19. It consists of the complexes with zero homology in negative degrees.
 
 **The restriction.** The source views the nerve of `Aproj` as a subcategory of `D⁻(A)` and does not
 give the inclusion. It is the functor `j` with `DegreeZero j`. An object `P` goes to the complex
@@ -58,11 +58,11 @@ there is a functor `θ` between the two full subcategories whose composite with 
 `Fun(N(Aproj), C)` is the restriction, and that `θ` is an equivalence. There is only one such `θ`,
 because the inclusion is a monomorphism.
 
-`C` is left complete if a canonical functor to its left completion is an equivalence, as in the
-text before 1.2.1.18. The left completion `completion Q` and `Canonical` are those of 1.2.1.17.
+`C` is left complete if a canonical functor to its left completion is an equivalence, as in the text
+before 1.2.1.18. The left completion `completion Q` and `Canonical` are those of 1.2.1.17.
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`,
-written directly on `C`, as in 1.2.1.4, and `shift P n`, `shift Q n` are `C≥n`, `C≤n`. `Stable`
-lists the conditions of 1.1.1.9. -/
+written directly on `C`, as in 1.2.1.4, and `shift P n`, `shift Q n` are `C≥n`, `C≤n`. `geZero'` is
+the printed `C≥0` as a full subcategory. `Stable` lists the conditions of 1.1.1.9. -/
 def rightTExactProjectiveRestriction : Prop :=
   ∀ (A : Type u) [Category.{v} A] [Abelian A] [EnoughProjectives A],
     have : (isProjective A).ContainsZero := ⟨_, isZero_zero A, Projective.zero_projective⟩

@@ -21,12 +21,13 @@ colimit is a colimit of a diagram on any finite simplicial set. `Admits K C` say
 cones.
 
 An `n`-category is the one of Higher Topos Theory, Definition 2.3.4.1. This is an ∞-category in
-which homotopic `n`-simplices relative to the boundary are equal, and simplices of dimension
-greater than `n` are determined by their boundary. The ordinary categories are the case `n = 1`,
-up to isomorphism. The integer `n` is arbitrary. The library also has the convention that for
-`n ≤ -2` an `n`-category is a point. Right exact is the notion of Higher Topos Theory, Definition
-5.3.2.1. By Proposition 5.3.2.9 there, it means for a source with finite colimits that the functor
-preserves finite colimits.
+which homotopic `n`-simplices relative to the boundary are equal, and simplices of dimension greater
+than `n` are determined by their boundary. The ordinary categories are the case `n = 1`, up to
+isomorphism. The integer `n` is arbitrary. For `n = -2` the source calls a point an `n`-category,
+and the library uses this for all `n ≤ -2`. The notion is strict, so it is not invariant under
+equivalence. Right exact is the notion of Higher Topos Theory, Definition 5.3.2.1. By Proposition
+5.3.2.9 there, it means for a source with finite colimits that the functor preserves finite
+colimits.
 
 The clauses are:
 1. If an ∞-category `C` has finite coproducts and geometric realizations, then it has all finite
