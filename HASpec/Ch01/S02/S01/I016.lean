@@ -32,9 +32,9 @@ edges that `L` inverts. The following conditions are equivalent. They are listed
 
 A localization functor `C ⟶ C` is a composite `g ∘ f` up to equivalence, where `g` is a fully
 faithful right adjoint of `f`, as in HTT, §5.2.7. The localization maps `A ⟶ L A` are the components
-of a transformation `η` from the identity to `L`. HTT, Proposition 5.2.7.4 characterizes the units
-by the condition that `L (η A)` and `η (L A)` are equivalences for every `A`. The equivalence of the
-five conditions holds for every such `η`.
+of a transformation `η` from the identity to `L`. By HTT, Proposition 5.2.7.4, `L` is a localization
+functor exactly when there is an `η` such that `L (η A)` and `η (L A)` are equivalences for every
+`A`. Every such `η` is a unit, and the equivalence of the five conditions holds for every such `η`.
 
 `Quasisaturated` lists the conditions of 1.2.1.14, and `Generates G S` says that `S` is the smallest
 quasisaturated collection which contains `G`. In 1 and 2 the source of an edge may be any zero
@@ -46,7 +46,8 @@ phrase `L A ≃ A` is read as the existence of some equivalence.
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`.
 It is the condition of 1.2.1.4, and `shift Q (-1)` is `C≤-1`. The source gives `C≥0` and `C≤-1`, so
 condition 5 says that there is exactly one class `Q` such that `above` and `Q` form a t-structure
-and `shift Q (-1)` is `below`. `Stable` lists the conditions of 1.1.1.9, and
+and `shift Q (-1)` is `below`. The class `Q` is determined by the second
+condition, so the content is that it exists. `Stable` lists the conditions of 1.1.1.9, and
 `ClosedUnderExtensions` is the condition of 1.2.1.15.
 
 Two clauses are additions. The first says that `η` and `t` exist. The second says that the possible
