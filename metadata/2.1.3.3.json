@@ -1,5 +1,9 @@
 {
   "ref": "2.1.3.3",
-  "state": "draft",
-  "spec": "HASpec.commutativeAlgebrasNerve"
+  "state": "reviewed",
+  "spec": "HASpec.commutativeAlgebrasNerve",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5137#issuecomment-8150459468",
+    "sha256": "6b139942fcd8d4722bbf4d9947aa9ffb5112ff10e7b4e836dc2eed81f6daa758"
+  }
 }
