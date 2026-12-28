@@ -29,8 +29,11 @@ before Proposition 1.1.4.1. The functor carries zero objects to zero objects and
 fiber sequences. `Carries F P P'` says that `F` restricts to a functor between the full
 subcategories on `P` and on `P'`.
 
-The library has no notion of a t-exact functor. So the statement compares the printed conditions
-with the notions that it has.
+Mathlib has the classes `Functor.RightTExact` and `Functor.LeftTExact`, for triangulated functors
+between triangulated categories with t-structures. They need a commutation of the functor with the
+shifts, which is not constructed here. For such a functor they are the conditions on `t.le` and
+`t.ge` in the last point below. The statement compares the printed conditions with the following
+ones.
 * Right t-exact means that `F` is exact and that its functor on homotopy categories sends objects of
   `P` to objects of `P'`. It is enough to look at objects, because the subcategories are full.
 * Right t-exact also means that `F` preserves finite colimits and carries `C≥n` into `D≥n` for all

@@ -38,14 +38,16 @@ The following are equivalent.
 
 The derived ∞-category is Definition 1.3.2.7, with the same text for `Map`, `d`, `comp`, `IsSub`,
 `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with `NerveData ChMinus N` is the differential
-graded nerve of the right bounded complexes in `Aproj`. By Definition 1.3.2.7 it exists and is
-unique. `geZero` and `leZero` are the two halves of its t-structure from Proposition 1.3.2.19, the
-complexes with no homology in negative degrees and those with no homology in positive degrees.
+graded nerve of the right bounded complexes in `Aproj`. By Definition 1.3.2.7 there is such an `N`,
+and it is unique up to isomorphism. `geZero` and `leZero` are the two halves of its t-structure from
+Proposition 1.3.2.19, the complexes with no homology in negative degrees and those with no homology
+in positive degrees.
 
 The functor `H` with `IsH0 H` is the zeroth homology, as a functor from the homotopy category of `N`
 to `A`. It sends the class of an edge with chain map `f` to `H₀(f)`. The equality of `mk₁` also
-fixes the values on objects. On the heart it is the equivalence of Proposition 1.3.2.19. A
-projective object of `A` is an object `Y` of the heart such that `H₀(Y)` is projective.
+fixes the values on objects. There is exactly one such functor, by the first clause of 1.3.3.2. On
+the heart it is the equivalence of Proposition 1.3.2.19. A projective object of `A` is an object `Y`
+of the heart such that `H₀(Y)` is projective.
 
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`.
 This is Definition 1.2.1.4, written directly on `C`. `Stable` lists the conditions of Definition

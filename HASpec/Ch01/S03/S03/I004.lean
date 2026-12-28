@@ -29,10 +29,10 @@ projective objects. Every right exact functor `f` from `A` to `B` extends to a r
 
 The derived ∞-category is Definition 1.3.2.7, with the same text for `Map`, `d`, `comp`, `IsSub`,
 `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with `NerveData (ChMinus B) N` is the
-differential graded nerve of the right bounded complexes in `Bproj`. By Definition 1.3.2.7 it exists
-and is unique. `geZero` and `leZero` are the two halves of its t-structure from Proposition
-1.3.2.19, the complexes with no homology in negative degrees and those with no homology in positive
-degrees. The same holds for `M` and `A`.
+differential graded nerve of the right bounded complexes in `Bproj`. By Definition 1.3.2.7 there is
+such an `N`, and it is unique up to isomorphism. `geZero` and `leZero` are the two halves of its
+t-structure from Proposition 1.3.2.19, the complexes with no homology in negative degrees and those
+with no homology in positive degrees. The same holds for `M` and `A`.
 
 `IsHomology e n H` says that `H` is the homology in degree `n`, as a functor from the homotopy
 category of the derived ∞-category. It sends the class of an edge with chain map `f` to `Hₙ(f)`. The
@@ -54,8 +54,8 @@ The claims are as follows.
   carries projective objects into the heart, but its functor comes from Theorem 1.3.3.2.
 * The extension in `E` is unique up to unique isomorphism, compatible with the isomorphisms to `f`.
   This is an addition. It is Remark 1.3.3.3 for `C = D⁻(B)`, and it makes sense of the word `the` in
-  the source. Without the condition on projective objects it is false. For `f = 0` both the zero
-  functor and the suspension are right t-exact extensions.
+  the source. Without the condition on projective objects it can fail. For `B = A` nonzero and
+  `f = 0`, both the zero functor and the suspension are right t-exact extensions.
 * `Hₙ(F(Y))` is the classical left derived functor `Lₙ f` at `H₀(Y)`, naturally in `Y`, for every
   natural number `n`. This is an addition that justifies the printed name. `leftDerived` is
   Mathlib's definition with projective resolutions. A right exact functor is additive, so the
@@ -64,7 +64,7 @@ The claims are as follows.
 `TExact` is Definition 1.3.3.1. `R n` sends `F` to the functor `Y ↦ Hₙ(F(Y))` on the heart, and a
 transformation to its components. The library functor `homotopyCategoryFunctionSpaceComparison`
 sends a functor of ∞-categories to the functor on homotopy categories. `A` and `B` have the same
-universe levels, because their derived ∞-categories must lie in one universe. -/
+universe levels, so that their derived ∞-categories lie in one universe. -/
 def leftDerivedFunctor : Prop :=
   ∀ (A B : Type u) [Category.{v} A] [Category.{v} B] [Abelian A] [Abelian B] [EnoughProjectives A]
     [EnoughProjectives B],

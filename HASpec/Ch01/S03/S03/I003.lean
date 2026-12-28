@@ -41,16 +41,18 @@ objects. The remark makes four claims.
 
 The derived ∞-category is Definition 1.3.2.7, with the same text for `Map`, `d`, `comp`, `IsSub`,
 `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with `NerveData ChMinus N` is the differential
-graded nerve of the right bounded complexes in `Aproj`. By Definition 1.3.2.7 it exists and is
-unique. `geZero` and `leZero` are the two halves of its t-structure from Proposition 1.3.2.19, the
-complexes with no homology in negative degrees and those with no homology in positive degrees.
+graded nerve of the right bounded complexes in `Aproj`. By Definition 1.3.2.7 there is such an `N`,
+and it is unique up to isomorphism. `geZero` and `leZero` are the two halves of its t-structure from
+Proposition 1.3.2.19, the complexes with no homology in negative degrees and those with no homology
+in positive degrees.
 
 The functor `H` with `IsH0 H` is the zeroth homology, as a functor from the homotopy category of `N`
 to `A`. It sends the class of an edge with chain map `f` to `H₀(f)`. The equality of `mk₁` also
 fixes the values on objects. On the heart it is the equivalence of Proposition 1.3.2.19. The functor
 `j` is an inverse of this equivalence. It sends an object of `A` to an object of the heart of
 `D⁻(A)`, and `H₀(j(a))` is isomorphic to `a`, naturally. This is the printed inclusion of `A` in
-`D⁻(A)`, and it is unique up to isomorphism.
+`D⁻(A)`, and it is unique up to isomorphism. The statement takes `H` and `j` as given. `H` exists by
+the first clause of 1.3.3.2, and `j` exists by Proposition 1.3.2.19.
 
 The next definitions are for any `D` with a t-structure and a functor `j` from `A` to its heart.
 * `functors P Q P' Q' j` is the class of functors in Theorem 1.3.3.2. These are the right t-exact
@@ -74,16 +76,16 @@ The claims are stated as follows.
   If both have the universal property, then there is a functor from `D` to `D'` in the class above
   that extends `j'`. It is unique up to unique isomorphism. It is an equivalence, and it preserves
   and detects both halves of the t-structures. This is the last clause, and `D⁻(A)` can be `D` or
-  `D'`.
+  `D'`, by claim 1 and Propositions 1.3.2.18 and 1.3.2.19.
 * For claim 3, every right exact `f` has a unique extension. The extensions are taken in the class
-  of Theorem 1.3.3.2. Uniqueness fails for all right t-exact functors. The zero functor and the
-  suspension both have zero truncation on the heart. The statement also says that the class of
-  functors is equivalent to the nerve of its homotopy category. So the uniqueness in the homotopy
-  category is the full uniqueness.
+  of Theorem 1.3.3.2. Among all right t-exact functors uniqueness can fail. For `C = D⁻(A)` with `A`
+  nonzero and `f = 0`, the zero functor and the suspension both have zero truncation on the heart.
+  The statement also says that the class of functors is equivalent to the nerve of its homotopy
+  category. So the uniqueness in the homotopy category is the full uniqueness.
 * For claim 4, `i` is an equivalence from `A` to the homotopy category of the heart of `C`, and the
-  functor extends `i`. If the homotopy category of the heart is abelian with enough projective
-  objects, one can take it as `A`, with `i` the identity. Any equivalent `A` is allowed because `A`
-  often has a smaller universe level.
+  functor extends `i`. The homotopy category of the heart is abelian by Remark 1.2.1.12. If it has
+  enough projective objects, one can take it as `A`, with `i` the identity. Any equivalent `A` is
+  allowed because `A` often has a smaller universe level.
 
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`.
 This is Definition 1.2.1.4, written directly on `C`. `Stable` lists the conditions of Definition
