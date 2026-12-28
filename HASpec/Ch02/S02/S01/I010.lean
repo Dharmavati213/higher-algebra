@@ -38,7 +38,8 @@ monoidal ∞-category of that example, and `i` is its inclusion in `X`. For ever
 `truncated n` be `(C≥0)≤n`, as a full subcategory of `C`, and let `D n` be the full subcategory of
 `connective` on the finite sums of its objects.
 
-* The truncation functors `τ≤n` on `C≥0` are compatible with the symmetric monoidal structure.
+* The truncation functors `τ≤n` on `C≥0` are compatible with the symmetric monoidal structure. They
+  exist by Proposition 2.2.1.8.
 * `D n` is a symmetric monoidal ∞-category with underlying ∞-category `(C≥0)≤n`. There is a left
   adjoint `F` of the inclusion of `D n` in `connective`, over `N(Fin∗)`. Every such `F` is a
   symmetric monoidal functor, and on underlying ∞-categories it is `τ≤n`. This describes the
@@ -49,16 +50,17 @@ monoidal ∞-category of that example, and `i` is its inclusion in `X`. For ever
   is the one given by `D 0`, and `isClassical` says this.
 
 `isClassical` uses maps in the homotopy category of `D 0`. A map `a` from `s` to an object `x` of
-the heart that lies over `f : ⟨n⟩ ⟶ ⟨1⟩` is an operation whose inputs are the terms of `s` with `f =
-1`. For two maps `a : s ⟶ x` and `b : s ⟶ y` with disjoint inputs there is a map `m a b : s ⟶ x ⊗
-y`, and `η s : s ⟶ 𝟙` has no inputs. They are natural. For pairs whose inputs are not disjoint `m a
-b` is an arbitrary map, about which nothing is said. Such a map exists because the heart has zero
-maps. If `s` is the sum of `x` and `y` and `a`, `b` are the projections, then `m a b` is
-coCartesian, so `x ⊗ y` is the tensor product of `D 0`. The same is said for the unit. The braiding
-exchanges `m a b` and `m b a`, the associator takes `m (m a b) c` to `m a (m b c)`, and the unitors
-take `m (η s) a` and `m a (η s)` to `a`. Since the maps out of a coCartesian map are determined by
-their composites with it, these conditions determine the tensor product of maps and the
-associativity, unit and symmetry isomorphisms.
+the heart that lies over `f : ⟨n⟩ ⟶ ⟨1⟩` is an operation whose inputs are the terms of `s` with
+`f = 1`. For two maps `a : s ⟶ x` and `b : s ⟶ y` with disjoint inputs there is a map
+`m a b : s ⟶ x ⊗ y`, and `η s : s ⟶ 𝟙` has no inputs. They are natural. For pairs whose inputs are
+not disjoint `m a b` is an arbitrary map, about which nothing is said. Such a map exists because the
+heart has zero maps. If `s` is the sum of `x` and `y` and `a`, `b` are the projections, then `m a b`
+is coCartesian, so `x ⊗ y` is the tensor product of `D 0`. The same is said for the unit. The
+braiding exchanges `m a b` and `m b a`, the associator takes `m (m a b) c` to `m a (m b c)`, and the
+unitors take `m (η s) a` and `m a (η s)` to `a`. Since the maps out of a coCartesian map that lie
+over a given map are determined by their composites with it, `m` and `η` determine the tensor
+product of maps and the associativity, unit and symmetry isomorphisms. Another choice of `m` and `η`
+gives an isomorphic symmetric monoidal structure.
 
 The source does not say which `n` are meant. The statement is for every integer. For `n < 0` the
 category `(C≥0)≤n` consists of zero objects. `truncation` says that a functor is the restriction to

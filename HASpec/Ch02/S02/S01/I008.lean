@@ -38,8 +38,9 @@ example, on the objects `x` such that every inert edge from `x` to an object ove
 of the classes `A T`.
 
 * `connective ⟶ O` is a coCartesian fibration of ∞-operads. This is recalled in the source.
-* Let `n` be an integer. Every truncation functor `τ≤n` of `X_T` restricts to a functor from
-  `(X_T)≥0` to itself. Here `(X_T)≥0` is the fiber of `connective` over `T`. This is `truncation`.
+* Let `n` be an integer. For every `T` over `⟨1⟩` there is a truncation functor `τ≤n` of `X_T` that
+  restricts to a functor from `(X_T)≥0` to itself. Here `(X_T)≥0` is the fiber of `connective` over
+  `T`. `truncation` says that a functor is such a restriction.
 * A restricted functor is a localization functor. Its essential image consists of the objects of
   `(X_T)≥0` that lie in `(X_T)≤n`.
 * A family of such functors is compatible with the `O`-monoidal structure of `connective`, in the

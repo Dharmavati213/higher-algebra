@@ -48,8 +48,8 @@ The definition prints no claim. The claims below are added checks.
 
 `isSum` says that `T` is the sum of the `Tᵢ`, by means of inert edges `gᵢ : T ⟶ Tᵢ`. A multimorphism
 is an edge `f : T ⟶ U` over the map `β : ⟨n⟩ ⟶ ⟨1⟩` that sends every ordinary element to the
-ordinary element. `isTensor g f G` says that `G` is `⊗_f`, as in Remark 2.1.2.16. For `n = 0` there
-is no condition. Fibers are strict pullbacks.
+ordinary element. `isTensor g f G` says that `G` is `⊗_f`, as in Remark 2.1.2.16. For `n = 0` the
+condition holds automatically. Fibers are strict pullbacks.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
 asked for every choice of coCartesian lifts of the maps `ρⁱ`. The assumption that `X` is a
