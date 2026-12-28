@@ -1,5 +1,9 @@
 {
   "ref": "1.2.4.1",
-  "state": "draft",
-  "spec": "HASpec.infinityDoldKan"
+  "state": "reviewed",
+  "spec": "HASpec.infinityDoldKan",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5211#issuecomment-8157988142",
+    "sha256": "fad706977c2677ed5642e88e22d1c71e7542a03df5ade893cad7341d5e4a246c"
+  }
 }
