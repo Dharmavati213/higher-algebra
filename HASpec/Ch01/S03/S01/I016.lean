@@ -60,9 +60,13 @@ The conclusions are as follows.
 * This map is bijective on simplices of dimension at most 2. The source adds that it is generally
   not an isomorphism. That remark is not part of the statement.
 
-The source also prints an equation for `d f_I` in the construction. It is a misprint of equation
-(1.1). It lists the elements of `I` in increasing order, against Notation 1.3.1.15, and its two
-terms have the opposite signs. For `m = 1` and `I = {a < i < b}` the printed equation reads
+The source also prints an equation for `d f_I` in the construction. It differs from equation (1.1)
+and is wrong for odd `m`. It lists the elements of `I` in increasing order, against Notation
+1.3.1.15, and the two terms in its bracket are interchanged. If `i_j` is read as the `j`-th element
+in increasing order, the printed right side is `(-1)^m` times the right side of (1.1). So it agrees
+with (1.1) for even `m` and is its negative for odd `m`.
+
+For `m = 1` and `I = {a < i < b}` the printed equation reads
 `d f_I = f_{a,b} - f_{i,b} ∘ f_{a,i}`. The simplex `τ_{I,σ}` is the edge from `{a, b}` to
 `{a, i, b}`, so its boundary is `f_{i,b} ∘ f_{a,i} - f_{a,b}`. This is equation (1.1), and the
 printed right side is its negative. For `m = 1` neither the order of the elements nor the choice
