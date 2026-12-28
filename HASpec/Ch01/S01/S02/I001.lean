@@ -13,7 +13,8 @@ namespace HASpec
 /-- Higher Algebra, Definition 1.1.2.1. The four printed conditions on a category hold exactly
 when it has finite products and admits a Mathlib `Preadditive` structure. Under the first three
 conditions the printed sum makes each hom set a commutative monoid with identity the zero
-morphism. Every `Preadditive` structure has the printed sum as its addition.
+morphism. The last clause is not printed in this item. It says that every `Preadditive` structure
+has the printed sum as its addition, so the comparison does not depend on a choice.
 
 The sum of `f` and `g` is the printed composite `X ⟶ X ⨯ X ⟶ Y ⨯ Y ⟶ Y ⨿ Y ⟶ Y`. A category
 with a zero object has a unique `HasZeroMorphisms` structure, given by factoring through it. -/
