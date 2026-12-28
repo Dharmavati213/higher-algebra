@@ -1,5 +1,9 @@
 {
   "ref": "1.3.2.17",
-  "state": "draft",
-  "spec": "HASpec.mappingConeCofiber"
+  "state": "reviewed",
+  "spec": "HASpec.mappingConeCofiber",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
+    "sha256": "d40a58355f62f6d321a48b608a39584aec3dfa2abd7d379da026efee701f5c96"
+  }
 }
