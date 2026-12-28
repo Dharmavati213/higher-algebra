@@ -1,5 +1,9 @@
 {
   "ref": "1.3.2.11",
-  "state": "draft",
-  "spec": "HASpec.kanFibrationNormalized"
+  "state": "reviewed",
+  "spec": "HASpec.kanFibrationNormalized",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5079#issuecomment-8146011921",
+    "sha256": "04e998cb889ca889cb6b090ee7135f64c489b1c11f840378036aa74979aee4ff"
+  }
 }
