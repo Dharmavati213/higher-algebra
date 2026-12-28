@@ -30,26 +30,30 @@ is a zero object at `(i, j)` for `i ≠ j`, and for which the square on `k, k + 
 is a pushout. So `H (n, n)` is the `n`-fold suspension of `H (0, 0)`, together with the squares
 that say so. Every section `s` has such a grid with these squares, from `X` to `X[n]`.
 
-Third and fourth clause. These describe the isomorphism. The category `Faces` is the opposite of
-the category `I` of 1.2.4.17, whose objects are the injective maps `f : [m] → [n]`, or the nonempty
+Third and fourth clause. These describe the isomorphism. The category `Faces` is the opposite of the
+category `I` of 1.2.4.17, whose objects are the injective maps `f : [m] → [n]`, or the nonempty
 faces of the `n`-simplex. Its right cone is the cube of all faces, and the cone point stands for the
 empty face. A colimit cone `c` of `F` restricts to this cube. It is `X` at the whole simplex, zero
 at the other nonempty faces, and the colimit at the cone point. The map `ψ` from the cube to the
 grid sends a face to `(i, j)`, where `i` is the least vertex of the face and `j` is the greatest
-vertex which is not in the face, or `0` if the face is the whole simplex. It sends the cone point
-to `(n, n)`. There is one such map, and it sends the other faces off the diagonal.
-Now let `H` be a suspension grid and let `g : X ⟶ H (0, 0)` be a map in the homotopy category. There
-are transformations `α` from the restriction of `c` to the restriction of `H` along `ψ` with
-component `g` at the whole simplex. They all have the same component `θ` at the cone point. If
-`g` is an isomorphism then so is `θ`. For the grid of a section `s` and the identity of `X` this
-`θ` is the isomorphism from the colimit of `F` to `X[n]`. It does not depend on choices.
+vertex which is not in the face, or `0` if the face is the whole simplex. It sends the cone point to
+`(n, n)`. There is one such map, and it sends the proper nonempty faces off the diagonal. Now let
+`H` be a suspension grid and let `g : X ⟶ H (0, 0)` be a map in the homotopy category. There are
+transformations `α` from the restriction of `c` to the restriction of `H` along `ψ` with component
+`g` at the whole simplex. They all have the same component `θ` at the cone point. If `g` is an
+isomorphism then so is `θ`. For the grid of a section `s` and the identity of `X` this `θ` is the
+isomorphism from the colimit of `F` to `X[n]`. For a fixed `s` it does not depend on the grid or on
+`α`. Another section gives the same isomorphism up to the canonical equivalence of the two
+suspension functors. If all squares of `s` are transposed, the functor is the same, but for `n = 1`
+this equivalence is `-1`. The case of an arbitrary grid `H` and an arbitrary map `g` is an addition
+to the source.
 
 The source gets the isomorphism from a cofiber sequence whose third term is the tensor of `X` with
 the `n`-simplex modulo its boundary. It does not say how this quotient is identified with a sphere.
-Another identification can change the isomorphism by a sign, so a convention is needed, and `ψ` is
-the convention. For `n = 0` the inverse of `θ` is the map from `X` to the colimit. For `n = 1` the
-cube is a square, and `ψ` puts the face map `d₀` on the edge from 00 to 10 and `d₁` on the edge from
-00 to 01.
+Another identification can change the isomorphism by a sign, so a convention is needed. It consists
+of `ψ` and the order of the two coordinates in the squares of `s`. For `n = 0` and `g` the identity,
+the inverse of `θ` is the map from `X` to the colimit. For `n = 1` the cube is a square, and `ψ`
+puts the face map `d₀` on the edge from 00 to 10 and `d₁` on the edge from 00 to 01.
 
 `IsComponent α v e` says that the edge `e` is the component of `α` at the vertex `v`. `AsSmall`
 moves a category to the universe `u` and does not change its objects and maps. The predicate
