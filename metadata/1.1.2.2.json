@@ -1,9 +1,12 @@
 {
   "ref": "1.1.2.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.abelianCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5024#issuecomment-8141273170",
     "sha256": "77b502b843bb65484e85f84936d290b41ac2efd1eb8ad2d8ecdc9c776b0f2c48"
-  }
+  },
+  "proof": "HABook.abelianCategory",
+  "implementation": "HigherAlgebra.Additive.nonempty_abelian_iff",
+  "mode": "exact"
 }
