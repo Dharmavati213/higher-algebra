@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.2.3",
+  "state": "reviewed",
+  "spec": "HASpec.compositionBilinear",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5024#issuecomment-8141273170",
+    "sha256": "8631d9749f16dcabc3343dc908b8e1709488dffb2b16498e64ef265c246fd3ef"
+  }
+}
