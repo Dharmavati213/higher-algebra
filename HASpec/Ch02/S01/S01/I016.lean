@@ -42,9 +42,11 @@ The source makes these claims.
 One claim is added. All edges in a component over `β` lie over `β`, so `mul N s y` consists of the
 simplices with all vertices over `β`. This is the subcomplex `mapOver s y β` used in 2.1.1.10.
 
-The library has no precomposition map for right mapping spaces. `precomposition g φ` says that `φ` is
-a transport along `g` in the projection from the objects over `y` to `X`. The witness `H` is a
-homotopy over `g` from `φ` to the inclusion of `mul N s y`. -/
+The library gives precomposition for right mapping spaces as a morphism in the homotopy category of
+Kan complexes, by transport along an edge. Here a map of simplicial sets is needed, so transport is
+written out. `precomposition g φ` says that `φ` is a transport along `g` in the projection from the
+objects over `y` to `X`. The witness `H` is a homotopy over `g` from `φ` to the inclusion of
+`mul N s y`. -/
 def operadMultimorphismSpace : Prop :=
   let inert {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop :=
     ∀ i : ULift.{u} (Fin N.arity), ∃! x : Option (ULift.{u} (Fin M.arity)), f.toFun x = some i

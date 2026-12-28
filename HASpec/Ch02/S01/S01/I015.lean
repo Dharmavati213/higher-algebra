@@ -37,7 +37,10 @@ There are five claims.
 * That sequence is unique up to equivalences over the identity that are compatible with the edges.
 * For `x` over `⟨m⟩` and `y` over `⟨n⟩` there is an object `s` over `⟨m + n⟩` which is a sum of the
   sequence of `x` followed by the sequence of `y`. This is `x ⊕ y`. One object `s` serves for all
-  choices of the two sequences. It is unique up to equivalence by the second claim. -/
+  choices of the two sequences. It is unique up to equivalence by the second claim.
+
+The source leaves two points implicit: the compatibility with the edges in the fourth claim, and
+that one object `s` serves for all choices in the fifth. -/
 def operadObjectSequences : Prop :=
   let inert {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop :=
     ∀ i : ULift.{u} (Fin N.arity), ∃! x : Option (ULift.{u} (Fin M.arity)), f.toFun x = some i
