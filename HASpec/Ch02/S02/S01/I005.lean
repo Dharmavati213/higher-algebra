@@ -54,8 +54,9 @@ exists for every right adjoint `R`.
 The second clause is the converse of Proposition 2.2.1.1. Let `F : Y ⟶ X` be a fully faithful
 `O`-monoidal functor between `O`-monoidal ∞-categories. Then its essential image in the underlying
 ∞-category of `X` is stable under the operations of Remark 2.1.2.16. The third clause says that this
-can fail if `F` is only a map of ∞-operads over `O`. It asks for one example. The source mentions
-such examples and gives none at this place. One example has as `O` the ∞-operad `E₀` of Example
+can fail if `F` is still fully faithful but only a map of ∞-operads over `O`. It asks for one
+example. The source then turns to a general class of such examples, the compatible localizations of
+Definition 2.2.1.6 and Proposition 2.2.1.9. One example has as `O` the ∞-operad `E₀` of Example
 2.1.1.19, where an `O`-monoidal ∞-category amounts to an ∞-category with a chosen object. Take for
 `X` the ordered set `0 < 1` with chosen object `0`, and for `Y` the part `1` with chosen object `1`.
 

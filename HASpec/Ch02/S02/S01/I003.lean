@@ -28,13 +28,14 @@ namespace HASpec
 
 /-- Higher Algebra, Example 2.2.1.3. Let `r : O ⟶ N(Fin∗)` be an ∞-operad and `p : X ⟶ O` a
 coCartesian fibration of ∞-operads. Let `A T` and `B T` be classes of objects of the fiber `X_T`.
-They are read as `(X_T)≥0` and `(X_T)≤0`, and only the objects `T` over `⟨1⟩` matter. `compatible r
-p A B` lists the assumptions of the example.
+They are read as `(X_T)≥0` and `(X_T)≤0`, and only the objects `T` over `⟨1⟩` matter.
+`compatible r p A B` lists the assumptions of the example.
 * For every `T` over `⟨1⟩` the ∞-category `X_T` is stable, and `A T` and `B T` form a t-structure.
 * For every multimorphism `f` of `O` the functor `⊗_f` of Remark 2.1.2.16 is exact in each variable.
 * The t-structures are compatible with `p`. That is, `⊗_f` carries families of objects of the
   `(X_{Tᵢ})≥0` to objects of `(X_U)≥0`.
-As in 2.2.1.1 the last two are asked for one choice of `⊗_f`, which is determined up to equivalence.
+As in 2.2.1.1 each of the last two is asked for one choice of `⊗_f`, which is determined up to
+equivalence.
 
 `connective` is the full subcategory `X≥0` of the source. An object `x` belongs to it if for every
 inert edge `x ⟶ y` with `y` in a fiber `X_T`, for `T` over `⟨1⟩`, the object `y` is in `(X_T)≥0`.

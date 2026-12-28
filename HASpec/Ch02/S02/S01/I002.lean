@@ -39,9 +39,8 @@ basepoint.
   The statement also says that such `u` and `G` exist.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
-asked for every choice of coCartesian lifts of the maps `ρⁱ`. Edges are maps `Δ[1] ⟶ X`, and
-`nerveEdge f` is the edge of `N(Fin∗)` given by `f`. The assumption that `X` is a quasicategory is
-automatic for a coCartesian fibration. -/
+asked for every choice of coCartesian lifts of the maps `ρⁱ`. The assumption that `X` is a
+quasicategory is automatic for a coCartesian fibration. -/
 def symmetricMonoidalSubcategory : Prop :=
   let inert {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop :=
     ∀ i : ULift.{u} (Fin N.arity), ∃! x : Option (ULift.{u} (Fin M.arity)), f.toFun x = some i
