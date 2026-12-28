@@ -1,6 +1,6 @@
 {
   "ref": "1.1.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.triangleSequences",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4599#issuecomment-8143122780",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.triangleSequences",
   "implementation": "HigherAlgebra.Limits.squareComparison",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5067#issuecomment-8145403011",
+    "sha256": "7eac5d1070398b2ffce0eb3c095cecb83714999c32e4d4105fec3e881063b966"
+  }
 }
