@@ -25,12 +25,14 @@ an equivalence from `τ≤-n (F m)` to `F n`. The second condition says that the
 a localization of `F m` with respect to `C≤-n`, in the sense of HTT, Definition 5.2.7.6.
 
 The source first defines the left completion as the homotopy limit of the tower of the `C≤n` with
-the functors `τ≤n`, and gets the explicit model from HTT, Section 3.3.3, where such a limit is the
-quasicategory of coCartesian sections. The first clause is this comparison. The tower is given by
-the projection `p` from `total` to `Z`, where `total` is the full subcategory of `Z × C` on the
-pairs `(n, x)` with `x` in `C≤-n`. The clause says that `p` is a coCartesian fibration, that its
+the functors `τ≤n`, and gets the explicit model from HTT, Section 3.3.3, where a limit is the
+quasicategory of Cartesian sections of a Cartesian fibration. The tower here is covariant in `Z`, so
+the dual form with coCartesian sections is used. The first clause is this comparison. The tower is
+given by the projection `p` from `total` to `Z`, where `total` is the full subcategory of `Z × C` on
+the pairs `(n, x)` with `x` in `C≤-n`. The clause says that `p` is a coCartesian fibration, that its
 coCartesian edges over `m ≤ n` are the ones that exhibit a truncation `τ≤-n`, and that the objects
-of `completion Q` are the coCartesian sections of `p`. A limit in the quasicategory of
+of `completion Q` are the coCartesian sections of `p`. It is enough to compare objects, because both
+are full subcategories of the same functor quasicategory. A limit in the quasicategory of
 quasicategories is not mentioned in the statement.
 
 The other clauses are the printed ones.

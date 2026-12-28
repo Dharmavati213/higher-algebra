@@ -33,15 +33,15 @@ equivalence. `minus` is `C⁻`, the full subcategory on the union of all `C≥n`
    `Z`. Here `ν` is an isomorphism from the opposite of `Z` to `Z`, and it is determined by its
    values on the integers. The equation for `e` compares two maps from the opposite of
    `Z × completed` to the opposite of `C`. One is the opposite of `(n, F) ↦ F n`, and the other is
-   `(n, F) ↦ (e F) (-n)`. This is an equation in all simplicial degrees, and it determines `e`.
-   `C` is right complete exactly when its opposite is left complete. So all of 1.2.1.17 to 1.2.1.19
-   can be applied to the opposite of `C`. The second part of 1.2.1.18, on functors, is only covered
-   in this way.
-2. The right completion is stable. The functors with values in `C≥0` and in `C≤0` form a
-   t-structure on it, and it is right complete.
-3. Functors `θ` as above exist, and any two are equivalent. Every one is exact and maps `C≥0` to
-   the class `≥0` and `C≤0` to the class `≤0` of the completion. It restricts to equivalences from
-   `C≥0` to the class `≥0`, and from `C⁻` to the subcategory `⁻`, of the completion.
+   `(n, F) ↦ (e F) (-n)`. This is an equation in all simplicial degrees, and it determines `e`. `C`
+   is right complete exactly when its opposite is left complete. So all of 1.2.1.17 to 1.2.1.19 can
+   be applied to the opposite of `C`. The first clause of 1.2.1.17, on sections, and the second part
+   of 1.2.1.18, on functors, are only covered in this way.
+2. The right completion is stable. The functors with values in `C≥0` and in `C≤0` form a t-structure
+   on it, and it is right complete.
+3. Functors `θ` as above exist, and any two are equivalent. Every one is exact and maps `C≥0` to the
+   class `≥0` and `C≤0` to the class `≤0` of the completion. It restricts to equivalences from `C≥0`
+   to the class `≥0`, and from `C⁻` to the subcategory `⁻`, of the completion.
 4. `C⁻` is stable with the restricted t-structure, and it is right bounded, so every object of it
    lies in some class `≥n`. Its inclusion in `C` induces an equivalence `i` of right completions.
    This `i` and the equivalence on `C⁻` in 3 preserve and detect the two classes of the

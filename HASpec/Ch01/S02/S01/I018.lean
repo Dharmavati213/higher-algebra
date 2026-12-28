@@ -20,9 +20,10 @@ bounded (p. 44) and of left complete (p. 45). `C` is a stable quasicategory with
 
 `plus Q` is `C⁺`, the full subcategory on the union of all `C≤n`. In the same way `plus P` is `C⁻`,
 and the intersection is `Cᵇ`. `C` is left bounded if every object lies in `C⁺`. It is left complete
-if a canonical functor `θ` from `C` to its left completion is an equivalence. The left completion,
-its t-structure and `Canonical` are those of 1.2.1.17. There any two canonical functors are
-equivalent, so the choice of `θ` does not matter.
+if a canonical functor `θ` from `C` to its left completion is an equivalence. The source also calls
+`C` right bounded if `C = C⁻`, and bounded if `C = Cᵇ`. These names are not used here. The left
+completion, its t-structure and `Canonical` are those of 1.2.1.17. There any two canonical functors
+are equivalent, so the choice of `θ` does not matter.
 
 The first part is about one `C`.
 1. `C⁺`, `C⁻` and `Cᵇ` are stable subcategories, as in 1.1.3.2.
@@ -35,18 +36,19 @@ The first part is about one `C`.
    completion of `C`.
 The equivalences in 3 and 4 preserve and detect the two classes of the t-structures.
 
-The second part makes the last sentence of the remark precise. The source does not say what a
-functor between stable quasicategories with t-structures is. Here it is an exact functor that maps
-`≥0` to `≥0` and `≤0` to `≤0`. These functors form a full subcategory `functors` of the functor
-quasicategory. The two constructions act on it. `Restricts r` says that `r` restricts a functor to
-the subcategories `⁺`, and `Completes c` says that `c` applies a functor to every value of a tower.
-There is exactly one `r` and exactly one `c`. If the two quasicategories are left complete, then
-`r` is an equivalence. If they are left bounded, then `c` is an equivalence. By 2, 3 and 4 the two
-constructions are inverse to each other on objects, up to equivalence. The equivalence `i` commutes
-with the constructions strictly, and the last clause says that `θ` commutes with them up to
-homotopy. So each construction is fully faithful on functors, each is essentially surjective, and
-they are inverse to each other. An equivalence between two quasicategories of stable
-quasicategories is not stated, because the library does not have these objects.
+The second part makes the last sentence of the remark precise. The remark does not say which
+functors are meant. Here they are the exact functors that map `≥0` to `≥0` and `≤0` to `≤0`, that
+is, the functors that are both right and left t-exact in the sense of Definition 1.3.3.1 (p. 97).
+These functors form a full subcategory `functors` of the functor quasicategory. The two
+constructions act on it. `Restricts r` says that `r` restricts a functor to the subcategories `⁺`,
+and `Completes c` says that `c` applies a functor to every value of a tower. There is exactly one
+`r` and exactly one `c`. If the two quasicategories are left complete, then `r` is an equivalence.
+If they are left bounded, then `c` is an equivalence. By 2, 3 and 4 the two constructions are
+inverse to each other on objects, up to equivalence. The equivalence `i` commutes with the
+constructions strictly, and the last clause says that `θ` commutes with them up to homotopy. So each
+construction is fully faithful on functors, each is essentially surjective, and they are inverse to
+each other. An equivalence between two quasicategories of stable quasicategories is not stated,
+because the library does not have these objects.
 
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`,
 written directly on `C`, and `shift P n`, `shift Q n` are `C≥n`, `C≤n`. These are the conditions of
