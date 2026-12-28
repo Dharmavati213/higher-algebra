@@ -1,5 +1,9 @@
 {
   "ref": "1.3.3.4",
-  "state": "draft",
-  "spec": "HASpec.leftDerivedFunctor"
+  "state": "reviewed",
+  "spec": "HASpec.leftDerivedFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5219#issuecomment-8155005623",
+    "sha256": "2722675f5886e4660da3aae3627b3b4801f3eb7d31bfbfe18197393b6c9ea87d"
+  }
 }
