@@ -1,5 +1,9 @@
 {
   "ref": "2.1.1.22",
-  "state": "draft",
-  "spec": "HASpec.simplicialCategoryOfOperators"
+  "state": "reviewed",
+  "spec": "HASpec.simplicialCategoryOfOperators",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
+    "sha256": "e3fa599a101a9b5d7ff8d4ab91c4560189dda4a273550517571c21f5bd52f129"
+  }
 }
