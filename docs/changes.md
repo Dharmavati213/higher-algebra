@@ -18,6 +18,7 @@ review are separate checks.
 
 | Role | Allowed worker changes |
 | --- | --- |
+| triage | Only explicitly assigned section sheets under [triage](triage.md). Preserve other readings. No catalog edits, proof credit or assignments. |
 | definitions | Only explicitly assigned subject-local `Defs.lean` files. Requires a coordinated definition review and downstream checks. |
 | library | Implementation files under HigherAlgebra, excluding Defs. Suitable for an API with several book consumers. |
 | statement | Individual HASpec modules and draft or reviewed item records without proof fields. New records may set their reference. |
@@ -29,7 +30,7 @@ by another session. Use exact repository-relative paths with forward slashes.
 The checker compares both lists even before edits, ignores case for conflicts,
 and requires exact spelling for edits. Changes outside the assignment and
 overlapping reservations fail the check. Without `--owned`, only role and
-explicit reservation checks run. The definitions role always requires a list.
+explicit reservation checks run. The definitions and triage roles always require a list.
 The tool does not query GitHub or acquire a lease. Check declaration names
 across files and use the live Hub record for both lists. For a joint change
 to an interface and its consumers, review the separate patches by role,

@@ -1,0 +1,48 @@
+ref,kind,classification,basis,page,reason
+2.4.0.1,definition,definition,kind,,
+2.4.1.1,definition,definition,source,283,"Distinguishes lax, weak and full Cartesian structures by product, active transport and underlying equivalence conditions."
+2.4.1.2,notation,mixed,source,283,Defines the auxiliary category of finite pointed sets with chosen subsets and identifies its projection as a Grothendieck fibration.
+2.4.1.3,remark,construction,source,284,Choosing all nonbasepoint elements gives a canonical section of the forgetful functor.
+2.4.1.4,construction,construction,source,284,Builds the Cartesian operad candidate using subset diagrams in which singleton values determine products.
+2.4.1.5,proposition,assertion,source,284,Characterizes coCartesian transport in the diagram construction and shows that finite products give its Cartesian symmetric monoidal structure.
+2.4.1.6,proposition,assertion,source,285,Restriction identifies weak Cartesian structures with functors preserving finite products.
+2.4.1.7,proposition,assertion,source,285,Composition with the Cartesian projection gives trivial Kan fibrations onto lax and weak Cartesian structures in the respective cases.
+2.4.1.8,corollary,assertion,source,286,Monoidal functors into the Cartesian construction restrict fully faithfully to product-preserving functors and the Cartesian enhancement is unique up to equivalence.
+2.4.1.9,corollary,assertion,source,286,Forgetting Cartesian symmetric monoidal structure yields an equivalence with categories admitting finite products and product-preserving functors.
+2.4.1.10,example,assertion,source,287,A compatible Cartesian simplicial model category induces a Cartesian monoidal structure on its bifibrant nerve.
+2.4.2.1,definition,definition,kind,,
+2.4.2.2,remark,needs-inspection,kind,,
+2.4.2.3,remark,needs-inspection,kind,,
+2.4.2.4,example,example,kind,,
+2.4.2.5,proposition,assertion,kind,,
+2.4.2.6,remark,needs-inspection,kind,,
+2.4.2.7,remark,needs-inspection,kind,,
+2.4.2.8,definition,definition,kind,,
+2.4.2.9,remark,needs-inspection,kind,,
+2.4.2.10,remark,needs-inspection,kind,,
+2.4.2.11,proposition,assertion,kind,,
+2.4.3.1,construction,construction,kind,,
+2.4.3.2,remark,needs-inspection,kind,,
+2.4.3.3,proposition,assertion,kind,,
+2.4.3.4,remark,needs-inspection,kind,,
+2.4.3.5,example,example,kind,,
+2.4.3.6,remark,needs-inspection,kind,,
+2.4.3.7,definition,definition,kind,,
+2.4.3.8,proposition,assertion,kind,,
+2.4.3.9,proposition,assertion,kind,,
+2.4.3.10,corollary,assertion,kind,,
+2.4.3.11,corollary,assertion,kind,,
+2.4.3.12,variant,needs-inspection,kind,,
+2.4.3.13,definition,definition,kind,,
+2.4.3.14,remark,needs-inspection,kind,,
+2.4.3.15,remark,needs-inspection,kind,,
+2.4.3.16,proposition,assertion,kind,,
+2.4.3.17,remark,needs-inspection,kind,,
+2.4.3.18,theorem,assertion,kind,,
+2.4.3.19,proposition,assertion,kind,,
+2.4.4.1,construction,construction,kind,,
+2.4.4.2,remark,needs-inspection,kind,,
+2.4.4.3,theorem,assertion,kind,,
+2.4.4.4,lemma,assertion,kind,,
+2.4.4.5,lemma,assertion,kind,,
+2.4.4.6,lemma,assertion,kind,,

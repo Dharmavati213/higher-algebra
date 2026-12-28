@@ -1,0 +1,13 @@
+ref,kind,classification,basis,page,reason
+B.4.1,proposition,assertion,kind,,
+B.4.2,theorem,assertion,kind,,
+B.4.3,remark,needs-inspection,kind,,
+B.4.4,notation,terminology,kind,,
+B.4.5,proposition,assertion,kind,,
+B.4.6,example,example,kind,,
+B.4.7,remark,needs-inspection,kind,,
+B.4.8,lemma,assertion,kind,,
+B.4.9,proposition,assertion,kind,,
+B.4.10,proposition,assertion,kind,,
+B.4.11,corollary,assertion,kind,,
+B.4.12,proposition,assertion,kind,,

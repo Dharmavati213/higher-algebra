@@ -1,0 +1,12 @@
+ref,kind,classification,basis,page,reason
+B.2.1,definition,definition,kind,,
+B.2.2,example,example,kind,,
+B.2.3,lemma,assertion,kind,,
+B.2.4,lemma,assertion,kind,,
+B.2.5,remark,needs-inspection,kind,,
+B.2.6,remark,needs-inspection,kind,,
+B.2.7,proposition,assertion,kind,,
+B.2.8,definition,definition,kind,,
+B.2.9,proposition,assertion,kind,,
+B.2.10,example,example,kind,,
+B.2.11,lemma,assertion,kind,,

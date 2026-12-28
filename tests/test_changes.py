@@ -40,6 +40,21 @@ class ChangesTest(unittest.TestCase):
     def violations(self, role):
         return changes.inspect(self.root, self.base, role)["violations"]
 
+    def test_triage_only_assigned_sheets(self):
+        path = "triage/section-1.1.csv"
+        self.write(path, "fixture")
+        with self.assertRaisesRegex(ValueError, "owned"):
+            self.violations("triage")
+        self.assertEqual(self.violations("proof"), [path])
+        self.assertEqual(self.violations("statement"), [path])
+        def check(**kw):
+            return changes.inspect(self.root, self.base, "triage", owned=[path], **kw)["violations"]
+        self.assertEqual(check(), [])
+        self.assertEqual(check(reserved=[path]), [path])
+        self.write("triage/edition.txt", "new")
+        self.write("triage/section-2.1.csv", "fixture")
+        self.assertEqual(check(), ["triage/edition.txt", "triage/section-2.1.csv"])
+
     def test_proof(self):
         self.write("HABook/Item.lean", "")
         self.write("HigherAlgebra/Subject/API.lean", "")

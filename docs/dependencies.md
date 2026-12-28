@@ -9,6 +9,27 @@ locks ten packages, including Shared at `add9228c0df77a23adcc9653d123929c556bdde
 and Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 Retain those exact revisions even if the upstream development branches advance.
 
+## Stable HA baseline
+
+Use the accepted HA checkout's lock throughout a work unit. The Hub's
+separate HTT mount can move independently. Propose a coordinated refresh
+for a concrete blocked consumer, a correctness or compatibility fix, or
+demonstrable consolidation. Check the actual import and hypotheses with
+the existing pin first. Record the benefit and affected consumers.
+
+Before a refresh, check storage for both compressed and extracted outputs,
+temporary build space and the last usable baseline. Arrange retention of
+the pinned release before rotating cache generations. Confirm availability
+without downloading an archive just to check its presence. Coordinate
+with the builder operator before any shared job or cleanup. Preserve active
+builds and rollback artifacts.
+
+For an approved cache restore, check provenance, platform, toolchain,
+commit, tree, configuration and archive digest. A digest alone cannot
+authenticate an unsigned release. If a suitable trusted archive is missing,
+use a local build of the required imports or report the resource gap.
+Keep the existing pin until the replacement passes integration checks.
+
 ## Evidence for this revision
 
 - The [Book root run](https://github.com/higher-category-formalization/higher-topos-theory/actions/runs/51994750911)

@@ -31,6 +31,19 @@ folders, issue IDs, agent names and catch-all files. A mathematical
 namespace may span several modules. Check public names across open PRs.
 Discuss common upstream changes with the project that owns the API.
 
+## Stable interfaces
+
+Use the [consumer lookup](#trace-consumers) to find widely imported definitions.
+Keep their signatures and meaning stable. Put new properties, comparison
+theorems and adapters in separate consuming modules. Private helpers can
+stay local. Consider sharing them when there is repeated implementation or
+a named second consumer.
+
+Correct a faulty foundation at its source. Coordinate one owner, the reason
+for the change, affected statements and a migration order before editing.
+Group related changes when that saves repeated builds. Check consumers and
+reopen [affected reviews](reviews.md#scope-a-repeat-review) on the candidate.
+
 ## A decision from the pinned dependencies
 
 Shared's [IsZero and IsPointed](https://github.com/higher-category-formalization/lean-formalizations/blob/add9228c0df77a23adcc9653d123929c556bdde1/LeanFormalizations/Quasicategories/InitialObjects.lean#L29-L34)
@@ -93,6 +106,9 @@ again on the candidate.
 2. Coordinate each shared interface once. A definitions worker submits
    a small change for independent review. Library workers can develop
    independent modules in parallel. Identify providers by reviewed SHA.
+   When integration slows, offer independent reviews, duplicate checks
+   and migration planning to available contributors. Preserve active leases
+   and keep unrelated work moving.
 3. The statement worker owns the specification and item record until a
    reviewed statement is in the accepted base. The proof worker then owns
    the correspondence and proof fields. An implementation can serve
