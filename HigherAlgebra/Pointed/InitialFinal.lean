@@ -10,8 +10,9 @@ import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 # Pointedness from an initial and a final object
 
 An initial object receives an edge from a final object only if both are zero objects. The edge has
-an inverse in the homotopy category. Finality is then transported along this isomorphism in the
-quasicategory itself, because a terminal object of the homotopy category need not be final.
+an inverse in the homotopy category. Initiality and finality in the quasicategory itself are then
+transported along this isomorphism, because a terminal object of the homotopy category need not be
+final.
 -/
 
 public section
@@ -25,18 +26,32 @@ namespace HigherAlgebra.Pointed
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- An initial vertex is a zero object if some edge goes to it from a final vertex. -/
-theorem isZero_of_final_to_initial {i t : C _⦋0⦌} (hi : IsInitial C i) (ht : IsFinal C t)
-    (e : C _⦋1⦌) (hs : C.δ 1 e = t) (hd : C.δ 0 e = i) : IsZero C i := by
+private theorem nonempty_homotopyCategoryIso {i t : C _⦋0⦌} (hi : IsInitial C i)
+    (ht : IsFinal C t) (e : C _⦋1⦌) (hs : C.δ 1 e = t) (hd : C.δ 0 e = i) :
+    Nonempty (SSet.HomotopyCategory.mk t ≅ SSet.HomotopyCategory.mk i) := by
   subst hs hd
-  have ht' := (SimplicialMap.isHFinal_iff_isFinal _).2 ht
   obtain ⟨a⟩ := ((SimplicialMap.isHInitial_iff_isInitial _).2 hi).isInitial_homotopyCategory
-  obtain ⟨b⟩ := ht'.isTerminal_homotopyCategory
-  let ι : SSet.HomotopyCategory.mk (C.δ 1 e) ≅ SSet.HomotopyCategory.mk (C.δ 0 e) :=
-    ⟨SSet.HomotopyCategory.homMk (SSet.Edge.mk (X := C) e rfl rfl), a.to _, b.hom_ext _ _,
-      a.hom_ext _ _⟩
+  obtain ⟨b⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  exact ⟨⟨SSet.HomotopyCategory.homMk (SSet.Edge.mk (X := C) e rfl rfl), a.to _, b.hom_ext _ _,
+    a.hom_ext _ _⟩⟩
+
+/-- In a quasicategory, an initial vertex is a zero object if some edge goes to it from a final
+vertex. -/
+theorem isZero_initial_of_final_to_initial {i t : C _⦋0⦌} (hi : IsInitial C i) (ht : IsFinal C t)
+    (e : C _⦋1⦌) (hs : C.δ 1 e = t) (hd : C.δ 0 e = i) : IsZero C i := by
+  obtain ⟨ι⟩ := nonempty_homotopyCategoryIso hi ht e hs hd
   exact ⟨hi, (SimplicialMap.isHFinal_iff_isFinal _).1
-    ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso ι).1 ht')⟩
+    ((SimplicialMap.isHFinal_iff_of_homotopyCategoryIso ι).1
+      ((SimplicialMap.isHFinal_iff_isFinal _).2 ht))⟩
+
+/-- In a quasicategory, a final vertex is a zero object if some edge goes from it to an initial
+vertex. -/
+theorem isZero_final_of_final_to_initial {i t : C _⦋0⦌} (hi : IsInitial C i) (ht : IsFinal C t)
+    (e : C _⦋1⦌) (hs : C.δ 1 e = t) (hd : C.δ 0 e = i) : IsZero C t := by
+  obtain ⟨ι⟩ := nonempty_homotopyCategoryIso hi ht e hs hd
+  exact ⟨(SimplicialMap.isHInitial_iff_isInitial _).1
+    ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso ι).2
+      ((SimplicialMap.isHInitial_iff_isInitial _).2 hi)), ht⟩
 
 /-- A quasicategory is pointed exactly when it has an initial vertex, a final vertex and an edge
 from the final one to the initial one. -/
@@ -48,6 +63,6 @@ theorem isPointed_iff_exists_final_to_initial (C : SSet.{u}) [C.Quasicategory] :
     exact ⟨z, z, hz.1, hz.2, (SSet.Edge.id z).edge, (SSet.Edge.id z).src_eq,
       (SSet.Edge.id z).tgt_eq⟩
   · rintro ⟨i, t, hi, ht, e, hs, hd⟩
-    exact ⟨i, isZero_of_final_to_initial hi ht e hs hd⟩
+    exact ⟨i, isZero_initial_of_final_to_initial hi ht e hs hd⟩
 
 end HigherAlgebra.Pointed
