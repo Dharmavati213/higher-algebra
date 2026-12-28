@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.1.3",
+  "state": "reviewed",
+  "spec": "HASpec.zeroMorphism",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5023#issuecomment-8141315733",
+    "sha256": "3ef75f773d678dcfd32aa247f23ce029073a382ac149569b269b03ce6bdd1c73"
+  }
+}
