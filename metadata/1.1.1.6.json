@@ -1,9 +1,12 @@
 {
   "ref": "1.1.1.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.fixedEdgeFibers",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4600#issuecomment-8145515145",
     "sha256": "390aabbc1d11ce6b873c382c7409c4e269bfe2698939f0812f91b2881e42ae2a"
-  }
+  },
+  "proof": "HABook.fixedEdgeFibers",
+  "implementation": "HigherAlgebra.Limits.squareRightEdge",
+  "mode": "derived"
 }
