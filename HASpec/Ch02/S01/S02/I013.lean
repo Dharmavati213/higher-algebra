@@ -18,16 +18,18 @@ universe u
 
 namespace HASpec
 
-/-- Higher Algebra, Definition 2.1.2.13. Let `r : O ⟶ N(Fin∗)` be an ∞-operad. A map `p : X ⟶ O` is
-a coCartesian fibration of ∞-operads when it satisfies the hypotheses and the equivalent conditions
-of Proposition 2.1.2.12. One also says that `p` exhibits `X` as an `O`-monoidal ∞-category. This is
+/-- Higher Algebra, Definition 2.1.2.13. Let `r : O ⟶ N(Fin∗)` be an ∞-operad. The source calls
+`p : X ⟶ O` a coCartesian fibration of ∞-operads when it satisfies the hypotheses of Proposition
+2.1.2.12. We read this as including the equivalent conditions, as Remark 2.1.2.14 and Example
+2.1.2.18 require. One also says that `p` exhibits `X` as an `O`-monoidal ∞-category. This is
 `isOperadCocartesianFibration` below. It asks that `p` is a coCartesian fibration and that the
 composite `X ⟶ O ⟶ N(Fin∗)` is an ∞-operad, which is condition (a). Proposition 2.1.2.12 is the
 comparison with condition (b).
 
 The definition prints no claim. The three claims below are added checks.
 * Every inert edge of `X` is `p`-coCartesian, and every `p`-coCartesian edge over an inert edge of
-  `O` is inert.
+  `O` is inert. This is close to the first step of the proof of Proposition 2.1.2.12. That `p`
+  preserves inert edges is Remark 2.1.2.14 and is not claimed here.
 * The identity of an ∞-operad is a coCartesian fibration of ∞-operads.
 * CoCartesian fibrations of ∞-operads are closed under composition.
 
