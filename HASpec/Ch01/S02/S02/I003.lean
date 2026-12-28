@@ -22,12 +22,13 @@ universe u
 `Stable` lists the conditions of 1.1.1.9. Write `F(i, j)` for `val i j`.
 
 **Shifts.** `s` is a choice of suspension squares and `t` a choice of loop squares, both functorial
-in the object. The text before 1.1.2.6 constructs them. The statement holds for every choice. `T`
-and `L` are the functors on the homotopy category `hC` which they define. `shift n` is the shift
-`[n]`. It is `T` applied `n` times for `n ≥ 0`, and `L` applied `-n` times for `n < 0`, as in
-1.1.2.7. The isomorphism `η : X ≅ X[1][-1]` is not an arbitrary one. Clause (a) says that `η` is the
-map given by a map from the suspension square of `X` to the loop square of `X[1]` which is constant
-at the common last vertex `X[1]`.
+in the object. The text before 1.1.2.6 constructs them. The statement holds for every choice.
+Another choice can change `η`, `δ` and some `d n` by a sign, but the resulting complexes are
+isomorphic. `T` and `L` are the functors on the homotopy category `hC` which they define. `shift n`
+is the shift `[n]`. It is `T` applied `n` times for `n ≥ 0`, and `L` applied `-n` times for `n < 0`,
+as in 1.1.2.7. The isomorphism `η : X ≅ X[1][-1]` is not an arbitrary one. Clause (a) says that `η`
+is the map given by a map from the suspension square of `X` to the loop square of `X[1]` which is
+constant at the common last vertex `X[1]`.
 
 **Boundary map.** For `i ≤ j ≤ k` the square of 1.2.2.2 has `F(i, j)` at 00, `F(i, k)` at 10,
 `F(j, j)` at 01 and `F(j, k)` at 11. `δ i j k` is the map `F(j, k) ⟶ F(i, j)[1]` of this square.

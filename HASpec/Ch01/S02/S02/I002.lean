@@ -25,11 +25,12 @@ the bottom is a pushout square.
 at 01 and `F (j, k)` at 11. So the zero object is at the lower left, as in 1.1.1.4. `Gap I C` is the
 full subcategory of the functor quasicategory on the `I`-complexes.
 
-The clauses compare this with other descriptions.
+The clauses are additions. They compare this with other descriptions.
 1. The order on `Pairs I` is the printed one.
 2. `F` is a complex if and only if all these squares are cofiber squares in the sense of the shared
 library, that is, colimit cocones on spans with a zero object at one end.
-3. In (2) it is enough to take `i < j < k`. The other squares are pushouts because of (1).
+3. In (2) it is enough to take `i < j < k`. The other squares have two opposite identity edges, so
+they are pushouts for every `F`.
 4. If `C` is stable, then pushout squares can be replaced by pullback squares.
 5. A functor which is equivalent to a complex is a complex. So `Gap I C` is closed under
 equivalence in the functor quasicategory.
