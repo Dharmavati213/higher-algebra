@@ -58,19 +58,21 @@ exists, and for each `B` the following holds.
 that `κ` is the isomorphism of 1.2.4.18 from the colimit `layer n` of `X''(n)` to `K n [n]`. It is
 the component at the cone point of a map from the cube of all faces of `[n]` to a grid of suspension
 squares of `s`. The functor `position` sends a face to its least vertex and the greatest vertex
-which is not in it. The component at the whole simplex is the identification of `X''(n)` at `[n]`
-with `K n`. There is exactly one such `κ`, and it is an isomorphism.
+which is not in it. It sends the whole simplex to `(0, 0)` and the empty face to `(n, n)`. The
+component at the whole simplex is the identification of `X''(n)` at `[n]` with `K n`. There is
+exactly one such `κ`, and it is an isomorphism.
 
 **The differentials.** `ComplexOf K' e` says that `K'` has the objects `layer n [-n]` and the
 differentials of 1.2.2.3. The boundary map `δ n` has no added sign. `θ n` is the printed isomorphism
 from `K' n` to `K n`, made from `κ n` and `K n [n][-n] ≅ K n`. The source says that these
-isomorphisms are compatible with the differentials. With the conventions of 1.2.2.3 and 1.2.4.18
-this holds only up to a sign. The correct formula is `d ≫ θ n = (-1)^(n + 1) • θ (n + 1) ≫ d`. For
-`n = 0` this is the sign in the rotation of a distinguished triangle. The sign depends on `n`, so
-another sign for the boundary map does not remove it. The maps `(-1)^(n (n + 1) / 2) • θ n` commute
-with the differentials and form an isomorphism of chain complexes. This is the last clause. The
-source does not fix the isomorphism of 1.2.4.18, and its claim is true if that isomorphism is
-changed by the sign `(-1)^(n (n + 1) / 2)`.
+isomorphisms are compatible with the differentials. With the boundary map of 1.2.2.3 and the
+isomorphism `κ n`, which is the one in the formal statement of 1.2.4.18, this holds only up to a
+sign. The correct formula is `d ≫ θ n = (-1)^(n + 1) • θ (n + 1) ≫ d`. For `n = 0` this is the sign
+in the rotation of a distinguished triangle. The sign depends on `n`. A change of the sign of all
+boundary maps at once gives `(-1)^n`, so this does not remove it. The maps
+`(-1)^(n (n + 1) / 2) • θ n` commute with the differentials and form an isomorphism of chain
+complexes. This is the last clause. The source does not fix the isomorphism of 1.2.4.18, and its
+claim is true if that isomorphism is changed by the sign `(-1)^(n (n + 1) / 2)`.
 
 There is a misprint in the source. In the line on `C'_n` the shift by `-n` of the value of `X''(n)`
 at `[n]` should be the value itself, or the shift by `-n` of the colimit of `X''(n)`.

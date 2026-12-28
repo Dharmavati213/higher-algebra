@@ -38,21 +38,23 @@ functor `G`. `ob F a` is the value of a diagram `F : N J ⟶ C` at `a`, and `ho 
    is a `C` in every universe for which `hC` is not abelian.
 3. The category `hC` is additive. If `i : X ⟶ Y` in `hC` has a left inverse, then `Y` is a direct
    sum of `X` and another object, and `i` is the inclusion of `X`.
-4. The functor `Γ₀` for `hC` is an equivalence. So a simplicial object `X` of `C` determines a chain
-   complex `K` in `hC` with `Γ₀ K ≅ ho X`, uniquely up to isomorphism.
+4. The functor `Γ₀` for `hC` is an equivalence. The source says that additivity and the property in
+   3 suffice for this. The clause states the result for `hC` only. So a simplicial object `X` of `C`
+   determines a chain complex `K` in `hC` with `Γ₀ K ≅ ho X`, uniquely up to isomorphism.
 5. A filtered object `Y` of `C` determines a chain complex in `hC`, by 1.2.2.4 and 1.2.2.3, and so a
    simplicial object of `hC`. Take a complex `G` in the sense of 1.2.2.2 for the ordered set
    `{-∞} ∪ ℕ`, which is written as `ℕ` with `0` for `-∞` and `n + 1` for `n`. Its restriction to the
    pairs `(-∞, n)` is `Y`, by `column`. The object `layer G n` is `G(n - 1, n)`. It is the cofiber
-   of `Y (n - 1) ⟶ Y n` for `n > 0`, and `Y 0` for `n = 0`, because the squares of `G` are pushouts.
-   `ComplexOf G K` says that `K` has the objects `layer G n [-n]` and the differentials of 1.2.2.3,
-   with the same choices. Here `s` and `t` are functorial choices of suspension and loop squares,
-   `T` and `L` are the shifts by `1` and `-1`, and `powL n` is the shift by `-n`. `η` is the map
-   given by a map of squares, and `δ n` is the boundary map of the square of `G`, with no other
-   sign. `Induces σ τ a b f` says that `f` is the component at the vertex `(b, b)` of a map from the
-   square `σ` to the square `τ` which is constant at the vertex `(a, a)`. The clause says that `G`
-   and `K` exist and that `K` and the simplicial object `Γ₀ K` do not depend on the choice of `G`
-   and `K`, up to isomorphism.
+   of `Y (n - 1) ⟶ Y n` for `n > 0`, because the squares of `G` are pushouts. For `n = 0` it is
+   `Y 0`, by `column`. `ComplexOf G K` says that `K` has the objects `layer G n [-n]` and the
+   differentials of 1.2.2.3, with the same choices. Here `s` and `t` are functorial choices of
+   suspension and loop squares, which exist by the text before 1.1.2.6, `T` and `L` are the shifts
+   by `1` and `-1`, and `powL n` is the shift by `-n`. `η` is the map given by a map of squares, and
+   `δ n` is the boundary map of the square of `G`, with no other sign. `Induces σ τ a b f` says that
+   `f` is the component at the vertex `(b, b)` of a map from the square `σ` to the square `τ` which
+   is constant at the vertex `(a, a)`. The clause says that there is a `G` which has a `K`, and that
+   `K` and the simplicial object `Γ₀ K` do not depend on the choice of `G` and `K`, up to
+   isomorphism.
 
 **The theorem.** The word canonical is made precise as in the printed proof. `Iplus` is the category
 of the pairs `(n, [m])` with `-1 ≤ m ≤ n`, a full subcategory of the product of `ℕ` and the opposite
