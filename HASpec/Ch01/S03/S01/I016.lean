@@ -64,8 +64,11 @@ The source also prints an equation for `d f_I` in the construction. It is a misp
 (1.1). It lists the elements of `I` in increasing order, against Notation 1.3.1.15, and its two
 terms have the opposite signs. For `m = 1` and `I = {a < i < b}` the printed equation reads
 `d f_I = f_{a,b} - f_{i,b} ∘ f_{a,i}`. The simplex `τ_{I,σ}` is the edge from `{a, b}` to
-`{a, i, b}`, so its boundary is `f_{i,b} ∘ f_{a,i} - f_{a,b}`. This is equation (1.1). The printed
-formula for `f_I` is right with the decreasing order `i_m < … < i_1`. -/
+`{a, i, b}`, so its boundary is `f_{i,b} ∘ f_{a,i} - f_{a,b}`. This is equation (1.1), and the
+printed right side is its negative. For `m = 1` neither the order of the elements nor the choice
+of front and back faces in the composition matters, so no such convention makes the printed
+equation agree with (1.1). The printed formula for `f_I` is right with the decreasing order
+`i_m < … < i_1`. The statement uses this formula and equation (1.1). -/
 def dgNerveComparison : Prop :=
   ∀ (k : Type u) [CommRing k] (C : Type w) (Map : C → C → ChainComplex (ModuleCat.{v} k) ℤ)
     (comp : ∀ {X Y Z : C} {p q n : ℤ}, p + q = n →

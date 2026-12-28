@@ -85,7 +85,7 @@ def coherentNerveChains : Prop :=
       (∀ j, a < i j ∧ i j < b) →
         ∃! τ : Equiv.Perm (Fin m) → (mk a ⟶[SSet.{v}] mk b) _⦋m⦌,
           (∀ (σ : Equiv.Perm (Fin m)) (r : Fin (m + 1)),
-            set (τ σ) r = {a, b} ∪ {j : Fin m | j.castSucc < r}.image (fun j => i (σ j))) ∧
+            set (τ σ) r = {a, b} ∪ image (fun j => i (σ j)) {j : Fin m | j.castSucc < r}) ∧
           Function.Injective τ ∧
           Set.range τ = {t | t ∈ (mk a ⟶[SSet.{v}] mk b).nonDegenerate m ∧
             set t 0 = {a, b} ∧ set t (Fin.last m) = {a, b} ∪ univ.image i}
