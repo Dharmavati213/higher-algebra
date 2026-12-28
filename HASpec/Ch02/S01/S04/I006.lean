@@ -47,9 +47,8 @@ says that (C) and (W) characterize the model structure. So every model structure
 cofibrations and weak equivalences is equal to `M`.
 
 The source says that `α` is induced by an equivalence of `X` with `C♮`, and that a fibrant object
-has the form `C♮`. Both are read as isomorphisms of ∞-preoperads. A weaker reading would make the
-clauses false, since an object that is only weakly equivalent to a fibrant object need not be
-fibrant.
+has the form `C♮`. Both are read as isomorphisms of ∞-preoperads. Every object is weakly equivalent
+to a fibrant object, so a weaker reading would make every object fibrant.
 
 All simplicial sets, the ∞-operads in (W) and the generating sets of the combinatorial model
 structure lie in one universe `u`. The library notion `simplicialGeometricWeakEquivalences` consists

@@ -23,14 +23,15 @@ to `N(Fin∗)` is the projection to `X` followed by the map of `X`. The functor 
 out, also on morphisms in both variables.
 
 There are three claims.
-* `tensor` is an action of simplicial sets. The projection `pr X K : X ⊗ K ⟶ X` is an isomorphism
-  for the point `K = Δ[0]`. The rebracketing map `assoc X K L : (X ⊗ K) ⊗ L ⟶ X ⊗ (K × L)` is an
-  isomorphism.
+* `tensor` behaves like an action of simplicial sets. The projection `pr X K : X ⊗ K ⟶ X` is an
+  isomorphism for the point `K = Δ[0]`. The rebracketing map
+  `assoc X K L : (X ⊗ K) ⊗ L ⟶ X ⊗ (K × L)` is an isomorphism. The coherence of these maps is not
+  stated.
 * `tensor` makes the category `POp` of ∞-preoperads a simplicial category. The mapping space
   `Map X Y` has as `n`-simplices the morphisms `X ⊗ Δⁿ ⟶ Y`, with the evident restriction maps. The
-  composite of `a : X ⊗ Δⁿ ⟶ Y` and `b : Y ⊗ Δⁿ ⟶ Z` is `X ⊗ Δⁿ ⟶ (X ⊗ Δⁿ) ⊗ Δⁿ ⟶ Y ⊗ Δⁿ ⟶ Z`,
-  where the first map `dup` is the diagonal of `Δⁿ`. A morphism `f : X ⟶ Y` corresponds to the
-  simplices `X ⊗ Δⁿ ⟶ X ⟶ Y`. In particular the identity of `X` corresponds to the projections.
+  composite of `a : X ⊗ Δⁿ ⟶ Y` and `b : Y ⊗ Δⁿ ⟶ Z` is `X ⊗ Δⁿ ⟶ (X ⊗ Δⁿ) ⊗ Δⁿ ⟶ Y ⊗ Δⁿ ⟶ Z`, where
+  the first map `dup` is the diagonal of `Δⁿ`. A morphism `f : X ⟶ Y` corresponds to the simplices
+  `X ⊗ Δⁿ ⟶ X ⟶ Y`. In particular the identity of `X` corresponds to the projections.
 * The simplicial category is tensored, with `X ⊗ K` as tensor. The simplex of `Map X (X ⊗ K)` given
   by a simplex `k : Δⁿ ⟶ K` is `X ⊗ k`. This is `family X K`. Composition with it is an isomorphism
   from the mapping space `Map (X ⊗ K) Y` to the simplicial set `Map X Y ^ K`.
