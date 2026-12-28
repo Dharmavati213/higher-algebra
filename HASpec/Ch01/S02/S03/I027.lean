@@ -20,15 +20,17 @@ universe v u
 
 namespace HASpec
 
-/-- Higher Algebra, Example 1.2.3.27. The property `Lat` of abelian groups holds for those which
-are isomorphic to `ℤ^n` for some `n ≥ 0`. The category of lattices is the full subcategory `Lat`.
-Abelian groups are objects of `ModuleCat ℤ`. The object `Z` is `ℤ`, `pow n` is `ℤ^n`, and `coord n
-i` is the `i`th coordinate inclusion.
+/-- Higher Algebra, Example 1.2.3.27. The property `Lat` of abelian groups holds for those which are
+isomorphic to `ℤ^n` for some `n ≥ 0`. The category of lattices is the full subcategory `Lat`.
+Abelian groups are objects of `ModuleCat ℤ`. Lattices are taken in universe `0`. This loses nothing,
+since lattices in any universe form an equivalent category. The object `Z` is `ℤ`, `pow n` is `ℤ^n`,
+and `coord n i` is the `i`th coordinate inclusion.
 
 A functor `T : Lat × A ⥤ A` is multi-additive if it preserves finite direct sums in each variable.
 To make the printed uniqueness true, `T` is considered together with an isomorphism `r : ℤ ⊗ a ≅
-a`, natural in `a`. Without naturality the values on objects do not determine `T`, since one can
-compose with an additive autoequivalence of `A` which fixes every object up to isomorphism.
+a`, natural in `a`. Without naturality the values on objects do not determine `T` in general. One
+can compose with an additive autoequivalence of `A` which fixes every object up to isomorphism but
+is not isomorphic to the identity, for example complex conjugation on complex vector spaces.
 
 The claims are as follows.
 * Lattices form an additive and idempotent complete category.

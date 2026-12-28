@@ -31,8 +31,8 @@ First, the nonnegatively graded complexes in `A` have a monoidal structure. It i
 * The unit complex is the unit of `A` in degree `0` and zero in the other degrees.
 * The associativity isomorphism of complexes is that of `A` on each summand, without a sign.
 * The left and right unit isomorphisms are those of `A`, after `u`.
-These formulas determine the structure up to a unique isomorphism. Mathlib's monoidal structure on
-`HomologicalComplex` is an example.
+These formulas determine the structure up to a unique isomorphism compatible with `ι` and `u`.
+Mathlib's monoidal structure on `HomologicalComplex` is an example.
 
 Second, the unnormalized chain functor `C` is oplax monoidal for the pointwise tensor product of
 simplicial objects. Its map `C (X ⊗ Y) ⟶ C X ⊗ C Y` is the Alexander–Whitney map. In degree `m` it
@@ -51,8 +51,8 @@ of Remark 1.2.3.16. Then `N` is oplax monoidal, and its maps form commutative sq
 Fourth, `DK` is lax monoidal. The structure is the one which corresponds to that of `N`. The map
 `DK K ⊗ DK L ⟶ DK (K ⊗ L)` is `e⁻¹`, followed by `DK` of the Alexander–Whitney map of `DK K` and
 `DK L` and of the isomorphisms `n : N (DK K) ≅ K` and `N (DK L) ≅ L`. Here `n` is the isomorphism
-whose image under `DK` is `e`. The same lax monoidal structure works for every choice of `N` and
-`e`.
+such that `DK` sends `n` at `K` to `e` at `DK K`. The same lax monoidal structure works for every
+choice of `N` and `e`.
 
 A left-lax monoidal functor in the sense of the source has maps `F (X ⊗ Y) ⟶ F X ⊗ F Y`, which is
 Mathlib's `OplaxMonoidal`. A right-lax monoidal functor has maps `F X ⊗ F Y ⟶ F (X ⊗ Y)`, which is
