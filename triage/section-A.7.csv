@@ -1,0 +1,12 @@
+ref,kind,classification,basis,page,reason
+A.7.1,theorem,assertion,kind,,
+A.7.2,remark,needs-inspection,kind,,
+A.7.3,definition,definition,kind,,
+A.7.4,remark,needs-inspection,kind,,
+A.7.5,example,example,kind,,
+A.7.6,definition,definition,kind,,
+A.7.7,lemma,assertion,kind,,
+A.7.8,lemma,assertion,kind,,
+A.7.9,proposition,assertion,kind,,
+A.7.10,proposition,assertion,kind,,
+A.7.11,remark,needs-inspection,kind,,

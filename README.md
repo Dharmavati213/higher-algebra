@@ -4,6 +4,8 @@ This is the pre-release infrastructure for the [Higher Algebra track](https://gi
 The track is paused. No book results are claimed. The [catalog](catalog/README.md)
 indexes 2,866 numbered items from the [2017 edition](https://www.math.ias.edu/~lurie/papers/HA.pdf).
 It records citation evidence separately from formalization and review.
+Use [provisional classifications](docs/triage.md) to locate statements inside
+remarks, examples and definitions. Contributors can revise a reading with evidence.
 
 The project's original work and Lin's contributed [catalog data](catalog/README.md)
 are available under the [MIT License](LICENSE). The cited books and upstream

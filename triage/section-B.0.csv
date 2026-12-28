@@ -1,0 +1,11 @@
+ref,kind,classification,basis,page,reason
+B.0.19,definition,definition,kind,,
+B.0.20,theorem,assertion,kind,,
+B.0.21,example,example,kind,,
+B.0.22,warning,needs-inspection,kind,,
+B.0.23,remark,needs-inspection,kind,,
+B.0.24,remark,needs-inspection,kind,,
+B.0.25,remark,needs-inspection,kind,,
+B.0.26,remark,needs-inspection,kind,,
+B.0.27,remark,needs-inspection,kind,,
+B.0.28,remark,needs-inspection,kind,,

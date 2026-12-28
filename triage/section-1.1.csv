@@ -1,0 +1,47 @@
+ref,kind,classification,basis,page,reason
+1.1.0.1,remark,expository,source,17,Surveys earlier accounts of stability in model categories and Segal categories.
+1.1.0.2,remark,mixed,source,17,Combines historical context with an equivalence between pretriangulated dg categories and stable categories enriched in module spectra over a field.
+1.1.1.1,definition,mixed,source,17,Defines zero objects and pointedness and asserts contractibility of the space of zero objects when inhabited.
+1.1.1.2,remark,assertion,source,17,Pointedness is equivalent to having initial and final objects with a map from the final to the initial object.
+1.1.1.3,remark,mixed,source,18,Contractibility of the choices of maps through zero determines a zero morphism in the homotopy category.
+1.1.1.4,definition,definition,source,18,A triangle has zero at the lower left and qualifies as a fiber or cofiber sequence by the pullback or pushout test.
+1.1.1.5,remark,mixed,source,18,"Unpacks a triangle into a composable pair, a composite and its nullhomotopy, then specifies abbreviated notation."
+1.1.1.6,definition,definition,source,19,Defines fibers and cofibers using triangles with the given map on the right and top edges respectively.
+1.1.1.7,remark,mixed,source,19,The map forgetting cofiber data has empty or contractible fibers and yields a functorial choice when all cofibers exist.
+1.1.1.8,remark,assertion,source,19,The cofiber functor is left adjoint to the arrow from zero construction and preserves existing colimits.
+1.1.1.9,definition,definition,source,19,"Stability requires a zero object, fibers and cofibers of all maps, and agreement of the two sequence tests on triangles."
+1.1.1.10,remark,expository,source,20,Compares the triangle condition with the image and coimage axiom in abelian categories.
+1.1.1.11,example,example,source,20,Spectra illustrate stability and recover the classical stable homotopy category upon passage to homotopy.
+1.1.1.12,example,example,source,20,An abelian category under additional hypotheses yields a stable enhancement of its derived category.
+1.1.1.13,remark,assertion,source,20,Passing to the opposite category preserves stability.
+1.1.1.14,remark,mixed,source,20,Explains stability as a property and anticipates canonical spectral enrichment.
+1.1.2.1,definition,mixed,source,21,Defines additivity through biproducts and inverses and asserts the commutative monoid laws for the induced sum on maps.
+1.1.2.2,remark,definition,source,21,"Defines abelian categories by kernels, cokernels and the canonical comparison from coimage to image."
+1.1.2.3,remark,assertion,source,22,Composition in an additive category is bilinear and gives enrichment in abelian groups.
+1.1.2.4,remark,mixed,source,22,Identifies binary coproducts canonically with products in an additive category and introduces direct sum notation.
+1.1.2.5,definition,definition,source,22,"Specifies translation and distinguished triangles with the four Verdier axioms, including rotation and the octahedral axiom."
+1.1.2.6,remark,terminology,source,24,Subscripts distinguish the ambient categories of suspension and loop functors.
+1.1.2.7,notation,terminology,source,24,"Positive shifts iterate suspension and negative shifts iterate loops, also on the homotopy category."
+1.1.2.8,remark,assertion,source,24,"Suspension and loops are adjoint when defined, and suspension controls homotopy groups of pointed mapping spaces."
+1.1.2.9,lemma,assertion,source,24,A pointed category with cofibers and invertible suspension has an additive homotopy category.
+1.1.2.10,lemma,assertion,source,25,Transposing the square through two zero objects negates the represented map out of the suspension.
+1.1.2.11,definition,definition,source,26,Defines a distinguished triangle by two adjacent pushouts and the suspension identification from their outer rectangle.
+1.1.2.12,remark,expository,source,26,Explains why the terminology of distinguished triangles is useful before stability is known.
+1.1.2.13,lemma,assertion,source,27,Two vertically adjacent pushouts through zero in a stable category produce a distinguished triangle with a negative connecting map.
+1.1.2.14,theorem,assertion,source,27,"For a pointed category with cofibers and invertible suspension, the specified shift and triangles triangulate its homotopy category."
+1.1.2.15,remark,assertion,source,27,The hypotheses of the triangulation theorem characterize stability.
+1.1.2.16,remark,mixed,source,30,Contrasts the two axiom systems and highlights the derivation of the octahedral axiom from stability.
+1.1.2.17,notation,mixed,source,30,Defines Ext by shifted morphisms and relates it to homotopy groups of mapping spaces and mapping spectra.
+1.1.3.1,proposition,assertion,source,30,Diagrams indexed by any simplicial set in a stable category form a stable category.
+1.1.3.2,definition,mixed,source,30,"Names full subcategories containing zero and closed under fibers and cofibers, and asserts their stability."
+1.1.3.3,lemma,assertion,source,30,Closure of a full subcategory under cofibers and translations is asserted to imply stability.
+1.1.3.4,proposition,assertion,source,31,"For pointed categories, stability is equivalent to finite limits and colimits with pullbacks and pushouts coinciding."
+1.1.3.5,remark,mixed,source,32,Establishes the canonical coproduct to product equivalence in a stable category and introduces direct sums.
+1.1.3.6,proposition,assertion,source,32,Ind-completion at a regular cardinal preserves stability for small stable categories.
+1.1.3.7,corollary,assertion,source,33,Idempotent completion preserves stability.
+1.1.4.1,proposition,assertion,source,33,"Between stable categories, preservation of finite limits and preservation of finite colimits each characterize exactness."
+1.1.4.2,proposition,assertion,source,34,Homotopy pullbacks of exact functors between stable categories are stable with exact projections that jointly detect exactness.
+1.1.4.3,proposition,assertion,source,34,Products preserve stability and exactness into a product is detected componentwise.
+1.1.4.4,theorem,assertion,source,35,Small stable categories with exact functors have small limits preserved by the inclusion into all small categories.
+1.1.4.5,proposition,assertion,source,35,"Stable fibers and exact edgewise transport give stable sections, pointwise detection of exactness and stable subcategories of sections constrained on chosen edges."
+1.1.4.6,proposition,assertion,source,35,Small stable categories with exact functors have small filtered colimits preserved by the inclusion into all small categories.

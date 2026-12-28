@@ -7,7 +7,8 @@
 
 ## Evidence
 
-- Link the independent source review and explain hypothesis or universe differences.
+- Link the independent source review with the blind reading, source comparison and elaboration checks.
+- For repeat reviews, link prior evidence and identify changes, affected consumers and the reason for the review scope.
 - Link the independent implementation review and list open premises or errata.
 - Give the exact tested revision, commands and results. Distinguish static checks from Lean checks.
 

@@ -1,0 +1,11 @@
+ref,kind,classification,basis,page,reason
+A.3.1,theorem,assertion,kind,,
+A.3.2,proposition,assertion,kind,,
+A.3.3,lemma,assertion,kind,,
+A.3.4,lemma,assertion,kind,,
+A.3.5,lemma,assertion,kind,,
+A.3.6,notation,terminology,kind,,
+A.3.7,variant,needs-inspection,kind,,
+A.3.8,remark,needs-inspection,kind,,
+A.3.9,lemma,assertion,kind,,
+A.3.10,lemma,assertion,kind,,

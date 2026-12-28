@@ -1,0 +1,12 @@
+ref,kind,classification,basis,page,reason
+A.6.1,remark,needs-inspection,kind,,
+A.6.2,definition,definition,kind,,
+A.6.3,remark,needs-inspection,kind,,
+A.6.4,theorem,assertion,kind,,
+A.6.5,remark,needs-inspection,kind,,
+A.6.6,definition,definition,kind,,
+A.6.7,definition,definition,kind,,
+A.6.8,proposition,assertion,kind,,
+A.6.9,corollary,assertion,kind,,
+A.6.10,theorem,assertion,kind,,
+A.6.11,remark,needs-inspection,kind,,

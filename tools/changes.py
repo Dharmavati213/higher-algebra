@@ -17,6 +17,7 @@ MODULE = re.compile(r"(HigherAlgebra|HASpec|HABook)/(?:[A-Za-z_][A-Za-z_0-9]*/)*
 ITEM = re.compile(r"metadata/((?:[0-9]+|[AB])(?:\.[0-9]+)+)\.json")
 PROOF = {"implementation", "mode", "proof", "proof_review"}
 REVIEWS = {
+    "triage": "provisional reading and page against the pinned edition",
     "definitions": "shared definitions, assumptions and affected consumers",
     "library": "reusable implementation, assumptions and API ownership",
     "statement": "source statement and affected consumers",
@@ -26,6 +27,8 @@ REVIEWS = {
 
 
 def file_scope(path):
+    if re.fullmatch(r"triage/section-(?:[0-9]+|[A-Z])\.[0-9]+\.csv", path):
+        return "triage"
     source = MODULE.fullmatch(path)
     if not source:
         return "integration"
@@ -94,8 +97,8 @@ def inspect(root, base, role, *, owned=(), reserved=()):
     if role not in REVIEWS:
         raise ValueError("unknown role")
     mine, others = paths(owned), paths(reserved)
-    if role == "definitions" and not mine:
-        raise ValueError("definitions require explicit --owned paths")
+    if role in ("definitions", "triage") and not mine:
+        raise ValueError(f"{role} requires explicit --owned paths")
     conflicts = {mine[key] for key in mine.keys() & others.keys()}
     outside = {p for p in mine.values() if not permits(role, file_scope(p))
                and not (ITEM.fullmatch(p) and role in ("statement", "proof"))}

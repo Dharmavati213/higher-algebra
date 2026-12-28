@@ -2,25 +2,32 @@
 
 Read the current [Hub goals](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories#current-project-goals)
 and [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
-before work. While paused, keep changes limited to maintainer infrastructure. A citation
-or a generated row never grants a work claim.
+before work. While paused, keep changes limited to maintainer infrastructure.
+[Provisional classifications](docs/triage.md) guide inspection. A citation,
+classification or generated row never grants a work claim or coverage credit.
+Keep the [accepted dependency baseline](docs/dependencies.md) stable.
 
 ## After formal resumption
 
 - Follow the Hub claim, lease, worktree and independent review protocol.
   Record the item, owned paths and dependency pins before editing. Reserve
   shared definitions and common lemmas once, with named consumers. Coordinate
-  with their owner instead of adding parallel versions.
+  with their owner. Distribute independent work by file, public name and
+  consumer. Keep [shared interfaces stable](docs/library.md#stable-interfaces).
 - Use the same suffix in HASpec and HABook. For example, 1.1.1.9 maps to
   `Ch01/S01/S01/I009.lean`, and A.1.2 to `AppA/S01/I002.lean`.
   Follow [library design and ownership](docs/library.md) for HigherAlgebra.
   Use subject-local `Defs.lean` files only for shared interfaces. Search
   pinned dependencies and outstanding work before introducing new names.
   Trace the consumers of existing modules before changing them.
-- Review the source statement independently, including every hypothesis,
-  universe and clause. Freeze the reviewed revision and its definition
+- Begin [blind back-translation](docs/reviews.md#blind-back-translation)
+  on a fixed draft while it builds or after compilation. Check every
+  hypothesis, universe and clause against the elaborated statement before
+  independent approval. Freeze the reviewed revision and its definition
   dependencies. Proof workers must not change the target. A necessary
   correction gets a separate review and a check of affected consumers.
+  Independent reviewers may [scope a repeat review](docs/reviews.md#scope-a-repeat-review)
+  to the actual change. Digest checks remain mandatory.
 - Prove a named result against the target. Record exact, specialized,
   equivalent, conditional and corrected formulations distinctly. Verify
   source fidelity separately from Lean correctness. Keep original errata

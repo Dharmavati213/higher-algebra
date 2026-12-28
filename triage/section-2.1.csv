@@ -1,0 +1,73 @@
+ref,kind,classification,basis,page,reason
+2.1.1.1,definition,definition,source,171,"Specifies colors, finite families of inputs, composition, units and associativity for a colored operad."
+2.1.1.2,remark,mixed,source,172,Unary operations form the underlying category and the remark introduces the alternative name multicategory.
+2.1.1.3,variant,definition,source,172,Replacing operation sets with simplicial sets defines the simplicial variant.
+2.1.1.4,remark,mixed,source,172,Extending a category by empty nonunary operations gives a fully faithful left adjoint to the underlying category functor.
+2.1.1.5,example,mixed,source,172,Tensor products supply a colored operad and corepresentability recovers the symmetric monoidal structure.
+2.1.1.6,example,mixed,source,173,"Defines single-color operads and describes their reconstruction from arity sets, permutation actions and substitution."
+2.1.1.7,construction,mixed,source,173,"Constructs the category of color sequences over pointed finite sets and explains recovery of fibers, operations and composition."
+2.1.1.8,definition,definition,source,174,Inert maps have singleton fibers over every nonbasepoint of the target.
+2.1.1.9,remark,assertion,source,174,An inert map induces an injection in the reverse direction on nonbasepoints by selecting unique preimages.
+2.1.1.10,definition,definition,source,174,"The infinity-operad axioms require inert lifts, decomposition of mapping spaces and realization of finite color lists."
+2.1.1.11,remark,terminology,source,175,Explains the colored convention and how an essentially surjective choice of color models the single-color case.
+2.1.1.12,remark,terminology,source,175,Names the fiber over the pointed singleton the underlying infinity-category and leaves the structure map implicit.
+2.1.1.13,remark,assertion,source,175,The structure map of every infinity-operad is a categorical fibration.
+2.1.1.14,remark,assertion,source,175,Under the first two axioms the third is equivalent to each arity fiber decomposing as a product of unary fibers.
+2.1.1.15,remark,mixed,source,175,Uses the product equivalences to denote concatenation of color lists by a sum defined up to equivalence.
+2.1.1.16,notation,mixed,source,175,Defines the multimorphism space over the active collapse and states its canonical independence in the homotopy category.
+2.1.1.17,remark,expository,source,176,Explains the intuition of composing multimorphisms coherently without giving a separate system of coherence axioms.
+2.1.1.18,example,example,source,176,The identity on the nerve of pointed finite sets gives the commutative infinity-operad with terminal underlying category.
+2.1.1.19,example,example,source,176,Restricting nonbasepoint fibers to at most one element yields the infinity-operad E₀ by taking the nerve.
+2.1.1.20,example,example,source,176,The nerve of the subcategory of inert maps supplies the trivial infinity-operad.
+2.1.1.21,example,assertion,source,176,The nerve construction for every ordinary colored operad gives an infinity-operad and includes the preceding three examples.
+2.1.1.22,notation,construction,source,176,Builds a simplicial category of color sequences with mapping spaces indexed by pointed maps and products of operation spaces.
+2.1.1.23,definition,definition,source,176,Defines the operadic nerve by taking the simplicial nerve of the associated category of color sequences.
+2.1.1.24,remark,construction,source,177,The forgetful map makes the operadic nerve functorial into simplicial sets over the nerve of pointed finite sets.
+2.1.1.25,remark,mixed,source,177,Identifies the unary fiber of the operadic nerve with the nerve of the underlying simplicial category and names it.
+2.1.1.26,definition,definition,source,177,Fibrancy of a simplicial colored operad requires fibrancy of every operation space.
+2.1.1.27,proposition,assertion,source,177,The operadic nerve of a fibrant simplicial colored operad satisfies the infinity-operad axioms.
+2.1.2.1,definition,definition,source,178,Activity for pointed finite sets requires only the basepoint to map to the basepoint.
+2.1.2.2,remark,assertion,source,178,Each pointed finite map factors as inert followed by active uniquely up to unique isomorphism.
+2.1.2.3,definition,definition,source,178,Operadic activity is detected in the base while inertness additionally requires a coCartesian lift.
+2.1.2.4,proposition,assertion,source,178,Inert and active maps form a factorization system in every infinity-operad.
+2.1.2.5,proposition,assertion,source,178,An inner fibration lifts a factorization system given coCartesian lifts of all left maps.
+2.1.2.6,remark,assertion,source,179,Inert maps partitioning the input indices exhibit a relative limit over pointed finite sets.
+2.1.2.7,definition,definition,source,180,Operad maps preserve inert arrows over pointed finite sets and span the full algebra subcategory.
+2.1.2.8,warning,terminology,source,180,The algebra notation suppresses the two operad structures and their projections.
+2.1.2.9,remark,assertion,source,180,A functor over the base preserves inert maps exactly when it preserves those over single-coordinate projections.
+2.1.2.10,definition,definition,source,180,An operad fibration is an operad map whose underlying functor is a categorical fibration.
+2.1.2.11,remark,assertion,source,180,A partition by inert maps gives a relative limit over the target of an operad fibration.
+2.1.2.12,proposition,assertion,source,180,A coCartesian fibration over an operad has operadic total space exactly under the inert fiber product criterion.
+2.1.2.13,definition,definition,source,182,Introduces coCartesian operad fibrations and relative monoidal categories by reference to the preceding criterion.
+2.1.2.14,remark,assertion,source,182,A coCartesian operad fibration preserves inert maps and is a categorical fibration.
+2.1.2.15,remark,terminology,source,182,The category over the colors inherits the name of the relative monoidal structure.
+2.1.2.16,remark,mixed,source,182,Identifies fibers with products of color fibers and constructs a tensor functor for each operation.
+2.1.2.17,remark,assertion,source,182,Restriction to colors is a coCartesian fibration whose classifier later extends to recover the monoidal category.
+2.1.2.18,example,example,source,182,Symmetric monoidal infinity-categories specialize relative monoidal categories to the operad of pointed finite sets.
+2.1.2.19,remark,assertion,source,182,Symmetric monoidality amounts to coCartesian projection and the product condition in every arity including zero.
+2.1.2.20,remark,mixed,source,183,Constructs unit and tensor up to contractible choice and asserts symmetric monoidality on the homotopy category.
+2.1.2.21,example,example,source,183,The operadic nerve of an ordinary symmetric monoidal category is symmetric monoidal with the expected underlying nerve.
+2.1.2.22,proposition,assertion,source,183,For an inner operad map inert lifting detects fibrations and identifies inert arrows by relative coCartesianity.
+2.1.3.1,definition,mixed,source,184,Defines relative operadic algebras and identifies their category with a fiber over the specified operad map.
+2.1.3.2,remark,mixed,source,184,Explains why the term algebra can hide a distinction between relative and absolute algebra categories.
+2.1.3.3,example,assertion,source,184,Commutative algebras in the monoidal nerve agree with the nerve of ordinary commutative algebras.
+2.1.3.4,remark,assertion,source,184,Diagrams inherit pointwise operadic operations and taking relative algebras commutes with forming diagrams.
+2.1.3.5,example,assertion,source,185,"For operads over Triv, the relative right Kan extension criterion gives a trivial Kan fibration on restriction."
+2.1.3.6,remark,assertion,source,185,"An operad map to Triv is unique when it exists and coCartesian, and evaluation of Triv-algebras at arity one is a trivial Kan fibration."
+2.1.3.7,definition,definition,source,185,Defines monoidal functors over an operad by preservation of coCartesian edges.
+2.1.3.8,remark,assertion,source,185,"For monoidal functors equivalence can be tested on the underlying category or on fibers, with failure for general operad maps."
+2.1.3.9,proposition,assertion,source,186,Restricting a relative algebra over E₀ to the unique nullary-to-unary arrow is a trivial Kan fibration.
+2.1.3.10,remark,assertion,source,186,E₀-algebras in a symmetric monoidal category identify with objects under its unit.
+2.1.4.1,definition,definition,source,188,Defines the category of infinity-operads by taking the nerve of their simplicial category.
+2.1.4.2,definition,definition,source,188,Defines preoperads by markings over inert maps of finite pointed sets and specifies their morphisms.
+2.1.4.3,remark,assertion,source,189,Preoperads form the slice of marked simplicial sets over the nerve marked by inert maps.
+2.1.4.4,remark,mixed,source,189,Tensoring with fully marked simplicial sets gives the simplicial enrichment of preoperads.
+2.1.4.5,notation,terminology,source,189,Introduces the notation for an operad marked at all inert morphisms.
+2.1.4.6,proposition,assertion,source,189,Establishes the simplicial model structure on preoperads and characterizes fibrations over operads and fibrant objects.
+2.1.4.7,remark,terminology,source,190,Names the model structure on preoperads from Proposition 2.1.4.6.
+2.1.4.8,example,assertion,source,190,The marked trivial operad gives a fibrant replacement of the minimally marked point over arity one.
+2.1.4.9,example,assertion,source,190,The marked E₀ operad gives a fibrant replacement of the minimally marked edge from arity zero to one.
+2.1.4.10,remark,assertion,source,190,The slice over arity one recovers the marked model structure and a Quillen adjunction induces a left adjoint to forgetting the operad structure.
+2.1.4.11,proposition,assertion,source,190,The left adjoint from categories to operads is fully faithful with image characterized by factorization through Triv.
+2.1.4.12,remark,assertion,source,191,Reformulates full faithfulness and the image criterion as a Quillen equivalence between two slices of preoperads.
+2.1.4.13,variant,mixed,source,191,Defines the subcategory of symmetric monoidal categories and functors and identifies a model presenting it.
