@@ -34,7 +34,9 @@ be the projection. There are four claims.
 * The operations are computed pointwise. If `F : X_T ⟶ X_U` is a functor attached to an edge
   `g : T ⟶ U` of `O`, then `Fun(K, F)` is attached to `g` for `d`, under the isomorphisms of the
   second claim. The functor `⊗_f` of Remark 2.1.2.16 is built from functors of this kind, for `f`
-  and for the inert edges from the source of `f` to its factors.
+  and for the inert edges from the source of `f` to its factors. The statement for `⊗_f` itself
+  follows, because `Fun(K, -)` preserves products and equivalences of functors. It is not stated
+  separately.
 * `Alg_{/O}(D)` is isomorphic to `Fun(K, Alg_{/O}(X))`. The isomorphism is the canonical one. It is
   compatible with the exchange `swap` of the two variables in `Fun(O, Fun(K, X))`.
 

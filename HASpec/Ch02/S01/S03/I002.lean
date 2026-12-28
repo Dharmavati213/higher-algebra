@@ -39,7 +39,8 @@ claims.
 An example is `O = P = X` with `α` and `p` the identity. Then `Alg_{P/O}(X)` is a point. The
 ∞-operad can be chosen with two endomorphisms that are not equivalent.
 
-The remark also introduces a name for the objects of `Alg_{P/O}(X)`. This is only notation.
+The remark also calls `Alg_{P/O}(X)` the ∞-category of `P`-algebra objects of `X`. This is only a
+name.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
 asked for every choice of coCartesian lifts of the maps `ρⁱ`. Inert edges are written out as in

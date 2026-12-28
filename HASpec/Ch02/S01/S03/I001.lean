@@ -30,15 +30,18 @@ the full subcategory of `Fun_O(P, X)` on the ∞-operad maps `P ⟶ X`. This is 
 The structure maps of `P` and `X` are `α ≫ r` and `p ≫ r`. `Alg s q` is the ∞-category of
 ∞-operad maps of Definition 2.1.2.7.
 
-The definition prints two claims, and both are stated.
+The definition prints three claims, and all are stated.
 * Composition with `p` gives a map `π : Alg_P(X) ⟶ Alg_P(O)`, and `π` is a categorical fibration.
 * `Alg_{P/O}(X)` is the fiber of `π` over the vertex `α`.
+* For `P = O = N(Fin∗)` the map `α` is the identity, and the ∞-categories `Alg_{P/O}(X)`,
+  `Alg_{/O}(X)` and `Alg_O(X)` are equal.
 
 The statement also says that `Alg_{P/O}(X)` is an ∞-category. The maps `π` and `j` are fixed by
 their composites with the inclusions `i` and `iOver` into `Fun(P, X)` and `Fun(P, O)`. The fiber is
 the strict pullback.
 
-The names `Alg_{/O}(X)` for `α = 𝟙 O` and `CAlg(X)` for `P = O = N(Fin∗)` are only notation.
+The names `Alg_{/O}(X)` for `α = 𝟙 O` and `CAlg(X)` for the common value in the third claim are
+notation.
 
 The simplicial set `Fun α p` of maps over `O` is the library object `overMappingSpace`, the strict
 fiber of `Fun(P, X) ⟶ Fun(P, O)` over `α`. The library construction `fullSubcategory` keeps the
@@ -107,7 +110,7 @@ def relativeAlgebras : Prop :=
   let iOver {P X O : SSet.{u}} (r : O ⟶ FinitePointed.nerve.{u}) (α : P ⟶ O) (p : X ⟶ O) :
       (AlgOver r α p : SSet.{u}) ⟶ (ihom P).obj X :=
     (AlgOver r α p).ι ≫ pullback.fst _ _
-  ∀ (O P X : SSet.{u}) [O.Quasicategory] [P.Quasicategory] [X.Quasicategory]
+  (∀ (O P X : SSet.{u}) [O.Quasicategory] [P.Quasicategory] [X.Quasicategory]
     (r : O ⟶ FinitePointed.nerve.{u}) (α : P ⟶ O) (p : X ⟶ O), isInfinityOperad O r →
     isInfinityOperad P (α ≫ r) → isInfinityOperad X (p ≫ r) → isOperadMap (α ≫ r) r α →
     isOperadFibration (p ≫ r) r p →
@@ -117,6 +120,9 @@ def relativeAlgebras : Prop :=
         ∃ a : (Alg (α ≫ r) r : SSet.{u}) _⦋0⦌, map a.1 = α ∧
           ∃ j : (AlgOver r α p : SSet.{u}) ⟶ (Alg (α ≫ r) (p ≫ r) : SSet.{u}),
             j ≫ i (α ≫ r) (p ≫ r) = iOver r α p ∧
-              IsPullback j (stdSimplex.isTerminalObj₀.from _) π (SSet.const a)
+              IsPullback j (stdSimplex.isTerminalObj₀.from _) π (SSet.const a)) ∧
+  ∀ (X : SSet.{u}) [X.Quasicategory] (q : X ⟶ FinitePointed.nerve.{u}), isInfinityOperad X q →
+    ∀ α : FinitePointed.nerve.{u} ⟶ FinitePointed.nerve.{u}, isOperadMap (𝟙 _) (𝟙 _) α →
+      α = 𝟙 _ ∧ AlgOver (𝟙 _) (𝟙 _) q = Alg (𝟙 _) q
 
 end HASpec
