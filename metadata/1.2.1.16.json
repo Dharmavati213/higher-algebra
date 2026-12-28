@@ -1,5 +1,9 @@
 {
   "ref": "1.2.1.16",
-  "state": "draft",
-  "spec": "HASpec.tLocalizations"
+  "state": "reviewed",
+  "spec": "HASpec.tLocalizations",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5154#issuecomment-8150431802",
+    "sha256": "9305e68d064c6e0d6509914790d445bb86901c37388e7de9a967aceb48f7d8a7"
+  }
 }
