@@ -31,9 +31,10 @@ as in Remark 2.1.2.15. There are three claims.
 
 The library notion `ClassifiesCocartesianFibration` is HTT Definition 3.3.2.2. For coCartesian
 fibrations the printed definition gives the opposites of the fibers, and the library corrects this.
-The third claim shows that the variance is the intended one. `Cat_∞` is the library object
-`catInfinity`, whose objects are the quasicategories in the universe of `O`. It lives one universe
-higher, so `O₁` is lifted by `SSet.uliftFunctor`.
+The third claim shows that the values of `χ` are the fibers of `p` and not their opposites. It
+concerns objects only. The library proves that `χ` sends an edge to the functor attached to it.
+`Cat_∞` is the library object `catInfinity`, whose objects are the quasicategories in the universe
+of `O`. It lives one universe higher, so `O₁` is lifted by `SSet.uliftFunctor`.
 
 The source also announces that `χ` extends to a map of ∞-operads which determines `X`. This refers
 to 2.4.2.4 and 2.4.2.5 and is not part of the statement.
