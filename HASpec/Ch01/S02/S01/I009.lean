@@ -29,8 +29,8 @@ contractible. For `k = -1` it is that they are empty or contractible. `Shifts x 
 a family of successive suspensions with `s 0 = x`, so `s n` is a model of `x[n]`.
 
 The first three clauses do not use a t-structure.
-1. An object of `C` is truncated, for some `k`, exactly when it is zero. The source states that
-   there are no nonzero truncated objects.
+1. For every integer `k`, an object of `C` is `k`-truncated exactly when it is zero. The source
+   states that there are no nonzero truncated objects.
 2. Let `x = s 0` for a family `s` of this kind, and let `n ≥ 0`. By 1.1.2.17 for the object `x[-n]`,
    the maps from `x` to `y` in `hC` are identified with `πₙ Map (x[-n], y)`. The base point `o` is
    any arrow in the class of the zero map. This is the bijection `Φ n y o`. If `x` is not zero, the
@@ -48,8 +48,9 @@ products. Finally, `Φ` is natural in `y` and in the base point. Here `Composite
 pointed simplex `γ` of `Map (x[-n], z)` is a composite of the pointed simplex `β` of
 `Map (x[-n], y)` with the edge `g` from `y` to `z`. It asks for a family `H` of triangles in `C`
 with these sides, which is constant on the boundary of the simplex. So `Φ` sends `f` to the image
-of the class of the identity under composition with `f`. It follows that the conditions determine
-this class up to an automorphism of `x`.
+of the class of the identity under composition with `f`. It follows that for `n = 0` the conditions
+determine this class, and for each `n ≥ 1` they determine it up to an automorphism of `x`. Being
+nontrivial does not depend on this choice.
 
 The other clauses are about a t-structure on `C`.
 4. For `k ≥ -1`, an object `x` of `C` lies in `C≤k` exactly when `Map y x` is `k`-truncated for all
