@@ -20,15 +20,18 @@ The predicate `IdempotentsLift C` makes the common condition precise. Let `x` be
 `e : x ⟶ x` a morphism in the homotopy category with `e ≫ e = e`. A lift is a diagram
 `ρ : Idem ⟶ C`, as in Higher Topos Theory, Definition 4.4.5.4. Its value on the nondegenerate edge
 `idemChainE 1` of `Idem` has to be an edge from `x` to `x` in the class `e`. So `ρ` has the given
-object and the given morphism, with no isomorphism in between.
+object and the given morphism, with no isomorphism in between. For an ∞-category it does not
+matter which edge in the class `e` is used.
 
 1. If `C` is stable, then `IdempotentsLift C` holds. The predicate `Stable` lists the three
    conditions of 1.1.1.9.
 2. In every universe there is an ∞-category for which it fails.
 3. It fails for the ∞-category of spaces. This is the example that the source cites, Higher Topos
-   Theory, Counterexample 4.4.5.19. There `x` is the classifying space of a discrete group. The
-   spaces in this clause are the Kan complexes in the universe 0. They form a simplicial set in the
-   universe 1, so the condition is written out again. -/
+   Theory, Counterexample 4.4.5.19. In the cited example the object is the classifying space of the
+   group of homeomorphisms of the unit interval that fix the endpoints, taken as a discrete group.
+   The clause only asserts that some `x` and `e` exist. The spaces in this clause are the Kan
+   complexes in the universe 0. They form a simplicial set in the universe 1, so the condition is
+   written out again. -/
 @[expose] public def HASpec.stableIdempotentLifting : Prop :=
   let corner {C : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : C _⦋0⦌ :=
     σ.app (op ⦋0⦌) (squareShapeVertex 0 1)
