@@ -51,7 +51,8 @@ The simplicial category of complexes in degrees `≥ 0` and the simplicial funct
 underlying functor `DK` are given for `Aproj` as in Proposition 1.3.2.23, with the same text.
 `IsSimplicial S θ` is Construction 1.3.1.13. `IsDK S θ φ` is the formula for the map on mapping
 spaces, which comes from the Alexander–Whitney map. By Proposition 1.3.2.23 there is exactly one
-such `φ`, and it satisfies `h₁` and `h₂`, so that `F` is a simplicial functor.
+such `φ`. The statement claims that every such `φ` respects the identities, `h₁`, and the
+composition, `h₂`. These two facts make `F` a simplicial functor.
 
 `IsComparison Φ` says that `Φ` is the comparison map of Construction 1.3.1.16, from the homotopy
 coherent nerve to the differential graded nerve. It keeps the complexes, and its elements `f_I` are
@@ -61,11 +62,13 @@ is right bounded and its homology vanishes in negative degrees, so `Φ` lands in
 
 The underlying ∞-category of a simplicial category is its homotopy coherent nerve if all mapping
 spaces are Kan complexes. In general one first replaces the mapping spaces by Kan complexes. Here no
-replacement is needed, because the mapping spaces are simplicial abelian groups. The first claim
-states this. So the underlying ∞-category is `SimplicialNerve (SimplicialObject Aproj)`.
+replacement is needed, because the mapping spaces are simplicial abelian groups. The second claim
+below states that they are Kan complexes. So the underlying ∞-category is
+`SimplicialNerve (SimplicialObject Aproj)`.
 
 The claims of the main clause are as follows.
-* The simplicial category of complexes and the maps `φ` exist.
+* The simplicial category of complexes and the maps `φ` exist. All such maps `φ` respect identities
+  and composition, so the simplicial functor `F` exists. The other claims are about this `F`.
 * The mapping spaces of the simplicial objects of `Aproj` are Kan complexes, and the homotopy
   coherent nerve and `D⁻≥0(A)` are ∞-categories.
 * There is exactly one comparison map `Φ` to `D⁻≥0(A)`, and it is an equivalence of ∞-categories.
@@ -207,11 +210,11 @@ def connectiveDerivedSimplicial : Prop :=
       ∀ (S : SimplicialCategory ChGeZero.FullSubcategory)
         (θ : ∀ M N : ChGeZero.FullSubcategory, (M ⟶[SSet.{v}] N) ≅ U.obj (T M N))
         (φ : ∀ M N : ChGeZero.FullSubcategory,
-          (M ⟶[SSet.{v}] N) ⟶ (DK.obj M ⟶[SSet.{v}] DK.obj N))
-        (h₁ : ∀ M, eId SSet.{v} M ≫ φ M M = eId SSet.{v} (DK.obj M))
-        (h₂ : ∀ M N P, eComp SSet.{v} M N P ≫ φ M P =
-          (φ M N ⊗ₘ φ N P) ≫ eComp SSet.{v} (DK.obj M) (DK.obj N) (DK.obj P)),
+          (M ⟶[SSet.{v}] N) ⟶ (DK.obj M ⟶[SSet.{v}] DK.obj N)),
         IsSimplicial S θ → IsDK S θ φ →
+        ∃ (h₁ : ∀ M, eId SSet.{v} M ≫ φ M M = eId SSet.{v} (DK.obj M))
+          (h₂ : ∀ M N P, eComp SSet.{v} M N P ≫ φ M P =
+            (φ M N ⊗ₘ φ N P) ≫ eComp SSet.{v} (DK.obj M) (DK.obj N) (DK.obj P)),
         let F : EnrichedFunctor SSet.{v} ChGeZero.FullSubcategory
             (SimplicialObject (isProjective A).FullSubcategory) :=
           { obj := DK.obj, map := φ, map_id := h₁, map_comp := h₂ }
