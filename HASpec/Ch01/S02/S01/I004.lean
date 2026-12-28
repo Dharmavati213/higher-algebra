@@ -33,7 +33,8 @@ The triangulated structure on `hC` is Theorem 1.1.2.14. That is a separate item,
 is not constructed here. Instead the comparison holds for every triangulated structure on `hC` with
 two properties of the printed one. A suspension of `x` is isomorphic to `x⟦1⟧`, and two maps `x ⟶ y
 ⟶ z` extend to a distinguished triangle exactly when they are represented by a fiber sequence in
-`C`. Nothing is assumed about the third map of a triangle.
+`C`. The first property follows from the second and is kept for convenience. Nothing is assumed
+about the third map of a triangle.
 
 The first clause says that `IsTStructure P Q` holds exactly when `P` and `Q` are the two halves of a
 Mathlib t-structure on `hC`. Mathlib uses cohomological indexing, so its `le 0` is `(hC)≥0` and its

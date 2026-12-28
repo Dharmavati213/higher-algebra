@@ -23,9 +23,11 @@ clauses are the claims of the remark, for all integers `n` and `m`.
 4. For every object `x` there is a fiber sequence `τ≥n x ⟶ x ⟶ τ≤n-1 x`.
 
 A fiber sequence is a pullback square with a zero object at the vertex 01. Its two maps are the top
-edge `a` and the right edge `b`. The source does not name them, but they come from the adjunctions.
-This is expressed by their universal properties in `hC`. Composition with `a` is a bijection on maps
-from any object of `C≥n`, and composition with `b` is a bijection on maps to any object of `C≤n-1`.
+edge `a` and the right edge `b`. The source calls the second map `f` and does not describe either
+map further. They come from the adjunctions. As an addition, the statement records their universal
+properties in `hC`, which determine each map up to an automorphism of the truncated object.
+Composition with `a` is a bijection on maps from any object of `C≥n`, and composition with `b` is a
+bijection on maps to any object of `C≤n-1`.
 
 `IsTStructure P Q` says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`,
 written directly on `C`, and `shift P n`, `shift Q n` are `C≥n`, `C≤n`. These are the conditions of
