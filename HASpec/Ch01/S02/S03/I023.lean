@@ -20,7 +20,9 @@ namespace HASpec
 
 /-- Higher Algebra, Remark 1.2.3.23. The Alexander–Whitney maps of a multi-additive functor depend
 on the order of the variables. The source does not say how the maps for two orders are compared.
-Here the comparison is made precise, and it is determined exactly when the maps differ.
+Here the comparison is made precise, and it is determined exactly when the maps differ. The
+isomorphism `τ`, the exact criterion and the example of the tensor product are additions to the
+source. The criterion is relative to `τ`, not to every possible isomorphism of the two targets.
 
 Let `σ` be a permutation of the `n` variables. Let `G` be a multi-additive functor of the variables
 in the new order `A (σ 0), A (σ 1), …`, and let `F` be the same functor of the variables in the old
@@ -41,7 +43,8 @@ complexes, described as in Remark 1.2.3.21. The normalized complexes `N`, `NB`, 
   objects `X` if and only if all values of `F` are zero. The same holds for `b` and `bσ`. So the
   maps depend on the order as soon as `F` is not zero.
 * The tensor product of abelian groups is a multi-additive functor of two variables with a nonzero
-  value. So the case where the order matters does occur.
+  value. So it satisfies the assumptions above for the exchange of the two variables, and the case
+  where the order matters does occur.
 
 Read literally, the printed remark fails for `F = 0`, and for `n ≤ 1`, where there is only one
 order. The conditions `σ ≠ 1` and `F` not zero are exactly what is needed.

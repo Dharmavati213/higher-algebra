@@ -32,7 +32,8 @@ follows.
   construction with isomorphisms `e i` and `eB`, and let `V i` and `VB` be the projections of
   Remark 1.2.3.16. Then there is a natural transformation `b` from `NB (S X)` to the value of `T` on
   the family of the `N i (X i)`. It makes the square of Construction 1.2.3.22 commute for every
-  `X`. By that construction this determines `b`, so `b X` is the normalized map.
+  `X`. Since `VB` is a split epimorphism in each degree, this determines `b`, so `b X` is the
+  normalized map.
 
 This remark does not repeat the assumption that the categories are idempotent complete, and it is
 not made here. It is only used in the source to obtain the functors `N i` and `NB`, which are given
