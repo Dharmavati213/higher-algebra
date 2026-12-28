@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.4.1",
+  "state": "reviewed",
+  "spec": "HASpec.exactFunctor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5105#issuecomment-8147173178",
+    "sha256": "4f7d3df9bf829fa3e8ac8f02d4b8aa604c5c0fff83915b4286e78572c9371509"
+  }
+}

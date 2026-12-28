@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.2.2",
+  "state": "reviewed",
+  "spec": "HASpec.gapComplexes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5187#issuecomment-8152218855",
+    "sha256": "db777eac156d935168e9ed76fa368ca7bfd41d742fead10c42da8ff84947069b"
+  }
+}

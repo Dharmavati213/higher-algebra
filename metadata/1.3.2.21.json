@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.2.21",
+  "state": "reviewed",
+  "spec": "HASpec.discreteMappingSpace",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5107#issuecomment-8147318837",
+    "sha256": "a9b92f4606dabebef0b654dd98c4c2a38941b6caaa35c3d60e20b3d177fb6743"
+  }
+}

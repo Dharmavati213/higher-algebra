@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.2.11",
+  "state": "reviewed",
+  "spec": "HASpec.operadFibrationInertLimit",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5112#issuecomment-8147805734",
+    "sha256": "8a515e3b73bd7e1ce93f0ee5adf450f0aadfaf4ab3da1f6f5b23adde6e357bc7"
+  }
+}

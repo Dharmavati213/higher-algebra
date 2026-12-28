@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.5.5",
+  "state": "reviewed",
+  "spec": "HASpec.filteredColimitQuasiIso",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5077#issuecomment-8146101157",
+    "sha256": "78ef52d700d00fdc222d367f956e59982c0af8e0cc3440b5869a016b8a8b766d"
+  }
+}

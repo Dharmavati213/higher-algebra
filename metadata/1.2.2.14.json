@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.2.14",
+  "state": "reviewed",
+  "spec": "HASpec.filteredSpectralSequenceConverges",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
+    "sha256": "72787dea4312f1de7a9a80a7ae0455228a1de4a6589c5bbb1dd86d035a2aca6e"
+  }
+}

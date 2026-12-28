@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.1.13",
+  "state": "reviewed",
+  "spec": "HASpec.oppositeStable",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5086#issuecomment-8146555801",
+    "sha256": "8ea9daca947a405241a26b0144578380b89d34e399935e59c67f243932afc362"
+  }
+}

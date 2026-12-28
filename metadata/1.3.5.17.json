@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.5.17",
+  "state": "reviewed",
+  "spec": "HASpec.truncatedFibrantModel",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5107#issuecomment-8147318837",
+    "sha256": "0bc86c7d423ef0e179a9b0352ef1fc786555f71fb28b60d61ab2559670245181"
+  }
+}

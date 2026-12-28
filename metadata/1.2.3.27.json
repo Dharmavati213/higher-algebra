@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.27",
+  "state": "reviewed",
+  "spec": "HASpec.latticeTensorAlexanderWhitney",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5170#issuecomment-8151313709",
+    "sha256": "7d3c29b6ef28596d7e642b5338d35e8084815e1e5722bd798bc7df692831068b"
+  }
+}

@@ -1,9 +1,16 @@
 {
   "ref": "1.1.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.zeroMorphism",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5023#issuecomment-8141315733",
     "sha256": "3ef75f773d678dcfd32aa247f23ce029073a382ac149569b269b03ce6bdd1c73"
+  },
+  "proof": "HABook.zeroMorphism",
+  "implementation": "HigherAlgebra.Pointed.existsUnique_zeroMorphism",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5051#issuecomment-8143772426",
+    "sha256": "7b61beb351d53808ae2abf9a6bf740c9272aaf79765fc6c29123cf0e2db32190"
   }
 }

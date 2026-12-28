@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.4.4",
+  "state": "reviewed",
+  "spec": "HASpec.preoperadTensor",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
+    "sha256": "1e8dc0084b0ac5db44cc8d9313476ada2cf6d5c61afdc9dabdfb967c2c2a363c"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.2.6",
+  "state": "reviewed",
+  "spec": "HASpec.boundedComplexes",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5078#issuecomment-8146089337",
+    "sha256": "78c71c6999c4fd337cf9dbb2f0fe786c50ea834459d625facbe928a7ec6e2dbe"
+  }
+}

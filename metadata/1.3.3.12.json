@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.3.12",
+  "state": "reviewed",
+  "spec": "HASpec.rightTExactProjectiveRestriction",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5220#issuecomment-8154858433",
+    "sha256": "0509ba3d474400418ee8fe8cc0cd11b9439860608e3f33577906298bd6578b40"
+  }
+}

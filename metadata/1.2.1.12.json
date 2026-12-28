@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.1.12",
+  "state": "reviewed",
+  "spec": "HASpec.heartAbelian",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5152#issuecomment-8151549503",
+    "sha256": "8bf14cc2c4eb462bfff134209d043d9ebfb803280663ff820fb72754d25476bb"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.15",
+  "state": "reviewed",
+  "spec": "HASpec.normalizedKernel",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5071#issuecomment-8145801586",
+    "sha256": "b9898aa9aaf0ad555e7baa91ebe7bc6d7e9f6e5e1b549b63e8ff59e0c7fd8e20"
+  }
+}

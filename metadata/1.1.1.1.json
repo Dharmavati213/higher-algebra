@@ -1,9 +1,16 @@
 {
   "ref": "1.1.1.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.zeroAndPointed",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4596#issuecomment-8140897344",
     "sha256": "91d9c15a7e2dd863adab6d6df9686b6ecddf71f2de0e6dc35bc5efaf9f2313a8"
+  },
+  "proof": "HABook.zeroAndPointed",
+  "implementation": "HigherToposTheory.isZeroObject_iff_isHInitial_and_isHFinal",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5048#issuecomment-8143734621",
+    "sha256": "ab7869fcd6a675e1b0cc236934ba5763245087d16c672bd0d2705a97f17d566e"
   }
 }

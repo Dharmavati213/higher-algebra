@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.5.14",
+  "state": "reviewed",
+  "spec": "HASpec.quasiIsoMapping",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5081#issuecomment-8146172092",
+    "sha256": "c31d19795bc740b8eca25bfba7032607dae8aea411669a958ac5c53553723cd0"
+  }
+}

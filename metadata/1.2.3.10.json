@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.3.10",
+  "state": "reviewed",
+  "spec": "HASpec.simplicialChains",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5073#issuecomment-8145952125",
+    "sha256": "b0c129d2dfe004f754eec7e2afb4a3a2849938c1612eb7edf8e57beee709c394"
+  }
+}

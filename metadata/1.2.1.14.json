@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.1.14",
+  "state": "reviewed",
+  "spec": "HASpec.quasisaturated",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5087#issuecomment-8146356399",
+    "sha256": "16c2f530be9c33d505f3835e9b957b5b380c06d586828715806297c0d410f0e1"
+  }
+}

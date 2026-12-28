@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.4.16",
+  "state": "reviewed",
+  "spec": "HASpec.orderedSequencesContractible",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5195#issuecomment-8153129456",
+    "sha256": "c10f0f73bea38a1d944f82505cc9bdae677ec74aaedd59fdf3bf28e8d38274dd"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "ref": "1.3.2.2",
+  "state": "reviewed",
+  "spec": "HASpec.complexesInfinityCategory",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5143#issuecomment-8149711617",
+    "sha256": "baa24e266c959dcf8a690739d206a9b5588424dc566558217514c0be9d9ad0ec"
+  }
+}

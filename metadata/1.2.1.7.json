@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.1.7",
+  "state": "reviewed",
+  "spec": "HASpec.truncationFunctors",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5132#issuecomment-8149068327",
+    "sha256": "0218aeee390741a49c233be3b7f17c5a281557eb049a1fa105d623e1be83680f"
+  }
+}

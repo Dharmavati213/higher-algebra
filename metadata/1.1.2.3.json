@@ -1,9 +1,16 @@
 {
   "ref": "1.1.2.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.compositionBilinear",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5024#issuecomment-8141273170",
     "sha256": "8631d9749f16dcabc3343dc908b8e1709488dffb2b16498e64ef265c246fd3ef"
+  },
+  "proof": "HABook.compositionBilinear",
+  "implementation": "HigherAlgebra.Additive.exists_preadditive_add_eq_matrixSum",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5045#issuecomment-8143484579",
+    "sha256": "d9123b95d0391ddb40fa9cb9b8f58c1a2cca0b1ae3aee35f473fc950b41ae811"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "ref": "1.1.2.17",
+  "state": "reviewed",
+  "spec": "HASpec.extGroups",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5135#issuecomment-8149362467",
+    "sha256": "7446afc5dac4f652f6feeabe3aac95e5c6ccfb3691a77a2de241123af64f166f"
+  }
+}
