@@ -1,5 +1,9 @@
 {
   "ref": "2.1.1.16",
-  "state": "draft",
-  "spec": "HASpec.operadMultimorphismSpace"
+  "state": "reviewed",
+  "spec": "HASpec.operadMultimorphismSpace",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5113#issuecomment-8147567834",
+    "sha256": "c48c07c402a173161836fca7c0404ab4416fbfe08afdd0c1fd798f9ed193f246"
+  }
 }
