@@ -1,5 +1,9 @@
 {
   "ref": "2.1.2.10",
-  "state": "draft",
-  "spec": "HASpec.operadFibration"
+  "state": "reviewed",
+  "spec": "HASpec.operadFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5106#issuecomment-8147252037",
+    "sha256": "638ed62e5dfb11169881970967310a94fafe9751d76572309dffc86795024072"
+  }
 }
