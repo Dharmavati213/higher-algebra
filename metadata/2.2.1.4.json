@@ -1,5 +1,9 @@
 {
   "ref": "2.2.1.4",
-  "state": "draft",
-  "spec": "HASpec.connectiveTensorProducts"
+  "state": "reviewed",
+  "spec": "HASpec.connectiveTensorProducts",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
+    "sha256": "ea43030e03beedeb328ef5ed1819a20394094fd9c8c2f53dd3f15698afb03b90"
+  }
 }
