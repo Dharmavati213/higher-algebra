@@ -28,7 +28,8 @@ The clauses say that the definition makes sense.
 1. The heart is the intersection of the subcomplexes `C≥0` and `C≤0`.
 2. Both composites take values in the heart, for all choices of the truncation functors.
 3. The functor `π₀` exists, and the two composites are homotopic, that is, equivalent as functors.
-   They may be formed with different choices.
+   They may be formed with different choices. If the choices agree, the equivalence is the map `θ`
+   of 1.2.1.10 for `m = n = 0`. The clause itself only says that an equivalence exists.
 4. The functor `πₙ` exists and does not depend on the choices, up to homotopy.
 
 The other clauses are additions that check the definition. The functor `π₀` is an instance of `πₙ`

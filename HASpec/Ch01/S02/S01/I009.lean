@@ -6,12 +6,16 @@ public import HigherToposTheory.Chapter5.TruncatedObjects
 public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import HigherToposTheory.Foundations.SimplicialHomotopyGroups
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
+public import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 public import LeanFormalizations.Quasicategories.InitialObjects
+public import Mathlib.CategoryTheory.Preadditive.Basic
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareRightEdge)
 open LeanFormalizations.Quasicategories (IsPointed IsZero
-  cylinderMappingFiber cylinderMappingFiberVertexEquiv)
+  cylinderMappingFiber cylinderMappingFiberHomEquiv cylinderMappingFiberVertexEquiv
+  cylinderMappingFiber_kanComplex)
+open CartesianMonoidalCategory (fst)
 open scoped Simplicial
 
 universe u
@@ -27,15 +31,25 @@ a family of successive suspensions with `s 0 = x`, so `s n` is a model of `x[n]`
 The first three clauses do not use a t-structure.
 1. An object of `C` is truncated, for some `k`, exactly when it is zero. The source states that
    there are no nonzero truncated objects.
-2. If `x` is not zero, the identity of `x` gives a nontrivial class in `πₙ Map (x[-n], x)` for every
-   `n ≥ 0`. The base point is any arrow in the class of the zero map. The class is taken under a
-   bijection `Φ` from the endomorphisms of `x` in `hC` to this homotopy group, which sends the zero
-   map to the trivial class. The source does not describe the bijection, and the statement only says
-   that one exists. The natural one is the subject of 1.1.2.17.
+2. Let `x = s 0` for a family `s` of this kind, and let `n ≥ 0`. By 1.1.2.17 for the object `x[-n]`,
+   the maps from `x` to `y` in `hC` are identified with `πₙ Map (x[-n], y)`. The base point `o` is
+   any arrow in the class of the zero map. This is the bijection `Φ n y o`. If `x` is not zero, the
+   class of the identity of `x` under `Φ` is not trivial.
 3. For `k ≥ -1`, the space `Map y x` is `k`-truncated exactly when `Ext n y x` vanishes for all
    `n < -k`. Here `Ext n y x` is the set of maps from `y[-n]` to `x` in `hC`, as in 1.1.2.17, and it
    vanishes when it has only one element. The source states this for all `y` in `C≥0` together. It
    holds for each `y` in `C`.
+
+The source only says that the identity determines a class. The conditions on `Φ` in the second
+clause are added, so that this class is the intended one. For `n = 0`, the component of an arrow
+corresponds to the class of the arrow in `hC`. For `n ≥ 1`, `Φ` is a homomorphism of groups. The
+addition in `hC` comes from a `Preadditive` structure, which is unique because `hC` has finite
+products. Finally, `Φ` is natural in `y` and in the base point. Here `Composite β g γ` says that the
+pointed simplex `γ` of `Map (x[-n], z)` is a composite of the pointed simplex `β` of
+`Map (x[-n], y)` with the edge `g` from `y` to `z`. It asks for a family `H` of triangles in `C`
+with these sides, which is constant on the boundary of the simplex. So `Φ` sends `f` to the image
+of the class of the identity under composition with `f`. It follows that the conditions determine
+this class up to an automorphism of `x`.
 
 The other clauses are about a t-structure on `C`.
 4. For `k ≥ -1`, an object `x` of `C` lies in `C≤k` exactly when `Map y x` is `k`-truncated for all
@@ -78,19 +92,38 @@ the conditions of 1.1.1.9. -/
       P (SSet.HomotopyCategory.mk (vertex σ 0 0)) ∧
       shift Q (-1) (SSet.HomotopyCategory.mk (vertex σ 1 1))
   let Map {C : SSet.{u}} (x y : C _⦋0⦌) : SSet.{u} := cylinderMappingFiber x y
-  let ZeroMap {C : SSet.{u}} {x y : C _⦋0⦌}
-      (f : SSet.HomotopyCategory.mk x ⟶ SSet.HomotopyCategory.mk y) : Prop :=
-    ∃ z, IsZero C z ∧ ∃ (a : SSet.HomotopyCategory.mk x ⟶ SSet.HomotopyCategory.mk z)
-      (b : SSet.HomotopyCategory.mk z ⟶ SSet.HomotopyCategory.mk y), f = a ≫ b
+  let _ {C : SSet.{u}} [C.Quasicategory] (x y : C _⦋0⦌) : (Map x y).KanComplex :=
+    cylinderMappingFiber_kanComplex x y
+  let family {C : SSet.{u}} {x y : C _⦋0⦌} {n : ℕ} {o : (Map x y) _⦋0⦌}
+      (β : (Map x y).PtSimplex n o) : (Δ[1] : SSet.{u}) ⊗ Δ[n] ⟶ C :=
+    (cylinderMappingFiberHomEquiv x y β.map).val
+  let Composite {C : SSet.{u}} {x y z : C _⦋0⦌} {n : ℕ} {o : (Map x y) _⦋0⦌}
+      {o' : (Map x z) _⦋0⦌} (β : (Map x y).PtSimplex n o) (g : SSet.Edge y z)
+      (γ : (Map x z).PtSimplex n o') : Prop :=
+    ∃ H : (Δ[2] : SSet.{u}) ⊗ Δ[n] ⟶ C,
+      SSet.stdSimplex.δ 2 ▷ (Δ[n] : SSet.{u}) ≫ H = family β ∧
+      SSet.stdSimplex.δ 0 ▷ (Δ[n] : SSet.{u}) ≫ H = fst _ _ ≫ SSet.yonedaEquiv.symm g.edge ∧
+      SSet.stdSimplex.δ 1 ▷ (Δ[n] : SSet.{u}) ≫ H = family γ ∧
+      ∃ T : (Δ[2] : SSet.{u}) ⟶ C,
+        (Δ[2] : SSet.{u}) ◁ (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι ≫ H = fst _ _ ≫ T
   let Shifts {C : SSet.{u}} (x : C _⦋0⦌) (s : ℤ → C _⦋0⦌) : Prop :=
     (∀ k, Suspension (s k) (s (k + 1))) ∧ s 0 = x
   ∀ (C : SSet.{u}) [C.Quasicategory], Stable C →
     (∀ (x : C _⦋0⦌) (k : ℤ), IsTruncatedObject k x ↔ IsZero C x) ∧
-    (∀ x : C _⦋0⦌, ¬ IsZero C x → ∀ s, Shifts x s → ∀ (n : ℕ) (o : (Map (s (-n)) x) _⦋0⦌),
-      ZeroMap (SSet.HomotopyCategory.homMk (cylinderMappingFiberVertexEquiv _ _ o)) →
-        ∃ Φ : (SSet.HomotopyCategory.mk x ⟶ SSet.HomotopyCategory.mk x) ≃
-            SimplicialHomotopyGroup (Map (s (-n)) x) n o,
-          (∀ f, ZeroMap f → Φ f = 1) ∧ Φ (𝟙 _) ≠ 1) ∧
+    (∃ _ : Preadditive C.HomotopyCategory, ∀ s, Shifts (s 0) s →
+      let ZeroMap {x y : C _⦋0⦌} (o : (Map x y) _⦋0⦌) : Prop :=
+        SSet.HomotopyCategory.homMk (cylinderMappingFiberVertexEquiv x y o) = 0
+      ∃ Φ : ∀ (n : ℕ) (y : C _⦋0⦌) (o : (Map (s (-n)) y) _⦋0⦌), ZeroMap o →
+          ((SSet.HomotopyCategory.mk (s 0) ⟶ SSet.HomotopyCategory.mk y) ≃
+            SimplicialHomotopyGroup (Map (s (-n)) y) n o),
+        (∀ y o h (β : (Map (s 0) y).PtSimplex 0 o), (Φ 0 y o h).symm (.mk β) =
+          SSet.HomotopyCategory.homMk
+            (cylinderMappingFiberVertexEquiv _ _ (SSet.yonedaEquiv β.map))) ∧
+        (∀ (n : ℕ) y o h f g, Φ (n + 1) y o h (f + g) = Φ (n + 1) y o h f * Φ (n + 1) y o h g) ∧
+        (∀ (n : ℕ) y z o o' h h' β γ (g : SSet.Edge y z), Composite β g γ →
+          (Φ n z o' h').symm (.mk γ) =
+            (Φ n y o h).symm (.mk β) ≫ SSet.HomotopyCategory.homMk g) ∧
+        (¬ IsZero C (s 0) → ∀ n o h, Φ n (s 0) o h (𝟙 _) ≠ 1)) ∧
     (∀ (x y : C _⦋0⦌) (k : ℤ), -1 ≤ k → (IsHomotopyTruncated k (Map y x) ↔
       ∀ s, Shifts y s → ∀ n : ℤ, n < -k →
         Subsingleton (SSet.HomotopyCategory.mk (s (-n)) ⟶ SSet.HomotopyCategory.mk x))) ∧
