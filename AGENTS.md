@@ -1,5 +1,13 @@
 # Contributor guide
 
+Before planning or claiming, check [scope exceptions](docs/scope-decisions.csv) and live Hub decisions.
+Leave ordinary items unmarked. Record only maintainer decisions, one row per
+edition, `ref` from `catalog/items.csv` and affected clause (`aspect`).
+Use `deferred` for postponement, `external` for an outside premise or
+`excluded` for omission. Give the reason and link the Hub decision.
+Update or remove a row when superseded. Preserve proof status and unaffected clauses.
+Follow the Hub [Book stack handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/staging.md#book-stack-handoff) for dependent drafts.
+
 Read the current [Hub goals](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories#current-project-goals)
 and [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
 before work. Track 04 is active for Lean. Respect individual holds and the
