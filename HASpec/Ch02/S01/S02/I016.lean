@@ -42,7 +42,7 @@ does not say on which choices the functor may depend, and the third claim is our
 `isSum` is as in Remark 2.1.1.15. Fibers are strict pullbacks. `induced g F` says that `F` is the
 end of a natural family of `p`-coCartesian edges over `g`, as in 2.1.2.12. Two functors are
 equivalent when they are equivalent objects of the functor ∞-category (`AreHomotopic`). The source
-also writes `X_T` without the superscript for `T` over `⟨1⟩`, and this is only notation.
+has a second name for the fiber when `T` lies over `⟨1⟩`. This is only notation.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
 asked for every choice of coCartesian lifts of the maps `ρⁱ`. The assumption that `X` is a
