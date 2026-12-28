@@ -35,16 +35,16 @@ colored operad of Example 2.1.1.5, with its projection `π` to `Fin∗`. It is w
   generators of permutations. The lists have no repetitions, because otherwise the braiding of an
   object with itself would have to be the identity. That `c` exists is the coherence theorem.
 * `merge` and `gather` compare a tensor product over a concatenated list with an iterated one.
-* An object is a finite sequence of objects of `C`. A morphism from `A` to `B` is a map `α` in `Fin∗`
-  with a map from the tensor product of the `A i` for `i` in `α⁻¹{j}` to `B j`, for each `j`. The
-  list `fiber α j` contains the elements of `α⁻¹{j}` in increasing order.
+* An object is a finite sequence of objects of `C`. A morphism from `A` to `B` is a map `α` in
+  `Fin∗` with a map from the tensor product of the `A i` for `i` in `α⁻¹{j}` to `B j`, for each `j`.
+  The list `fiber α j` contains the elements of `α⁻¹{j}` in increasing order.
 * `h` identifies the morphisms with these data. `h_id` and `h_comp` give the identities and the
   composition. They determine the category up to an isomorphism over `Fin∗` that fixes the objects.
 
 `CAlg` is the ∞-category of Definition 2.1.3.1 for `O' = O = N(Fin∗)`, the full subcategory of the
 sections of the projection on the ∞-operad maps. Its objects are the sections that carry inert edges
-to inert edges. The commutative algebra objects of `C` are the objects of Mathlib's `CommMon C`. They
-have a unit and a multiplication that is commutative, unital and associative.
+to inert edges. The commutative algebra objects of `C` are the objects of Mathlib's `CommMon C`.
+They have a unit and a multiplication that is commutative, unital and associative.
 
 The last clause says that `Φ` followed by evaluation at `⟨1⟩` sends a map `f` of commutative monoid
 objects to the map of sequences of length one given by the underlying map of `f`. For identities
@@ -55,7 +55,8 @@ The nerve of `C` and `N(Fin∗)` must lie in one universe, so `Fin∗` is taken 
 contains the objects and the morphisms of `C`. -/
 def commutativeAlgebrasNerve : Prop :=
   let inert {M N : FinitePointed.{max u v}} (f : M ⟶ N) : Prop :=
-    ∀ i : ULift.{max u v} (Fin N.arity), ∃! x : Option (ULift.{max u v} (Fin M.arity)), f.toFun x = some i
+    ∀ i : ULift.{max u v} (Fin N.arity),
+      ∃! x : Option (ULift.{max u v} (Fin M.arity)), f.toFun x = some i
   let inertEdge {X : SSet.{max u v}} (p : X ⟶ FinitePointed.nerve.{max u v})
       (e : (Δ[1] : SSet.{max u v}) ⟶ X) : Prop :=
     (∃ (M N : FinitePointed.{max u v}) (f : M ⟶ N), e ≫ p = nerveEdge f ∧ inert f) ∧

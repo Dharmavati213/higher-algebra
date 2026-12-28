@@ -25,9 +25,9 @@ universe u
 
 namespace HASpec
 
-/-- Higher Algebra, Remark 2.1.3.6. `Triv` is the nerve of the subcategory of `Fin∗` with all objects
-and the inert maps, as in Example 2.1.1.20, and `incl` is its inclusion. Let `r : O ⟶ N(Fin∗)` be an
-∞-operad. There are five claims.
+/-- Higher Algebra, Remark 2.1.3.6. `Triv` is the nerve of the subcategory of `Fin∗` with all
+objects and the inert maps, as in Example 2.1.1.20, and `incl` is its inclusion. Let
+`r : O ⟶ N(Fin∗)` be an ∞-operad. There are five claims.
 * `incl` is a monomorphism, so `Triv` is a simplicial subset of `N(Fin∗)`.
 * There is at most one map of ∞-operads from `O` to `Triv`.
 * If there is one, then it is a coCartesian fibration of ∞-operads.

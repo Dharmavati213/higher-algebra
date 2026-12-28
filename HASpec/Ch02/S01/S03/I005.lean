@@ -27,13 +27,13 @@ universe u
 
 namespace HASpec
 
-/-- Higher Algebra, Example 2.1.3.5. Let `r : O ⟶ N(Fin∗)` be an ∞-operad whose image is contained in
-the trivial ∞-operad `Triv`. Let `p : X ⟶ O` be a coCartesian fibration of ∞-operads. `Triv` is the
-nerve of the subcategory of `Fin∗` with all objects and the inert maps, as in Example 2.1.1.20, and
-`incl` is its inclusion. `O₁` is the full subcategory of `O` on the objects over `⟨1⟩`. There are
-four claims.
-* `O₁` is the underlying ∞-category of `O`, which is defined as the fiber over `⟨1⟩`. The source uses
-  this tacitly. It holds because the only inert map from `⟨1⟩` to itself is the identity.
+/-- Higher Algebra, Example 2.1.3.5. Let `r : O ⟶ N(Fin∗)` be an ∞-operad whose image is contained
+in the trivial ∞-operad `Triv`. Let `p : X ⟶ O` be a coCartesian fibration of ∞-operads. `Triv` is
+the nerve of the subcategory of `Fin∗` with all objects and the inert maps, as in Example 2.1.1.20,
+and `incl` is its inclusion. `O₁` is the full subcategory of `O` on the objects over `⟨1⟩`. There
+are four claims.
+* `O₁` is the underlying ∞-category of `O`, which is defined as the fiber over `⟨1⟩`. The source
+  uses this tacitly. It holds because the only inert map from `⟨1⟩` to itself is the identity.
 * A section `A` of `p` is an ∞-operad map if and only if it is a `p`-right Kan extension of its
   restriction to `O₁`.
 * The restriction `R` from `Alg_{/O}(X)` to `Fun_{O₁}(O₁, X₁)` is a trivial Kan fibration. Here
