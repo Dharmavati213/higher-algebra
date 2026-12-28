@@ -30,8 +30,8 @@ An object is a finite sequence of colors. A morphism is a map `α` of finite poi
 operation for each ordinary element `j` of the target, whose inputs are the colors at `α⁻¹{j}`.
 `h` identifies the morphisms with these data, and `h_id` and `h_comp` give the identities and the
 composition. They determine the category up to an isomorphism over `Fin∗` that fixes the objects.
-So it does not matter that the statement only asks for one such category. `Q` is a property of the
-nerve with its projection.
+`Q` is a property of the nerve with its projection. Both properties used for `Q` are invariant under
+isomorphism over `N(Fin∗)`, so it does not matter that the statement only asks for one such category.
 
 `isInfinityOperad` contains the conditions of 2.1.1.10. Condition (2) is asked for every choice of
 coCartesian lifts of the maps `ρⁱ`. `mapOver x y f` is the part of the mapping space over `f`.
@@ -39,14 +39,15 @@ coCartesian lifts of the maps `ρⁱ`. `mapOver x y f` is the part of the mappin
 The source does not name the colored operads for the three examples. Here each has one color and at
 most one operation in each arity. `arises P X p` takes one operation in the arities `n` with `P n`
 and none in the others. It says that these sets form a colored operad, and that its ∞-operad is
-isomorphic to `p : X ⟶ N(Fin∗)` over `N(Fin∗)`. The arities are as follows.
+isomorphic to `p : X ⟶ N(Fin∗)` over `N(Fin∗)`. The source does not say in which sense the examples
+arise. An isomorphism over `N(Fin∗)` is our reading. The arities are as follows.
 * All arities give the identity of `N(Fin∗)`.
 * The arities 0 and 1 give the maps with at most one preimage for each ordinary element.
 * The arity 1 gives the inert maps, with exactly one preimage for each ordinary element.
 
-The colors, the operations and the finite index sets may lie in different universes. The nerve and
-`N(Fin∗)` must lie in one universe. So the index sets are taken in a universe that contains the
-colors and the operations. -/
+The colors and the operations may lie in different universes. The nerve and `N(Fin∗)` must lie in
+one universe. So the index sets are taken in a universe that contains the colors and the operations.
+This loses nothing, because every finite set has a copy in that universe. -/
 def coloredOperadInfinityOperad : Prop :=
   -- The definition of a colored operad, with fibers given up to bijection.
   let IsColoredOperad (O : Type u) (Mul : ∀ (I : Type (max u v w)) [Finite I], (I → O) → O → Type v)
