@@ -1,5 +1,9 @@
 {
   "ref": "2.1.3.10",
-  "state": "draft",
-  "spec": "HASpec.unitalAlgebrasUnder"
+  "state": "reviewed",
+  "spec": "HASpec.unitalAlgebrasUnder",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5161#issuecomment-8151344130",
+    "sha256": "5363fbdb6e553f729ab6a3d576106c53a72d275a13c85e64700521fa03141e02"
+  }
 }
