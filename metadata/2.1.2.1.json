@@ -1,5 +1,9 @@
 {
   "ref": "2.1.2.1",
-  "state": "draft",
-  "spec": "HASpec.activeMorphism"
+  "state": "reviewed",
+  "spec": "HASpec.activeMorphism",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5076#issuecomment-8145788831",
+    "sha256": "5d70400d770adec5d4edc263af86be30f59fb92e74daa26f0842fbdb841bbdda"
+  }
 }
