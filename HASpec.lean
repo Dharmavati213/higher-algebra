@@ -2,6 +2,7 @@
 import HASpec.Ch01.S01.S01.I001
 import HASpec.Ch01.S01.S01.I002
 import HASpec.Ch01.S01.S01.I003
+import HASpec.Ch01.S01.S01.I004
 import HASpec.Ch01.S01.S02.I001
 import HASpec.Ch01.S01.S02.I002
 import HASpec.Ch01.S01.S02.I003
