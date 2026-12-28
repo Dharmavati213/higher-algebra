@@ -19,9 +19,10 @@ First claim. The map of underlying simplicial sets is a Kan fibration if and onl
 `N_n(A) → N_n(B)` of normalized chain complexes is surjective for every `n > 0`. Nothing is asked
 in degree `0`.
 
-Second claim. This spells out the surjectivity in degree `n + 1` in terms of simplices. Every
-`b` in `B_{n + 1}` whose faces `d_1, …, d_{n + 1}` vanish is the image of some `a` in `A_{n + 1}`
-whose faces `d_1, …, d_{n + 1}` vanish. The face `d_0` is not restricted.
+Second claim (added here, not stated in the source). This spells out the surjectivity in degree
+`n + 1` in terms of simplices. Every `b` in `B_{n + 1}` whose faces
+`d_1, …, d_{n + 1}` vanish is the image of some `a` in `A_{n + 1}` whose faces
+`d_1, …, d_{n + 1}` vanish. The face `d_0` is not restricted.
 
 The normalized chain complex is Mathlib's `normalizedMooreComplex`. Its term in degree `n` is the
 common kernel of the faces of positive index, and its differential is `d_0`, as in
