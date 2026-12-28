@@ -26,8 +26,9 @@ The numbered construction ends here. The other claims are from the paragraph aft
 recovers the colored operad from the projection `π`.
 * The operations from `X₁, …, Xₙ` to `Y` are the morphisms `f` to the sequence `Y` with
   `π(f)⁻¹{∗} = {∗}`. This is `θ`. It takes identities to identities. It takes the composition of
-  `ψ` with the components of `f` to `f ≫ θ ψ`, so the composition of the operad can be read off.
-  The source only says that this is possible.
+  `ψ` with the components of `f` to `f ≫ θ ψ`. The components of `f` are read through `h`, so this
+  gives the composition of the operad from the category together with `h`, not from `π` alone. The
+  source only says that the composition can be recovered.
 * The underlying category of 2.1.1.2 is equivalent to the fiber of `π` over `⟨1⟩`. This is `ι`.
 * The fiber over `⟨n⟩` is equivalent to the `n`-fold power of the underlying category. This is `E`,
   in the direction from the power to the fiber. The natural family `t` of coCartesian lifts of `ρⁱ`
