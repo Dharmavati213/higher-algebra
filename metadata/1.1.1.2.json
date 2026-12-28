@@ -1,6 +1,6 @@
 {
   "ref": "1.1.1.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.pointedCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4597#issuecomment-8140892326",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.pointedCriterion",
   "implementation": "HigherAlgebra.Pointed.isPointed_iff_exists_final_to_initial",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5048#issuecomment-8143734621",
+    "sha256": "581d10c5e0879e537b87c03398e94464c977d83508f5b7038e865b74449bab32"
+  }
 }
