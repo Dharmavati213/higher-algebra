@@ -1,5 +1,9 @@
 {
   "ref": "1.3.3.8",
-  "state": "draft",
-  "spec": "HASpec.connectiveDerivedUniversalProperty"
+  "state": "reviewed",
+  "spec": "HASpec.connectiveDerivedUniversalProperty",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5229#issuecomment-8158575870",
+    "sha256": "18b1c41c17cf78aaf8ca843a4312bb0bc29c823ac40059ec8005d04a5395d87d"
+  }
 }
