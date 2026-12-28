@@ -16,20 +16,23 @@ open scoped Simplicial
 universe u
 
 /-- Higher Algebra, Remark 1.1.1.8. Let `C` be pointed and let `cofib` be the cofiber functor of any
-section `s` as in Remark 1.1.1.7. Such a section exists exactly when every arrow has a cofiber.
-Evaluation at the vertex `1` plays the role of the equivalence of `Fun({1}, C)` with `C`.
+section `s` as in Remark 1.1.1.7. By that remark such a section exists exactly when every arrow has
+a cofiber. Evaluation of arrows at the vertex `1` is the restriction to `Fun({1}, C)` followed by
+its equivalence with `C`.
 
 An arrow is a left Kan extension of its value at `1` exactly when its source is a zero object.
 Evaluation at `1` is a trivial Kan fibration from these arrows to `C`, so the extension functor `G`
 exists and is unique up to contractible choice. The functor `cofib` is left adjoint to every such
-`G`, and it preserves every colimit that exists in the category of arrows.
+`G`, and it preserves every colimit that exists in the category of arrows. The shape of a colimit is
+any simplicial set in the universe of `C`.
 
 The adjunction is the one given by cofiber sequences. A transformation from the identity to
 `cofib ≫ G` is a family of squares. For the unit, this family is the section `s` up to a homotopy
-that is constant on the top edge `X ⟶ Y` and on the right edge `Y ⟶ cofib f`. Only the zero corner
-may move, because `s` and `G` may choose different zero objects. The right edge alone would not
-determine the unit, since the square also contains a null homotopy of the composite. Such a unit
-exists, and every transformation of this form is a unit. -/
+that is constant on the top edge `X ⟶ Y` and on the right edge `Y ⟶ cofib f`. Of the four corners
+only the zero corner may move, together with the edges at it, the diagonal and the two triangles,
+because `s` and `G` may choose different zero objects. The right edge alone would not determine the
+unit, since the square also contains a null homotopy of the composite. Such a unit exists, and every
+transformation of this form is a unit. -/
 @[expose] public def HASpec.cofiberLeftAdjoint : Prop :=
   ∀ (C : SSet.{u}) [C.Quasicategory], IsPointed C →
     let Square : SSet.{u} := (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C
@@ -46,7 +49,8 @@ exists, and every transformation of this form is a unit. -/
     let IsCofiberSequence (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) : Prop :=
       IsZero C (σ.app (op ⦋0⦌) (squareShapeVertex 0 1)) ∧ IsPushoutSquare σ
     let E : Square.Subcomplex := HigherToposTheory.fullSubcategory Square fun s =>
-      IsCofiberSequence ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv s))
+      IsCofiberSequence
+        ((SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv s))
     let top : Square ⟶ Arrow := (pre SSet.ι₀).app C
     let right : Square ⟶ Arrow := (pre (lift (SSet.const (vertex 1)) (𝟙 (Δ[1] : SSet.{u})))).app C
     let cofib (s : Arrow ⟶ (E : SSet.{u})) : Arrow ⟶ C :=
