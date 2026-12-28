@@ -41,27 +41,31 @@ If they hold, the essential image of `F` is the union of the classes `C≥-n`.
 
 **The category `A`.** The statement allows any abelian category `A` with enough projective objects
 and an equivalence `i` from `A` to the homotopy category of the heart. The printed case is that `A`
-is this homotopy category and `i` is the identity. It is abelian by Remark 1.2.1.12. Other `A` are
-allowed because an equivalent category can have a smaller universe level. The composite of `i` with
-the inclusion of the heart is the printed `f`. In (ii) and (iii), `inC X` is the object `f(X)`.
+is this homotopy category and `i` is the identity. It is abelian by Remark 1.2.1.12. `C` has the
+universe level of `D⁻(A)`, the larger of the two levels of `A`. Other `A` are allowed because an
+equivalent category can have a smaller level for its objects or for its morphisms. The composite of
+`i` with the inclusion of the heart is the printed `f`. In (ii) and (iii), `inC X` is the object
+`f(X)`.
 
 **The derived ∞-category.** The derived ∞-category is Definition 1.3.2.7, with the same text for
-`Map`, `d`, `comp`, `IsSub`, `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with `NerveData
-ChMinus N` is the differential graded nerve of the right bounded complexes in `Aproj`, the full
-subcategory of projective objects. By Definition 1.3.2.7 it exists and is unique. `geZero` and
-`leZero` are the two halves of its t-structure from Proposition 1.3.2.19, the complexes with no
-homology in negative degrees and those with no homology in positive degrees. The functor `H` with
-`IsH0 H` is the zeroth homology, as a functor from the homotopy category of `N` to `A`. It sends the
-class of an edge with chain map `f` to `H₀(f)`. The equality of `mk₁` also fixes the values on
-objects. There is exactly one such `H`, and on the heart it is the equivalence of Proposition
-1.3.2.19. This is how `A` is viewed as the heart of `D⁻(A)`.
+`Map`, `d`, `comp`, `IsSub`, `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with
+`NerveData ChMinus N` is the differential graded nerve of the right bounded complexes in `Aproj`,
+the full subcategory of projective objects. By Definition 1.3.2.7 there is such an `N`, and it is
+unique up to isomorphism. `geZero` and `leZero` are the two halves of its t-structure from
+Proposition 1.3.2.19, the complexes with no homology in negative degrees and those with no homology
+in positive degrees. The functor `H` with `IsH0 H` is the zeroth homology, as a functor from the
+homotopy category of `N` to `A`. It sends the class of an edge with chain map `f` to `H₀(f)`. The
+equality of `mk₁` also fixes the values on objects. There is exactly one such `H`, by the first
+clause of 1.3.3.2, and on the heart it is the equivalence of Proposition 1.3.2.19. This is how `A`
+is viewed as the heart of `D⁻(A)`.
 
 **The extension.** `functors` is the full subcategory of `Fun(N, C)` on the t-exact functors. A
 functor is t-exact if it is left and right t-exact in the sense of Definition 1.3.3.1. So it is
 exact, and it maps `≥0` to `≥0` and `≤0` to `≤0`. `Extends F` is the type of isomorphisms
 `F(Y) ≅ f(H₀(Y))`, natural in `Y` in the heart of `D⁻(A)`. They are isomorphisms of functors with
-values in the homotopy category of `C`. Both functors have values in the heart, and the heart is the
-nerve of its homotopy category, so this loses nothing. The first part has three clauses.
+values in the homotopy category of `C`. Both functors have values in the heart, and the heart is
+equivalent to the nerve of its homotopy category by Remark 1.2.1.12, so this loses nothing. The
+first part has three clauses.
 * `functors` is equivalent to the nerve of its homotopy category. So it is enough to state
   uniqueness in the homotopy category.
 * An extension exists.

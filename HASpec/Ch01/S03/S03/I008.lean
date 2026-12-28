@@ -31,9 +31,10 @@ which has geometric realizations of simplicial objects.
 **The connective derived ∞-category.** The derived ∞-category is Definition 1.3.2.7, with the same
 text for `Map`, `d`, `comp`, `IsSub`, `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with
 `NerveData ChMinus N` is the differential graded nerve of the right bounded complexes in `Aproj`,
-the full subcategory of projective objects. By Definition 1.3.2.7 it exists and is unique. `cx x` is
-the complex in `A` at a vertex `x`. `connective` is `D⁻≥0(A)`, the full subcategory of `N` on the
-complexes with zero homology in negative degrees, as in Proposition 1.3.2.19.
+the full subcategory of projective objects. By Definition 1.3.2.7 there is such an `N`, and it is
+unique up to isomorphism. `cx x` is the complex in `A` at a vertex `x`. `connective` is `D⁻≥0(A)`,
+the full subcategory of `N` on the complexes with zero homology in negative degrees, as in
+Proposition 1.3.2.19.
 
 **The restriction.** The source views the nerve of `Aproj` as a subcategory of `D⁻≥0(A)` and does
 not give the inclusion here. It is the functor `j` with `DegreeZero j`. An object `P` goes to the

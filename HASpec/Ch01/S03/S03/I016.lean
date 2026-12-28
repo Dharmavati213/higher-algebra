@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.Localizations
-public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import LeanFormalizations.Quasicategories.InitialObjects
@@ -18,8 +17,7 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 
 open CategoryTheory CategoryTheory.Limits Finset MonoidalCategory MonoidalClosed HigherToposTheory
 open CartesianMonoidalCategory (snd lift)
-open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareRightEdge)
-open LeanFormalizations.Quasicategories (IsPointed IsZero)
+open LeanFormalizations.Quasicategories (IsZero)
 open scoped Simplicial
 
 universe v u
@@ -32,10 +30,11 @@ projective objects. The t-structure on `D⁻(A)` is right bounded and left compl
 The derived ∞-category is Definition 1.3.2.7, with the same text for `Map`, `d`, `comp`, `IsSub`,
 `Fam`, `Eqn`, `op`, `NerveData` and `ChMinus`. So `N` with `NerveData ChMinus N` is the differential
 graded nerve of the right bounded complexes in `Aproj`, the full subcategory of projective objects.
-By Definition 1.3.2.7 it exists and is unique. `cx x` is the complex in `A` at a vertex `x`.
-`geZero` and `leZero` are the two halves of the t-structure of Proposition 1.3.2.19, the complexes
-with no homology in negative degrees and those with no homology in positive degrees. That
-proposition says that this is a t-structure on a stable ∞-category.
+By Definition 1.3.2.7 there is such an `N`, and it is unique up to isomorphism. `cx x` is the
+complex in `A` at a vertex `x`. `geZero` and `leZero` are the two halves of the t-structure of
+Proposition 1.3.2.19, the complexes with no homology in negative degrees and those with no homology
+in positive degrees. By Corollary 1.3.2.18 `D⁻(A)` is stable, and that proposition says that this is
+a t-structure on it.
 
 The two notions are those of the source.
 * Right bounded is defined in the text before 1.2.1.17. Every object lies in some `D⁻(A)≥-n`. Here
@@ -43,8 +42,10 @@ The two notions are those of the source.
   `s n` of a family of successive suspensions with `s 0 = X`.
 * Left complete is defined in the text before 1.2.1.18. A canonical functor `θ` from `D⁻(A)` to its
   left completion is an equivalence. This is the condition with the homotopy limit of the tower of
-  the `D⁻(A)≤n`. It is not the condition of Proposition 1.2.1.19 that only zero objects lie in all
-  `D⁻(A)≥n`. That criterion needs countable products, which `D⁻(A)` may not have.
+  the `D⁻(A)≤n`. The source describes this homotopy limit as a full subcategory of functors from the
+  integers, using HTT 3.3.3. The statement uses that description. The unit for 1.2.1.17 compares the
+  two. Left completeness is not the condition of Proposition 1.2.1.19 that only zero objects lie in
+  all `D⁻(A)≥n`. That criterion needs countable products, which `D⁻(A)` may not have.
 
 The left completion `completion Q` and `Canonical` are those of 1.2.1.17. The objects of
 `completion Q` are the functors `F` from the ordered set of integers with `F n` in `D⁻(A)≤-n`, such
@@ -101,16 +102,8 @@ def derivedLeftComplete : Prop :=
     let incl := (isProjective A).ι.mapHomologicalComplex (ComplexShape.down ℤ)
     let vertex {C : SSet.{max u v}} (σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C) (i j : Fin 2) :
         C _⦋0⦌ := σ.app (.op ⦋0⦌) (squareShapeVertex i j)
-    let FiberSequence {C : SSet.{max u v}} (σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C) : Prop :=
-      IsZero C (vertex σ 0 1) ∧ IsPullbackSquare σ
     let CofiberSequence {C : SSet.{max u v}} (σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C) : Prop :=
       IsZero C (vertex σ 0 1) ∧ IsPushoutSquare σ
-    let Stable (C : SSet.{max u v}) : Prop :=
-      IsPointed C ∧
-      (∀ f : Δ[1] ⟶ C, (∃ σ, FiberSequence σ ∧ squareRightEdge σ = f) ∧
-        ∃ σ, CofiberSequence σ ∧ squareTopEdge σ = f) ∧
-      ∀ σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C, IsZero C (vertex σ 0 1) →
-        (FiberSequence σ ↔ CofiberSequence σ)
     let Suspension {C : SSet.{max u v}} (x y : C _⦋0⦌) : Prop :=
       ∃ σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C, CofiberSequence σ ∧ IsZero C (vertex σ 1 0) ∧
         vertex σ 0 0 = x ∧ vertex σ 1 1 = y
@@ -118,13 +111,6 @@ def derivedLeftComplete : Prop :=
         ObjectProperty C.HomotopyCategory := fun X =>
       ∃ s : ℤ → C _⦋0⦌, (∀ k, Suspension (s k) (s (k + 1))) ∧
         P (SSet.HomotopyCategory.mk (s 0)) ∧ SSet.HomotopyCategory.mk (s n) = X
-    let IsTStructure {C : SSet.{max u v}} (P Q : ObjectProperty C.HomotopyCategory) : Prop :=
-      P.IsClosedUnderIsomorphisms ∧ Q.IsClosedUnderIsomorphisms ∧
-      (∀ X Y, P X → shift Q (-1) Y → Subsingleton (X ⟶ Y)) ∧
-      (shift P 1 ≤ P ∧ shift Q (-1) ≤ Q) ∧
-      ∀ x : C _⦋0⦌, ∃ σ : (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ C, FiberSequence σ ∧
-        vertex σ 1 0 = x ∧ P (SSet.HomotopyCategory.mk (vertex σ 0 0)) ∧
-        shift Q (-1) (SSet.HomotopyCategory.mk (vertex σ 1 1))
     let Z : SSet.{max u v} := nerve (ULift.{max u v} ℤ)
     let point (n : ℤ) : Z _⦋0⦌ := ComposableArrows.mk₀ (ULift.up n)
     let arrow (m n : ℤ) (h : m ≤ n) : (Δ[1] : SSet.{max u v}) ⟶ Z :=
