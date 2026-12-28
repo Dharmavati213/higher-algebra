@@ -35,8 +35,8 @@ The family `L` is indexed by the objects of `N(Fin∗)`, and only its value at `
 
 `isProduct G` says that `G : C × C ⟶ C` is the tensor product. It is the functor of Remark 2.1.2.16
 for the map `⟨2⟩ ⟶ ⟨1⟩` that sends both elements to the ordinary element. It exists, and the claim
-holds for every choice of it. As in the source, the map `f` is in the first variable and the
-fixed object `z` is in the second variable. No condition for the other side is needed.
+holds for every choice of it. As in the source, the map `f` is in the first variable and the fixed
+object `z` is in the second variable. No condition for the other side is needed.
 
 A map `g` is an `L`-equivalence if `L` sends it to an equivalence. Localization functors are meant
 in the sense of HTT 5.2.7. Fibers are strict pullbacks.

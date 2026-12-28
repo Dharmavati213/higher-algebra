@@ -37,9 +37,9 @@ HTT 5.2.7.4 it includes the condition that `L T` is left adjoint to the inclusio
 image. `L T` is given for all objects `T` of `O`, and only those over `⟨1⟩` are used.
 
 The definition prints no claim. The claims below are added checks.
-* The `L T`-equivalences are the maps `g` such that composition with `g` is an equivalence on mapping
-  spaces into every object of the essential image of `L T`. So the condition depends only on the full
-  subcategories of local objects, and not on the choice of the functors `L T`.
+* The `L T`-equivalences are the maps `g` such that composition with `g` is an equivalence on
+  mapping spaces into every object of the essential image of `L T`. So the condition depends only on
+  the full subcategories of local objects, and not on the choice of the functors `L T`.
 * The functor `⊗_f` of Remark 2.1.2.16 is defined only up to equivalence. `compatible` asks for one
   choice of it for every `f`. This is the same as asking for every choice.
 * It is enough to change one variable, that is, to test families in which all `gᵢ` but one are
@@ -47,9 +47,9 @@ The definition prints no claim. The claims below are added checks.
 * It is enough to test families in which every `gᵢ` is a localization `C ⟶ L C` of an object `C`.
 
 `isSum` says that `T` is the sum of the `Tᵢ`, by means of inert edges `gᵢ : T ⟶ Tᵢ`. A multimorphism
-is an edge `f : T ⟶ U` over the map `β : ⟨n⟩ ⟶ ⟨1⟩` that sends every ordinary element to the ordinary
-element. `isTensor g f G` says that `G` is `⊗_f`, as in Remark 2.1.2.16. For `n = 0` there is no
-condition. Fibers are strict pullbacks.
+is an edge `f : T ⟶ U` over the map `β : ⟨n⟩ ⟶ ⟨1⟩` that sends every ordinary element to the
+ordinary element. `isTensor g f G` says that `G` is `⊗_f`, as in Remark 2.1.2.16. For `n = 0` there
+is no condition. Fibers are strict pullbacks.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
 asked for every choice of coCartesian lifts of the maps `ρⁱ`. The assumption that `X` is a
@@ -136,7 +136,8 @@ def compatibleLocalizations : Prop :=
         (T U : O _⦋0⦌) (g : ∀ i, Edge T (T' i)) (f : Edge T U), isSum r T' T g →
           r.app (op ⦋1⦌) f.edge = ComposableArrows.mk₁ (β N) → ∀ G, isTensor p g f G → respects L G
       let inOneVariable : Prop := forTensor r p fun {_ T' U} G ↦
-        ∀ (j) (g : ∀ i, (Δ[1] : SSet.{u}) ⟶ fiber p (T' i)), (∀ i, i ≠ j → ∃ c, g i = SSet.const c) →
+        ∀ (j) (g : ∀ i, (Δ[1] : SSet.{u}) ⟶ fiber p (T' i)),
+          (∀ i, i ≠ j → ∃ c, g i = SSet.const c) →
           isLocalEquivalence (L (T' j)) (g j) → isLocalEquivalence (L U) (Pi.lift g ≫ G)
       let onUnits : Prop := forTensor r p fun {_ T' U} G ↦
         ∀ g : ∀ i, (Δ[1] : SSet.{u}) ⟶ fiber p (T' i),

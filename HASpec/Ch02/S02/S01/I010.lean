@@ -32,31 +32,31 @@ universe u
 namespace HASpec
 
 /-- Higher Algebra, Example 2.2.1.10. Let `q : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category whose
-underlying ∞-category `C` is stable, with a t-structure given by the classes `A one` and `B one` that
-is compatible with the tensor product as in Example 2.2.1.3. `connective` is the symmetric monoidal
-∞-category of that example, and `i` is its inclusion in `X`. For every integer `n` let `truncated n` be
-`(C≥0)≤n`, as a full subcategory of `C`, and let `D n` be the full subcategory of `connective` on the
-finite sums of its objects.
+underlying ∞-category `C` is stable, with a t-structure given by the classes `A one` and `B one`
+that is compatible with the tensor product as in Example 2.2.1.3. `connective` is the symmetric
+monoidal ∞-category of that example, and `i` is its inclusion in `X`. For every integer `n` let
+`truncated n` be `(C≥0)≤n`, as a full subcategory of `C`, and let `D n` be the full subcategory of
+`connective` on the finite sums of its objects.
 
 * The truncation functors `τ≤n` on `C≥0` are compatible with the symmetric monoidal structure.
 * `D n` is a symmetric monoidal ∞-category with underlying ∞-category `(C≥0)≤n`. There is a left
-  adjoint `F` of the inclusion of `D n` in `connective`, over `N(Fin∗)`. Every such `F` is a symmetric
-  monoidal functor, and on underlying ∞-categories it is `τ≤n`. This describes the inherited
-  structure: the tensor product is computed in `C≥0` and then truncated.
+  adjoint `F` of the inclusion of `D n` in `connective`, over `N(Fin∗)`. Every such `F` is a
+  symmetric monoidal functor, and on underlying ∞-categories it is `τ≤n`. This describes the
+  inherited structure: the tensor product is computed in `C≥0` and then truncated.
 * For `n = 0` the underlying ∞-category is the heart. It is equivalent to the nerve of its homotopy
   category, by the canonical map.
-* The homotopy category of the heart has a symmetric monoidal structure in the classical sense. It is
-  the one given by `D 0`, and `isClassical` says this.
+* The homotopy category of the heart has a symmetric monoidal structure in the classical sense. It
+  is the one given by `D 0`, and `isClassical` says this.
 
-`isClassical` uses maps in the homotopy category of `D 0`. A map `a` from `s` to an object `x` of the
-heart that lies over `f : ⟨n⟩ ⟶ ⟨1⟩` is an operation whose inputs are the terms of `s` with `f = 1`.
-For two maps `a : s ⟶ x` and `b : s ⟶ y` with disjoint inputs there is a map `m a b : s ⟶ x ⊗ y`, and
-`η s : s ⟶ 𝟙` has no inputs. They are natural. If `s` is the sum of `x` and `y` and `a`, `b` are the
-projections, then `m a b` is coCartesian, so `x ⊗ y` is the tensor product of `D 0`. The same is said
-for the unit. The braiding exchanges `m a b` and `m b a`, the associator takes `m (m a b) c` to
-`m a (m b c)`, and the unitors take `m (η s) a` and `m a (η s)` to `a`. Since the maps out of a
-coCartesian map are determined by their composites with it, these conditions determine the tensor
-product of maps and the associativity, unit and symmetry isomorphisms.
+`isClassical` uses maps in the homotopy category of `D 0`. A map `a` from `s` to an object `x` of
+the heart that lies over `f : ⟨n⟩ ⟶ ⟨1⟩` is an operation whose inputs are the terms of `s` with `f =
+1`. For two maps `a : s ⟶ x` and `b : s ⟶ y` with disjoint inputs there is a map `m a b : s ⟶ x ⊗
+y`, and `η s : s ⟶ 𝟙` has no inputs. They are natural. If `s` is the sum of `x` and `y` and `a`, `b`
+are the projections, then `m a b` is coCartesian, so `x ⊗ y` is the tensor product of `D 0`. The
+same is said for the unit. The braiding exchanges `m a b` and `m b a`, the associator takes `m (m a
+b) c` to `m a (m b c)`, and the unitors take `m (η s) a` and `m a (η s)` to `a`. Since the maps out
+of a coCartesian map are determined by their composites with it, these conditions determine the
+tensor product of maps and the associativity, unit and symmetry isomorphisms.
 
 The source does not say which `n` are meant. The statement is for every integer. For `n < 0` the
 category `(C≥0)≤n` consists of zero objects. `truncation` says that a functor is the restriction to

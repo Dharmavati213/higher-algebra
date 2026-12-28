@@ -28,12 +28,12 @@ namespace HASpec
 /-- Higher Algebra, Proposition 2.2.1.9. Let `r : O ⟶ N(Fin∗)` be an ∞-operad and let `p : X ⟶ O` be
 a coCartesian fibration of ∞-operads. For every object `T` of `O` over `⟨1⟩` let `L T` be a
 localization functor from `X_T` to itself, and let this family be compatible with the `O`-monoidal
-structure as in Definition 2.2.1.6. `images` are the objects of the form `L T c`, and `D` is the full
-subcategory of `X` on the finite sums of such objects.
+structure as in Definition 2.2.1.6. `images` are the objects of the form `L T c`, and `D` is the
+full subcategory of `X` on the finite sums of such objects.
 
 1. There are a functor `F : X ⟶ D` over `O` and a transformation `α` from the identity of `X` to `F`
-   that is the unit of an adjunction between `F` and the inclusion of `D`, and the image of `α` in `O`
-   is the identity transformation of `p`. This is `reflection`.
+   that is the unit of an adjunction between `F` and the inclusion of `D`, and the image of `α` in
+   `O` is the identity transformation of `p`. This is `reflection`.
 2. The restriction of `p` to `D` is a coCartesian fibration of ∞-operads `D ⟶ O`.
 3. The inclusion of `D` in `X` is a map of ∞-operads. Every functor `F` as in 1 is `O`-monoidal.
 
@@ -47,8 +47,8 @@ source takes objects in the image. The sums are defined up to equivalence, so `D
 object of `X` that is equivalent to an object of `images`.
 
 `α.h` is `α` as a map from the product of `X` and `Δ[1]`. `α.IsUnit` says that composition with `α`
-is an equivalence from the maps `F x ⟶ d` in `D` to the maps `x ⟶ d` in `X`. `isOperadMap` asks for a
-map over `N(Fin∗)` that preserves inert edges, and `isMonoidal` for a map over `O` that preserves
+is an equivalence from the maps `F x ⟶ d` in `D` to the maps `x ⟶ d` in `X`. `isOperadMap` asks for
+a map over `N(Fin∗)` that preserves inert edges, and `isMonoidal` for a map over `O` that preserves
 coCartesian edges as well, as in Definition 2.1.3.7. `sums` is the construction `D ↦ D⊗` of Section
 2.2.1.
 

@@ -30,11 +30,12 @@ universe u
 namespace HASpec
 
 /-- Higher Algebra, Proposition 2.2.1.8. Let `r : O ⟶ N(Fin∗)` be an ∞-operad and let `p : X ⟶ O` be
-a coCartesian fibration of ∞-operads. For every object `T` of `O` over `⟨1⟩` the fiber `X_T` is stable
-with a t-structure whose classes are `A T` and `B T`. Every functor `⊗_f` is exact in each variable
-and sends families of objects of the classes `A Tᵢ` to objects of `A U`. This is `compatibleT`, the
-hypothesis of Example 2.2.1.3. `connective` is the full subcategory of that example, on the objects `x`
-such that every inert edge from `x` to an object over `⟨1⟩` ends in one of the classes `A T`.
+a coCartesian fibration of ∞-operads. For every object `T` of `O` over `⟨1⟩` the fiber `X_T` is
+stable with a t-structure whose classes are `A T` and `B T`. Every functor `⊗_f` is exact in each
+variable and sends families of objects of the classes `A Tᵢ` to objects of `A U`. This is
+`compatibleT`, the hypothesis of Example 2.2.1.3. `connective` is the full subcategory of that
+example, on the objects `x` such that every inert edge from `x` to an object over `⟨1⟩` ends in one
+of the classes `A T`.
 
 * `connective ⟶ O` is a coCartesian fibration of ∞-operads. This is recalled in the source.
 * Let `n` be an integer. Every truncation functor `τ≤n` of `X_T` restricts to a functor from
@@ -48,9 +49,9 @@ The source does not say which `n` are meant. The statement is for every integer.
 functor `τ≤n` is zero on `(X_T)≥0`, so every map is a local equivalence and there is no condition.
 
 `τ≤n` is any left adjoint of the inclusion of `(X_T)≤n` in `X_T`, as in 1.2.1.7. `IsTStructure P Q`
-says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`, written directly on `C`
-as in 1.2.1.9, and `shift Q n` is `C≤n`. `Stable` lists the conditions of 1.1.1.9. `exactInEach` says
-that the functor is exact when all variables but one are fixed.
+says that `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`, written directly on
+`C` as in 1.2.1.9, and `shift Q n` is `C≤n`. `Stable` lists the conditions of 1.1.1.9. `exactInEach`
+says that the functor is exact when all variables but one are fixed.
 
 The three conditions of an ∞-operad are written out as in Definition 2.1.1.10. Condition (2) is
 asked for every choice of coCartesian lifts of the maps `ρⁱ`. The assumption that `X` is a
