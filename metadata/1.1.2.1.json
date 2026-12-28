@@ -1,5 +1,9 @@
 {
   "ref": "1.1.2.1",
-  "state": "draft",
-  "spec": "HASpec.additiveCategory"
+  "state": "reviewed",
+  "spec": "HASpec.additiveCategory",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5024#issuecomment-8141273170",
+    "sha256": "a63296be355a94b7fc26c48cd5def1fb31d9acd7377f0e510391b72410f225be"
+  }
 }
