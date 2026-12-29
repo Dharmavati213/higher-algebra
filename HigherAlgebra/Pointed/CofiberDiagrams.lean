@@ -3,10 +3,14 @@ module
 public import HigherAlgebra.Nerve.SmallNerveProducts
 public import HigherAlgebra.Pointed.CofiberSequences
 public import HigherToposTheory.Chapter6.AdjunctionCounits
-import HigherAlgebra.Nerve.DiagramArrows
 import HigherAlgebra.Pointed.CofiberChoices
 import HigherToposTheory.Chapter6.PresheafToposCotensors
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
+-- The comparison of edges with the same underlying simplex, `homMk_eq_of_edge_eq`, is not public.
+import all HigherAlgebra.Limits.KanExtensionHomotopies
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Diagrams of cofiber sequences
@@ -37,7 +41,7 @@ open HigherAlgebra.Quasicategories (exists_edge_eq)
 open HigherToposTheory.PresheafToposCotensors (curry_app_vertex)
 open HigherToposTheory.CompactGlobalSectionsMate
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
-open LeanFormalizations.Quasicategories (IsPointed)
+open LeanFormalizations.Quasicategories (IsPointed simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -142,15 +146,6 @@ private theorem homMk_eq_of_trivialKanFibrations {X Y : SSet.{u}} {p : X ⟶ Y}
   obtain ⟨hf⟩ := ((SimplicialMap.isGeometricEquivalence_iff p).1 he).1.ordinary
   exact hf.map_injective (congrArg homMk h)
 
-private theorem homMk_eq_of_edge_eq {x y x' y' : C _⦋0⦌} {a b : Edge x y} {a' b' : Edge x' y'}
-    (ha : a.edge = a'.edge) (hb : b.edge = b'.edge)
-    (h : homMk a = homMk b) : homMk a' = homMk b' := by
-  obtain rfl : x = x' := a.src_eq.symm.trans ((congrArg (C.δ 1) ha).trans a'.src_eq)
-  obtain rfl : y = y' := a.tgt_eq.symm.trans ((congrArg (C.δ 0) ha).trans a'.tgt_eq)
-  obtain rfl := Edge.ext ha
-  obtain rfl := Edge.ext hb
-  exact h
-
 /-- Let `B` and `B'` be diagrams of cofiber sequences. Every transformation between the diagrams
 of their top edges extends to a transformation `H` from `B` to `B'`. If `γ` is a transformation
 between the squares at `a` that agrees with `H` on the top edge, then `γ` and `H` have the same
@@ -201,7 +196,7 @@ theorem exists_homotopy_cofiberDiagram [C.Quasicategory] (hC : IsPointed C)
     simpa only [coprod.inr_desc_assoc, coprod.inr_desc] using coprod.inr ≫= sq.fac_left
   let G := sq.lift ≫ (cofiberSequences C).ι
   let H : SSet.Homotopy B B' :=
-    homotopyOfMap ((squareShape J).inv ▷ _ ≫ (α_ _ _ _).hom ≫ uncurry G)
+    simplicialHomotopyOfCylinder ((squareShape J).inv ▷ _ ≫ (α_ _ _ _).hom ≫ uncurry G)
       (by
         change (squareShape J).inv ≫ _ ◁ ι₀ ≫ uncurry G = B
         rw [← uncurry_natural_left, ← Category.assoc, hG₀, hL, uncurry_curry, Iso.inv_hom_id_assoc])
@@ -283,7 +278,10 @@ theorem exists_homotopy_cofiberDiagram [C.Quasicategory] (hC : IsPointed C)
     have key : homMk E₁ = homMk E₂' := homMk_eq_of_trivialKanFibrations ht₀
       (Edge.ext (SSet.yonedaEquiv.symm.injective (by rw [he _ _ hE₁, he e₂ E₂' hE₂, ht])))
     let q := (cofiberSequences C).ι ≫ evalAtVertex v C
-    exact homMk_eq_of_edge_eq (SSet.yonedaEquiv.symm.injective ((he _ _ hE₁ q).trans hv₁))
+    have hE := SSet.yonedaEquiv.symm.injective ((he _ _ hE₁ q).trans hv₁)
+    exact Limits.homMk_eq_of_edge_eq
+      ((E₁.map q).src_eq.symm.trans ((congrArg (C.δ 1) hE).trans (Edge.src_eq _)))
+      ((E₁.map q).tgt_eq.symm.trans ((congrArg (C.δ 0) hE).trans (Edge.tgt_eq _))) hE
       (SSet.yonedaEquiv.symm.injective ((he e₂ E₂' hE₂ q).trans hv₂))
       (congrArg (mapHomotopyCategory q).map key)
 

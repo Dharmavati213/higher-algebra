@@ -5,6 +5,7 @@ public import HigherAlgebra.Nerve.SmallNerveProducts
 public import HigherAlgebra.Pointed.SuspensionGrid
 public import HigherAlgebra.SimplexCategory.Faces
 import HigherAlgebra.Limits.KanExtensionAtObject
+import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.KanExtensionRestriction
 -- The proof that a grid is a colimit at its diagonal vertices is not public.
 import all HigherAlgebra.Pointed.SuspensionGridColimit

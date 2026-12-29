@@ -16,7 +16,7 @@ into `J × K` that are used for families of squares.
 public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory SSet
-open CartesianMonoidalCategory (lift fst snd)
+open CartesianMonoidalCategory (lift)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u

@@ -3,9 +3,11 @@ module
 public import HigherAlgebra.FilteredObjects.SkeletalCells
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Limits.KanExtensionHomotopies
-import HigherAlgebra.Nerve.DiagramArrows
 import HigherAlgebra.Pointed.CofiberDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberDiagrams
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Colimits and transformations of cells
@@ -35,6 +37,7 @@ open HigherAlgebra.Stable
 open CartesianMonoidalCategory (lift)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
+open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -142,11 +145,6 @@ theorem IsSkeletalCell.isPointwiseLeftKan_inclusionAt (hC : IsStable C)
 
 /-! ### Transformations -/
 
-/-- The functor `e ↦ ([-1], e)`. -/
-private abbrev emptyPairs (n : ℕ) : Fin 2 ⥤ (lowerPairs n).FullSubcategory :=
-  (lowerPairs n).lift (Functor.prod' ((Functor.const _).obj (emptyOrdinal n)) (𝟭 _)) fun e ↦
-    (by lia : (-1 : ℤ) < (n + e.val : ℕ))
-
 /-- Let `B` and `B'` be `n`-th cells of `F` and `F'` with the squares `σ` and `σ'`. Let `β` be a
 transformation from `F` to `F'`, and let `γ` be a transformation from `σ` to `σ'` which agrees with
 `β` on the top edge. Then there is a transformation from `B` to `B'` which agrees with `β` on the
@@ -170,7 +168,7 @@ theorem IsSkeletalCell.exists_homotopy (hC : IsStable C)
   obtain ⟨h₁', h₂', h₃', rfl⟩ := h'
   obtain ⟨H₀, hH₀⟩ := (isFullInclusion_ι.{u} (lowerPairs n)).exists_homotopy
     (G := smallNerveMap (topInclusion _) ≫ B') h₂
-    (homotopyOfMap (smallNerveMap (lowerPairsToStrict n) ▷ Δ[1] ≫ β.h)
+    (simplicialHomotopyOfCylinder (smallNerveMap (lowerPairsToStrict n) ▷ Δ[1] ≫ β.h)
       ((congrArg (smallNerveMap (lowerPairsToStrict n) ≫ ·) β.h₀).trans h₁.symm)
       ((congrArg (smallNerveMap (lowerPairsToStrict n) ≫ ·) β.h₁).trans h₁'.symm))
   obtain ⟨H, hH, hH'⟩ := exists_homotopy_cofiberDiagram hC.1 hC.hasCofiber h₃ h₃' H₀
