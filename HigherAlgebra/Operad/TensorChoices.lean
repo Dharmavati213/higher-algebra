@@ -24,7 +24,6 @@ monomorphism `A ⟶ B` (`IsTensorChoice.exists_extension`).
 public section
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
-open CartesianMonoidalCategory (snd)
 open HigherToposTheory (IsCocartesianFibration)
 open scoped Simplicial
 

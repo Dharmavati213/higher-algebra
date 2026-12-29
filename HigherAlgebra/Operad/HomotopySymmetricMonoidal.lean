@@ -23,7 +23,6 @@ for functors of ordinary categories applies.
 public section
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits Opposite SSet
-open HigherAlgebra.FinitePointed (ρ)
 open HigherToposTheory (IsCocartesianFibration)
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)

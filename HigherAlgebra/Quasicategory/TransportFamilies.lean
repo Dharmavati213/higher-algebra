@@ -6,6 +6,7 @@ public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import HigherToposTheory.Chapter5.AccessibleProducts
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
+import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
 
 /-!
 # Families of transports with prescribed ends
@@ -86,25 +87,11 @@ private theorem exists_homotopy_extension {j : A ⟶ B} (hj : HasLiftingProperty
   · simpa using (congrArg (· ≫ snd _ _) e).symm
   · rw [← ofArrow_comp, l.fac_left, ofArrow_toArrow]
 
-/-- Maps to a standard simplex agree if they agree on vertices. -/
-private theorem hom_stdSimplex_ext {n : ℕ} {f g : B ⟶ Δ[n]}
-    (h : ∀ b : B _⦋0⦌, f.app (op ⦋0⦌) b = g.app (op ⦋0⦌) b) : f = g := by
-  ext ⟨m⟩ b
-  induction m with | _ m
-  apply stdSimplex.ext
-  intro i
-  have key (k : B ⟶ Δ[n]) : (k.app (op ⦋m⦌) b) i =
-      (k.app (op ⦋0⦌) (B.map (SimplexCategory.const ⦋0⦌ ⦋m⦌ i).op b)) 0 := by
-    rw [NatTrans.naturality_apply]
-    rfl
-  exact (key f).trans
-    ((congrArg (fun z : (Δ[n] : SSet.{u}) _⦋0⦌ ↦ z 0) (h _)).trans (key g).symm)
-
 /-- A map from a cylinder to `Δ[1]` that respects the ends is the projection. -/
 private theorem eq_snd (k : B ⊗ Δ[1] ⟶ (Δ[1] : SSet.{u}))
     (h₀ : ι₀ ≫ k = SSet.const (stdSimplex.obj₀Equiv.symm 0))
     (h₁ : ι₁ ≫ k = SSet.const (stdSimplex.obj₀Equiv.symm 1)) : k = snd _ _ := by
-  apply hom_stdSimplex_ext
+  apply stdSimplex_hom_ext_on_vertices
   rintro ⟨b, z⟩
   obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective z
   have hv (i : Fin 2) : (SSet.const (stdSimplex.obj₀Equiv.symm i) : B ⟶ (Δ[1] : SSet.{u})).app

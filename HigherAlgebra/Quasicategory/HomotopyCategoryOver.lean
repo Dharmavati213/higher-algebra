@@ -23,7 +23,7 @@ coCartesian edge is a strongly coCartesian morphism of the homotopy category
 public section
 
 open CategoryTheory Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration)
+open HigherToposTheory (IsCocartesianFibration)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open scoped Simplicial
 

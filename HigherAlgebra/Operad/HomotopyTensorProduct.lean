@@ -27,8 +27,8 @@ the properties of the pairing.
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift snd fst)
-open HigherAlgebra.FinitePointed (AreDisjoint collapse ρ)
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration)
+open HigherAlgebra.FinitePointed (collapse)
+open HigherToposTheory (IsCocartesianFibration)
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial

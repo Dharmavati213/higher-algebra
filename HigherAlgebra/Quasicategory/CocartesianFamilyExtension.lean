@@ -5,6 +5,7 @@ import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 import HigherToposTheory.Chapter5.CocartesianSectionPullback
 import HigherToposTheory.Chapter5.RelativeAssociatedCylinder
+import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
@@ -24,7 +25,7 @@ property to be a coCartesian edge at an object is invariant under equivalences o
 public section
 
 open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
-open CartesianMonoidalCategory (lift snd fst)
+open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration)
 open scoped Simplicial
 
@@ -38,21 +39,17 @@ variable {X S A B : SSet.{u}} {p : X ⟶ S}
 source of the edge. -/
 theorem const_zero_comp_edge {s t : S _⦋0⦌} (g : Edge s t) (A : SSet.{u}) :
     (SSet.const (stdSimplex.obj₀Equiv.symm 0) : A ⟶ Δ[1]) ≫ SSet.yonedaEquiv.symm g.edge =
-      SSet.const s := by
-  have h := g.δ_one_yonedaEquiv_symm
-  rw [SSet.yonedaEquiv_symm_zero, stdSimplex.δ_one_eq_const] at h
-  simpa only [← Category.assoc, SSet.comp_const] using
-    congrArg (stdSimplex.isTerminalObj₀.from A ≫ ·) h
+      SSet.const s :=
+  (SSet.const_comp _ _).trans
+    (congrArg _ (HigherToposTheory.ColimitCompletion.edgeSource_yonedaEquiv_symm g))
 
 /-- The composite of the constant map to the last vertex of `Δ[1]` with an edge is constant at the
 target of the edge. -/
 theorem const_one_comp_edge {s t : S _⦋0⦌} (g : Edge s t) (A : SSet.{u}) :
     (SSet.const (stdSimplex.obj₀Equiv.symm 1) : A ⟶ Δ[1]) ≫ SSet.yonedaEquiv.symm g.edge =
-      SSet.const t := by
-  have h := g.δ_zero_yonedaEquiv_symm
-  rw [SSet.yonedaEquiv_symm_zero, stdSimplex.δ_zero_eq_const] at h
-  simpa only [← Category.assoc, SSet.comp_const] using
-    congrArg (stdSimplex.isTerminalObj₀.from A ≫ ·) h
+      SSet.const t :=
+  (SSet.const_comp _ _).trans
+    (congrArg _ (HigherToposTheory.ColimitCompletion.edgeTarget_yonedaEquiv_symm g))
 
 /-- The homotopy `H` is a family of coCartesian edges over the edge `g`. -/
 structure IsCocartesianFamily (p : X ⟶ S) (g : (Δ[1] : SSet.{u}) ⟶ S) (H : A ⊗ Δ[1] ⟶ X) :
