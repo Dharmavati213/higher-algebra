@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.18",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.freeSimplicialObject",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5072#issuecomment-8145893164",
     "sha256": "8fcd74a158c72c15ecb29b0f9abca37c0e2d26be6c78ed7022547075f3973c5f"
-  }
+  },
+  "proof": "HABook.freeSimplicialObject",
+  "implementation": "HigherAlgebra.SemiSimplicial.isIso_toAlternatingFaceMapComplex_comp_r",
+  "mode": "derived"
 }
