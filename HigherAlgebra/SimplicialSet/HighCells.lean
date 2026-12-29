@@ -17,7 +17,6 @@ import LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 import Mathlib.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 import Mathlib.CategoryTheory.Presentable.Presheaf
 import Mathlib.CategoryTheory.Presentable.Type
-import Mathlib.CategoryTheory.Presentable.Presheaf
 
 /-!
 # Cells of high dimension and contractibility in low degrees
@@ -27,8 +26,8 @@ inclusions `∂Δ[d] ⟶ Δ[d]` with `d > N` when its homotopy groups in degrees
 These boundary inclusions form the class `boundaryAbove N` of `HigherToposTheory`.
 
 * `AttachesHighCells N i` says that `i` is a monomorphism which is surjective in degrees at most
-  `N`. Such a map only attaches cells of dimension greater than `N`, so it has the left lifting
-  property against the maps above.
+  `N`. Such a map only attaches cells of dimension greater than `N`. So it has the left lifting
+  property against every map with the right lifting property against these boundary inclusions.
 * `highCells N` consists of these boundary inclusions and the right horn inclusions. Every
   map factors as a map in the saturation of `highCells N` followed by a map with the right lifting
   property (`exists_highCells_factorization`).

@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter4.RelativeColimits
 import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
 import HigherToposTheory.Chapter5.PresheafSimplicialResolutionIndex
 import HigherToposTheory.Chapter5.RightExactColimits
+import HigherToposTheory.Chapter6.FiniteLimitColimitRelations
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 
 /-!
@@ -265,8 +266,8 @@ public theorem hasColimitsOfShape_of_finite {C : SSet.{u}} [C.Quasicategory]
   obtain ⟨c, hc, hc'⟩ := hasColimitsOfShape_categoryOfSimplices (K := L) hC hr (v ≫ p)
   exact exists_isColimitDiagram_of_isCofinal hv p hc hc'
 
-/-- Let `C` be a quasicategory with finite coproducts and geometric realizations. A functor that
-preserves finite coproducts and geometric realizations preserves all finite colimits. -/
+/-- Let `C` be a quasicategory with finite coproducts. A functor out of `C` that preserves finite
+coproducts and geometric realizations preserves all finite colimits. -/
 public theorem preservesColimitsOfShape_of_finite {C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] (F : C ⟶ D)
     (hC : ∀ (J : Type u) [Finite J], HasColimitsOfShape (nerve (Discrete J)) C)
@@ -292,7 +293,8 @@ public theorem isRightExact_of_preserves {C D : SSet.{u}} [C.Quasicategory] [D.Q
     (h : ∀ (J : Type u) [Finite J], PreservesColimitsOfShape (nerve (Discrete J)) F)
     (h' : PreservesColimitsOfShape simplicialObjectShape F) : IsRightExact F := by
   refine (isRightExact_iff_preservesFiniteColimits
-    (isKappaClosed_aleph0 (hasColimitsOfShape_of_finite hC hr)) F).2 fun K _ c hc ↦ ?_
+    ((FiniteLimitColimit.isKappaClosed_aleph0_iff_admitsFiniteColimits C).2
+      (hasColimitsOfShape_of_finite hC hr)) F).2 fun K _ c hc ↦ ?_
   exact preservesColimitsOfShape_of_finite F hC h h' K c hc
 
 end

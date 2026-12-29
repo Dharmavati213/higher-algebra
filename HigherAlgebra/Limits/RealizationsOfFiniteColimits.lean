@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.UndercategoryFiberPushouts
 import HigherToposTheory.Chapter5.RightExactColimits
 import HigherToposTheory.Chapter6.SemiSimplexCofinality
+import LeanFormalizations.Quasicategories.CardinalSmallness
 
 /-!
 # Geometric realizations from finite colimits
@@ -323,23 +324,15 @@ public theorem _root_.HigherToposTheory.IsNCategory.hasColimitsOfShape_simplicia
   hasColimitsOfShape_simplicialObjectShape_of_finite
     (hC.boundaryAbove_rlp (Int.self_le_toNat _)) h
 
-/-- A right exact functor out of a quasicategory with finite colimits preserves them. -/
-public theorem _root_.HigherToposTheory.IsRightExact.preservesColimitsOfShape {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {F : C ⟶ D} (hF : IsRightExact F)
-    (h : ∀ (K : SSet.{u}) [K.Finite], HasColimitsOfShape K C) (K : SSet.{u}) [K.Finite] :
-    PreservesColimitsOfShape K F :=
-  fun _ hc ↦ (isRightExact_iff_preservesFiniteColimits (isKappaClosed_aleph0 h) F).1 hF
-    inferInstance hc
-
-/-- Let `C` and `D` be `n`-categories, and let `C` have finite colimits. Then a right exact functor
-`C ⟶ D` preserves geometric realizations. -/
+/-- A right exact functor between `n`-categories preserves geometric realizations. -/
 public theorem _root_.HigherToposTheory.IsRightExact.preservesColimitsOfShape_simplicialObjectShape
-    {n : ℤ} {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {F : C ⟶ D} (hF : IsRightExact F)
-    (hC : IsNCategory n C) (hD : IsNCategory n D)
-    (h : ∀ (K : SSet.{u}) [K.Finite], HasColimitsOfShape K C) :
-    PreservesColimitsOfShape simplicialObjectShape F :=
+    {n : ℤ} {C D : SSet.{u}} {F : C ⟶ D} (hF : IsRightExact F) (hC : IsNCategory n C)
+    (hD : IsNCategory n D) : PreservesColimitsOfShape simplicialObjectShape F :=
+  have := hC.quasicategory
+  have := hD.quasicategory
   preservesColimitsOfShape_simplicialObjectShape_of_finite
     (hC.boundaryAbove_rlp (Int.self_le_toNat _)) (hD.boundaryAbove_rlp (Int.self_le_toNat _)) F
-    fun K _ ↦ hF.preservesColimitsOfShape h K
+    fun K _ _ hc ↦ hF.isColimitDiagram_postcomp
+      ((LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff K).2 inferInstance) hc
 
 end HigherAlgebra.Limits
