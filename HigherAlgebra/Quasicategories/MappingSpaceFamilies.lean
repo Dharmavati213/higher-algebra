@@ -2,13 +2,16 @@ module
 
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter4.WeakExponentialLimit.ParameterizedUnitDiagonals
 public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 public import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import HigherToposTheory.Chapter1.HomotopyGroupoids
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter4.ConstantConeMappingSpace
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NormalizedUnitCylinder
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -27,6 +30,9 @@ public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open LeanFormalizations.Quasicategories
+open HigherToposTheory.CoskeletalHypercoverEffectivity.FiniteMatchingComparison
+  (uncurry_const_functionSpaceVertexEquiv)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams curry_constantDiagrams)
 open scoped Simplicial
 
 universe u
@@ -104,31 +110,9 @@ variable {C : SSet.{u}} (K : SSet.{u})
 @[expose] noncomputable def constVertex (x : C _⦋0⦌) : ((ihom K).obj C) _⦋0⦌ :=
   SSet.functionSpaceVertexEquiv K C (SSet.const x)
 
-/-- The constant map at the vertex given by `f` corresponds to the projection followed by `f`. -/
-theorem uncurry_const (f : K ⟶ C) :
-    uncurry (SSet.const (SSet.functionSpaceVertexEquiv K C f) : T ⟶ (ihom K).obj C) =
-      CartesianMonoidalCategory.fst K T ≫ f := by
-  have h : functionSpaceDiagramPoint f = SSet.const (SSet.functionSpaceVertexEquiv K C f) :=
-    SSet.yonedaEquiv_symm_zero _
-  simpa only [h, SSet.comp_const] using uncurry_functionSpaceDiagramPoint f T
-
-/-- The exchange of the index of a family and the interval. -/
-private noncomputable def exchange (T : SSet.{u}) :
+private noncomputable abbrev exchange (T : SSet.{u}) :
     K ⊗ ((Δ[1] : SSet.{u}) ⊗ T) ≅ (Δ[1] : SSet.{u}) ⊗ (K ⊗ T) :=
-  (α_ _ _ _).symm ≪≫ whiskerRightIso (β_ _ _) T ≪≫ α_ _ _ _
-
-private theorem whiskerLeft_endpoint_exchange (i : Fin 2) :
-    K ◁ leftCylinderEndpoint i T ≫ (exchange K T).hom = leftCylinderEndpoint i (K ⊗ T) := by
-  apply CartesianMonoidalCategory.hom_ext
-  · simp [exchange, leftCylinderEndpoint, SSet.comp_const]
-  · apply CartesianMonoidalCategory.hom_ext <;> simp [exchange, leftCylinderEndpoint]
-
-private theorem exchange_naturality_right {T' : SSet.{u}} (k : T' ⟶ T) :
-    K ◁ ((Δ[1] : SSet.{u}) ◁ k) ≫ (exchange K T).hom =
-      (exchange K T').hom ≫ (Δ[1] : SSet.{u}) ◁ (K ◁ k) := by
-  apply CartesianMonoidalCategory.hom_ext
-  · simp [exchange]
-  · apply CartesianMonoidalCategory.hom_ext <;> simp [exchange]
+  (constantDiagramCylinderReorder K T).symm
 
 private theorem exchange_naturality_left {K' : SSet.{u}} (k : K' ⟶ K) :
     (k ▷ ((Δ[1] : SSet.{u}) ⊗ T)) ≫ (exchange K T).hom =
@@ -137,71 +121,27 @@ private theorem exchange_naturality_left {K' : SSet.{u}} (k : K' ⟶ K) :
   · simp [exchange]
   · apply CartesianMonoidalCategory.hom_ext <;> simp [exchange]
 
-private theorem endpoint_curry (i : Fin 2) (x : C _⦋0⦌) (f : (Δ[1] : SSet.{u}) ⊗ (K ⊗ T) ⟶ C) :
-    leftCylinderEndpoint i T ≫ curry ((exchange K T).hom ≫ f) = SSet.const (constVertex K x) ↔
-      leftCylinderEndpoint i (K ⊗ T) ≫ f = SSet.const x := by
-  rw [← uncurry_injective.eq_iff, uncurry_natural_left, uncurry_curry, constVertex, uncurry_const,
-    SSet.comp_const, ← Category.assoc, whiskerLeft_endpoint_exchange]
-
-/-- Families of families of arrows, as maps to the mapping space of constant diagrams. -/
-private noncomputable def familyEquiv (T : SSet.{u}) (x y : C _⦋0⦌) :
-    (T ⟶ (ihom K).obj (cylinderMappingFiber x y)) ≃
-      (T ⟶ cylinderMappingFiber (constVertex K x) (constVertex K y)) where
-  toFun f := (cylinderMappingFiberHomEquiv _ _).symm
-    ⟨curry ((exchange K T).hom ≫ (cylinderMappingFiberHomEquiv x y (uncurry f)).val),
-      (endpoint_curry K 0 x _).2 (cylinderMappingFiberHomEquiv x y _).property.1,
-      (endpoint_curry K 1 y _).2 (cylinderMappingFiberHomEquiv x y _).property.2⟩
-  invFun g := curry ((cylinderMappingFiberHomEquiv x y).symm
-    ⟨(exchange K T).inv ≫ uncurry (cylinderMappingFiberHomEquiv _ _ g).val, by
-      constructor
-      · rw [← endpoint_curry, Iso.hom_inv_id_assoc, curry_uncurry]
-        exact (cylinderMappingFiberHomEquiv _ _ g).property.1
-      · rw [← endpoint_curry, Iso.hom_inv_id_assoc, curry_uncurry]
-        exact (cylinderMappingFiberHomEquiv _ _ g).property.2⟩)
-  left_inv f := by
-    apply uncurry_injective
-    rw [uncurry_curry]
-    apply mappingFiber_hom_ext
-    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-    exact (congrArg ((exchange K T).inv ≫ ·) (uncurry_curry _)).trans (Iso.inv_hom_id_assoc _ _)
-  right_inv g := by
-    apply mappingFiber_hom_ext
-    rw [Equiv.apply_symm_apply]
-    refine (congrArg (fun a => curry ((exchange K T).hom ≫ a)) ((congrArg _
-      (congrArg _ (uncurry_curry _))).trans (congrArg Subtype.val
-        (Equiv.apply_symm_apply _ _)))).trans ?_
-    rw [Iso.hom_inv_id_assoc, curry_uncurry]
-
-private theorem familyEquiv_val {x y : C _⦋0⦌} (f : T ⟶ (ihom K).obj (cylinderMappingFiber x y)) :
-    (cylinderMappingFiberHomEquiv _ _ (familyEquiv K T x y f)).val =
-      curry ((exchange K T).hom ≫ (cylinderMappingFiberHomEquiv x y (uncurry f)).val) :=
-  congrArg Subtype.val (Equiv.apply_symm_apply _ _)
-
-private theorem comp_familyEquiv {T' : SSet.{u}} (k : T' ⟶ T) {x y : C _⦋0⦌}
-    (f : T ⟶ (ihom K).obj (cylinderMappingFiber x y)) :
-    k ≫ familyEquiv K T x y f = familyEquiv K T' x y (k ≫ f) := by
-  apply mappingFiber_hom_ext
-  rw [cylinderMappingFiberHomEquiv_naturality, familyEquiv_val, familyEquiv_val,
-    uncurry_natural_left, cylinderMappingFiberHomEquiv_naturality]
-  apply uncurry_injective
-  rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc,
-    exchange_naturality_right, Category.assoc]
-
 /-- A `K`-indexed family of arrows from `x` to `y` is an arrow between the constant `K`-diagrams at
 `x` and `y`. -/
 noncomputable def familyIso (x y : C _⦋0⦌) : (ihom K).obj (cylinderMappingFiber x y) ≅
-    cylinderMappingFiber (constVertex K x) (constVertex K y) where
-  hom := familyEquiv K _ x y (𝟙 _)
-  inv := (familyEquiv K _ x y).symm (𝟙 _)
-  hom_inv_id := by
-    apply (familyEquiv K _ x y).injective
-    rw [← comp_familyEquiv, Equiv.apply_symm_apply, Category.comp_id]
-  inv_hom_id := by rw [comp_familyEquiv, Category.comp_id, Equiv.apply_symm_apply]
+    cylinderMappingFiber (constVertex K x) (constVertex K y) :=
+  (constantDiagramMappingSpaceIso x y).symm
 
-private theorem comp_familyIso_hom {x y : C _⦋0⦌}
+private theorem homEquiv_comp_familyIso_hom {x y : C _⦋0⦌}
     (f : T ⟶ (ihom K).obj (cylinderMappingFiber x y)) :
-    f ≫ (familyIso K x y).hom = familyEquiv K T x y f := by
-  rw [familyIso, comp_familyEquiv, Category.comp_id]
+    (cylinderMappingFiberHomEquiv _ _ (f ≫ (familyIso K x y).hom)).val =
+      curry ((exchange K T).hom ≫ (cylinderMappingFiberHomEquiv x y (uncurry f)).val) := by
+  let e : _ ≅ (ihom K).obj (cylinderMappingFiber x y) := constantDiagramMappingSpaceIso x y
+  have h := constantDiagramMappingSpaceIso_cylinder x y (f ≫ e.inv)
+  rw [show (f ≫ e.inv) ≫ (constantDiagramMappingSpaceIso x y).hom = f from
+    ((Iso.comp_inv_eq e).1 rfl).symm] at h
+  rw [h, Iso.symm_hom, Iso.inv_hom_id_assoc, curry_uncurry]
+  rfl
+
+private theorem homEquiv_familyIso_hom (x y : C _⦋0⦌) :
+    (cylinderMappingFiberHomEquiv _ _ (familyIso K x y).hom).val =
+      curry ((exchange K _).hom ≫ (cylinderMappingFiberHomEquiv x y (uncurry (𝟙 _))).val) := by
+  rw [← homEquiv_comp_familyIso_hom, Category.id_comp]
 
 variable {K}
 
@@ -222,40 +162,36 @@ theorem evalAtVertex_app_constVertex (k : K _⦋0⦌) (x : C _⦋0⦌) :
   rw [constVertex, evalAtVertex_app_functionSpaceVertexEquiv]
   simp [SSet.const_app]
 
-/-- The functor which sends a vertex to the constant diagram. -/
-noncomputable def constDiagram (K C : SSet.{u}) : C ⟶ (ihom K).obj C :=
-  curry (CartesianMonoidalCategory.snd _ _)
-
 variable (K) in
 /-- The value of the functor of constant diagrams at a vertex. -/
-theorem constDiagram_app (x : C _⦋0⦌) : (constDiagram K C).app _ x = constVertex K x := by
-  have h : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) ≫ constDiagram K C =
+theorem constantDiagrams_app (x : C _⦋0⦌) : (constantDiagrams K C).app _ x = constVertex K x := by
+  have h : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C) ≫ constantDiagrams K C =
       SSet.const (constVertex K x) := by
     apply uncurry_injective
-    rw [uncurry_natural_left, constDiagram, uncurry_curry, constVertex, uncurry_const,
-      CartesianMonoidalCategory.whiskerLeft_snd, SSet.comp_const, SSet.comp_const]
+    rw [← curry_constantDiagrams, uncurry_curry, constVertex,
+      uncurry_const_functionSpaceVertexEquiv, SSet.comp_const, SSet.comp_const]
   rw [SSet.const_comp] at h
   simpa [SSet.const_app] using
     ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋0⦌)) (SSet.stdSimplex.obj₀Equiv.symm 0)
 
 /-- The values of the constant diagrams. -/
-theorem constDiagram_comp_evalAtVertex (k : K _⦋0⦌) :
-    constDiagram K C ≫ evalAtVertex k C = 𝟙 C := by
-  rw [comp_evalAtVertex, constDiagram, uncurry_curry, CartesianMonoidalCategory.lift_snd]
+theorem constantDiagrams_comp_evalAtVertex (k : K _⦋0⦌) :
+    constantDiagrams K C ≫ evalAtVertex k C = 𝟙 C := by
+  rw [comp_evalAtVertex, constantDiagrams, uncurry_curry, CartesianMonoidalCategory.lift_snd]
 
 /-- The restriction of constant diagrams along a map of index simplicial sets. -/
-theorem constDiagram_comp_pre {K' : SSet.{u}} (k : K' ⟶ K) :
-    constDiagram K C ≫ (pre k).app C = constDiagram K' C := by
+theorem constantDiagrams_comp_pre {K' : SSet.{u}} (k : K' ⟶ K) :
+    constantDiagrams K C ≫ (pre k).app C = constantDiagrams K' C := by
   apply uncurry_injective
-  rw [uncurry_pre_app, constDiagram, constDiagram, uncurry_curry, uncurry_curry,
+  rw [uncurry_pre_app, constantDiagrams, constantDiagrams, uncurry_curry, uncurry_curry,
     CartesianMonoidalCategory.whiskerRight_snd]
 
 /-- The functor of constant diagrams is natural. -/
-theorem constDiagram_comp_ihom_map (H : C ⟶ D) :
-    constDiagram K C ≫ (ihom K).map H = H ≫ constDiagram K D := by
+theorem constantDiagrams_comp_ihom_map (H : C ⟶ D) :
+    constantDiagrams K C ≫ (ihom K).map H = H ≫ constantDiagrams K D := by
   apply uncurry_injective
-  rw [uncurry_natural_right, uncurry_natural_left, constDiagram, constDiagram, uncurry_curry,
-    uncurry_curry, CartesianMonoidalCategory.whiskerLeft_snd]
+  rw [uncurry_natural_right, uncurry_natural_left, constantDiagrams, constantDiagrams,
+    uncurry_curry, uncurry_curry, CartesianMonoidalCategory.whiskerLeft_snd]
 
 /-- `familyIso` is natural in the simplicial set of the arrows. -/
 theorem familyIso_hom_comp_map (H : C ⟶ D) {x y : C _⦋0⦌} {x' y' : D _⦋0⦌}
@@ -265,8 +201,8 @@ theorem familyIso_hom_comp_map (H : C ⟶ D) {x y : C _⦋0⦌} {x' y' : D _⦋0
     (familyIso K x y).hom ≫ mappingFiberMap ((ihom K).map H) hx' hy' =
       (ihom K).map (mappingFiberMap H hx hy) ≫ (familyIso K x' y').hom := by
   apply mappingFiber_hom_ext
-  rw [homEquiv_comp_mappingFiberMap, familyIso, familyEquiv_val, comp_familyIso_hom,
-    familyEquiv_val, uncurry_id_eq_ev, ← curry_natural_right, Category.assoc,
+  rw [homEquiv_comp_mappingFiberMap, homEquiv_familyIso_hom,
+    homEquiv_comp_familyIso_hom, uncurry_id_eq_ev, ← curry_natural_right, Category.assoc,
     ← homEquiv_comp_mappingFiberMap _ hx hy, ← Category.id_comp ((ihom K).map _),
     uncurry_natural_right, uncurry_id_eq_ev]
 
@@ -276,8 +212,9 @@ theorem familyIso_hom_comp_pre {K' : SSet.{u}} (k : K' ⟶ K) (x y : C _⦋0⦌)
         mappingFiberMap ((pre k).app C) (pre_app_constVertex k x) (pre_app_constVertex k y) =
       (pre k).app _ ≫ (familyIso K' x y).hom := by
   apply mappingFiber_hom_ext
-  rw [homEquiv_comp_mappingFiberMap, familyIso, familyEquiv_val, comp_familyIso_hom,
-    familyEquiv_val, uncurry_id_eq_ev, uncurry_pre, cylinderMappingFiberHomEquiv_naturality]
+  rw [homEquiv_comp_mappingFiberMap, homEquiv_familyIso_hom,
+    homEquiv_comp_familyIso_hom, uncurry_id_eq_ev, uncurry_pre,
+    cylinderMappingFiberHomEquiv_naturality]
   apply uncurry_injective
   rw [uncurry_pre_app, uncurry_curry, uncurry_curry, ← Category.assoc, ← Category.assoc,
     exchange_naturality_left]
@@ -287,22 +224,23 @@ theorem familyIso_hom_comp_evalAtVertex (k : K _⦋0⦌) (x y : C _⦋0⦌) :
     (familyIso K x y).hom ≫ mappingFiberMap (evalAtVertex k C) (evalAtVertex_app_constVertex k x)
         (evalAtVertex_app_constVertex k y) = evalAtVertex k _ := by
   apply mappingFiber_hom_ext
-  rw [homEquiv_comp_mappingFiberMap, familyIso, familyEquiv_val, comp_evalAtVertex, uncurry_curry,
+  rw [homEquiv_comp_mappingFiberMap, homEquiv_familyIso_hom, comp_evalAtVertex, uncurry_curry,
     uncurry_id_eq_ev, evalAtVertex, PointwiseIsomorphisms.evaluation,
     cylinderMappingFiberHomEquiv_naturality, ← Category.assoc]
   congr 1
 
 /-- The constant families correspond to the constant arrows. -/
-theorem constDiagram_comp_familyIso_hom (x y : C _⦋0⦌) :
-    constDiagram K (cylinderMappingFiber x y) ≫ (familyIso K x y).hom =
-      mappingFiberMap (constDiagram K C) (constDiagram_app K x) (constDiagram_app K y) := by
+theorem constantDiagrams_comp_familyIso_hom (x y : C _⦋0⦌) :
+    constantDiagrams K (cylinderMappingFiber x y) ≫ (familyIso K x y).hom =
+      mappingFiberMap (constantDiagrams K C) (constantDiagrams_app K x)
+        (constantDiagrams_app K y) := by
   apply mappingFiber_hom_ext
-  rw [comp_familyIso_hom, familyEquiv_val, ← Category.id_comp (mappingFiberMap _ _ _),
-    homEquiv_comp_mappingFiberMap, constDiagram, uncurry_curry,
+  rw [homEquiv_comp_familyIso_hom, ← Category.id_comp (mappingFiberMap _ _ _),
+    homEquiv_comp_mappingFiberMap, constantDiagrams, uncurry_curry,
     ← Category.comp_id (CartesianMonoidalCategory.snd K (cylinderMappingFiber x y)),
     cylinderMappingFiberHomEquiv_naturality]
   apply uncurry_injective
-  rw [uncurry_curry, uncurry_natural_left, constDiagram, uncurry_curry,
+  rw [uncurry_curry, uncurry_natural_left, constantDiagrams, uncurry_curry,
     CartesianMonoidalCategory.whiskerLeft_snd, ← Category.assoc]
   congr 1
 
@@ -345,10 +283,11 @@ theorem familyEdge_comp_mappingFiberMap (H : C ⟶ D) {x y : C _⦋0⦌} {x' y' 
 /-- The edge of a constant family is a constant diagram of edges. -/
 theorem familyEdge_const {x y : C _⦋0⦌} (v : (cylinderMappingFiber x y) _⦋0⦌) :
     (familyEdge (SSet.const v : K ⟶ _)).edge =
-      (constDiagram K C).app _ (cylinderMappingFiberVertexEquiv x y v).edge := by
-  rw [familyEdge, ← vertexEquiv_mappingFiberMap _ (constDiagram_app K x) (constDiagram_app K y),
-    ← constDiagram_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
-    constDiagram_app]
+      (constantDiagrams K C).app _ (cylinderMappingFiberVertexEquiv x y v).edge := by
+  rw [familyEdge, ← vertexEquiv_mappingFiberMap _ (constantDiagrams_app K x)
+    (constantDiagrams_app K y),
+    ← constantDiagrams_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
+    constantDiagrams_app]
   rfl
 
 private theorem areHomotopic_iff_nonempty_edge [D.KanComplex] (f g : K ⟶ D) :
