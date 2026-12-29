@@ -1,6 +1,6 @@
 {
   "ref": "2.1.2.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadFibrationInertLimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5112#issuecomment-8147805734",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadFibrationInertLimit",
   "implementation": "HigherAlgebra.Operad.IsOperadFibration.isRelativeLimitDiagram_of_isInertEdge",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5370#issuecomment-8172531843",
+    "sha256": "1386d0b5ef4daf506cec75d1ce5fa34fe5e3e28133851bd6b4303945f96eaff7"
+  }
 }
