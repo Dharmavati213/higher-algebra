@@ -1,9 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter6.OvercategoryMappingFibers
+import HigherToposTheory.Chapter2.LowKanTruncation
 import HigherToposTheory.Chapter5.ArrowLimits
-import HigherToposTheory.Chapter6.GrothendieckTopologies
-import HigherToposTheory.Chapter6.CechMonomorphism
+import HigherToposTheory.Chapter6.ConnectivityBaseChange
+import HigherToposTheory.Chapter6.InfinityConnectiveLifting
 import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 import HigherToposTheory.Chapter7.HeytingVanishing
 import LeanFormalizations.Quasicategories.RelativeOvercategoryCommonBase
@@ -21,6 +22,10 @@ The proof is by induction on the truncation degree. The diagonal of `q` is trunc
 degree. It is an equivalence on the maps out of `V` iff the restriction of cones with source `V`,
 from the cospan of `q` with itself to its first leg, is an equivalence. In this case a map
 `V ⟶ y` has a contractible space of lifts to `x` as soon as it has one lift.
+
+The same argument lifts a single map: if `q` has empty or contractible spaces of lifts on the
+values of the cocone, then a map out of the cone point lifts to `x` if its restriction to the
+chosen value lifts (`exists_comp_eq_of_coneValue`).
 -/
 
 public section
@@ -893,6 +898,70 @@ theorem isEquivalenceOnMaps_of_colimits (𝒢 𝒵 : X _⦋0⦌ → Prop)
     IsEquivalenceOnMaps V q :=
   (isEquivalenceOnMaps_iff_locMap V q).2 (locMap_of_colimits 𝒢 𝒵 hX h𝒢 n q hq
     (fun Z hZ ↦ (isEquivalenceOnMaps_iff_locMap Z q).1 (h𝒵 Z hZ)) V hV)
+
+omit [X.Quasicategory] in
+private theorem overVertexEdgeStruct_overcategoryVertex_edge {a x : X _⦋0⦌} (f : Edge a x) :
+    (overVertexEdgeStruct x (overcategoryVertex f)).edge = f.edge := by
+  change SSet.yonedaEquiv (overVertexEdge x (overcategoryVertex f)) = f.edge
+  rw [overVertexEdge, simplicialOvercategoryVertexEquiv_overcategoryVertex,
+    Iso.inv_hom_id_assoc, Equiv.apply_symm_apply]
+
+/-- Let `g` be a colimit cocone all of whose values map to one value `g k₀`, and let `q : x ⟶ y` be
+an edge such that the space of lifts to `x` of a map `g k ⟶ y` is empty or contractible. Then a map
+from the cone point to `y` lifts to `x` if its restriction to `g k₀` lifts. -/
+theorem exists_comp_eq_of_coneValue {K : SSet.{u}} (g : simplicialRightCone K ⟶ X)
+    (hg : IsColimitDiagram g) (k₀ : K _⦋0⦌) (hk₀ : ∀ k, Nonempty (Edge k k₀)) {x y : X _⦋0⦌}
+    (q : Edge x y) (hq : ∀ k, IsTruncatedKanMap (-1) (edgePostcompose (coneValue g k) q))
+    (e : Edge ((simplicialRightConeDiagram.app K).app (op ⦋0⦌) k₀)
+      ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))
+    (f : Edge (coneApex g) y) (l : HomotopyCategory.mk (coneValue g k₀) ⟶ HomotopyCategory.mk x)
+    (hl : l ≫ HomotopyCategory.homMk q =
+      HomotopyCategory.homMk (e.map g) ≫ HomotopyCategory.homMk f) :
+    ∃ m : HomotopyCategory.mk (coneApex g) ⟶ HomotopyCategory.mk x,
+      m ≫ HomotopyCategory.homMk q = HomotopyCategory.homMk f := by
+  have : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  obtain ⟨G, rfl, hGf⟩ := exists_lift_coneApex g (overcategoryVertex f)
+    (simplicialOvercategoryProjection_overcategoryVertex f)
+  have hG := isColimitDiagram_of_isColimitDiagram_comp_projection _ G hg
+  have hf : HomotopyCategory.homMk (overVertexEdgeStruct y (coneApex G)) =
+      HomotopyCategory.homMk f := congrArg HomotopyCategory.homMk
+    (Edge.ext ((congrArg (fun v ↦ (overVertexEdgeStruct y v).edge) hGf).trans
+      (overVertexEdgeStruct_overcategoryVertex_edge f)))
+  have h (k : K _⦋0⦌) : IsHomotopyTruncated (-1)
+      (rightMappingSpace (coneValue G k) (overcategoryVertex q)) := by
+    have := rightMappingSpace_kanComplex (coneValue (G ≫ simplicialOvercategoryProjection _) k) x
+    have := rightMappingSpace_kanComplex (coneValue (G ≫ simplicialOvercategoryProjection _) k) y
+    obtain ⟨R⟩ := KanFibrationReplacement.nonempty
+      (edgePostcompose (coneValue (G ≫ simplicialOvercategoryProjection _) k) q)
+    obtain ⟨φ, hφ, -⟩ := exists_sliceMappingSpace_equivalence_fiber
+      (overcategoryVertex_overVertexEdgeStruct y (coneValue G k)) q R
+    exact (isHomotopyTruncated_iff_of_geometricWeakEquivalence
+      (simplicialGeometricWeakEquivalences_of_homotopyInverse hφ) _).2 (hq k R _)
+  have h' (k : K _⦋0⦌) (hk : Nonempty (Edge (coneValue G k) (overcategoryVertex q))) :
+      IsWeaklyContractible (rightMappingSpace (coneValue G k) (overcategoryVertex q)) := by
+    have := rightMappingSpace_kanComplex (coneValue G k) (overcategoryVertex q)
+    obtain ⟨w⟩ := hk
+    suffices hc : IsHomotopyTruncated (-2) (rightMappingSpace (coneValue G k)
+        (overcategoryVertex q)) by simpa only [IsHomotopyTruncated, le_refl, ite_eq_left] using hc
+    refine isHomotopyTruncated_neg_two_iff.2 ?_
+    refine (isHomotopyTruncated_neg_one_iff.1 (h k)).resolve_left ?_
+    rintro ⟨i⟩
+    exact ((i.to ((⊥ : (Δ[0] : SSet.{u}).Subcomplex) : SSet.{u})).app _
+      ((rightMappingSpaceVertexEquiv _ _).symm w)).2
+  have h₀ : Nonempty (Edge (coneValue G k₀) (overcategoryVertex q)) := by
+    obtain ⟨l, rfl⟩ := exists_edge_of_homotopyCategory_hom l
+    have w := overEdge_comp_homMk y (e.map G)
+    obtain ⟨m, -⟩ := exists_edge_overcategoryVertex (f := overVertexEdgeStruct y (coneValue G k₀))
+      (hl.trans ((congrArg (_ ≫ ·) hf.symm).trans w))
+    rw [overcategoryVertex_overVertexEdgeStruct] at m
+    exact ⟨m⟩
+  have hc := isWeaklyContractible_coneApex_of_edge G hG _ k₀ hk₀ h₀ h'
+  have := rightMappingSpace_kanComplex (coneApex G) (overcategoryVertex q)
+  obtain ⟨w⟩ := nonempty_obj0_of_isWeaklyContractible hc
+  have m := rightMappingSpaceVertexEquiv _ _ w
+  rw [hGf] at m
+  exact exists_comp_homMk_eq_of_edge m
 
 end
 
