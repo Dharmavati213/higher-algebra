@@ -40,8 +40,8 @@ over a unital ∞-operad `r : O ⟶ N(Fin∗)` (`IsPointed O`, Proposition 2.3.1
 unit objects (Definition 3.2.1.1: for every `X ∈ O`, there is a morphism `f : C₀ ⟶ 1_X` in `C` with
 `p(1_X) = X` exhibiting `1_X` as a unit object).
 
-Then for every `O`-algebra object `A ∈ Alg_{/O}(C)` (with underlying functor `F : O ⟶ C`), the
-following three conditions are equivalent:
+Then `Alg_{/O}(C)` admits an initial object, and for every `O`-algebra object `A ∈ Alg_{/O}(C)`
+(with underlying functor `F : O ⟶ C`), the following three conditions are equivalent:
 1. `A` is an initial object of `Alg_{/O}(C)` (`IsInitial Alg A`).
 2. `F` is a `p`-left Kan extension of its restriction to `O^⊗_{⟨0⟩}`
    (`PointwiseKanExtension.IsRelativeLeftKanExtensionAt P₀ p F x` for all `x ∈ O`, HTT Definition
@@ -207,6 +207,7 @@ def trivialAlgebraInitial : Prop :=
         fun X ↦ r.app (op ⦋0⦌) (HomotopyCategory.objEquiv X) =
           ComposableArrows.mk₀ (FinitePointed.obj 0)
       hasUnitObjects →
+        (∃ A : (Alg : SSet.{u}) _⦋0⦌, IsInitial (Alg : SSet.{u}) A) ∧
         ∀ A : (Alg : SSet.{u}) _⦋0⦌,
           [IsInitial (Alg : SSet.{u}) A,
            ∀ x : O _⦋0⦌, IsRelativeLeftKanExtensionAt P₀ p (mapOver A.1) x,
