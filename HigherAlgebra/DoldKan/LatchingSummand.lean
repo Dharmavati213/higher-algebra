@@ -110,7 +110,7 @@ private theorem IsLatchingObject.exists_natTrans (h : IsLatchingObject X n Λ a)
       hα (AsSmall.up.obj ⟨op p.unop.surjection, SurjectionPoset.bot_lt_iff.1 hp⟩)
     have : IsIso ((homotopyCategoryFunctorMap α).app
       ((SurjectionPoset.toSurjections.{u} n).obj p)) := this
-    exact ⟨e.app p ≪≫ asIso _ ≪≫ e'.app _, rfl⟩
+    exact ⟨e.app p ≪≫ @asIso _ _ _ _ _ this ≪≫ e'.app _, rfl⟩
   · refine ⟨e.app (op ⊥), congrArg (e.hom.app (op ⊥) ≫ ·) ?_⟩
     obtain ⟨h', he'⟩ := exists_homotopyCategoryFunctorNerveMapIso_hom_app_eq
       (smallFunctor.{u} (surjectionTarget n)) X (AsSmall.up.obj (identitySurjection n))
