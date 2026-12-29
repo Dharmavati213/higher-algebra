@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter6.SquareShapeCharts
+public import HigherToposTheory.Chapter6.StrictPushoutSquares
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
@@ -11,8 +12,8 @@ import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
 # Squares in the nerve of a category
 
 A commutative square in a category `D` gives a square in the nerve of `D`. If the first square is a
-pushout in `D`, then the second one is a pushout square of simplicial sets. The first coordinate of
-a vertex goes along the top arrow.
+pushout in `D`, then the second one is a pushout square in the nerve as a quasicategory. The first
+coordinate of a vertex goes along the top arrow.
 -/
 
 public section
@@ -27,27 +28,9 @@ namespace HigherAlgebra.Limits
 variable {D : Type u} [SmallCategory D] {W X Y Z : D} {f : W ⟶ X} {g : W ⟶ Y} {h : X ⟶ Z}
   {i : Y ⟶ Z}
 
-/-- A commutative square as a functor on the poset of the vertices of a square. -/
-@[expose] def squareFunctor (s : CommSq f g h i) : SquarePoset.{u} ⥤ D :=
-  let A : Fin 2 ⥤ ComposableArrows D 1 :=
-    ComposableArrows.mk₁ (ComposableArrows.homMk₁ (F := .mk₁ g) (G := .mk₁ h) f i s.w.symm)
-  { obj p := (A.obj p.down.1).obj p.down.2
-    map {p q} k := (A.map (homOfLE (leOfHom k : p ≤ q).1)).app _ ≫
-      (A.obj q.down.1).map (homOfLE (leOfHom k : p ≤ q).2)
-    map_id p := by
-      change (A.map (𝟙 _)).app _ ≫ (A.obj _).map (𝟙 _) = _
-      simp
-    map_comp {p q r} k l := by
-      have hk : p ≤ q := leOfHom k
-      have hl : q ≤ r := leOfHom l
-      change (A.map (homOfLE hk.1 ≫ homOfLE hl.1)).app _ ≫
-        (A.obj _).map (homOfLE hk.2 ≫ homOfLE hl.2) = _
-      rw [A.map_comp, Functor.map_comp, NatTrans.comp_app, Category.assoc, Category.assoc,
-        NatTrans.naturality_assoc] }
-
 /-- The square in the nerve of a category given by a commutative square. -/
 @[expose] def nerveSquare (s : CommSq f g h i) : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ nerve D :=
-  squareIsoNerve.hom ≫ nerveMap (squareFunctor s)
+  squareIsoNerve.hom ≫ nerveMap (commSquareDiagram f g h i s.w)
 
 /-- The vertex 00 of the square in the nerve. -/
 theorem nerveSquare_app_zero_zero (s : CommSq f g h i) :
@@ -128,7 +111,7 @@ private theorem horn20RightConeIsoSquare_comp_squareIsoNerve :
 nerve. -/
 theorem isPushoutSquare_nerveSquare (s : IsPushout f g h i) :
     IsPushoutSquare (nerveSquare s.toCommSq) := by
-  let F := squareFunctor s.toCommSq
+  let F := commSquareDiagram f g h i s.w
   let p (a b : Fin 2) (hab : (a, b) ≠ (1, 1)) : SpanPoset.{u} := ⟨⟨(a, b), hab⟩⟩
   let l₁ : p 0 0 (by decide) ⟶ p 1 0 (by decide) :=
     homOfLE (show ((_, _) : Fin 2 × Fin 2) ≤ (_, _) by decide)

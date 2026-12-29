@@ -59,7 +59,8 @@ theorem hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp {f : A ⟶ B} {g 
   rw [rightMappingSpaceMap_comp]
   exact hasSimplicialHomotopyInverse_comp hf hg
 
-/-- The two models of the right mapping space have the same equivalences. -/
+/-- If a map is a weak equivalence for one of the two models of the right mapping space, then it is a
+homotopy equivalence for the other model. -/
 theorem hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric {f : A ⟶ B} {x y : A _⦋0⦌}
     (h : simplicialGeometricWeakEquivalences (HigherToposTheory.rightMappingSpaceMap f x y)) :
     HasSimplicialHomotopyInverse (rightMappingSpaceMap f x y) := by
