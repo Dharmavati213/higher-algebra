@@ -52,6 +52,13 @@ theorem smallHom_comp (F : smallNerve.{u} J ⟶ C) {a b c : J} (f : a ⟶ b) (g 
     smallHom F (f ≫ g) = smallHom F f ≫ smallHom F g :=
   (homotopyDiagram F).map_comp (AsSmall.up.map f) (AsSmall.up.map g)
 
+/-- Isomorphisms go to isomorphisms. -/
+theorem isIso_smallHom (F : smallNerve.{u} J ⟶ C) {a b : J} (f : a ⟶ b) [IsIso f] :
+    IsIso (smallHom F f) := by
+  have : IsIso (AsSmall.up.map f : (AsSmall.up.obj a : AsSmall.{u} J) ⟶ AsSmall.up.obj b) :=
+    inferInstance
+  exact inferInstanceAs (IsIso ((homotopyDiagram F).map _))
+
 /-- Restriction along a functor `j` and the maps in the homotopy category. -/
 theorem isIso_smallHom_smallNerveMap_comp_iff (j : J' ⥤ J) (F : smallNerve.{u} J ⟶ C) {a b : J'}
     (f : a ⟶ b) : IsIso (smallHom (smallNerveMap j ≫ F) f) ↔ IsIso (smallHom F (j.map f)) :=
