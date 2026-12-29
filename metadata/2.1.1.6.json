@@ -7,6 +7,6 @@
     "sha256": "e0201a3b91dda1c3da90d02fa966eabe9650fd7cd33d1bad13080ae46b46133c"
   },
   "proof": "HABook.singleColorOperad",
-  "implementation": "HigherAlgebra.ColoredOperad.EndOpEquiv.existsUnique_isHom",
+  "implementation": "HigherAlgebra.ColoredOperad.IsEndOpEquiv.existsUnique_isHom",
   "mode": "derived"
 }

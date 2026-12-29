@@ -53,7 +53,7 @@ structure IsInducedBy (L : F.LaxBraided) (Φ : ∀ {I : Type w} [Finite I] {X : 
   product of the `F.obj (X i)` to `F.obj` of the tensor product. -/
   apply : ∀ {I : Type w} [Finite I] (l : List I) (h : IsOrder l) (X : I → C) (Y : C)
     (f : listTensor X l ⟶ Y),
-    Φ (κ l h X Y f) = κ' l h (fun i ↦ F.obj (X i)) (F.obj Y) (laxMap L X l ≫ F.map f)
+    Φ (κ l h X Y f) = κ' l h (fun i ↦ F.obj (X i)) (F.obj Y) (laxMap L.toLaxMonoidal X l ≫ F.map f)
 
 variable (E E' κ κ' F) in
 /-- The maps `Φ` of operations form a morphism of colored operads that is `F` on colors and on
@@ -70,15 +70,16 @@ variable (κ κ') in
 noncomputable def ofLaxBraided (L : F.LaxBraided) {I : Type w} [Finite I] {X : I → C} {Y : C}
     (m : Mul I X Y) : Mul' I (fun i ↦ F.obj (X i)) (F.obj Y) :=
   κ' (order I) (isOrder_order I) _ _
-    (laxMap L X (order I) ≫ F.map ((κ (order I) (isOrder_order I) X Y).symm m))
+    (laxMap L.toLaxMonoidal X (order I) ≫ F.map ((κ (order I) (isOrder_order I) X Y).symm m))
 
 /-- The maps `ofLaxBraided` are induced by the lax symmetric monoidal structure. -/
 theorem isInducedBy_ofLaxBraided (H : IsOfSymmetricMonoidal E κ) (H' : IsOfSymmetricMonoidal E' κ')
     (L : F.LaxBraided) : IsInducedBy κ κ' L (fun m ↦ ofLaxBraided κ κ' L m) := by
   refine ⟨fun {I} _ l h X Y f ↦ ?_⟩
   rw [← H.apply_permute (isOrder_order I) h X f]
-  change κ' _ _ _ _ (laxMap L X (order I) ≫ F.map ((κ (order I) (isOrder_order I) X Y).symm
-    (κ (order I) (isOrder_order I) X Y _))) = κ' l h _ _ _
+  change κ' _ _ _ _ (laxMap L.toLaxMonoidal X (order I) ≫
+    F.map ((κ (order I) (isOrder_order I) X Y).symm (κ (order I) (isOrder_order I) X Y _))) =
+      κ' l h _ _ _
   rw [Equiv.symm_apply_apply, F.map_comp, ← laxMap_permute_assoc]
   exact H'.apply_permute (isOrder_order I) h _ _
 
@@ -94,7 +95,7 @@ theorem isHomOver (h : IsInducedBy κ κ' L Φ) (H : IsOfSymmetricMonoidal E κ)
     refine (h.apply _ _ _ _ _).trans ?_
     rw [F.map_comp, ← Category.assoc]
     exact congrArg (fun t ↦ κ' [PUnit.unit] .punit (fun _ ↦ F.obj X) (F.obj Y) (t ≫ F.map f))
-      (laxMap_singleton L (fun _ : PUnit.{w + 1} ↦ X) PUnit.unit)
+      (laxMap_singleton L.toLaxMonoidal (fun _ : PUnit.{w + 1} ↦ X) PUnit.unit)
   refine ⟨⟨fun X ↦ ?_, ?_⟩, hu⟩
   · rw [← H.unary_id X, hu, F.map_id, H'.unary_id]
   · intro I J _ _ G _ e X W Y Z hW φ ψ
@@ -106,8 +107,9 @@ theorem isHomOver (h : IsInducedBy κ κ' L Φ) (H : IsOfSymmetricMonoidal E κ)
     refine (congrArg Φ (H.comp_apply e X Y Z oG (isOrder_order J) φ' ψ')).trans
       ((h.apply _ _ _ _ _).trans ?_)
     refine Eq.trans ?_ ((H'.comp_apply e (fun i ↦ F.obj (X i)) (fun j ↦ F.obj (Y j)) (F.obj Z) oG
-      (isOrder_order J) (fun j ↦ laxMap L (fun a ↦ X (e ⟨j, a⟩)) (order (G j)) ≫ F.map (φ' j))
-      (laxMap L Y (order J) ≫ F.map ψ')).symm.trans ?_)
+      (isOrder_order J) (fun j ↦
+        laxMap L.toLaxMonoidal (fun a ↦ X (e ⟨j, a⟩)) (order (G j)) ≫ F.map (φ' j))
+      (laxMap L.toLaxMonoidal Y (order J) ≫ F.map ψ')).symm.trans ?_)
     · rw [F.map_comp, ← laxMap_join_assoc]
       congr 3
       funext j
@@ -175,26 +177,27 @@ theorem IsInducedBy.bijective_iff {L : F.LaxBraided} (h : IsInducedBy κ κ' L �
       IsIso L.ε ∧ ∀ X Y : C, IsIso (L.μ X Y) := by
   have key {I : Type w} [Finite I] {l : List I} (hl : IsOrder l) (X : I → C) :
       (∀ Y, Function.Bijective (Φ : Mul I X Y → Mul' I (fun i ↦ F.obj (X i)) (F.obj Y))) ↔
-        IsIso (laxMap L X l) := by
+        IsIso (laxMap L.toLaxMonoidal X l) := by
     rw [← bijective_comp_map_iff]
     refine forall_congr' fun Y ↦ ?_
     have e : (Φ : Mul I X Y → Mul' I (fun i ↦ F.obj (X i)) (F.obj Y)) ∘ κ l hl X Y =
-        κ' l hl (fun i ↦ F.obj (X i)) (F.obj Y) ∘ fun f ↦ laxMap L X l ≫ F.map f :=
+        κ' l hl (fun i ↦ F.obj (X i)) (F.obj Y) ∘ fun f ↦ laxMap L.toLaxMonoidal X l ≫ F.map f :=
       funext fun f ↦ h.apply l hl X Y f
     rw [← Function.Bijective.of_comp_iff _ (κ l hl X Y).bijective, e,
       Function.Bijective.of_comp_iff' (κ' l hl _ _).bijective]
   constructor
   · refine fun hb ↦ ⟨(key isOrder_nil PEmpty.elim).1 fun Y ↦ hb _ _ _, fun X Y ↦ ?_⟩
-    have h₁ : IsIso (F.obj X ◁ laxMap L (pair.{w} X Y) [.inr ⟨⟩] ≫ L.μ X (Y ⊗ 𝟙_ C)) :=
+    have h₁ : IsIso (F.obj X ◁ laxMap L.toLaxMonoidal (pair.{w} X Y) [.inr ⟨⟩] ≫
+        L.μ X (Y ⊗ 𝟙_ C)) :=
       (key isOrder_pair.{w} (pair X Y)).1 fun Z ↦ hb _ _ _
-    have h₂ := isIso_laxMap_singleton L (pair.{w} X Y) (.inr ⟨⟩)
+    have h₂ := isIso_laxMap_singleton L.toLaxMonoidal (pair.{w} X Y) (.inr ⟨⟩)
     have h₃ : IsIso (L.μ X (Y ⊗ 𝟙_ C)) :=
-      IsIso.of_isIso_comp_left (F.obj X ◁ laxMap L (pair.{w} X Y) [.inr ⟨⟩]) _
+      IsIso.of_isIso_comp_left (F.obj X ◁ laxMap L.toLaxMonoidal (pair.{w} X Y) [.inr ⟨⟩]) _
     have h₄ : IsIso (F.obj X ◁ F.map (ρ_ Y).hom ≫ L.μ X Y) := by
       rw [μ_whiskerLeft]; infer_instance
     exact IsIso.of_isIso_comp_left (F.obj X ◁ F.map (ρ_ Y).hom) _
   · rintro ⟨h₁, h₂⟩ I _ X Y
-    exact (key (isOrder_order I) X).2 (isIso_laxMap L h₁ h₂ X _) Y
+    exact (key (isOrder_order I) X).2 (isIso_laxMap L.toLaxMonoidal h₁ h₂ X _) Y
 
 end IsOfSymmetricMonoidal
 

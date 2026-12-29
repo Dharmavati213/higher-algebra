@@ -2,8 +2,7 @@ module
 
 public import HigherAlgebra.ColoredOperad.Basic
 public import HigherAlgebra.Monoidal.ListTensorJoin
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Dedup
+import Mathlib.Data.Fintype.Card
 
 /-!
 # The colored operad of a symmetric monoidal category
@@ -72,9 +71,8 @@ theorem flatMap {F : J → Type w} (e : (Σ j, F j) ≃ I) {o : ∀ j, List (F j
 end IsOrder
 
 /-- Every finite type has an order. -/
-theorem exists_isOrder (I : Type w) [Finite I] : ∃ l : List I, IsOrder l := by
-  have := Fintype.ofFinite I
-  exact ⟨Finset.univ.toList, Finset.nodup_toList _, fun i ↦ by simp⟩
+theorem exists_isOrder (I : Type w) [Finite I] : ∃ l : List I, IsOrder l :=
+  Finite.exists_univ_list I
 
 /-- A chosen order of a finite type. -/
 noncomputable def order (I : Type w) [Finite I] : List I := (exists_isOrder I).choose

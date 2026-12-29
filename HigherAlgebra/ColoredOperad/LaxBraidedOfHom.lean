@@ -12,9 +12,9 @@ main result is that `Φ` is induced by exactly one lax symmetric monoidal struct
 
 The image of the universal operation with inputs `X i` gives a map `comparison` from the tensor
 product of the `F.obj (X i)` to `F.obj` of the tensor product. For no input it is the unit, and for
-two inputs it is the multiplication. The maps `comparison` are compatible with composition and with
-the order of the inputs. The axioms are these compatibilities for types with at most three elements.
-An induction on the number of inputs shows that the structure induces `Φ`.
+two inputs it is, up to unitors, the multiplication. The maps `comparison` are compatible with
+composition and with the order of the inputs. The axioms are these compatibilities for types with at
+most three elements. An induction on the number of inputs shows that the structure induces `Φ`.
 -/
 
 @[expose] public section
@@ -195,8 +195,8 @@ def comparisonε : 𝟙_ D ⟶ F.obj (𝟙_ C) :=
 
 omit [SymmetricCategory C] [SymmetricCategory D] in
 /-- The comparison maps for equal lists agree. -/
-theorem comparison_congr {I : Type w} [Finite I] {l l' : List I} (e : l = l') (hl : IsOrder l)
-    (hl' : IsOrder l') (X : I → C) (h₁ h₂) :
+private theorem comparison_congr {I : Type w} [Finite I] {l l' : List I} (e : l = l')
+    (hl : IsOrder l) (hl' : IsOrder l') (X : I → C) (h₁ h₂) :
     comparison κ κ' Φ l hl X = eqToHom h₁ ≫ comparison κ κ' Φ l' hl' X ≫ F.map (eqToHom h₂) := by
   subst e; simp
 
@@ -204,7 +204,7 @@ theorem comparison_congr {I : Type w} [Finite I] {l l' : List I} (e : l = l') (h
 of the structure. -/
 theorem IsInducedBy.comparison_eq {L : F.LaxBraided} (h : IsInducedBy κ κ' L Φ) {I : Type w}
     [Finite I] {l : List I} (hl : IsOrder l) (X : I → C) :
-    comparison κ κ' Φ l hl X = laxMap L X l :=
+    comparison κ κ' Φ l hl X = laxMap L.toLaxMonoidal X l :=
   (Equiv.symm_apply_eq _).2 ((h.apply l hl X _ (𝟙 _)).trans (by rw [F.map_id, Category.comp_id]))
 
 namespace IsHomOver
@@ -225,7 +225,7 @@ theorem apply_eq {I : Type w} [Finite I] {l : List I} (hl : IsOrder l) (X : I �
     (funext fun _ ↦ (Equiv.apply_symm_apply _ _).symm) (h.unary f)
 
 /-- The comparison maps are compatible with an exchange of two neighbours. -/
-theorem comparison_swap {I : Type w} [Finite I] {l l' : List I} (hl : IsOrder l)
+private theorem comparison_swap {I : Type w} [Finite I] {l l' : List I} (hl : IsOrder l)
     (hl' : IsOrder l') (X : I → C) (s : AdjSwap l l') :
     swap (fun i ↦ F.obj (X i)) s ≫ comparison κ κ' Φ l' hl' X =
       comparison κ κ' Φ l hl X ≫ F.map (swap X s) := by
@@ -234,15 +234,15 @@ theorem comparison_swap {I : Type w} [Finite I] {l l' : List I} (hl : IsOrder l)
   simpa using ((κ' l hl _ _).injective e).symm
 
 /-- For one input, the comparison map is given by unitors. -/
-theorem comparison_punit (X : PUnit.{w + 1} → C) :
+private theorem comparison_punit (X : PUnit.{w + 1} → C) :
     comparison κ κ' Φ [PUnit.unit] .punit X ≫ F.map (ρ_ (X ⟨⟩)).hom = (ρ_ (F.obj (X ⟨⟩))).hom := by
   have e := (h.apply_eq H H' .punit (fun _ ↦ X ⟨⟩) ((ρ_ (X ⟨⟩)).hom ≫ 𝟙 _)).symm.trans
     (h.unary (𝟙 (X ⟨⟩)))
   simpa using (κ' _ _ _ _).injective e
 
 /-- The comparison maps are compatible with joining blocks. -/
-theorem comparison_comp {I J : Type w} [Finite I] [Finite J] {G : J → Type w} [∀ j, Finite (G j)]
-    (e : (Σ j, G j) ≃ I) (X : I → C) (Y : J → C) {o : ∀ j, List (G j)}
+private theorem comparison_comp {I J : Type w} [Finite I] [Finite J] {G : J → Type w}
+    [∀ j, Finite (G j)] (e : (Σ j, G j) ≃ I) (X : I → C) (Y : J → C) {o : ∀ j, List (G j)}
     (ho : ∀ j, IsOrder (o j)) {l : List J} (hl : IsOrder l)
     (φ : ∀ j, listTensor (fun a ↦ X (e ⟨j, a⟩)) (o j) ⟶ Y j) :
     join (fun i ↦ F.obj (X i)) (Y := fun j ↦ F.obj (Y j))
@@ -278,7 +278,7 @@ private theorem comparison_append_aux {P Q W : D} {R S Y₀ Y₁ : C} (e₁ : P 
   exact this
 
 /-- The comparison map for an order that consists of two blocks. -/
-theorem comparison_append {A B I : Type w} [Finite A] [Finite B] [Finite I] (e : A ⊕ B ≃ I)
+private theorem comparison_append {A B I : Type w} [Finite A] [Finite B] [Finite I] (e : A ⊕ B ≃ I)
     (X : I → C) {Y₀ Y₁ : C} {o₀ : List A} (h₀ : IsOrder o₀) {o₁ : List B} (h₁ : IsOrder o₁)
     (hI : IsOrder ((o₀.map fun a ↦ e (.inl a)) ++ o₁.map fun b ↦ e (.inr b)))
     (φ₀ : listTensor (fun a ↦ X (e (.inl a))) o₀ ⟶ Y₀)
@@ -324,7 +324,7 @@ theorem comparison_append {A B I : Type w} [Finite A] [Finite B] [Finite I] (e :
     (key.trans (congrArg (fun t ↦ _ ≫ F.map (eqToHom e₂ ≫ t)) (Category.assoc _ _ _).symm))
 
 /-- The multiplication is natural. -/
-theorem comparisonμ_natural {P P' Q Q' : C} (f : P ⟶ P') (g : Q ⟶ Q') :
+private theorem comparisonμ_natural {P P' Q Q' : C} (f : P ⟶ P') (g : Q ⟶ Q') :
     (F.map f ⊗ₘ F.map g) ≫ comparisonμ κ κ' Φ P' Q' =
       comparisonμ κ κ' Φ P Q ≫ F.map (f ⊗ₘ g) := by
   have key {P' Q' : C} (f : P ⟶ P') (g : Q ⟶ Q') := append_clean rfl rfl rfl rfl
@@ -345,7 +345,7 @@ theorem comparisonμ_natural_left {P P' : C} (f : P ⟶ P') (Q : C) :
 
 /-- The comparison map for an order with a given first element. The other elements are given by a
 type `B` with an order. -/
-theorem comparison_cons {B I : Type w} [Finite B] [Finite I] (e : PUnit.{w + 1} ⊕ B ≃ I)
+private theorem comparison_cons {B I : Type w} [Finite B] [Finite I] (e : PUnit.{w + 1} ⊕ B ≃ I)
     (X : I → C) {o : List B} (ho : IsOrder o)
     (hI : IsOrder (e (.inl ⟨⟩) :: o.map fun b ↦ e (.inr b))) :
     comparison κ κ' Φ _ hI X ≫ F.map (X (e (.inl ⟨⟩)) ◁ rename (X := X) (fun _ ↦ rfl) o) =
@@ -357,8 +357,8 @@ theorem comparison_cons {B I : Type w} [Finite B] [Finite I] (e : PUnit.{w + 1} 
   exact cons_aux (split_singleton _ _ _ _) (split_singleton _ _ _ _) rfl rfl k
 
 /-- The comparison map for a type with two elements. -/
-theorem comparison_pair {I : Type w} [Finite I] (e : PUnit.{w + 1} ⊕ PUnit.{w + 1} ≃ I) (X : I → C)
-    (hI : IsOrder [e (.inl ⟨⟩), e (.inr ⟨⟩)]) :
+private theorem comparison_pair {I : Type w} [Finite I] (e : PUnit.{w + 1} ⊕ PUnit.{w + 1} ≃ I)
+    (X : I → C) (hI : IsOrder [e (.inl ⟨⟩), e (.inr ⟨⟩)]) :
     comparison κ κ' Φ _ hI X ≫ F.map (X (e (.inl ⟨⟩)) ◁ (ρ_ (X (e (.inr ⟨⟩)))).hom) =
       F.obj (X (e (.inl ⟨⟩))) ◁ (ρ_ (F.obj (X (e (.inr ⟨⟩))))).hom ≫
         comparisonμ κ κ' Φ (X (e (.inl ⟨⟩))) (X (e (.inr ⟨⟩))) := by
@@ -369,7 +369,7 @@ theorem comparison_pair {I : Type w} [Finite I] (e : PUnit.{w + 1} ⊕ PUnit.{w 
   exact congrArg (fun t ↦ _ ◁ t ≫ _) (h.comparison_punit H H' _)
 
 /-- The comparison map for an empty type. -/
-theorem comparison_nil {I : Type w} [Finite I] (hI : IsOrder ([] : List I)) (X : I → C) :
+private theorem comparison_nil {I : Type w} [Finite I] (hI : IsOrder ([] : List I)) (X : I → C) :
     comparison κ κ' Φ [] hI X = comparisonε κ κ' Φ := by
   have : IsEmpty I := ⟨fun i ↦ List.not_mem_nil (hI.2 i)⟩
   have k := h.comparison_comp H H' (G := fun _ : PEmpty.{w + 1} ↦ PEmpty.{w + 1})
@@ -456,7 +456,7 @@ private theorem exists_equiv_cons {I : Type w} [Finite I] {a : I} {t : List I}
 /-- The comparison maps are those of the lax symmetric monoidal structure. The proof is by induction
 on the number of elements. -/
 theorem comparison_eq_laxMap {I : Type w} [Finite I] {l : List I} (hl : IsOrder l) (X : I → C) :
-    comparison κ κ' Φ l hl X = laxMap (h.laxBraided H H') X l := by
+    comparison κ κ' Φ l hl X = laxMap (h.laxBraided H H').toLaxMonoidal X l := by
   obtain ⟨n, hn⟩ : ∃ n, l.length = n := ⟨_, rfl⟩
   induction n generalizing I with
   | zero =>
@@ -481,15 +481,17 @@ end IsHomOver
 theorem IsInducedBy.laxBraided_unique {L L' : F.LaxBraided} (h : IsInducedBy κ κ' L Φ)
     (h' : IsInducedBy κ κ' L' Φ) : L = L' := by
   have e {I : Type w} [Finite I] {l : List I} (hl : IsOrder l) (X : I → C) :
-      laxMap L X l = laxMap L' X l := (h.comparison_eq hl X).symm.trans (h'.comparison_eq hl X)
+      laxMap L.toLaxMonoidal X l = laxMap L'.toLaxMonoidal X l :=
+    (h.comparison_eq hl X).symm.trans (h'.comparison_eq hl X)
   have e₁ : L.ε = L'.ε := e isOrder_nil.{w} PEmpty.elim
-  have m (L : F.LaxBraided) (P Q : C) : laxMap L (pair.{w} P Q) [.inl ⟨⟩, .inr ⟨⟩] ≫
-      F.map (P ◁ (ρ_ Q).hom) = F.obj P ◁ (ρ_ (F.obj Q)).hom ≫ L.μ P Q := by
+  have m (L : F.LaxBraided) (P Q : C) :
+      laxMap L.toLaxMonoidal (pair.{w} P Q) [.inl ⟨⟩, .inr ⟨⟩] ≫ F.map (P ◁ (ρ_ Q).hom) =
+        F.obj P ◁ (ρ_ (F.obj Q)).hom ≫ L.μ P Q := by
     refine (Category.assoc _ _ _).trans ?_
-    refine (congrArg (_ ≫ ·) (μ_whiskerLeft L (ρ_ Q).hom).symm).trans ?_
+    refine (congrArg (_ ≫ ·) (μ_whiskerLeft L.toLaxMonoidal (ρ_ Q).hom).symm).trans ?_
     refine (MonoidalCategory.whiskerLeft_comp_assoc _ _ _ _).symm.trans ?_
     exact congrArg (fun t ↦ F.obj P ◁ t ≫ L.μ P Q)
-      (laxMap_singleton L (pair.{w} P Q) (.inr ⟨⟩))
+      (laxMap_singleton L.toLaxMonoidal (pair.{w} P Q) (.inr ⟨⟩))
   have e₂ : L.μ = L'.μ := by
     funext P Q
     rw [← cancel_epi (F.obj P ◁ (ρ_ (F.obj Q)).hom), ← m L, ← m L', e isOrder_pair]
@@ -499,9 +501,11 @@ theorem IsInducedBy.laxBraided_unique {L L' : F.LaxBraided} (h : IsInducedBy κ 
   cases e₂
   rfl
 
-/-- Morphisms of colored operads that are `F` on colors and on operations with one input are the
-same as lax symmetric monoidal structures on `F`. So the symmetric monoidal structures of `C` and
-`D` are recovered from their colored operads. -/
+/-- A morphism of colored operads that is `F` on colors and on operations with one input is induced
+by exactly one lax symmetric monoidal structure on `F`. Conversely, `existsUnique_isHomOver` says
+that every lax symmetric monoidal structure induces exactly one such morphism. By
+`IsInducedBy.bijective_iff`, if `F` is an equivalence, the morphism is bijective on operations if
+and only if the structure consists of isomorphisms. -/
 theorem IsHomOver.existsUnique_isInducedBy (h : IsHomOver E E' κ κ' F Φ)
     (H : IsOfSymmetricMonoidal E κ) (H' : IsOfSymmetricMonoidal E' κ') :
     ∃! L : F.LaxBraided, IsInducedBy κ κ' L Φ :=

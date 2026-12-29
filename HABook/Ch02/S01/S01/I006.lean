@@ -20,9 +20,9 @@ theorem singleColorOperad : HASpec.singleColorOperad.{u, v, w} := by
   · intro O O' Mul one comp Mul' one' comp' h h' c c' hc _ θ hact hsub
     let C : ColoredOperad O Mul := ⟨one, @comp, h.1, h.2.1, h.2.2⟩
     let D : ColoredOperad O' Mul' := ⟨one', @comp', h'.1, h'.2.1, h'.2.2⟩
-    have H : EndOpEquiv C D c c' θ := ⟨hact, hsub⟩
+    have H : IsEndOpEquiv C D c c' θ := ⟨hact, hsub⟩
     obtain ⟨Φ, ⟨h₁, h₂⟩, h₃⟩ := H.existsUnique_isHom hc
     exact ⟨⟨Φ, ⟨⟨h₁.one, h₁.comp⟩, h₂⟩, fun Φ' h' ↦ h₃ Φ' ⟨⟨h'.1.1, h'.1.2⟩, h'.2⟩⟩,
-      fun Φ' h' ↦ EndOpEquiv.bijective_of_isHom (C := C) (D := D) hc ⟨h'.1.1, h'.1.2⟩ h'.2⟩
+      fun Φ' h' ↦ IsEndOpEquiv.bijective_of_isHom (C := C) (D := D) hc ⟨h'.1.1, h'.1.2⟩ h'.2⟩
 
 end HABook

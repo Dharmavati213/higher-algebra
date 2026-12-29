@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.ColoredOperad.Hom
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Group.End
+public import Mathlib.SetTheory.Cardinal.NatCard
 
 /-!
 # Colored operads with one color
@@ -12,9 +13,9 @@ For a color `c` of a colored operad, `C.EndOp c I` is the set of operations with
 determined by the sets of `n`-ary operations, the actions of the symmetric groups on them and the
 substitution maps.
 
-The structure `EndOpEquiv C D c c' θ` says that the bijections `θ n` between `n`-ary operations of
+The structure `IsEndOpEquiv C D c c' θ` says that the bijections `θ n` between `n`-ary operations of
 `C` and `D` respect the actions and the substitution maps. The main result is
-`EndOpEquiv.existsUnique_isHom`. If `c` is the only color of `C`, then `θ` extends in exactly one
+`IsEndOpEquiv.existsUnique_isHom`. If `c` is the only color of `C`, then `θ` extends in exactly one
 way to a morphism of colored operads.
 
 The proof numbers the elements of each finite index set. By `endComp_eq_relabel`, every composition
@@ -137,7 +138,7 @@ end EndOp
 
 /-- The bijections `θ n` between the `n`-ary operations with the color `c` and those with the color
 `c'` respect the actions of the symmetric groups and the substitution maps. -/
-structure EndOpEquiv (C : ColoredOperad O Mul) (D : ColoredOperad O' Mul') (c : O) (c' : O')
+structure IsEndOpEquiv (C : ColoredOperad O Mul) (D : ColoredOperad O' Mul') (c : O) (c' : O')
     (θ : ∀ n : ℕ, C.EndOp c (ULift.{w} (Fin n)) ≃ D.EndOp c' (ULift.{w} (Fin n))) : Prop where
   /-- The actions of the symmetric groups are respected. -/
   permAct : ∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (φ : C.EndOp c (ULift.{w} (Fin n))),
@@ -147,13 +148,13 @@ structure EndOpEquiv (C : ColoredOperad O Mul) (D : ColoredOperad O' Mul') (c : 
     (φ : ∀ i, C.EndOp c (ULift.{w} (Fin (n i)))),
     θ _ (C.subst n ψ φ) = D.subst n (θ m ψ) fun i ↦ θ (n i) (φ i)
 
-namespace EndOpEquiv
+namespace IsEndOpEquiv
 
 variable {C : ColoredOperad O Mul} {D : ColoredOperad O' Mul'} {c : O} {c' : O'}
   {θ : ∀ n : ℕ, C.EndOp c (ULift.{w} (Fin n)) ≃ D.EndOp c' (ULift.{w} (Fin n))}
 
 /-- The bijections respect relabelling. -/
-theorem relabel (H : EndOpEquiv C D c c' θ) {n m : ℕ} (σ : ULift.{w} (Fin n) ≃ ULift.{w} (Fin m))
+theorem relabel (H : IsEndOpEquiv C D c c' θ) {n m : ℕ} (σ : ULift.{w} (Fin n) ≃ ULift.{w} (Fin m))
     (φ : C.EndOp c (ULift.{w} (Fin m))) :
     θ n (C.endRelabel σ φ) = D.endRelabel σ (θ m φ) := by
   obtain rfl : n = m := by
@@ -161,18 +162,15 @@ theorem relabel (H : EndOpEquiv C D c c' θ) {n m : ℕ} (σ : ULift.{w} (Fin n)
   exact H.permAct n (Equiv.ulift.symm.trans (σ.trans Equiv.ulift)).symm φ
 
 /-- The bijections respect the unit. This follows from the other conditions. -/
-theorem stdOne (H : EndOpEquiv C D c c' θ) : θ 1 (C.stdOne c) = D.stdOne c' := by
+theorem stdOne (H : IsEndOpEquiv C D c c' θ) : θ 1 (C.stdOne c) = D.stdOne c' := by
   have h := H.subst 1 (fun _ ↦ 1) (C.stdOne c) (fun _ ↦ (θ 1).symm (D.stdOne c'))
   simp only [Equiv.apply_symm_apply] at h
   rw [subst_stdOne, H.relabel, Equiv.apply_symm_apply, stdOne_subst] at h
   exact ((D.relabel_bijective _ _).1 h).symm
 
-/-- The number of elements of a finite type. -/
-noncomputable def size (I : Type w) [Finite I] : ℕ := (Finite.exists_equiv_fin I).choose
-
 /-- A numbering of a finite type. -/
-noncomputable def numbering (I : Type w) [Finite I] : I ≃ ULift.{w} (Fin (size I)) :=
-  (Finite.exists_equiv_fin I).choose_spec.some.trans Equiv.ulift.symm
+noncomputable def numbering (I : Type w) [Finite I] : I ≃ ULift.{w} (Fin (Nat.card I)) :=
+  (Finite.equivFin I).trans Equiv.ulift.symm
 
 variable (C D θ) in
 /-- The extension of the bijections `θ n` to operations with any finite index type. -/
@@ -180,7 +178,7 @@ noncomputable def extend {I : Type w} [Finite I] (φ : C.EndOp c I) : D.EndOp c'
   D.endRelabel (numbering I) (θ _ (C.endRelabel (numbering I).symm φ))
 
 /-- The extension can be computed with any numbering of the index type. -/
-theorem extend_eq (H : EndOpEquiv C D c c' θ) {I : Type w} [Finite I] {n : ℕ}
+theorem extend_eq (H : IsEndOpEquiv C D c c' θ) {I : Type w} [Finite I] {n : ℕ}
     (b : I ≃ ULift.{w} (Fin n)) (φ : C.EndOp c I) :
     extend C D θ φ = D.endRelabel b (θ _ (C.endRelabel b.symm φ)) := by
   have h : C.endRelabel (numbering I).symm φ =
@@ -191,31 +189,31 @@ theorem extend_eq (H : EndOpEquiv C D c c' θ) {I : Type w} [Finite I] {n : ℕ}
   exact D.relabel_relabel _ _ _ (fun _ ↦ by simp) _ _ (fun _ ↦ rfl) _
 
 /-- The extension agrees with `θ`. -/
-theorem extend_ulift_fin (H : EndOpEquiv C D c c' θ) (n : ℕ)
+theorem extend_ulift_fin (H : IsEndOpEquiv C D c c' θ) (n : ℕ)
     (φ : C.EndOp c (ULift.{w} (Fin n))) : extend C D θ φ = θ n φ :=
   (H.extend_eq (Equiv.refl _) φ).trans ((D.relabel_eq_self _ (fun _ ↦ rfl) _ _).trans
     (congrArg _ (C.relabel_eq_self _ (fun _ ↦ rfl) _ _)))
 
 /-- The relabelled extension of an operation is `θ` of the relabelled operation. -/
-theorem relabel_extend (H : EndOpEquiv C D c c' θ) {I : Type w} [Finite I] {n : ℕ}
+theorem relabel_extend (H : IsEndOpEquiv C D c c' θ) {I : Type w} [Finite I] {n : ℕ}
     (b : I ≃ ULift.{w} (Fin n)) (φ : C.EndOp c I) :
     D.endRelabel b.symm (extend C D θ φ) = θ n (C.endRelabel b.symm φ) := by
   rw [H.extend_eq b]
   exact D.relabel_symm_relabel b _ _ _
 
 /-- The extension respects units. -/
-theorem extend_one (H : EndOpEquiv C D c c' θ) : extend C D θ (C.one c) = D.one c' := by
+theorem extend_one (H : IsEndOpEquiv C D c c' θ) : extend C D θ (C.one c) = D.one c' := by
   rw [H.extend_eq (Equiv.ofUnique _ (ULift.{w} (Fin 1)))]
   exact (congrArg _ H.stdOne).trans (D.relabel_relabel_cancel _ _ (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ ↦ rfl) _)
 
 /-- The extension respects composition. -/
-theorem extend_comp (H : EndOpEquiv C D c c' θ) {I J : Type w} [Finite I] [Finite J]
+theorem extend_comp (H : IsEndOpEquiv C D c c' θ) {I J : Type w} [Finite I] [Finite J]
     {F : J → Type w} [∀ j, Finite (F j)] (e : (Σ j, F j) ≃ I) (φ : ∀ j, C.EndOp c (F j))
     (ψ : C.EndOp c J) : extend C D θ (C.endComp e φ ψ) =
       D.endComp e (fun j ↦ extend C D θ (φ j)) (extend C D θ ψ) := by
   let b := numbering J
-  let n : Fin (size J) → ℕ := fun i ↦ size (F (b.symm ⟨i⟩))
+  let n : Fin (Nat.card J) → ℕ := fun i ↦ Nat.card (F (b.symm ⟨i⟩))
   let g (i) : F (b.symm i) ≃ ULift.{w} (Fin (n i.down)) := numbering _
   let E := (Equiv.sigmaCongrLeft (β := F) b.symm).trans e
   let B : I ≃ ULift.{w} (Fin (∑ i, n i)) :=
@@ -241,7 +239,7 @@ noncomputable def extendHom (hc : ∀ X : O, X = c) {I : Type w} [Finite I] {X :
   extend C D θ (cast (congrArg₂ (Mul I) (funext fun i ↦ hc (X i)) (hc Y)) φ)
 
 /-- The extension to all operations is a morphism of colored operads. -/
-theorem isHom_extendHom (H : EndOpEquiv C D c c' θ) (hc : ∀ X : O, X = c) :
+theorem isHom_extendHom (H : IsEndOpEquiv C D c c' θ) (hc : ∀ X : O, X = c) :
     IsHom C D (fun _ ↦ c') (fun φ ↦ extendHom C D θ hc φ) where
   one X := by
     obtain rfl := hc X
@@ -271,7 +269,7 @@ theorem eq_extendHom (hc : ∀ X : O, X = c)
 symmetric groups and the substitution maps. Bijections `θ n` that respect these data extend in
 exactly one way to a morphism of colored operads. By `bijective_of_isHom` this is bijective on all
 operations. -/
-theorem existsUnique_isHom (H : EndOpEquiv C D c c' θ) (hc : ∀ X : O, X = c) :
+theorem existsUnique_isHom (H : IsEndOpEquiv C D c c' θ) (hc : ∀ X : O, X = c) :
     ∃! Φ : ∀ {I : Type w} [Finite I] {X : I → O} {Y : O}, Mul I X Y → D.EndOp c' I,
       IsHom C D (fun _ ↦ c') Φ ∧ ∀ (n : ℕ) (φ : C.EndOp c (ULift.{w} (Fin n))), Φ φ = θ n φ :=
   ⟨fun φ ↦ extendHom C D θ hc φ, ⟨H.isHom_extendHom hc, H.extend_ulift_fin⟩, fun Φ hΦ ↦ by
@@ -289,7 +287,7 @@ theorem bijective_of_isHom (hc : ∀ X : O, X = c)
     funext fun φ ↦ eq_extendHom hc hΦ h φ]
   exact (extend_bijective I).comp (cast_bijective _)
 
-end EndOpEquiv
+end IsEndOpEquiv
 
 end ColoredOperad
 
