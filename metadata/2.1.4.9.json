@@ -1,9 +1,12 @@
 {
   "ref": "2.1.4.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.pointedOperadFibrantReplacement",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
     "sha256": "1a227b8beb0f6a32f86722b50f063581937efd15e5374f7f965b7d3a923e2f64"
-  }
+  },
+  "proof": "HABook.pointedOperadFibrantReplacement",
+  "implementation": "HigherAlgebra.Operad.simplicialGeometricWeakEquivalences_precomp_pointedArrow",
+  "mode": "derived"
 }
