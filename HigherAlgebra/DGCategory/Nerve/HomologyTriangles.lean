@@ -4,9 +4,10 @@ public import HigherAlgebra.DGCategory.Nerve.DerivedHomology
 public import HigherAlgebra.Pointed.SuspensionFunctor
 public import HigherAlgebra.Stable.FiberSequences
 import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
--- `import all` gives access to the private `underlying` and `isMappingPushout`.
-import all HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
+import HigherAlgebra.DGCategory.Nerve.ChainComplexesUnderlying
+import HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
 import HigherAlgebra.DGCategory.Nerve.StrictSquareMaps
+import HigherAlgebra.Homology.MappingComplexPushout
 import HigherAlgebra.Homology.MappingConeHomology
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Projective.RightExactExtension
@@ -91,7 +92,7 @@ private theorem commSq {f : M.vertex x ⟶ Y} (S : ConeSequence f) : CommSq f S.
 /-- The square of a cone sequence in the nerve. -/
 private noncomputable abbrev square {f : M.vertex x ⟶ Y} (S : ConeSequence f) :
     (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ M.toSSet :=
-  M.square (underlying Q) S.commSq
+  M.square (fullChainComplexUnderlyingCategory Q) S.commSq
 
 private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.IsZero Z ∧ Q Z)
     {f : M.vertex x ⟶ Y} (S : ConeSequence f) : IsCofiberSequence S.square := by
@@ -99,7 +100,7 @@ private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.Is
   have := hasBinaryBiproducts_of_finite_biproducts A
   refine ⟨M.isZero_of_homotopy_id_zero_of_property hz ?_,
     M.isPushoutSquare_square_of_left _ _ (isMappingPushout _ S.isPushout) fun L p y ↦ ?_⟩
-  · rw [M.vertex_square_zero_one (underlying Q) S.commSq]
+  · rw [M.vertex_square_zero_one (fullChainComplexUnderlyingCategory Q) S.commSq]
     exact S.cone.nonempty_homotopy_id_zero
   · obtain ⟨x, hx⟩ := moduleComplexPrecomp_f_surjective L.obj S.i.hom
       S.cone.exists_retraction p y
@@ -108,7 +109,7 @@ private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.Is
 
 private theorem edge_eq {s t : M.toSSet _⦋0⦌} (G : M.toSSet.Edge s t) :
     M.edge G.edge = ⟨M.vertex s, M.vertex t,
-      ((underlying Q).equiv (M.edgeEquivFullChainMap _ _ G)).1⟩ := by
+      ((fullChainComplexUnderlyingCategory Q).equiv (M.edgeEquivFullChainMap _ _ G)).1⟩ := by
   refine (edge_eq_cycle G).trans ?_
   rw [← fullChainMapEquivZeroCycles_edgeEquivFullChainMap]
   rfl
@@ -120,10 +121,10 @@ private theorem hasFiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.IsZ
     (hG : M.edgeEquivFullChainMap _ _ G = S.k) : HasFiberSequence F G := by
   obtain ⟨f, p, g, q, h⟩ := exists_isSquareWithSides S.square
   have hf : F.edge = f.edge := M.edge_injective (((edge_eq F).trans
-    (M.edge_squareTopEdge_square (underlying Q) S.commSq).symm).trans
+    (M.edge_squareTopEdge_square (fullChainComplexUnderlyingCategory Q) S.commSq).symm).trans
       (congrArg M.edge ((Equiv.symm_apply_eq _).1 h.left).symm))
   have hg : G.edge = g.edge := M.edge_injective (((edge_eq G).trans (by rw [hG])).trans
-    ((M.edge_squareRightEdge_square (underlying Q) S.commSq).symm.trans
+    ((M.edge_squareRightEdge_square (fullChainComplexUnderlyingCategory Q) S.commSq).symm.trans
       (congrArg M.edge ((Equiv.symm_apply_eq _).1 h.bottom).symm)))
   have hx := (f.src_eq.symm.trans (congrArg _ hf.symm)).trans F.src_eq
   have ht := (g.tgt_eq.symm.trans (congrArg _ hg.symm)).trans G.tgt_eq
@@ -148,10 +149,10 @@ private theorem isSuspensionSquare [HasFiniteBiproducts A] (hZ : Limits.IsZero Z
     exact S.isCofiberSequence hz
   · refine M.isZero_of_homotopy_id_zero_of_property hz ?_
     have h : M.vertex (S.square.app (op ⦋0⦌) (squareShapeVertex 1 0)) = Z :=
-      M.vertex_ofDiagram (underlying Q) _ _
+      M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _
     exact h.symm ▸ ⟨.ofEq (hZ.eq_of_src _ _)⟩
-  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (underlying Q) _ _)
-  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (underlying Q) _ _)
+  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _)
+  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _)
 
 private theorem exists_map (hZ : Limits.IsZero Z.obj) (S : ToZero x Z) (S' : ToZero y Z)
     (F : M.toSSet.Edge x y) :
@@ -185,7 +186,8 @@ private theorem exists_map (hZ : Limits.IsZero Z.obj) (S : ToZero x Z) (S' : ToZ
   have hG' := edge_eq ((M.edgeEquivFullChainMap _ _).symm b')
   rw [hG] at hG'
   refine ⟨a', (M.edgeEquivFullChainMap _ _).symm b', h₁, by rw [hG, h₂], ?_⟩
-  exact hasSquareMap_square (underlying Q) S.commSq S'.commSq (b := 𝟙 Z) (c := a') (d := b')
+  exact hasSquareMap_square (fullChainComplexUnderlyingCategory Q) S.commSq S'.commSq
+    (b := 𝟙 Z) (c := a') (d := b')
     (ObjectProperty.hom_ext _ (zero_comp.trans comp_zero.symm)) h₁
       (ObjectProperty.hom_ext _ (hZ.eq_of_src _ _)) h₂ (edge_eq F) hG'
 

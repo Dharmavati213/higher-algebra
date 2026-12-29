@@ -2,13 +2,11 @@ module
 
 public import HigherAlgebra.DGCategory.Nerve.UniversalProperty
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
-import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 import HigherAlgebra.DGCategory.Nerve.DerivedHeartFunctor
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.DGCategory.Nerve.HomologyTriangles
 import HigherAlgebra.Homology.LeftDerivedShift
 import HigherAlgebra.Preadditive.FullyFaithful
-import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.ExactFunctorSuspension
@@ -70,12 +68,6 @@ private theorem obj_eq {n : ℤ} (hH : IsHomology n H) (x : M.toSSet _⦋0⦌) :
     H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology n :=
   congrArg Comma.left (arrow_eq hH x x (.id x))
 
-omit [EnoughProjectives A] in
-private theorem isStable (M : (fullChainComplexDGCategory
-    (boundedBelow (isProjective A).FullSubcategory)).NerveModel) : IsStable M.toSSet :=
-  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
-  (quasicategory_and_isStable_of_boundedBelow M).2
-
 /-- Homology in degree zero does not change under the truncation `τ` to the coconnective
 objects. -/
 theorem nonempty_homology_iso_truncation_comp
@@ -86,7 +78,7 @@ theorem nonempty_homology_iso_truncation_comp
     Nonempty (H ≅
       mapHomotopyCategory (τ ≫ (fullSubcategory M.toSSet M.coconnective).ι) ⋙ H) := by
   have := M.quasicategory
-  have hM := M.isStable
+  have hM := M.isStable_of_projective
   refine M.isTStructure_of_projective.nonempty_iso_truncation_comp hM hτ H
     fun {a x b f g} h ha ↦ ?_
   obtain ⟨σ, _, _, _, e, _, _, hσ, _, T⟩ := hM.exists_isSuspensionTriangulation_hasShift
@@ -132,8 +124,8 @@ theorem nonempty_iso_leftDerived
           (M.connective ⊓ M.coconnective)).ι ⋙ H ⋙ f.leftDerived n) := by
   have := M.quasicategory
   have := N.quasicategory
-  have hM := M.isStable
-  have hN := N.isStable
+  have hM := M.isStable_of_projective
+  have hN := N.isStable_of_projective
   obtain ⟨⟨hF₁, -⟩, hF₂⟩ := derivedFunctors_functorHomotopyObj.1 hF
   obtain ⟨σ, _, _, _, e, _, _, hσ, _, T⟩ := hM.exists_isSuspensionTriangulation_hasShift
   obtain ⟨σ', hσ'⟩ := exists_isSuspensionSection hN.1 hN.hasCofiber
