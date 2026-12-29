@@ -2,12 +2,22 @@ module
 
 public import HigherAlgebra.Stable.CompletenessCriterion
 import HigherAlgebra.Stable.CoreflectiveSubcategory
-import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.TruncationSequence
 
 /-!
 # Constant diagrams and limits of sequences
+
+Let `C` be a stable quasicategory. We study maps from constant diagrams to a diagram `F` indexed by
+the integers. Such a map is called universal if every map from a constant diagram to `F` factors
+uniquely through it in the homotopy category. Its source is the constant diagram on the limit of
+`F`.
+
+The functor that sends an object to its constant diagram is exact and fully faithful. If every
+diagram has a universal map, then a map from a constant diagram is universal exactly when its
+cofiber has no nonzero maps from constant diagrams, and the limits commute with suspension. As an
+application we shift a bound for limits: if the limit of `F` lies in `P[-1]` whenever `F m` lies in
+`P` for all small `m`, then it lies in `P[k-1]` whenever `F m` lies in `P[k]` for all small `m`.
 -/
 
 public section
@@ -130,7 +140,7 @@ theorem isSuspension (hC : IsStable C)
   obtain ⟨i⟩ := hs'.nonempty_iso_right hE hFG (Iso.refl _)
   exact hy'.congr ⟨Iso.refl _⟩ (hl'.nonempty_iso he' i)
 
-/-- **Connectivity of the constant value.** Suppose that every diagram `F` has a universal map from
+/-- **Connectivity of limits.** Suppose that every diagram `F` has a universal map from
 a constant diagram, whose value lies in `P[-1]` if `F m` lies in `P` for all small `m`. If `F m`
 lies in `P[k]` for all small `m`, then the value for `F` lies in `P[k-1]`. -/
 theorem shift_of_le (hC : IsStable C) (hP : P.IsClosedUnderIsomorphisms)
