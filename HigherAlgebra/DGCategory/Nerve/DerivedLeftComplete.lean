@@ -2,11 +2,9 @@ module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
 public import HigherAlgebra.Stable.LeftCompletionFunctor
-import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.Homology.ProjectiveTowers
 import HigherAlgebra.Homology.TowerVanishing
-import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Stable.SequentialDiagrams
 import HigherAlgebra.Stable.TruncationFunctors
 import Mathlib.CategoryTheory.Preadditive.Transfer
@@ -50,11 +48,6 @@ variable {A : Type u} [Category.{v} A] [Abelian A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
 
 section Homology
-
-variable (M) in
-private theorem isStable_of_projective : IsStable M.toSSet :=
-  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
-  (quasicategory_and_isStable_of_boundedBelow M).2
 
 variable (M) in
 /-- The homotopy category of the nerve is a full subcategory of the homotopy category of chain
@@ -140,30 +133,9 @@ private theorem isZero_homology_fiber_iff (hC : IsStable M.toSSet) {d x y : M.to
     have h₅ := h₄.of_iso (e (i + 1)).symm
     rwa [add_sub_cancel_right] at h₅
 
-/-- The homology of a complex vanishes in the degrees in which the complex vanishes. -/
-private theorem isZero_homology_of_isZero_X {K : ChainComplex A ℤ} {n : ℤ} (h : IsZero (K.X n)) :
-    IsZero (K.homology n) :=
-  (HomologicalComplex.exactAt_iff_isZero_homology K n).1 (ShortComplex.exact_of_isZero_X₂ _ h)
-
 end Homology
 
 variable [EnoughProjectives A]
-
-/-- An object whose homology vanishes below degree `a` is isomorphic to an object whose complex
-vanishes below degree `a`. -/
-private theorem exists_iso_of_isZero_homology_of_lt (x : M.toSSet _⦋0⦌) (a : ℤ)
-    (hx : ∀ n < a, IsZero ((M.complex x).homology n)) :
-    ∃ p : M.toSSet _⦋0⦌, (∀ n < a, IsZero ((M.complex p).X n)) ∧
-      Nonempty (SSet.HomotopyCategory.mk p ≅ SSet.HomotopyCategory.mk x) := by
-  obtain ⟨p, f, hp₀, hf⟩ := M.exists_vertex_isIso_homologyMap (M.complex x) a
-  have hp (n : ℤ) (hn : n < a) : IsZero ((M.complex p).X n) :=
-    (isProjective A).ι.map_isZero (hp₀ n hn)
-  obtain ⟨E, rfl⟩ := M.exists_edge_complexMap_eq f
-  have := isIso_homMk_of_isIso_homologyMap E fun n ↦ by
-    obtain hn | hn := lt_or_ge n a
-    · exact (isZero_homology_of_isZero_X (hp n hn)).isIso (hx n hn) _
-    · exact hf n hn
-  exact ⟨p, hp, ⟨asIso (homMk E)⟩⟩
 
 /-- Every map from a constant diagram to a diagram `r` with `r n` in degrees at least `c - n` is
 zero. -/
@@ -177,8 +149,10 @@ private theorem subsingleton_constantDiagrams_hom_of_diagonalShift (hC : IsStabl
   let hF := Functor.FullyFaithful.ofFullyFaithful F
   let := Preadditive.ofFullyFaithful hF
   have : F.Additive := hF.additive_ofFullyFaithful
-  choose p hp i using fun n ↦ exists_iso_of_isZero_homology_of_lt (towerValue r n) (c - n)
+  choose p hp₀ i using fun n ↦ exists_iso_of_isZero_homology_of_lt
     (shift_connective_mk_iff.1 (diagonalShift_iff.1 hr n))
+  have hp (n i : ℤ) (hi : i < c - n) : IsZero ((M.complex (p n)).X i) :=
+    (isProjective A).ι.map_isZero (hp₀ n i hi)
   let j (n : ℤ) : F.obj (SSet.HomotopyCategory.mk (towerValue r n)) ≅
       (HomotopyCategory.quotient A _).obj (M.complex (p n)) := F.mapIso (i n).some.symm ≪≫ e (p n)
   let s (n : ℤ) := (j n).inv ≫ F.map (homMk (towerEdge r (Int.le_add_one (le_refl n)))) ≫
@@ -240,8 +214,8 @@ private theorem exists_edge_constantDiagrams_of_mem_leftCompletion
     have := hg' k i hi
     have : IsIso (homologyMap f i) := by
       obtain hi | hi := lt_or_ge i a
-      · exact (isZero_homology_of_isZero_X ((isProjective A).ι.map_isZero (hx i hi))).isIso
-          (isZero_homology_of_isZero_X (ha i hi)) _
+      · exact (isZero_homology_of_isZero (hx i hi)).isIso
+          (ShortComplex.isZero_homology_of_isZero_X₂ _ (ha i hi)) _
       · exact hf i hi
     infer_instance
   have hE₁ (k l : ℕ) (hl : k ≤ l) :
