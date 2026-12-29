@@ -1,9 +1,12 @@
 {
   "ref": "1.4.2.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.reducedExcisiveIffExact",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5428#issuecomment-8175295460",
     "sha256": "039be97ba1e22d150ceade3e3c44162c943434d7b5cb89fb47c2462912cf68d1"
-  }
+  },
+  "proof": "HABook.reducedExcisiveIffExact",
+  "implementation": "HigherAlgebra.Excision.reduced_excisive_iff_isExact",
+  "mode": "derived"
 }
