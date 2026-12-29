@@ -1,6 +1,6 @@
 {
   "ref": "1.1.1.13",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.oppositeStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5086#issuecomment-8146555801",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.oppositeStable",
   "implementation": "HigherAlgebra.Stable.isStable_op_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5309#issuecomment-8169573414",
+    "sha256": "e7eb97d6a13b268a93bda6e98b5af87c75ae4b942c5da7b85486ecadeea2a2f2"
+  }
 }
