@@ -1,8 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.MarkedMappingSpaces
 public import HigherToposTheory.Chapter5.FactorizationLocalization
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 
 /-!
 # ∞-categories with marked equivalences
@@ -62,5 +60,15 @@ def equivalenceMarkingIso {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (
   inv := equivalenceMarkingMap i.inv
   hom_inv_id := MarkedSSet.hom_ext i.hom_inv_id
   inv_hom_id := MarkedSSet.hom_ext i.inv_hom_id
+
+/-- The identity as a map from an ∞-category with only its degenerate edges marked to the
+∞-category with its equivalences marked. -/
+@[expose]
+def flatToEquivalenceMarking (C : SSet.{u}) [C.Quasicategory] :
+    MarkedSSet.flat.obj C ⟶ equivalenceMarking C where
+  hom := 𝟙 C
+  map_mem {e} he := by
+    obtain ⟨x, rfl⟩ := he
+    exact (equivalenceMarking C).const_mem x
 
 end HigherAlgebra
