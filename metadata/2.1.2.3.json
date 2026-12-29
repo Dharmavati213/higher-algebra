@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.activeInertMorphisms",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5101#issuecomment-8146963603",
     "sha256": "b2ecc1329bf982d6835e7183227421279662443cf6a3505fb77e723b65a82798"
+  },
+  "proof": "HABook.activeInertMorphisms",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isFactorizationSystem",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5345#issuecomment-8171673700",
+    "sha256": "2da72f40d153b50c7896d2ead9729d75f37728d5bfd5e6df6712006a50d39957"
   }
 }
