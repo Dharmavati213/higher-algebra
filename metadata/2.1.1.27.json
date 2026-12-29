@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.27",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadicNerveInfinityOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
     "sha256": "24496e5c1fcde7524f9fcbaf2a985bde51eafc5dc574544777ad8f27b0c5866f"
-  }
+  },
+  "proof": "HABook.operadicNerveInfinityOperad",
+  "implementation": "HigherAlgebra.SimplicialColoredOperad.IsFibrant.isInfinityOperad_operadicNerveProjection",
+  "mode": "derived"
 }
