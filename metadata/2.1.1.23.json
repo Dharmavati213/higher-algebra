@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.23",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicNerve",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
     "sha256": "4df494e82ae271562d2e014de9a5095d31663ee12dfc2ea592b27050ad0b4df1"
+  },
+  "proof": "HABook.operadicNerve",
+  "implementation": "HigherAlgebra.CoherentNerve.mem_range_triangle_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5342#issuecomment-8171515429",
+    "sha256": "474cb09539775bc8b0b1eaf818911fa3a180801e54b6dfbdeb95613e00b128b0"
   }
 }
