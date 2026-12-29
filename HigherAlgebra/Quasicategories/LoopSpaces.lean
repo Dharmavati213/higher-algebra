@@ -222,7 +222,7 @@ section Loops
 variable (o) in
 omit [M.KanComplex] in
 /-- The constant loop at `o`. -/
-noncomputable def constLoop : (cylinderMappingFiber o o) _⦋0⦌ :=
+@[expose] noncomputable def constLoop : (cylinderMappingFiber o o) _⦋0⦌ :=
   (cylinderMappingFiberVertexEquiv o o).symm (SSet.Edge.id o)
 
 omit [M.KanComplex] in
