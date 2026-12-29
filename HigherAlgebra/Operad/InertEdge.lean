@@ -61,8 +61,9 @@ theorem isInertEdge_iff {x y : X _⦋0⦌} {e : Edge x y} :
 variable [X.Quasicategory] {M N : FinitePointed.{u}} {f : M ⟶ N} {x y : X _⦋0⦌} {e : Edge x y}
   {z : ULift.{u} (Fin N.arity) → X _⦋0⦌} {c : ∀ i, Edge y (z i)} {d : ∀ i, Edge x (z i)}
 
-/-- An edge over an inert morphism is coCartesian if and only if its composites with coCartesian
-lifts of the morphisms `ρ N i` are coCartesian. -/
+/-- Suppose that `p` has coCartesian lifts of inert morphisms and that its mapping spaces decompose
+along the morphisms `ρ N i`. Then an edge over an inert morphism is coCartesian if and only if its
+composites with coCartesian lifts of the morphisms `ρ N i` are coCartesian. -/
 theorem isCocartesianEdge_iff_forall_ρ (h₁ : HasInertLifts p) (h₂ : HasSegalMappingSpaces p)
     (hf : IsInert f) (he : EdgeOver p e f) (hc : ∀ i, IsCocartesianLift p (c i) (ρ N i))
     (τ : ∀ i, Edge.CompStruct e (c i) (d i)) :

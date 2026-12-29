@@ -81,7 +81,7 @@ instance isClosedUnderIsomorphisms_operadMapProperty :
   of_iso {A B} i hA := by
     have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
     have : (Over.mk q).left.Quasicategory := ‹Y.Quasicategory›
-    obtain ⟨H, hH⟩ := exists_homotopy_of_iso (F := HomotopyCategory.objEquiv A)
+    obtain ⟨H, -, hH⟩ := exists_homotopy_of_iso (F := HomotopyCategory.objEquiv A)
       (G := HomotopyCategory.objEquiv B) i
     have w (C) : (overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q) C).left ≫ q = p :=
       Over.w (overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q) C)

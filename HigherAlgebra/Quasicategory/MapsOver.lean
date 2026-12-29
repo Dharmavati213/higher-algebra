@@ -7,6 +7,8 @@ public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+-- The proof of `functorSimplicialSetVertexEquiv_fst` unfolds `overMappingSpaceHomEquiv`. This
+-- definition is not exposed, and no lemma describes its value on a general map.
 import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
@@ -20,18 +22,18 @@ a homotopy whose components are equivalences, then `F` and `G` send the same edg
 `q`-coCartesian edges.
 
 This applies to maps over `S`. Isomorphic objects of the homotopy category of the simplicial set
-`overMappingSpace X Y` of maps from `X` to `Y` over `S` are maps that are related by a homotopy
-whose components are equivalences.
+`overMappingSpace X Y` of maps from `X` to `Y` over `S` are maps that are related by a homotopy over
+`S` whose components are equivalences.
 -/
 
 public section
 
 open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory Opposite SSet
-open CartesianMonoidalCategory (lift)
+open CartesianMonoidalCategory (fst lift)
 open HigherToposTheory (IsCocartesianEdge functorSimplicialSetEdgeEquiv
   functorSimplicialSetVertexEquiv overMappingSpace overMappingSpaceVertexEquiv)
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom
-  functionSpaceDiagramPoint)
+  functionSpaceDiagramPoint uncurry_functionSpaceDiagramPoint)
 open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.SliceClassification (homEdge)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
@@ -77,7 +79,7 @@ variable {S : SSet.{u}} {X Y : Over S}
 
 /-- The projection from `overMappingSpace X Y` to the simplicial set of all maps from `X` to `Y`
 sends the vertex of a map over `S` to the vertex of the underlying map. -/
-theorem functorSimplicialSetVertexEquiv_fst (F : (overMappingSpace X Y) _⦋0⦌) :
+private theorem functorSimplicialSetVertexEquiv_fst (F : (overMappingSpace X Y) _⦋0⦌) :
     functorSimplicialSetVertexEquiv X.left Y.left
       ((pullback.fst ((ihom X.left).map Y.hom) (functionSpaceDiagramPoint X.hom)).app _ F) =
       (overMappingSpaceVertexEquiv X Y F).left := by
@@ -95,12 +97,13 @@ theorem functorSimplicialSetVertexEquiv_fst (F : (overMappingSpace X Y) _⦋0⦌
   rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
 
 /-- Isomorphic objects of the homotopy category of `overMappingSpace X Y` are maps that are related
-by a homotopy whose components are equivalences. -/
+by a homotopy over `S` whose components are equivalences. -/
 theorem exists_homotopy_of_iso [Y.left.Quasicategory] [(overMappingSpace X Y).Quasicategory]
     {F G : (overMappingSpace X Y) _⦋0⦌} (i : HomotopyCategory.mk F ≅ HomotopyCategory.mk G) :
     ∃ H : SSet.Homotopy (overMappingSpaceVertexEquiv X Y F).left
       (overMappingSpaceVertexEquiv X Y G).left,
-      ∀ x : X.left _⦋0⦌, IsIso (homMk (homEdge H x)) := by
+      H.h ≫ Y.hom = fst X.left Δ[1] ≫ X.hom ∧
+        ∀ x : X.left _⦋0⦌, IsIso (homMk (homEdge H x)) := by
   obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom i.hom
   have : IsIso (homMk e) := by
     rw [he]
@@ -112,7 +115,13 @@ theorem exists_homotopy_of_iso [Y.left.Quasicategory] [(overMappingSpace X Y).Qu
   let H := functorSimplicialSetEdgeEquiv _ _ (Edge.mk e'.edge
     (e'.src_eq.trans ((Equiv.eq_symm_apply _).2 (functorSimplicialSetVertexEquiv_fst F)))
     (e'.tgt_eq.trans ((Equiv.eq_symm_apply _).2 (functorSimplicialSetVertexEquiv_fst G))))
-  refine ⟨H, fun x ↦ (isEquivalenceEdge_edge_iff _).1 ?_⟩
+  refine ⟨H, ?_, fun x ↦ (isEquivalenceEdge_edge_iff _).1 ?_⟩
+  · change MonoidalClosed.uncurry (SSet.yonedaEquiv.symm
+      ((pullback.fst ((ihom X.left).map Y.hom) (functionSpaceDiagramPoint X.hom)).app _ e.edge)) ≫
+        Y.hom = _
+    rw [← MonoidalClosed.uncurry_natural_right, ← SSet.yonedaEquiv_symm_comp, Category.assoc,
+      pullback.condition, ← Category.assoc, stdSimplex.isTerminalObj₀.hom_ext (_ ≫ _)
+        (SSet.const (stdSimplex.obj₀Equiv.symm 0)), uncurry_functionSpaceDiagramPoint]
   rw [HigherToposTheory.SliceClassification.homEdge_yoneda]
   exact (HigherToposTheory.isEquivalenceEdge_iff_pointwise (SSet.yonedaEquiv.symm e'.edge)).1
     ((isEquivalenceEdge_edge_iff e').2 this) x

@@ -9,8 +9,8 @@ import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 /-!
 # Fibrations of ∞-operads
 
-A map of ∞-operads is a fibration of ∞-operads if it is a categorical fibration. For maps of
-quasicategories this means that the map is an inner fibration and that equivalences lift
+A map of ∞-operads is a fibration of ∞-operads if it is a categorical fibration. For maps to a
+quasicategory this means that the map is an inner fibration and that equivalences lift
 (`isOperadFibration_iff_exists_edge`). The structure map `p : X ⟶ N(Fin∗)` of an ∞-operad is a
 fibration of ∞-operads to the commutative ∞-operad, which is the identity of `N(Fin∗)`. Fibrations
 of ∞-operads are closed under composition.
@@ -37,8 +37,7 @@ def IsOperadFibration : Prop :=
 
 /-- A map of ∞-operads is a fibration of ∞-operads if and only if it is an inner fibration and every
 equivalence `F(x) ⟶ y` is the image of an equivalence with source `x`. -/
-theorem isOperadFibration_iff_exists_edge [X.Quasicategory] [Y.Quasicategory]
-    (hF : IsOperadMap p q F) :
+theorem isOperadFibration_iff_exists_edge [Y.Quasicategory] (hF : IsOperadMap p q F) :
     IsOperadFibration p q F ↔ InnerFibration F ∧
       ∀ (x : X _⦋0⦌) (y : Y _⦋0⦌) (e : Edge (F.app (op ⦋0⦌) x) y),
         IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge) →
@@ -62,11 +61,18 @@ theorem isOperadMap_structureMap (p : X ⟶ FinitePointed.nerve.{u}) :
   exact (HigherToposTheory.IsCocartesianFibration.left_eq_univ_of_isIso
     (p := 𝟙 FinitePointed.nerve.{u})).ge (Set.mem_univ _)
 
-/-- The structure map of an ∞-operad is a fibration of ∞-operads to the commutative ∞-operad. -/
-theorem IsInfinityOperad.isOperadFibration [X.Quasicategory] (hp : IsInfinityOperad p) :
+/-- A map to the nerve of the category of finite pointed sets with coCartesian lifts of inert
+morphisms is a fibration of ∞-operads to the identity of the nerve. The other two conditions on
+∞-operads are not needed. -/
+theorem HasInertLifts.isOperadFibration [X.Quasicategory] (hp : HasInertLifts p) :
     IsOperadFibration p (𝟙 FinitePointed.nerve.{u}) p :=
   ⟨isOperadMap_structureMap p,
     (HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations p).2
       hp.categoricalFibrations⟩
+
+/-- The structure map of an ∞-operad is a fibration of ∞-operads to the commutative ∞-operad. -/
+theorem IsInfinityOperad.isOperadFibration [X.Quasicategory] (hp : IsInfinityOperad p) :
+    IsOperadFibration p (𝟙 FinitePointed.nerve.{u}) p :=
+  hp.1.isOperadFibration
 
 end HigherAlgebra.Operad
