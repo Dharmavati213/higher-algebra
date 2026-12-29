@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.TerminalShiftSimplicialObject
+import HigherAlgebra.SimplexCategory.Block
 
 /-!
 # Joins with a fixed ordinal
@@ -46,33 +47,16 @@ theorem inl'_apply_val (m n : SimplexCategory) (i : Fin (m.len + 1)) :
   rw [inl'_eval]
   rfl
 
-private theorem hom_ext {m n : SimplexCategory} {f g : m ⟶ n}
-    (h : ∀ i, (f.toOrderHom i).val = (g.toOrderHom i).val) : f = g :=
-  SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun i ↦ Fin.ext (h i)))
-
 /-- The join is compatible with the composition of maps. -/
 theorem tensorHomOf_comp {m m' m'' n n' n'' : SimplexCategory} (f : m ⟶ m')
     (f' : m' ⟶ m'') (g : n ⟶ n') (g' : n' ⟶ n'') :
-    tensorHomOf (f ≫ f') (g ≫ g') = tensorHomOf f g ≫ tensorHomOf f' g' := by
-  refine hom_ext fun i ↦ ?_
-  rw [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply]
-  simp only [tensorHomOf_apply_val]
-  by_cases h : i.val < m.len + 1
-  · have := (f.toOrderHom ⟨i.val, h⟩).isLt
-    simp only [h, this, dite_true]
-    rfl
-  · have (a : ℕ) : ¬ m'.len + 1 + a < m'.len + 1 := by lia
-    simp only [h, this, dite_false, Nat.add_sub_cancel_left]
-    rfl
+    tensorHomOf (f ≫ f') (g ≫ g') = tensorHomOf f g ≫ tensorHomOf f' g' :=
+  (tensorHom_comp_tensorHom (x₁ := .of m) (y₁ := .of m') (z₁ := .of m'') (x₂ := .of n)
+    (y₂ := .of n') (z₂ := .of n'') f g f' g').symm
 
 /-- The join of two identity maps is an identity map. -/
-theorem tensorHomOf_id (m n : SimplexCategory) : tensorHomOf (𝟙 m) (𝟙 n) = 𝟙 _ := by
-  refine hom_ext fun i ↦ ?_
-  rw [tensorHomOf_apply_val]
-  split_ifs with h
-  · rfl
-  · change m.len + 1 + (i.val - (m.len + 1)) = i.val
-    lia
+theorem tensorHomOf_id (m n : SimplexCategory) : tensorHomOf (𝟙 m) (𝟙 n) = 𝟙 _ :=
+  tensor_id (.of m) (.of n)
 
 /-- The values of the inclusion of the second ordinal into a join. -/
 theorem inr'_apply_val (m n : SimplexCategory) (i : Fin (n.len + 1)) :
@@ -82,19 +66,13 @@ theorem inr'_apply_val (m n : SimplexCategory) (i : Fin (n.len + 1)) :
 
 /-- The inclusion of the second ordinal into a join is natural. -/
 theorem inr'_comp {m m' n n' : SimplexCategory} (f : m ⟶ m') (g : n ⟶ n') :
-    inr' m n ≫ tensorHomOf f g = g ≫ inr' m' n' := by
-  refine hom_ext fun i ↦ ?_
-  have (a : ℕ) : ¬ m.len + 1 + a < m.len + 1 := by lia
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply,
-    tensorHomOf_apply_val, inr'_apply_val, this, dite_false, Nat.add_sub_cancel_left]
+    inr' m n ≫ tensorHomOf f g = g ≫ inr' m' n' :=
+  inr_comp_tensorHom (x₁ := .of m) (y₁ := .of m') (x₂ := .of n) (y₂ := .of n') f g
 
 /-- The inclusion of the first ordinal into a join is natural. -/
 theorem inl'_comp {m m' n n' : SimplexCategory} (f : m ⟶ m') (g : n ⟶ n') :
-    inl' m n ≫ tensorHomOf f g = f ≫ inl' m' n' := by
-  refine hom_ext fun i ↦ ?_
-  simp only [SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply,
-    tensorHomOf_apply_val, inl'_apply_val, i.isLt,
-    dite_true]
+    inl' m n ≫ tensorHomOf f g = f ≫ inl' m' n' :=
+  inl_comp_tensorHom (x₁ := .of m) (y₁ := .of m') (x₂ := .of n) (y₂ := .of n') f g
 
 /-- The functor that sends `n` to the functor `m ↦ [m] ⋆ [n]`. -/
 @[expose] def joinRight : SimplexCategory ⥤ SimplexCategory ⥤ SimplexCategory where
@@ -137,7 +115,7 @@ private theorem tensorHomOf_tensorHomOf {m m' n n' : SimplexCategory} (f : m ⟶
     tensorHomOf (tensorHomOf f g) (𝟙 ⦋0⦌) =
       tensorHomOf f (EndpointSimplexCategory.toSimplexCategory.map
         (EndpointSimplexCategory.ordinaryInclusion.map g)) := by
-  refine hom_ext fun i ↦ ?_
+  refine hom_ext_val fun i ↦ ?_
   have hi : i.val < m.len + n.len + 1 + 0 + 1 + 1 := i.isLt
   refine (tensorHomOf_apply_val _ _ i).trans (Eq.symm ((tensorHomOf_apply_val (m := m) (m' := m')
     (n := ⦋n.len + 1⦌) (n' := ⦋n'.len + 1⦌) _ _ i).trans ?_))
@@ -160,7 +138,7 @@ private theorem tensorHomOf_inl' (m n : SimplexCategory) :
     tensorHomOf (inl' m n) (𝟙 ⦋0⦌) =
       tensorHomOf (𝟙 m) (EndpointSimplexCategory.toSimplexCategory.map
         (EndpointSimplexCategory.emptyHom (EndpointSimplexCategory.ordinaryInclusion.obj n))) := by
-  refine hom_ext fun i ↦ ?_
+  refine hom_ext_val fun i ↦ ?_
   have hi : i.val < m.len + 0 + 1 + 1 := i.isLt
   refine (tensorHomOf_apply_val _ _ i).trans (Eq.symm ((tensorHomOf_apply_val (m := m) (m' := m)
     (n := ⦋0⦌) (n' := ⦋n.len + 1⦌) _ _ i).trans ?_))

@@ -33,7 +33,6 @@ public section
 open CategoryTheory CategoryTheory.Limits Opposite HigherToposTheory HigherAlgebra.Homology
 open HigherAlgebra.Quasicategories HigherAlgebra.Stable
 open SSet (Edge mapHomotopyCategory)
-open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 universe v u

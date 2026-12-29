@@ -6,6 +6,7 @@ public import HigherAlgebra.Homology.SplitReplacement
 public import HigherAlgebra.SimplexCategory.Join
 public import Mathlib.AlgebraicTopology.ExtraDegeneracy
 import HigherAlgebra.DoldKan.SplitNormalization
+import HigherAlgebra.SimplexCategory.Block
 import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 import Mathlib.AlgebraicTopology.DoldKan.GammaCompN
@@ -68,10 +69,6 @@ object `X` the simplicial objects `X ∘ G i` for `i` in `I`. -/
     AugmentedSimplexCategory ⥤ SimplexCategory ⥤ SimplexCategory :=
   augmentedJoinRight ⋙ (Functor.whiskeringLeft _ _ _).obj SimplexCategory.rev
 
-private theorem hom_ext {m n : SimplexCategory} {f g : m ⟶ n}
-    (h : ∀ i, (f.toOrderHom i).val = (g.toOrderHom i).val) : f = g :=
-  SimplexCategory.Hom.ext _ _ (OrderHom.ext _ _ (funext fun i ↦ Fin.ext (h i)))
-
 /-- The map `[m + 1] ⋆ [n] ⟶ [m] ⋆ [n]` that sends the last element of `[m + 1]` to the first
 element of `[n]`. -/
 private def collapse (m : ℕ) (n : SimplexCategory) :
@@ -104,26 +101,6 @@ private def collapseZero (n : SimplexCategory) : tensorObjOf ⦋0⦌ n ⟶ n :=
 private theorem collapseZero_val (n : SimplexCategory) (i) :
     ((collapseZero n).toOrderHom i).val = i.val - 1 := rfl
 
-private theorem δ_val {m : ℕ} (i : Fin (m + 2)) (j : Fin (m + 1)) :
-    ((SimplexCategory.δ i).toOrderHom j).val = if j.val < i.val then j.val else j.val + 1 := by
-  change (i.succAbove j).val = _
-  rw [Fin.succAbove]
-  split_ifs with h h' h'
-  · rfl
-  · exact (h' h).elim
-  · exact (h h').elim
-  · rfl
-
-private theorem σ_val {m : ℕ} (i : Fin (m + 1)) (j : Fin (m + 2)) :
-    ((SimplexCategory.σ i).toOrderHom j).val = if i.val < j.val then j.val - 1 else j.val := by
-  change (i.predAbove j).val = _
-  rw [Fin.predAbove]
-  split_ifs with h h' h'
-  · rfl
-  · exact (h' h).elim
-  · exact (h h').elim
-  · rfl
-
 private theorem join_δ_val {m : ℕ} (i : Fin (m + 2)) (n : SimplexCategory)
     (j : Fin (m + n.len + 1 + 1)) :
     ((tensorHomOf (SimplexCategory.δ i) (𝟙 n)).toOrderHom j).val =
@@ -138,11 +115,11 @@ private theorem join_δ_val {m : ℕ} (i : Fin (m + 2)) (n : SimplexCategory)
 private theorem join_σ_val {m : ℕ} (i : Fin (m + 1)) (n : SimplexCategory)
     (j : Fin (m + 1 + n.len + 1 + 1)) :
     ((tensorHomOf (SimplexCategory.σ i) (𝟙 n)).toOrderHom j).val =
-      if i.val < j.val then j.val - 1 else j.val := by
+      if j.val ≤ i.val then j.val else j.val - 1 := by
   refine (tensorHomOf_apply_val (m := ⦋m + 1⦌) (m' := ⦋m⦌) _ _ j).trans ?_
   by_cases h : j.val < m + 1 + 1
   · exact (dite_eq_left h).trans (σ_val i _)
-  · refine (dite_eq_right h).trans (Eq.trans ?_ (ite_eq_left (by lia)).symm)
+  · refine (dite_eq_right h).trans (Eq.trans ?_ (ite_eq_right (by lia)).symm)
     change m + 1 + (j.val - (m + 1 + 1)) = j.val - 1
     lia
 
@@ -166,7 +143,7 @@ private def extraDegeneracy (X : SimplicialObject C) (n : SimplexCategory) :
   s'_comp_ε := by
     refine (X.map_comp _ _).symm.trans ((congrArg X.map (congrArg Quiver.Hom.op
       (?_ : inr' ⦋0⦌ n ≫ collapseZero n = 𝟙 n))).trans (X.map_id _))
-    refine hom_ext fun i ↦ ?_
+    refine hom_ext_val fun i ↦ ?_
     refine (collapseZero_val _ _).trans ?_
     rw [inr'_apply_val]
     exact Nat.add_sub_cancel_left _ _
@@ -175,7 +152,7 @@ private def extraDegeneracy (X : SimplicialObject C) (n : SimplexCategory) :
       (?_ : tensorHomOf (SimplexCategory.rev.map (SimplexCategory.δ 1)) (𝟙 n) ≫ collapse 0 n =
         collapseZero n ≫ inr' ⦋0⦌ n))).trans (X.map_comp _ _))
     rw [SimplexCategory.rev_map_δ]
-    refine hom_ext fun i ↦ ((collapse_val _ _ _).trans ?_).trans (inr'_apply_val _ _ _).symm
+    refine hom_ext_val fun i ↦ ((collapse_val _ _ _).trans ?_).trans (inr'_apply_val _ _ _).symm
     have h := join_δ_val (Fin.rev (1 : Fin 2)) n i
     change (if ((tensorHomOf (SimplexCategory.δ (Fin.rev (1 : Fin 2))) (𝟙 n)).toOrderHom i).val <
       0 + 2 then _ else _) = 0 + 1 + (i.val - 1)
@@ -187,13 +164,12 @@ private def extraDegeneracy (X : SimplicialObject C) (n : SimplexCategory) :
       (?_ : tensorHomOf (SimplexCategory.rev.map (SimplexCategory.δ 0)) (𝟙 n) ≫ collapse m n =
         𝟙 _))).trans (X.map_id _))
     rw [SimplexCategory.rev_map_δ]
-    refine hom_ext fun i ↦ (collapse_val _ _ _).trans ?_
+    refine hom_ext_val fun i ↦ (collapse_val _ _ _).trans ?_
     have h := join_δ_val (Fin.rev (0 : Fin (m + 2))) n i
     refine (congrArg (fun a ↦ if a < m + 2 then a else a - 1) h).trans ?_
     have h₀ : (Fin.rev (0 : Fin (m + 2))).val = m + 1 := rfl
     change _ = i.val
     rw [h₀]
-    dsimp only
     split_ifs <;> omega
   s_comp_δ m i := by
     refine (X.map_comp _ _).symm.trans ((congrArg X.map (congrArg Quiver.Hom.op
@@ -202,7 +178,7 @@ private def extraDegeneracy (X : SimplicialObject C) (n : SimplexCategory) :
           tensorHomOf (SimplexCategory.rev.map (SimplexCategory.δ i)) (𝟙 n)))).trans
             (X.map_comp _ _))
     rw [SimplexCategory.rev_map_δ, SimplexCategory.rev_map_δ]
-    refine hom_ext fun j ↦ (collapse_val _ _ _).trans (Eq.trans ?_
+    refine hom_ext_val fun j ↦ (collapse_val _ _ _).trans (Eq.trans ?_
       (join_δ_val _ _ _).symm)
     have h := join_δ_val i.succ.rev n j
     have hi := i.isLt
@@ -219,14 +195,14 @@ private def extraDegeneracy (X : SimplicialObject C) (n : SimplexCategory) :
           tensorHomOf (SimplexCategory.rev.map (SimplexCategory.σ i)) (𝟙 n)))).trans
             (X.map_comp _ _))
     rw [SimplexCategory.rev_map_σ, SimplexCategory.rev_map_σ]
-    refine hom_ext fun j ↦ (collapse_val _ _ _).trans (Eq.trans ?_
+    refine hom_ext_val fun j ↦ (collapse_val _ _ _).trans (Eq.trans ?_
       (join_σ_val _ _ _).symm)
     have h := join_σ_val i.succ.rev n j
     have hi := i.isLt
     change (if ((tensorHomOf (SimplexCategory.σ i.succ.rev) (𝟙 n)).toOrderHom
-      j).val < m + 2 then _ else _) = if _ < (if j.val < m + 1 + 2 then j.val else j.val - 1)
-        then (if j.val < m + 1 + 2 then j.val else j.val - 1) - 1
-        else (if j.val < m + 1 + 2 then j.val else j.val - 1)
+      j).val < m + 2 then _ else _) = if (if j.val < m + 1 + 2 then j.val else j.val - 1) ≤ _
+        then (if j.val < m + 1 + 2 then j.val else j.val - 1)
+        else (if j.val < m + 1 + 2 then j.val else j.val - 1) - 1
     simp only [h, Fin.val_rev, Fin.val_succ]
     split_ifs <;> omega
 
@@ -250,11 +226,10 @@ theorem exists_section_shiftRightProjection (X : SimplicialObject C) (m : Simple
   refine ⟨X.map (SimplexCategory.σ (Fin.last m)).op, (X.map_comp _ _).symm.trans
     ((congrArg X.map (congrArg Quiver.Hom.op (?_ : inl' ⦋m⦌ ⦋0⦌ ≫ SimplexCategory.σ _ = 𝟙 _))).trans
       (X.map_id _))⟩
-  refine hom_ext fun i ↦ (σ_val _ _).trans ?_
+  refine hom_ext_val fun i ↦ (σ_val _ _).trans ?_
   have hi : i.val < m + 1 := i.isLt
   have h := inl'_apply_val ⦋m⦌ ⦋0⦌ i
-  refine (ite_eq_right ?_).trans h
-  exact fun h' ↦ absurd (h'.trans_eq h) (by rw [Fin.val_last]; lia)
+  exact (ite_eq_left (h.trans_le (by rw [Fin.val_last]; lia))).trans h
 
 /-- Isomorphic functors `G` and `G'` give isomorphic diagrams `X ∘ G` and `X ∘ G'`. -/
 @[expose] def restrictAlongIso {G G' : I ⥤ SimplexCategory ⥤ SimplexCategory} (e : G ≅ G')

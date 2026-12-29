@@ -4,6 +4,7 @@ public import HigherAlgebra.DGCategory.Nerve.StrictSquares
 public import HigherAlgebra.Stable.FiberSequences
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Stable.Evaluation
+import HigherToposTheory.Chapter6.PresheafToposCotensors
 
 /-!
 # Families of diagrams in the differential graded nerve
@@ -24,7 +25,7 @@ public section
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift)
 open HigherAlgebra.DGNerve HigherAlgebra.Stable HigherAlgebra.Limits HigherAlgebra.Pointed
-open SSet.HomotopyCategory (homMk mk)
+open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 universe w v u
@@ -34,20 +35,6 @@ namespace HigherAlgebra.DGCategory.NerveModel
 variable {k : Type u} [CommRing k] {C : Type (max w v)} {D : DGCategory.{max w v, v} k C}
   [Category.{v} C] (U : D.UnderlyingCategory) (M : D.NerveModel)
   {J P : Type (max w v)} [SmallCategory J] [SmallCategory P]
-
-/-- The vertices in the image of a curried map. -/
-private theorem curry_app_zero {A T X : SSet.{u}} (G : A ⊗ T ⟶ X) (t : T _⦋0⦌) :
-    (curry G : T ⟶ (ihom A).obj X).app (op ⦋0⦌) t =
-      SSet.functionSpaceVertexEquiv A X (lift (𝟙 A) (SSet.const t) ≫ G) := by
-  apply SSet.yonedaEquiv.symm.injective
-  simp only [SSet.functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply,
-    Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry', Equiv.symm_apply_apply]
-  rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero, ← curry_natural_left]
-  apply uncurry_injective
-  rw [uncurry_natural_left, uncurry_curry, uncurry_curry]
-  simp only [← Category.assoc]
-  refine congrArg (· ≫ G) (CartesianMonoidalCategory.hom_ext _ _ ?_ ?_) <;>
-    simp [CartesianMonoidalCategory.rightUnitor_hom]
 
 private theorem edge_ofDiagram_mk₁ (G : J ⥤ C) {i j : J} (f : i ⟶ j) :
     M.edge ((M.ofDiagram U G).app (op ⦋1⦌) (ComposableArrows.mk₁ f)) =
@@ -96,7 +83,7 @@ theorem diagramFamily_app_zero (E : P ⥤ J ⥤ C) (p : P) :
     exact Prod.ext rfl rfl
   have hG' : G ⋙ Functor.uncurry.obj E.flip = E.obj p :=
     CategoryTheory.Functor.ext (fun p ↦ rfl) fun p q f ↦ by simp [G]
-  refine (curry_app_zero _ _).trans ?_
+  refine (PresheafToposCotensors.curry_app_vertex _ _).trans ?_
   rw [← hG', ← nerveMap_ofDiagram, ← hG, Category.assoc]
 
 variable {U}
