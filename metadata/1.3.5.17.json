@@ -1,6 +1,6 @@
 {
   "ref": "1.3.5.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.truncatedFibrantModel",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5107#issuecomment-8147318837",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.truncatedFibrantModel",
   "implementation": "HigherAlgebra.GrothendieckAbelian.exists_upperTruncation_rlp",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5332#issuecomment-8171332118",
+    "sha256": "af0e7c65964b37290d9f9ccfa21675146ddf02a6134f2d06f3b7f5f028f99411"
+  }
 }
