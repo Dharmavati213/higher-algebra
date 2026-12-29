@@ -105,7 +105,8 @@ private theorem isIso_pre_app {A B : SSet.{u}} (f : A ⟶ B) [IsIso f] (D : SSet
     IsIso ((MonoidalClosed.pre f).app D) :=
   inferInstanceAs (IsIso ((MonoidalClosed.internalHom.map f.op).app D))
 
-variable {K S D : SSet.{u}} [K.Quasicategory] [D.Quasicategory] (i : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S) [IsIso i]
+variable {K S D : SSet.{u}} [K.Quasicategory] [D.Quasicategory]
+  (i : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S) [IsIso i]
   {Z : ((ihom S).obj D) _⦋0⦌}
 
 /-- The space of maps out of a colimit cone is equivalent to the space of maps of the bases. -/
@@ -139,8 +140,8 @@ theorem hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_isColimitDiagram
       (trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan P _ _
         ((isPointwiseLeftKan_iff_isColimitDiagram _).2 hZ)))
 
-/-- Let `Z` be a colimit cone and `q : x ⟶ y` a map of cones that is an isomorphism at each vertex of
-the base. Then composition with `q` is an equivalence on the maps out of `Z`. -/
+/-- Let `Z` be a colimit cone and `q : x ⟶ y` a map of cones that is an isomorphism at each vertex
+of the base. Then composition with `q` is an equivalence on the maps out of `Z`. -/
 theorem isEquivalenceOnMaps_of_isColimitDiagram [((ihom S).obj D).Quasicategory]
     [((ihom K).obj D).Quasicategory]
     (hZ : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S D).symm Z))
