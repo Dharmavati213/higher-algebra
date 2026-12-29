@@ -1,6 +1,6 @@
 {
   "ref": "1.3.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.dgHomotopyCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5085#issuecomment-8146589448",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.dgHomotopyCategory",
   "implementation": "HigherAlgebra.DGCategory.existsUnique_homotopyComp",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5304#issuecomment-8169502202",
+    "sha256": "62540cc95e5b982a87688272d416e9211eceef1462436325600be4e3024f2bd0"
+  }
 }
