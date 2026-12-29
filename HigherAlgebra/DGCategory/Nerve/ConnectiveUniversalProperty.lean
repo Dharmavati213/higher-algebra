@@ -9,7 +9,7 @@ import HigherAlgebra.DGCategory.Nerve.DegreeZeroProjective
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.CoproductsFromGenerators
-import HigherAlgebra.Limits.CoproductsInHomotopyCategory
+import HigherAlgebra.Limits.HomotopyCategoryCoproducts
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FreeCocompletionOfGenerators
 import HigherAlgebra.Limits.NerveColimits
