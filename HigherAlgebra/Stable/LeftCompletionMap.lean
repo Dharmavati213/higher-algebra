@@ -1,8 +1,13 @@
 module
 
+public import HigherAlgebra.Stable.LeftCompletionTStructure
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.TExact
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherAlgebra.Stable.Evaluation
+import HigherAlgebra.Stable.FunctorCategory
+import HigherAlgebra.Stable.LeftCompletion
+import HigherAlgebra.Stable.LocalizedCofiberFunctors
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.FunctorFamilies
@@ -15,6 +20,11 @@ Let `F : C ⟶ D` be a t-exact functor of stable quasicategories with t-structur
 `F` sends towers to towers, because `F` preserves the truncations. So it gives a functor `F'` from
 the left completion of `C` to that of `D`, which is the only one with
 `F' ≫ ι = ι ≫ (ihom ℤ).map F`.
+
+We show that `F'` is t-exact, that the canonical functors to the left completions commute with `F`
+and `F'`, and that `F'` is an equivalence if `F` is one. For the exactness of `F'` we use that the
+cofiber of a map of towers in the left completion is the localization of its cofiber in the
+quasicategory of all diagrams.
 -/
 
 public section
@@ -23,6 +33,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
 open HigherToposTheory.SliceClassification (areHomotopic_of_comp_fullSubcategory_ι homEdge_yoneda
   homotopyPrecomp homotopyPostcomp homEdge_homotopyPrecomp)
+open LeanFormalizations.Quasicategories (IsZero)
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategories
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial
@@ -134,5 +145,99 @@ theorem IsTExact.areHomotopic_leftCompletion {F : C ⟶ D} (hF : IsTExact P Q P'
   refine hθ'.areHomotopic_comp hD h' η' fun n x ↦ ?_
   rw [hη']
   exact hF.isLocalizationMorphism hC hD h h' (hη n x)
+
+/-- Composition with an exact functor is an exact functor of quasicategories of diagrams. -/
+theorem IsExact.ihom_map {F : C ⟶ D} (hF : IsExact F) (hC : IsStable C) (hD : IsStable D)
+    (K : SSet.{u}) : IsExact ((ihom K).map F) := by
+  have hev (k : K _⦋0⦌) := ihom_map_comp_evalAtVertex k F
+  refine ⟨fun x hx ↦ (isZero_functionSpace_iff hD _).2 fun k ↦ ?_, fun σ hσ ↦ ⟨?_, ?_⟩⟩
+  · have := hF.isZero_app ((isZero_functionSpace_iff hC x).1 hx k)
+    have e := ConcreteCategory.congr_hom (congr_app (hev k) (op ⦋0⦌)) x
+    exact (congrArg (IsZero D) e).mpr this
+  · refine (isZero_functionSpace_iff hD _).2 fun k ↦ ?_
+    have := hF.isZero_app ((isZero_functionSpace_iff hC _).1 hσ.1 k)
+    have e := ConcreteCategory.congr_hom (congr_app (hev k) (op ⦋0⦌))
+      (σ.app (op ⦋0⦌) (squareShapeVertex 0 1))
+    exact (congrArg (IsZero D) e).mpr this
+  · refine (isPullbackSquare_functionSpace_iff hD _).2 fun k ↦ ?_
+    rw [Category.assoc, hev, ← Category.assoc]
+    exact hF.isPullbackSquare_comp hC hD ((isPullbackSquare_functionSpace_iff hC σ).1 hσ.2 k)
+
+omit [C.Quasicategory] in
+/-- Composition with `F` commutes with equivalences of functors in the argument `F`. -/
+theorem areHomotopic_ihom_map {F G : C ⟶ D} (h : AreHomotopic F G) (K : SSet.{u}) :
+    AreHomotopic ((ihom K).map F) ((ihom K).map G) := by
+  rw [← curry_uncurry ((ihom K).map F), ← curry_uncurry ((ihom K).map G), areHomotopic_curry_iff,
+    uncurry_ihom_map, uncurry_ihom_map]
+  exact h.comp_left _
+
+omit [C.Quasicategory] in
+/-- Equivalent functors induce equivalent functors between the left completions. -/
+theorem areHomotopic_of_comp_ι_eq {F G : C ⟶ D} (h : AreHomotopic F G)
+    {F' G' : (leftCompletion Q : SSet.{u}) ⟶ leftCompletion Q'}
+    (hF' : F' ≫ (leftCompletion Q').ι = (leftCompletion Q).ι ≫ (ihom intNerve).map F)
+    (hG' : G' ≫ (leftCompletion Q').ι = (leftCompletion Q).ι ≫ (ihom intNerve).map G) :
+    AreHomotopic F' G' := by
+  refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_
+  have := (areHomotopic_ihom_map h intNerve).comp_left (leftCompletion Q).ι
+  rwa [← hF', ← hG'] at this
+
+/-- The functor between left completions that is induced by a t-exact functor is t-exact. -/
+theorem IsTExact.isTExact_leftCompletion {F : C ⟶ D} (hF : IsTExact P Q P' Q' F) (hC : IsStable C)
+    (hD : IsStable D) (h : IsTStructure P Q) (h' : IsTStructure P' Q')
+    {F' : (leftCompletion Q : SSet.{u}) ⟶ leftCompletion Q'}
+    (hF' : F' ≫ (leftCompletion Q').ι =
+      (leftCompletion Q).ι ≫ (ihom intNerve).map F) :
+    IsTExact (leftCompletionClass Q P) (leftCompletionClass Q Q) (leftCompletionClass Q' P')
+      (leftCompletionClass Q' Q') F' := by
+  have hE := hC.functorCategory intNerve.{u}
+  have hE' := hD.functorCategory intNerve.{u}
+  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have : ((ihom intNerve.{u}).obj D).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hT (x) : x ∈ (leftCompletion Q).obj (op ⦋0⦌) ↔ _ := mem_fullSubcategory_obj_zero _ x
+  have hT' (x) : x ∈ (leftCompletion Q').obj (op ⦋0⦌) ↔ _ :=
+    mem_fullSubcategory_obj_zero _ x
+  refine ⟨IsExact.of_localizedCofibers hE hE' (N := fun X ↦ diagonalShift P 1 X)
+    (h.isStable_leftCompletion hC) (h'.isStable_leftCompletion hD)
+    (fun z hz ↦ (hT z).1 (h.mem_leftCompletion_of_isZero hC hz)) (fun σ hσ h₀ h₁ ↦ ?_)
+    (fun n z hn hz ↦ ?_) (hF.1.ihom_map hC hD intNerve) (fun n z hn hz ↦ ?_) hF',
+    fun X ↦ ⟨fun hX ↦ ?_, fun hX ↦ ?_⟩⟩
+  · obtain ⟨f, g, hfg⟩ :=
+      ((hE.isFiberSequence_iff_isCofiberSequence σ).2 hσ).exists_hasFiberSequence
+    obtain ⟨n, w, k, r, hkr, hn, hw⟩ :=
+      exists_tower_of_cofiber hC h hfg ((hT _).2 h₀) ((hT _).2 h₁)
+    exact ⟨n, w, k, r, hkr, hn.1, (hT w).1 hw⟩
+  · exact (h.isTruncationPair_diagonalShift hC 0).isWeaklyContractible_leftMappingSpace hE hn
+      ((mem_leftCompletion_iff hC h z).1 ((hT z).2 hz)).1
+  · refine (h'.isTruncationPair_diagonalShift hD 0).isWeaklyContractible_leftMappingSpace hE' ?_
+      ((mem_leftCompletion_iff hD h' z).1 ((hT' z).2 hz)).1
+    rw [zero_add, diagonalShift_iff]
+    intro k
+    have := hF.shift_left hC hD h'.1 (diagonalShift_iff.1 hn k)
+    rwa [towerValue, functionSpaceVertexEquiv_symm_ihom_map]
+  · exact (leftCompletionClass_inverseImage_iff hF' P' X).1
+      (leftCompletionClass_mono (fun Y hY ↦ (hF.2 Y).1 hY) X hX)
+  · exact (leftCompletionClass_inverseImage_iff hF' Q' X).1
+      (leftCompletionClass_mono (fun Y hY ↦ (hF.2 Y).2 hY) X hX)
+
+/-- A t-exact equivalence induces an equivalence between the left completions. -/
+theorem IsTExact.categoricalEquivalences_leftCompletion {F : C ⟶ D} (hF : IsTExact P Q P' Q' F)
+    (hFe : SSet.categoricalEquivalences F) (hC : IsStable C)
+    (hD : IsStable D) (h : IsTStructure P Q) (h' : IsTStructure P' Q')
+    {F' : (leftCompletion Q : SSet.{u}) ⟶ leftCompletion Q'}
+    (hF' : F' ≫ (leftCompletion Q').ι =
+      (leftCompletion Q).ι ≫ (ihom intNerve).map F) :
+    SSet.categoricalEquivalences F' := by
+  obtain ⟨G, hG, hFG, hGF⟩ := hF.exists_inverse hFe hC hD h h'
+  obtain ⟨G', hG'⟩ := hG.exists_leftCompletion hD hC h' h
+  have : (leftCompletion Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (leftCompletion Q' : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  refine (SSet.categoricalEquivalences_iff_exists_inverse F').2 ⟨G', ?_, ?_⟩
+  · refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (areHomotopic_of_comp_ι_eq hFG ?_ ?_)
+    · rw [Category.assoc, hG', ← Category.assoc, hF', Category.assoc, ← Functor.map_comp]
+    · rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  · refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (areHomotopic_of_comp_ι_eq hGF ?_ ?_)
+    · rw [Category.assoc, hF', ← Category.assoc, hG', Category.assoc, ← Functor.map_comp]
+    · rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
 
 end HigherAlgebra.Stable
