@@ -13,9 +13,9 @@ import HigherToposTheory.Chapter7.SheafKSheafEquivalence
 # Uniqueness of fiber sequences
 
 In a quasicategory, two cofiber sequences with the same top edge are homotopic, because the map
-from cofiber sequences to their top edges is a trivial Kan fibration. It follows that a functor
-which preserves one cofiber sequence on an edge preserves all of them. The dual statements for fiber
-sequences follow by passage to the opposite quasicategory.
+from cofiber sequences to their top edges is a trivial Kan fibration onto the arrows that have a
+cofiber. It follows that a functor which preserves one cofiber sequence on an edge preserves all of
+them. The dual statements for fiber sequences follow by passage to the opposite quasicategory.
 
 The zero object of a fiber or cofiber sequence can be replaced without a change of the other three
 vertices.

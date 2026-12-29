@@ -24,7 +24,8 @@ theorem stableSubcategory : HASpec.stableSubcategory.{u} := by
   simp only [mem_fullSubcategory_obj_zero, ← isClosedUnderIsomorphisms_iff]
   exact ⟨fun hz hf hc => ⟨fullSubcategory_quasicategory P,
       IsStable.fullSubcategory_of_isClosed hC hz hf hc⟩,
-    fun hz => ⟨isClosedUnderFibers_iff (IsStable.hasFiber hC) hz, isClosedUnderCofibers_iff hC hz⟩,
+    fun hz => ⟨isClosedUnderFibers_iff (IsStable.hasFiber hC) hz,
+      isClosedUnderCofibers_iff (IsStable.hasCofiber hC) hz⟩,
     IsStable.fullSubcategory hC⟩
 
 end HABook

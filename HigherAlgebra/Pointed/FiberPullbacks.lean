@@ -17,13 +17,16 @@ Let `σ` be a pullback square in a quasicategory and suppose that its right edge
 With the pasting law, statements about fiber sequences extend to all pullback squares.
 
 If an edge has a fiber, then it has a pullback along any edge out of any zero object.
+
+The file also shows that every initial object of a pointed quasicategory is a zero object.
 -/
 
 public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.StronglySaturatedClasses (squareRightEdge)
-open LeanFormalizations.Quasicategories (IsInitial IsZero exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories (IsInitial IsPointed IsZero
+  exists_edge_of_homotopyCategory_hom)
 open SSet (Edge)
 open SSet.HomotopyCategory (homMk)
 open HigherAlgebra.Limits
@@ -40,6 +43,14 @@ private theorem homotopyCategory_hom_ext_of_isInitial {x y : C _⦋0⦌} (hx : I
     (f g : SSet.HomotopyCategory.mk x ⟶ SSet.HomotopyCategory.mk y) : f = g := by
   obtain ⟨t⟩ := ((SimplicialMap.isHInitial_iff_isInitial x).2 hx).isInitial_homotopyCategory
   exact t.hom_ext f g
+
+/-- In a pointed quasicategory every initial object is a zero object. -/
+theorem isZero_of_isInitial (hC : IsPointed C) {x : C _⦋0⦌} (hx : IsInitial C x) :
+    IsZero C x := by
+  obtain ⟨z, hz⟩ := hC
+  obtain ⟨s⟩ := ((SimplicialMap.isHInitial_iff_isInitial x).2 hx).isInitial_homotopyCategory
+  obtain ⟨t⟩ := ((SimplicialMap.isHInitial_iff_isInitial z).2 hz.1).isInitial_homotopyCategory
+  exact isZero_of_nonempty_iso hz ⟨t.uniqueUpToIso s⟩
 
 /-- A pullback square whose right edge has a fiber is the second square of a prism whose first
 square and whose long square are fiber sequences. -/

@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Pointed.FiberSequences
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.PullbackObjects
 import HigherToposTheory.Chapter6.SliceCounitSquares
@@ -11,8 +12,9 @@ import HigherToposTheory.Chapter6.SliceCounitSquares
 # Basic fiber sequences and their pasting
 
 An isomorphism `y ⟶ x` of the homotopy category gives a fiber sequence `y ⟶ x ⟶ 0` and a fiber
-sequence `0 ⟶ y ⟶ x`. Two fiber sequences `w ⟶ x ⟶ y` and `x ⟶ y ⟶ c` that share an edge can be
-pasted to a pullback square, which presents `w` as the loop object of `c`.
+sequence `0 ⟶ y ⟶ x`. The second one also exists as a cofiber sequence. Two fiber sequences
+`w ⟶ x ⟶ y` and `x ⟶ y ⟶ c` that share an edge can be pasted to a pullback square, which presents
+`w` as the loop object of `c`.
 -/
 
 public section
@@ -65,6 +67,27 @@ theorem exists_isFiberSequence_of_iso_right {x y z : C _⦋0⦌} (hz : IsZero C 
   obtain ⟨h₀, h₁, h₂, h₃⟩ := hs.corners
   exact ⟨s, ⟨h₂ ▸ hz, hs.isPullbackSquare_of_isIso (by rw [homMk_id]; infer_instance)
     (he ▸ i.isIso_hom)⟩, h₀, h₁, h₃⟩
+
+/-- An isomorphism `y ⟶ x` in the homotopy category gives a cofiber sequence `z ⟶ y ⟶ x` for each
+zero object `z`. -/
+theorem exists_isCofiberSequence_of_iso_right {x y z : C _⦋0⦌} (hz : IsZero C z)
+    (i : SSet.HomotopyCategory.mk y ≅ SSet.HomotopyCategory.mk x) :
+    ∃ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsCofiberSequence σ ∧
+      σ.app (op ⦋0⦌) (squareShapeVertex 0 0) = z ∧ σ.app (op ⦋0⦌) (squareShapeVertex 1 0) = y ∧
+        σ.app (op ⦋0⦌) (squareShapeVertex 1 1) = x := by
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom i.hom
+  obtain ⟨a, ha₁, ha₀⟩ := hz.1.exists_hom y
+  obtain ⟨b, hb₁, hb₀⟩ := hz.1.exists_hom x
+  obtain ⟨t⟩ := ((SimplicialMap.isHInitial_iff_isInitial z).2 hz.1).isInitial_homotopyCategory
+  obtain ⟨s, hs⟩ := SliceClassification.exists_square_of_comp_eq (Edge.mk a ha₁ ha₀) (Edge.id z)
+    e (Edge.mk b hb₁ hb₀) (t.hom_ext _ _)
+  obtain ⟨h₀, h₁, h₂, h₃⟩ := hs.corners
+  have key {v w : C _⦋0⦌} (f : Edge v w) (hf : IsIso (homMk f)) :
+      IsEquivalenceEdge (SSet.yonedaEquiv.symm f.edge) :=
+    isIso_homMk_of_edge_eq f _ (Equiv.apply_symm_apply _ _).symm hf
+  exact ⟨s, ⟨h₂ ▸ hz, isPushoutSquare_of_isEquivalenceEdge_leftCylinderEndpoint s
+    ((congrArg IsEquivalenceEdge hs.top).mp (key _ (by rw [homMk_id]; infer_instance)))
+    ((congrArg IsEquivalenceEdge hs.bottom).mp (key _ (he ▸ i.isIso_hom)))⟩, h₀, h₁, h₃⟩
 
 /-- Let `w ⟶ x ⟶ y` and `x ⟶ y ⟶ c` be fiber sequences with the same edge `x ⟶ y`. Pasting gives a
 fiber sequence `w ⟶ 0 ⟶ c`, so `w` is a loop object of `c`. -/

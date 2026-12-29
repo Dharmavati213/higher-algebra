@@ -44,8 +44,7 @@ namespace HigherAlgebra.Stable
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- In a stable quasicategory, every pullback square is a pushout square. -/
-theorem IsStable.isPushoutSquare_of_isPullbackSquare (hC : IsStable C)
+private theorem IsStable.isPushoutSquare_of_isPullbackSquare (hC : IsStable C)
     {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ) : IsPushoutSquare σ := by
   obtain ⟨P, rfl, hl, ho⟩ := exists_prism_isFiberSequence hσ (hC.hasFiber _)
   exact (isPushoutSquare_right_iff_outer_of_left P

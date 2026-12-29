@@ -203,16 +203,14 @@ theorem IsClosedUnderFibers.isClosedUnderIsomorphisms (h : IsClosedUnderFibers P
   rw [h₀, h₁, h₂] at this
   exact this hX hz'
 
-/-- In a stable quasicategory, closure under cofibers implies closure under isomorphisms if a zero
-object has the property. -/
-theorem IsClosedUnderCofibers.isClosedUnderIsomorphisms (hC : IsStable C)
-    (h : IsClosedUnderCofibers P) (hz : ∃ z, IsZero C z ∧ P (SSet.HomotopyCategory.mk z)) :
-    P.IsClosedUnderIsomorphisms := by
+/-- Closure under cofibers implies closure under isomorphisms if a zero object has the property. -/
+theorem IsClosedUnderCofibers.isClosedUnderIsomorphisms (h : IsClosedUnderCofibers P)
+    (hz : ∃ z, IsZero C z ∧ P (SSet.HomotopyCategory.mk z)) : P.IsClosedUnderIsomorphisms := by
   obtain ⟨z, hz, hz'⟩ := hz
   refine ⟨fun {X Y} i hX => ?_⟩
-  obtain ⟨σ, hσ, h₀, h₁, h₂⟩ := exists_isFiberSequence_of_iso_right
+  obtain ⟨σ, hσ, h₀, h₁, h₂⟩ := exists_isCofiberSequence_of_iso_right
     (x := SSet.HomotopyCategory.objEquiv Y) (y := SSet.HomotopyCategory.objEquiv X) hz i
-  have := h σ ((hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ)
+  have := h σ hσ
   rw [h₀, h₁, h₂] at this
   exact this hz' hX
 
@@ -232,18 +230,17 @@ theorem isClosedUnderFibers_iff (hC : ∀ f : Δ[1] ⟶ C, HasFiber f)
     obtain ⟨i⟩ := hτ.nonempty_iso hσ e
     exact P.prop_of_iso i hP
 
-/-- Suppose that a zero object of a stable quasicategory has the property `P`. Then `P` is closed
-under cofibers exactly when it is closed under isomorphisms and each edge between objects with the
-property has one cofiber with the property. -/
-theorem isClosedUnderCofibers_iff (hC : IsStable C)
+/-- Suppose that a zero object has the property `P` and that every edge has a cofiber. Then `P` is
+closed under cofibers exactly when it is closed under isomorphisms and each edge between objects
+with the property has one cofiber with the property. -/
+theorem isClosedUnderCofibers_iff (hC : ∀ f : Δ[1] ⟶ C, HasCofiber f)
     (hz : ∃ z, IsZero C z ∧ P (SSet.HomotopyCategory.mk z)) :
     IsClosedUnderCofibers P ↔ P.IsClosedUnderIsomorphisms ∧
       ∀ f : Δ[1] ⟶ C, SSet.Subcomplex.range f ≤ fullSubcategory C P →
         ∃ σ, IsCofiberSequence σ ∧ squareTopEdge σ = f ∧
           P (SSet.HomotopyCategory.mk (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))) := by
-  refine ⟨fun h => ⟨h.isClosedUnderIsomorphisms hC hz, fun f hf => ?_⟩,
-    fun ⟨_, h⟩ σ hσ h₀ h₁ => ?_⟩
-  · obtain ⟨σ, hσ, rfl⟩ := hC.hasCofiber f
+  refine ⟨fun h => ⟨h.isClosedUnderIsomorphisms hz, fun f hf => ?_⟩, fun ⟨_, h⟩ σ hσ h₀ h₁ => ?_⟩
+  · obtain ⟨σ, hσ, rfl⟩ := hC f
     exact ⟨σ, hσ, rfl, h σ hσ (prop_vertex hf 0) (prop_vertex hf 1)⟩
   · obtain ⟨τ, hτ, e, hP⟩ := h (squareTopEdge σ) (range_le h₀ h₁)
     obtain ⟨i⟩ := hτ.nonempty_iso hσ e
@@ -256,7 +253,7 @@ theorem IsStable.fullSubcategory_of_isClosed (hC : IsStable C)
     (hc : IsClosedUnderCofibers P) :
     IsStable (HigherToposTheory.fullSubcategory C P : SSet.{u}) :=
   hC.fullSubcategory hz ((isClosedUnderFibers_iff hC.hasFiber hz).1 hf).2
-    ((isClosedUnderCofibers_iff hC hz).1 hc).2
+    ((isClosedUnderCofibers_iff hC.hasCofiber hz).1 hc).2
 
 /-- In a stable quasicategory, a property that holds for some object and is closed under cofibers
 holds for a zero object, because the cofiber of an identity is zero. -/
