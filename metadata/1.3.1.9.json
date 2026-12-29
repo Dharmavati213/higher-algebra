@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.dgNerveOrdinary",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5097#issuecomment-8147195802",
     "sha256": "2cd630d025d6cabe6b0c59fbac44f6d1640ed03c7b031ce47d9f4f0f62655faa"
+  },
+  "proof": "HABook.dgNerveOrdinary",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.exists_nerve_iso_strictSubcomplex",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5313#issuecomment-8169662684",
+    "sha256": "7cb2ebe0c80c178f03b7189831a65d8661b57ea8ce0f2d2606bea9de8594ea4f"
   }
 }

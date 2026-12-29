@@ -1,9 +1,16 @@
 {
   "ref": "1.1.1.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stableCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5086#issuecomment-8146555801",
     "sha256": "ae30cc6f37c33e3eacc46bf43c48e562c251c43a189e43e4dc701407c4af73d4"
+  },
+  "proof": "HABook.stableCategory",
+  "implementation": "HigherAlgebra.Stable.isStable_iff_isFiberSquare_iff_isCofiberSquare",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5309#issuecomment-8169573414",
+    "sha256": "077bd81b03606252677e54c79ba8cd5bf350c74d259713088e59d3b6ecf0592e"
   }
 }
