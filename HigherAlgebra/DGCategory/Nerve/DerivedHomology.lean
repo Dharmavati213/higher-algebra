@@ -250,17 +250,26 @@ theorem exists_edge_isIso_homologyMap (x : M.toSSet _⦋0⦌) :
   obtain ⟨E, hE⟩ := M.exists_edge_complexMap_eq f
   exact ⟨p, E, hp, hE ▸ hf⟩
 
+/-- If the homology of `x` vanishes below degree `a`, then `x` is isomorphic in the homotopy
+category to an object whose complex vanishes below degree `a`. -/
+theorem exists_iso_of_isZero_homology_of_lt {x : M.toSSet _⦋0⦌} {a : ℤ}
+    (hx : ∀ n < a, IsZero ((M.complex x).homology n)) :
+    ∃ p : M.toSSet _⦋0⦌, (∀ n < a, IsZero ((M.vertex p).obj.X n)) ∧
+      Nonempty (SSet.HomotopyCategory.mk p ≅ SSet.HomotopyCategory.mk x) := by
+  obtain ⟨p, f, hp, hf⟩ := M.exists_vertex_isIso_homologyMap (M.complex x) a
+  obtain ⟨E, rfl⟩ := M.exists_edge_complexMap_eq f
+  have := isIso_homMk_of_isIso_homologyMap E fun n => by
+    obtain hn | hn := lt_or_ge n a
+    · exact (isZero_homology_of_isZero (hp n hn)).isIso (hx n hn) _
+    · exact hf n hn
+  exact ⟨p, hp, ⟨asIso (homMk E)⟩⟩
+
 /-- If the homology of `x` vanishes in negative degrees, then `x` is isomorphic in the homotopy
 category to an object whose complex vanishes in negative degrees. -/
 theorem exists_iso_of_isZero_homology {x : M.toSSet _⦋0⦌}
     (hx : ∀ n < 0, IsZero ((M.complex x).homology n)) :
     ∃ p : M.toSSet _⦋0⦌, (∀ n < 0, IsZero ((M.vertex p).obj.X n)) ∧
-      Nonempty (SSet.HomotopyCategory.mk p ≅ SSet.HomotopyCategory.mk x) := by
-  obtain ⟨p, E, hp, hE⟩ := exists_edge_isIso_homologyMap x
-  have := isIso_homMk_of_isIso_homologyMap E fun n => by
-    obtain hn | hn := lt_or_ge n 0
-    · exact IsZero.isIso (isZero_homology_of_isZero (hp n hn)) (hx n hn) _
-    · exact hE n hn
-  exact ⟨p, hp, ⟨asIso (homMk E)⟩⟩
+      Nonempty (SSet.HomotopyCategory.mk p ≅ SSet.HomotopyCategory.mk x) :=
+  exists_iso_of_isZero_homology_of_lt hx
 
 end HigherAlgebra.DGCategory.NerveModel
