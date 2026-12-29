@@ -3,8 +3,8 @@ module
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter1.MappingSpaces
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
--- The proof of `functionSpaceVertexEquiv_symm_fst` unfolds `overMappingSpaceVertexEquiv`. The public
--- lemma `overMappingSpaceVertexEquiv_symm_apply` describes a vertex only through
+-- The proof of `functionSpaceVertexEquiv_symm_fst` unfolds `overMappingSpaceVertexEquiv`. The
+-- public lemma `overMappingSpaceVertexEquiv_symm_apply` describes a vertex only through
 -- `overMappingSpaceHomEquiv`, whose definition is not exposed.
 import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
