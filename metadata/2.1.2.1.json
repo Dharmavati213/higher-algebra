@@ -1,6 +1,6 @@
 {
   "ref": "2.1.2.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.activeMorphism",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5076#issuecomment-8145788831",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.activeMorphism",
   "implementation": "HigherAlgebra.FinitePointed.active_iff_exists",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5322#issuecomment-8170535936",
+    "sha256": "c04ec111d1eaa6211f6affa49b72d6f593d902e1e2f14a42ed0690420377f28b"
+  }
 }
