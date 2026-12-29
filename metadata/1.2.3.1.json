@@ -1,6 +1,6 @@
 {
   "ref": "1.2.3.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.chainComplexes",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5068#issuecomment-8145544978",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.chainComplexes",
   "implementation": "HigherAlgebra.Homology.isEquivalence_restrictionFunctor",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5298#issuecomment-8169247271",
+    "sha256": "e119c17412fe5665a89470a8c14d177bac238d518cc3b9312a4a642afca31f2f"
+  }
 }
