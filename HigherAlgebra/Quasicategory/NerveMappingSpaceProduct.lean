@@ -3,7 +3,7 @@ module
 public import HigherAlgebra.Quasicategory.MappingSpaceProduct
 public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
 import HigherAlgebra.Quasicategory.NerveCocartesianEdges
-import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+import HigherToposTheory.Chapter2.HomotopyCartesianSquares
 
 /-!
 # Lifts and mapping spaces for the nerve of a functor
@@ -20,9 +20,9 @@ Let `F : E ⥤ C` be a functor of ordinary categories. We express the notions fo
 
 public section
 
-open CategoryTheory HigherAlgebra.SimplicialSet Limits Opposite SSet
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpace
-  rightMappingSpacePostcompose rightMappingSpaceVertexEquiv simplicialHomotopyOfCylinder)
+open CategoryTheory Limits Opposite SSet
+open LeanFormalizations.Quasicategories (rightMappingSpace
+  rightMappingSpacePostcompose rightMappingSpaceVertexEquiv)
 open scoped Simplicial
 
 universe u
@@ -98,13 +98,6 @@ private theorem isDiscrete_pi {J : Type u} {B : J → SSet.{u}} (h : ∀ j, IsDi
   have nat (f : m ⟶ n) := ConcreteCategory.congr_hom ((Pi.π B j).naturality f) s
   exact (nat f).trans ((h j f g _).trans (nat g).symm)
 
-private theorem hasSimplicialHomotopyInverse_of_isIso {A B : SSet.{u}} (φ : A ⟶ B) [IsIso φ] :
-    HasSimplicialHomotopyInverse φ :=
-  ⟨inv φ, ⟨simplicialHomotopyOfCylinder (CartesianMonoidalCategory.fst _ _)
-      (by rw [IsIso.hom_inv_id, ι₀_fst]) (by rw [ι₁_fst])⟩,
-    ⟨simplicialHomotopyOfCylinder (CartesianMonoidalCategory.fst _ _)
-      (by rw [IsIso.inv_hom_id, ι₀_fst]) (by rw [ι₁_fst])⟩⟩
-
 /-! ### Mapping spaces -/
 
 private theorem isMappingSpaceProduct_of_existsUnique {p : nerve E ⟶ nerve C} {J : Type u}
@@ -128,8 +121,8 @@ private theorem isMappingSpaceProduct_of_existsUnique {p : nerve E ⟶ nerve C} 
   have : IsIso φ := by
     refine (disc y f).isIso (isDiscrete_pi fun j ↦ disc (z j) (f ≫ r j)) φ
       ⟨fun s t hst ↦ ?_, fun c ↦ ?_⟩
-    · have hs := mem_vertexSubcomplex_zero.1 s.property
-      have ht := mem_vertexSubcomplex_zero.1 t.property
+    · have hs := mem_mappingSpaceOver_zero.1 s.property
+      have ht := mem_mappingSpaceOver_zero.1 t.property
       have key (j) : (rightMappingSpacePostcompose x (e j)).app _ s.val =
           (rightMappingSpacePostcompose x (e j)).app _ t.val :=
         congrArg Subtype.val ((hφ s j).symm.trans ((congrArg _ hst).trans (hφ t j)))
@@ -138,13 +131,13 @@ private theorem isMappingSpaceProduct_of_existsUnique {p : nerve E ⟶ nerve C} 
         ⟨ht, fun j ↦ ⟨key j ▸ τ j t.val⟩⟩
     · let c' (j) := (π j).app (op ⦋0⦌) c
       obtain ⟨h, ⟨hh, σ⟩, -⟩ := H (fun j ↦ rightMappingSpaceVertexEquiv x (z j) (c' j).val)
-        fun j ↦ mem_vertexSubcomplex_zero.1 (c' j).property
+        fun j ↦ mem_mappingSpaceOver_zero.1 (c' j).property
       obtain ⟨s, rfl⟩ := (rightMappingSpaceVertexEquiv x y).surjective h
-      refine ⟨⟨s, mem_vertexSubcomplex_zero.2 hh⟩, pi_ext fun j ↦ (hφ _ j).trans ?_⟩
+      refine ⟨⟨s, mem_mappingSpaceOver_zero.2 hh⟩, pi_ext fun j ↦ (hφ _ j).trans ?_⟩
       refine Subtype.ext ((rightMappingSpaceVertexEquiv x (z j)).injective ?_)
       apply nerve.homEquiv.injective
       exact (nerve.homEquiv_comp (τ j s)).symm.trans (nerve.homEquiv_comp (σ j).some)
-  exact hasSimplicialHomotopyInverse_of_isIso φ
+  exact HigherToposTheory.hasSimplicialHomotopyInverse_of_isIso φ
 
 /-- Suppose that the morphisms `e j : b ⟶ z j` lift `r j`, and that every family of lifts
 `g j : a ⟶ z j` of the morphisms `f ≫ r j` has the form `h ≫ e j` for exactly one lift `h : a ⟶ b`

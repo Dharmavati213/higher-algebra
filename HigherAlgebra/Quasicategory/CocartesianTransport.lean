@@ -33,7 +33,7 @@ variable {X S : SSet.{u}} [S.Quasicategory] {p : X ⟶ S} [InnerFibration p]
 
 omit [S.Quasicategory] in
 /-- The base change to `Δ[1]` along an edge with coCartesian lifts is a coCartesian fibration. -/
-theorem isCocartesianFibration_pullback_snd {b : (Δ[1] : SSet.{u}) ⟶ S}
+private theorem isCocartesianFibration_pullback_snd {b : (Δ[1] : SSet.{u}) ⟶ S}
     (h : HasCocartesianLiftsOver p b) : IsCocartesianFibration (pullback.snd p b) := by
   have sq := IsPullback.of_hasPullback p b
   have : InnerFibration (pullback.snd p b) := (innerFibration_iff _).2

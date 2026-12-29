@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.CocartesianEdges
+import HigherToposTheory.Chapter3.CartesianMappingSimplexApproximation
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
@@ -43,7 +44,7 @@ private lemma firstOuterHornInitialEdge_zero :
 /-- Let `g` be a `p`-coCartesian edge and `f` an edge with the same source. Every triangle of the
 base with first edge `p(g)` and long edge `p(f)` lifts to a triangle with first edge `g` and long
 edge `f`. -/
-theorem exists_triangle_of_isCocartesianEdge {g : (Δ[1] : SSet.{u}) ⟶ X}
+private theorem exists_triangle_of_isCocartesianEdge {g : (Δ[1] : SSet.{u}) ⟶ X}
     (hg : IsCocartesianEdge p g) (f : (Δ[1] : SSet.{u}) ⟶ X)
     (hfg : stdSimplex.δ 1 ≫ g = stdSimplex.δ 1 ≫ f) (c : (Δ[2] : SSet.{u}) ⟶ S)
     (hc₂ : stdSimplex.δ 2 ≫ c = g ≫ p) (hc₁ : stdSimplex.δ 1 ≫ c = f ≫ p) :
@@ -68,7 +69,7 @@ theorem exists_triangle_of_isCocartesianEdge {g : (Δ[1] : SSet.{u}) ⟶ X}
 
 /-- Two edges with the same source and the same image in the base, the first one coCartesian,
 differ by an edge over a degenerate edge. -/
-theorem exists_edge_of_isCocartesianEdge {y z z' : X _⦋0⦌} (e : Edge y z) (e' : Edge y z')
+private theorem exists_edge_of_isCocartesianEdge {y z z' : X _⦋0⦌} (e : Edge y z) (e' : Edge y z')
     (he : IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge))
     (h : p.app _ e.edge = p.app _ e'.edge) :
     ∃ k : Edge z z', Nonempty (Edge.CompStruct e k e') ∧
@@ -114,24 +115,6 @@ theorem isCocartesianEdge_iff_of_compStruct {x y z : X _⦋0⦌} {e : Edge x y} 
     p (SSet.yonedaEquiv.symm τ.simplex) (by rwa [stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₂])
   rwa [stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₀, τ.d₁] at h
 
-omit [S.Quasicategory] [InnerFibration p] in
-/-- The opposite of the edge classified by a simplex `f` is classified by the opposite of `f`. -/
-theorem opEdgeMap_yonedaEquiv_symm (f : X _⦋1⦌) :
-    LeanFormalizations.Quasicategories.opEdgeMap (SSet.yonedaEquiv.symm f) =
-      SSet.yonedaEquiv.symm (opObjEquiv.symm f) := by
-  apply SSet.yonedaEquiv.injective
-  rw [LeanFormalizations.Quasicategories.opEdgeMap, SSet.yonedaEquiv_comp, SSet.opFunctor_map,
-    Equiv.apply_symm_apply]
-  have h : SSet.opObjEquiv.{u} (SSet.yonedaEquiv (stdSimplex.opIso ⦋1⦌).inv) =
-      stdSimplex.objEquiv.symm (𝟙 ⦋1⦌) := by
-    apply stdSimplex.objEquiv.injective
-    ext j : 3
-    fin_cases j <;> rfl
-  change SSet.opObjEquiv.symm ((SSet.yonedaEquiv.symm f).app _
-    (SSet.opObjEquiv (SSet.yonedaEquiv (stdSimplex.opIso ⦋1⦌).inv))) = _
-  rw [h]
-  exact congrArg _ (SSet.yonedaEquiv.apply_symm_apply f)
-
 /-- A coCartesian edge with invertible image is invertible. -/
 theorem nonempty_invStruct_of_isCocartesianEdge {x y : X _⦋0⦌} (f : Edge x y)
     (hf : IsCocartesianEdge p (SSet.yonedaEquiv.symm f.edge))
@@ -143,7 +126,10 @@ theorem nonempty_invStruct_of_isCocartesianEdge {x y : X _⦋0⦌} (f : Edge x y
   have h : IsCartesianEdge (opFunctor.map p)
     (LeanFormalizations.Quasicategories.opEdgeMap (SSet.yonedaEquiv.symm f.edge)) := hf
   rw [isCartesianEdge_iff_shared] at h
-  rw [opEdgeMap_yonedaEquiv_symm] at h
+  rw [show LeanFormalizations.Quasicategories.opEdgeMap (SSet.yonedaEquiv.symm f.edge) =
+      SSet.yonedaEquiv.symm (opObjEquiv.symm f.edge) by
+    simpa [MarkedSSet.unopEdge] using
+      opEdgeMap_unopEdge (SSet.yonedaEquiv.symm (opObjEquiv.symm f.edge : X.op _⦋1⦌))] at h
   have hm' := LeanFormalizations.Quasicategories.nonempty_invStruct_op (f.map p).edge
     ⟨hm.some.ofEq rfl⟩
   obtain ⟨I⟩ := LeanFormalizations.Quasicategories.nonempty_invStruct_op _

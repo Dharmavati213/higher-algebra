@@ -1,9 +1,10 @@
 module
 
-public import HigherAlgebra.SimplicialSet.VertexSubcomplex
+public import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
 public import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 import HigherToposTheory.Chapter1.LocalizedKanMaps
+import HigherToposTheory.Chapter1.StrictRightMappingComposition
 import HigherToposTheory.Chapter2.OrdinaryNerveRightMapping
 import HigherToposTheory.Chapter2.RightMappingComparison
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
@@ -126,32 +127,6 @@ theorem rightMappingSpace_nerve_map_eq {a b : (nerve C) _⦋0⦌} {m n : Simplex
     ConcreteCategory.congr_hom (i.hom.naturality k) s
   exact (ConcreteCategory.bijective_of_isIso (i.hom.app n)).1 ((h f).trans (h g).symm)
 
-/-- In a right mapping space of a nerve, a simplex is determined by any one of its vertices. -/
-theorem rightMappingSpace_nerve_map_injective {a b : (nerve C) _⦋0⦌} {n : SimplexCategory}
-    (v : ⦋0⦌ ⟶ n) : Function.Injective ((rightMappingSpace a b).map v.op) := by
-  intro s t h
-  have key (s : (rightMappingSpace a b).obj (op n)) : (rightMappingSpace a b).map
-      (SimplexCategory.const n ⦋0⦌ 0).op ((rightMappingSpace a b).map v.op s) = s := by
-    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
-    exact (rightMappingSpace_nerve_map_eq _ (𝟙 _) s).trans (by simp)
-  rw [← key s, h, key t]
-
-/-- The edge corresponding to the image of a vertex of a right mapping space is the image of the
-edge corresponding to the vertex. -/
-theorem rightMappingSpaceVertexEquiv_map_edge {X Y : SSet.{u}} (p : X ⟶ Y) (x y : X _⦋0⦌)
-    (s : (rightMappingSpace x y) _⦋0⦌) :
-    (rightMappingSpaceVertexEquiv _ _ ((rightMappingSpaceMap p x y).app _ s)).edge =
-      p.app _ (rightMappingSpaceVertexEquiv x y s).edge := by
-  have h₁ := LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv_vertex_val (p.app _ x)
-    (p.app _ y) ((rightMappingSpaceMap p x y).app _ s)
-  rw [← SSet.yonedaEquiv_symm_comp,
-    LeanFormalizations.Quasicategories.rightMappingSpaceMap_homEquiv,
-    LeanFormalizations.Quasicategories.rightMappingSpaceHomEquiv_vertex_val, Category.assoc] at h₁
-  have h₂ := (cancel_epi
-    (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 0 0).hom).1 h₁
-  rw [SSet.yonedaEquiv_symm_comp] at h₂
-  exact (SSet.yonedaEquiv.symm.injective h₂).symm
-
 /-! ### The part of a mapping space over a morphism -/
 
 variable (p) in
@@ -159,9 +134,17 @@ variable (p) in
 vertices are edges over `f`. -/
 noncomputable abbrev mappingSpaceOver (x y : X _⦋0⦌) {M N : C} (f : M ⟶ N) :
     (rightMappingSpace x y).Subcomplex :=
-  vertexSubcomplex fun s ↦ EdgeOver p (rightMappingSpaceVertexEquiv x y s) f
+  HigherToposTheory.fullSubcategory (rightMappingSpace x y) fun s ↦
+    EdgeOver p (rightMappingSpaceVertexEquiv x y (SSet.HomotopyCategory.objEquiv s)) f
 
 variable {x y z : X _⦋0⦌} {L M N : C}
+
+/-- A vertex of the mapping space belongs to the part over `f` exactly when it is an edge over
+`f`. -/
+theorem mem_mappingSpaceOver_zero {f : M ⟶ N} {s : (rightMappingSpace x y) _⦋0⦌} :
+    s ∈ (mappingSpaceOver p x y f).obj (op ⦋0⦌) ↔
+      EdgeOver p (rightMappingSpaceVertexEquiv x y s) f :=
+  HigherToposTheory.mem_fullSubcategory_obj_zero _ s
 
 /-- Two vertices of a mapping space that are joined by an edge lie over the same morphisms. -/
 theorem edgeOver_iff_of_edge {f : M ⟶ N} {s t : (rightMappingSpace x y) _⦋0⦌} (e : Edge s t) :
@@ -170,15 +153,18 @@ theorem edgeOver_iff_of_edge {f : M ⟶ N} {s t : (rightMappingSpace x y) _⦋0�
   have h : (rightMappingSpaceMap p x y).app _ s = (rightMappingSpaceMap p x y).app _ t :=
     (e.map (rightMappingSpaceMap p x y)).src_eq.symm.trans
       ((rightMappingSpace_nerve_map_eq _ _ _).trans (e.map (rightMappingSpaceMap p x y)).tgt_eq)
-  rw [EdgeOver, EdgeOver, ← rightMappingSpaceVertexEquiv_map_edge,
-    ← rightMappingSpaceVertexEquiv_map_edge, h]
+  have key (s) := congrArg Edge.edge
+    (HigherToposTheory.StrictCompositeObstruction.vertexEquiv_map p x y s)
+  exact iff_of_eq (congrArg (· = ComposableArrows.mk₁ f)
+    ((key s).symm.trans ((congrArg (fun v ↦ (rightMappingSpaceVertexEquiv _ _ v).edge) h).trans
+      (key t))))
 
 variable [X.Quasicategory]
 
 instance kanComplex_mappingSpaceOver (x y : X _⦋0⦌) (f : M ⟶ N) :
     (mappingSpaceOver p x y f : SSet.{u}).KanComplex :=
   have := LeanFormalizations.Quasicategories.rightMappingSpace_kanComplex x y
-  kanComplex_vertexSubcomplex fun _ _ ↦ edgeOver_iff_of_edge
+  kanComplex_fullSubcategory fun _ _ ↦ edgeOver_iff_of_edge
 
 /-! ### Postcomposition -/
 
@@ -218,8 +204,8 @@ noncomputable def mappingSpaceOverPostcompose (x : X _⦋0⦌) {f : L ⟶ M} {g 
     (e : Edge y z) (he : EdgeOver p e g) (w : f ≫ g = h) :
     (mappingSpaceOver p x y f : SSet.{u}) ⟶ (mappingSpaceOver p x z h : SSet.{u}) :=
   Subcomplex.lift ((mappingSpaceOver p x y f).ι ≫ rightMappingSpacePostcompose x e)
-    (range_le_vertexSubcomplex _ fun s ↦
-      w ▸ he.postcompose (mem_vertexSubcomplex_zero.1 s.property))
+    (HigherToposTheory.range_le_fullSubcategory_of_vertices _ _ fun s ↦
+      w ▸ he.postcompose (mem_mappingSpaceOver_zero.1 s.property))
 
 /-- The map `mappingSpaceOverPostcompose` is the restriction of postcomposition. -/
 @[reassoc (attr := simp)]

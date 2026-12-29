@@ -4,9 +4,9 @@ public import HigherToposTheory.Chapter2.CocartesianEdges
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
 public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
-import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherToposTheory.Chapter2.NerveCartesianFibrations
+import HigherToposTheory.Chapter3.CartesianMappingSimplexApproximation
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 
 /-!
@@ -58,7 +58,11 @@ theorem isCocartesianEdge_nerveMap {a b : E} (φ : a ⟶ b) [F.IsStronglyCocarte
     (LeanFormalizations.Quasicategories.opEdgeMap _)
   refine isCartesianEdge_of_isPullback sq _ ?_
   convert h using 1
-  refine (congrArg (· ≫ (nerveOpIso E).inv) (opEdgeMap_yonedaEquiv_symm _)).trans
+  have hop (f : (nerve E) _⦋1⦌) : LeanFormalizations.Quasicategories.opEdgeMap
+      (SSet.yonedaEquiv.symm f) = SSet.yonedaEquiv.symm (opObjEquiv.symm f) := by
+    simpa [MarkedSSet.unopEdge] using
+      opEdgeMap_unopEdge (SSet.yonedaEquiv.symm (opObjEquiv.symm f : (nerve E).op _⦋1⦌))
+  refine (congrArg (· ≫ (nerveOpIso E).inv) (hop _)).trans
     ((SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ ?_))
   exact (nerveOpIso_inv_app E (ComposableArrows.mk₁ φ)).trans
     (ComposableArrows.ext₁ rfl rfl (by change φ.op = 𝟙 _ ≫ φ.op ≫ 𝟙 _; simp))

@@ -40,6 +40,11 @@ def atMostOnePreimage : MorphismProperty FinitePointed.{u} := fun M N f ↦
 /-- The class of inert morphisms of finite pointed sets. -/
 def inert : MorphismProperty FinitePointed.{u} := fun _ _ f ↦ IsInert f
 
+/-- A morphism belongs to the class `inert` exactly when it is inert. -/
+@[simp]
+theorem inert_iff {M N : FinitePointed.{u}} (f : M ⟶ N) : inert f ↔ IsInert f :=
+  Iff.rfl
+
 /-- An element that is sent to an ordinary element is an ordinary element. -/
 private theorem exists_eq_some {M N : FinitePointed.{u}} (f : M ⟶ N)
     {x : Option (ULift.{u} (Fin M.arity))} {i : ULift.{u} (Fin N.arity)}
