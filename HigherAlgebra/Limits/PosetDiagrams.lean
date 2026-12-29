@@ -394,17 +394,6 @@ theorem isPushoutSquare_iff_isColimitOver
   · rw [Category.assoc, Iso.inv_hom_id_assoc]
 
 omit [C.Quasicategory] in
-/-- Two squares in the nerve of a partially ordered set are equal if they have the same vertices. -/
-theorem square_hom_ext_nerve {σ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ nerve P}
-    (h : ∀ i j, σ.app (op ⦋0⦌) (squareShapeVertex i j) = τ.app (op ⦋0⦌) (squareShapeVertex i j)) :
-    σ = τ := by
-  apply nerve_poset_hom_ext
-  rintro ⟨x, y⟩
-  obtain ⟨i, rfl⟩ := SSet.stdSimplex.obj₀Equiv.symm.surjective x
-  obtain ⟨j, rfl⟩ := SSet.stdSimplex.obj₀Equiv.symm.surjective y
-  exact h i j
-
-omit [C.Quasicategory] in
 /-- The identification of the square with its opposite reverses both coordinates. -/
 private theorem squareOpIso_inv_app (i j : Fin 2) :
     squareOpIso.{u}.inv.app (op ⦋0⦌) (squareShapeVertex i j) =

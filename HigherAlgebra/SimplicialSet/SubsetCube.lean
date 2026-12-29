@@ -46,7 +46,9 @@ variable {S : Type u} {K : SSet.{u}}
     rfl
 
 open Classical in
-/-- The coordinate of `s`, which is `1` on the subsets that contain `s` and `0` on the others. -/
+/-- The coordinate of `s`, which is `1` on the subsets that contain `s` and `0` on the others. This
+generalizes `HigherToposTheory.RealizedBooleanCube.projection`, which is the case
+`S = ULift (Fin d)`. -/
 def subsetCoordinate (s : S) : nerve (Set S) ⟶ (Δ[1] : SSet.{u}) :=
   nerveMap (Monotone.functor (f := fun T : Set S ↦ (⟨if s ∈ T then 1 else 0⟩ : ULift.{u} (Fin 2)))
     fun T T' h ↦ by

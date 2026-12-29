@@ -3,8 +3,10 @@ module
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter5.ColimitDiagramRestriction
 public import HigherToposTheory.Chapter5.PresheafSequentialColimits
 public import HigherToposTheory.Chapter5.RightExact
+public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 public import HigherToposTheory.Chapter7.ProductFiniteLimits
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import HigherToposTheory.Chapter5.ColimitFunctorLimitDiagrams
@@ -12,7 +14,6 @@ import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.SiftedColimitProducts
 import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import HigherToposTheory.Chapter6.FunctorFamilies
-import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 import HigherToposTheory.Chapter7.FunctorFilteredColimits
 import HigherToposTheory.Chapter7.SmallColimitsLeftExact
@@ -34,6 +35,8 @@ public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open HigherToposTheory.FunctorFilteredColimits
+open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
+  admitsFiniteLimits_iff_exists_isLimitDiagram)
 open scoped Simplicial
 
 universe u
@@ -41,11 +44,6 @@ universe u
 namespace HigherAlgebra.Limits
 
 variable {I C : SSet.{u}}
-
-/-- Every finite diagram in `C` has a limit diagram. -/
-@[expose] def HasFiniteLimitDiagrams (C : SSet.{u}) : Prop :=
-  ∀ (K : SSet.{u}) [K.Finite] (p : K ⟶ C), ∃ q : simplicialJoin (Δ[0] : SSet.{u}) K ⟶ C,
-    simplicialJoinInr _ _ ≫ q = p ∧ IsLimitDiagram q
 
 /-- A functor `Fun(I, C) ⟶ C` is a colimit functor if it is the value at the cone point of a functor
 that chooses a colimit diagram for every diagram of shape `I`. -/
@@ -71,7 +69,9 @@ private theorem pre_inr_evalAtVertex (I C : SSet.{u}) :
       evalAtVertex (stdSimplex.obj₀Equiv.symm 0) C = evalAtVertex (coneApex I) C :=
   SliceClassification.pre_evaluation _ _
 
-private theorem isColimitFunctor_iff (L : (ihom I).obj C ⟶ C) : IsColimitFunctor L ↔
+/-- A functor is a colimit functor exactly when it is the functor `colimitFunctorFromSection s` of a
+section `s` of the restriction from colimit diagrams to diagrams. -/
+theorem isColimitFunctor_iff (L : (ihom I).obj C ⟶ C) : IsColimitFunctor L ↔
     ∃ s : functorSimplicialSet I C ⟶ (colimitDiagrams I C : SSet.{u}),
       s ≫ colimitDiagramRestriction I C = 𝟙 _ ∧ colimitFunctorFromSection s = L := by
   constructor
@@ -115,24 +115,23 @@ theorem IsColimitFunctor.areHomotopic {L L' : (ihom I).obj C ⟶ C} (h : IsColim
 
 /-- If `C` has finite limits, then a functor `Fun(I, C) ⟶ C` sends finite limit diagrams to limit
 diagrams exactly when it is left exact. -/
-theorem HasFiniteLimitDiagrams.preservesFiniteLimitDiagrams_iff_isLeftExact
-    (h : HasFiniteLimitDiagrams C) (L : (ihom I).obj C ⟶ C) :
+theorem preservesFiniteLimitDiagrams_iff_isLeftExact (hC : AdmitsFiniteLimits C)
+    (L : (ihom I).obj C ⟶ C) :
     PreservesFiniteLimitDiagrams L ↔ IsLeftExact L :=
   have : ((ihom I).obj C).Quasicategory := functorSimplicialSet_quasicategory I C
-  (isLeftExact_iff_preservesFiniteLimitDiagrams (
-    FilteredDiagonalBaseChange.admitsFiniteColimits_op_ihom I C
-    ((LeftExactInfinityCategories.admitsFiniteLimits_iff_exists_isLimitDiagram C).2 h)) L).symm
+  (isLeftExact_iff_preservesFiniteLimitDiagrams
+    (FilteredDiagonalBaseChange.admitsFiniteColimits_op_ihom I C hC) L).symm
 
 /-- **Left exact colimit functors.** If `C` has finite limits, then a colimit functor sends finite
 limit diagrams to limit diagrams exactly when colimits of shape `I` commute with finite limits. -/
-theorem IsColimitFunctor.preservesFiniteLimitDiagrams_iff_commute (hC : HasFiniteLimitDiagrams C)
+theorem IsColimitFunctor.preservesFiniteLimitDiagrams_iff_commute (hC : AdmitsFiniteLimits C)
     {L : (ihom I).obj C ⟶ C} (hL : IsColimitFunctor L) :
     PreservesFiniteLimitDiagrams L ↔ ColimitsCommuteWithFiniteLimits I C := by
   constructor
   · intro h K _ G hG hm
     obtain ⟨s, hs, rfl⟩ := (isColimitFunctor_iff L).1 hL
     let M : LeftExactColimit I C :=
-      ⟨s, hs, (hC.preservesFiniteLimitDiagrams_iff_isLeftExact _).1 h⟩
+      ⟨s, hs, (preservesFiniteLimitDiagrams_iff_isLeftExact hC _).1 h⟩
     have k := M.isLimitDiagram_comp_of_pointwise_colimitDiagram (K := K) (𝟙 _) G hG
       fun i ↦ (congrArg IsLimitDiagram (Category.id_comp _)).mpr (hm i)
     have k' := (congrArg IsLimitDiagram (Category.id_comp _)).mp k
@@ -154,6 +153,7 @@ theorem IsColimitFunctor.preservesFiniteLimitDiagrams_iff_commute (hC : HasFinit
       exact h3 (q.app (op ⦋0⦌) k)
     · rw [← SliceClassification.swapFamily_evaluation, ← SliceClassification.swapFamily_pre, e,
         Category.assoc q s, h1, Category.comp_id]
-      exact (isLimitDiagram_functor_iff q fun _ ↦ hC K _).1 hq i
+      exact (isLimitDiagram_functor_iff q fun _ ↦
+        (admitsFiniteLimits_iff_exists_isLimitDiagram C).1 hC K _).1 hq i
 
 end HigherAlgebra.Limits
