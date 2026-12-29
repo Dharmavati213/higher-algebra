@@ -26,10 +26,12 @@ theorem operadCocartesianFibration : HASpec.operadCocartesianFibration.{u} := by
         (innerFibration_nerve_iff_quasicategory _).mpr inferInstance
       apply Operads.isCocartesianEdge_of_comp_of_exists_lift p r hp.1 e he
       -- Lift the inert map f in the base operad starting at the image of the source.
+      have hbase : nerveEdge f = (SSet.yonedaEquiv
+          (X := FinitePointed.nerve.{u}) (n := ⦋1⦌)).symm (ComposableArrows.mk₁ f) := rfl
       let x := SSet.yonedaEquiv (stdSimplex.δ 1 ≫ e ≫ p)
       have hx : r.app (op ⦋0⦌) x = ComposableArrows.mk₀ M := by
         unfold x
-        rw [← SSet.yonedaEquiv_comp, Category.assoc, Category.assoc, hf, nerveEdge]
+        rw [← SSet.yonedaEquiv_comp, Category.assoc, Category.assoc, hf, hbase]
         erw [stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.apply_symm_apply]
         exact ComposableArrows.ext₀ rfl
       obtain ⟨y, g, hg, hc⟩ := hr.1 M N f hi x hx
@@ -38,7 +40,7 @@ theorem operadCocartesianFibration : HASpec.operadCocartesianFibration.{u} := by
         exact Equiv.symm_apply_apply _ _
       · rw [hf]
         apply SSet.yonedaEquiv.injective
-        rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, nerveEdge]
+        rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hbase]
         erw [Equiv.apply_symm_apply]
         exact hg
     · rintro he ⟨⟨M, N, f, hf, hi⟩, hg⟩
