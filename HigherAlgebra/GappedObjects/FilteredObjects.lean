@@ -71,6 +71,18 @@ theorem IsExtension.squareTopEdge_cornerSquare {X : nerve I ⟶ C}
 
 variable [C.Quasicategory]
 
+omit [C.Quasicategory] in
+/-- Restriction along an order-preserving map is a functor between the quasicategories of gapped
+objects. -/
+theorem exists_gapped_restriction {J : Type u} [PartialOrder J] (f : J →o I) (C : SSet.{u}) :
+    ∃ r : (gapped I C : SSet.{u}) ⟶ gapped J C,
+      r ≫ (gapped J C).ι = (gapped I C).ι ≫ (pre (OrderedPairs.map f)).app C := by
+  refine ⟨SSet.Subcomplex.lift ((gapped I C).ι ≫ (pre (OrderedPairs.map f)).app C)
+    ((range_le_gapped_iff _).2 fun x ↦ ?_), rfl⟩
+  have h : IsGapped ((functionSpaceVertexEquiv _ C).symm x.1) :=
+    (mem_gapped_iff _).1 ((Equiv.apply_symm_apply _ _).symm ▸ x.2)
+  exact h.map f
+
 /-- **Restriction to the added row.** For a stable quasicategory the restriction of the gapped
 objects over `WithBot I` to the pairs `(⊥, i)` is a trivial Kan fibration to the functors on `I`. -/
 theorem trivialKanFibrations_pairsFromBot (hC : IsStable C) :

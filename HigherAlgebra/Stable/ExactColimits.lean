@@ -5,6 +5,7 @@ public import HigherAlgebra.Stable.StableQuasicategory
 public import HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 import HigherAlgebra.Limits.ColimitPreservation
+import HigherAlgebra.Limits.NerveColimits
 import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Limits.SequentialDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
