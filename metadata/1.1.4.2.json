@@ -1,9 +1,16 @@
 {
   "ref": "1.1.4.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stablePullback",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5105#issuecomment-8147173178",
     "sha256": "cb38da8373ddfb68beb82ca3830e6ce49ab991679221195a0bf522d5b9686a75"
+  },
+  "proof": "HABook.stablePullback",
+  "implementation": "HigherAlgebra.Stable.isStable_of_isJoyalHomotopyPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5330#issuecomment-8171127440",
+    "sha256": "70a58f7396e7f5cc6f1bd24d5237738822e58764985999155d590f346ee52394"
   }
 }

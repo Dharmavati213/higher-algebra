@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.singleColorOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5176#issuecomment-8151044564",
     "sha256": "e0201a3b91dda1c3da90d02fa966eabe9650fd7cd33d1bad13080ae46b46133c"
+  },
+  "proof": "HABook.singleColorOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.IsEndOpEquiv.existsUnique_isHom",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5316#issuecomment-8170064859",
+    "sha256": "38562a0d640e09942ed9f9fcebca653dbb609fd738ab2ba6574e9f1d5e97aa1e"
   }
 }
