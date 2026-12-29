@@ -1,6 +1,6 @@
 {
   "ref": "1.2.3.13",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.doldKanAbelianGroups",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.doldKanAbelianGroups",
   "implementation": "HigherAlgebra.DoldKan.isEquivalence_Γ₀",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "e0e82fb52aa27e11bbec23d7be7a85d0e30dbfcc05b221f49f9a3b6d3735599e"
+  }
 }

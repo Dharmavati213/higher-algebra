@@ -1,6 +1,6 @@
 {
   "ref": "1.2.3.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.normalizedComplex",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.normalizedComplex",
   "implementation": "HigherAlgebra.DoldKan.nonempty_iso_normalizedMooreComplex_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "0aa8cab18e0027685698b8a3ce20a6f33d30d276c485983effb265f1335f49cf"
+  }
 }

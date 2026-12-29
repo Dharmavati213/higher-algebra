@@ -1,6 +1,6 @@
 {
   "ref": "1.2.3.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.normalizedQuasiIso",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5071#issuecomment-8145801586",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.normalizedQuasiIso",
   "implementation": "HigherAlgebra.DoldKan.Normalization.quasiIso_i",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "d68f61a2ccdc334ad750973c37948de8e24f10b09f8932a80e7e0fdb46d0a19d"
+  }
 }
