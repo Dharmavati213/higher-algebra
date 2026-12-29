@@ -1,6 +1,6 @@
 {
   "ref": "1.3.1.19",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.dgCategoryModelStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5146#issuecomment-8150008082",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.dgCategoryModelStructure",
   "implementation": "HigherAlgebra.DGCat.exists_modelCategory_of_isEquivalence",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5364#issuecomment-8172190654",
+    "sha256": "425c624b2cdf26dc03d7905c14e4a8b1afa17dcfc5a16327ac4d6590903af508"
+  }
 }
