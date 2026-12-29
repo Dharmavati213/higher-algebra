@@ -1,9 +1,12 @@
 {
   "ref": "1.2.2.13",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.sequentialColimitsExact",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5210#issuecomment-8154557283",
     "sha256": "ebb9ae28bf43cd595f5fd2efa4dcb9f4b0359281a91ca405449aac85d73267f3"
-  }
+  },
+  "proof": "HABook.sequentialColimitsExact",
+  "implementation": "HigherAlgebra.Stable.IsTStructure.hasExactColimitsOfShape_nat",
+  "mode": "derived"
 }
