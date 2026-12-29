@@ -9,13 +9,16 @@ Let `P` be a property of the objects of the homotopy category of a quasicategory
 the functor from the homotopy category of the full subcategory on `P` to that of `C`. It is fully
 faithful, and its values are the objects with the property `P`. We also show that a map to `C` with
 values in `P` lifts to the full subcategory.
+
+Two general statements come first: the functor of a composite is the composite of the functors, and
+a functor on a homotopy category is determined by its values on the classes of the edges.
 -/
 
 public section
 
 open CategoryTheory MonoidalClosed Opposite HigherToposTheory
 open SSet (mapHomotopyCategory)
-open SSet.HomotopyCategory (mk)
+open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
 universe u
@@ -28,6 +31,14 @@ variable {K C D E : SSet.{u}}
 theorem mapHomotopyCategory_comp_eq_comp (f : C ⟶ D) (g : D ⟶ E) :
     mapHomotopyCategory (f ≫ g) = mapHomotopyCategory f ⋙ mapHomotopyCategory g :=
   congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g)
+
+/-- Two functors on a homotopy category agree if they agree on the arrows given by edges. -/
+theorem homotopyCategory_functor_ext {X : SSet} {B : Type*} [Category* B]
+    {F G : X.HomotopyCategory ⥤ B} (h : ∀ (x y : X _⦋0⦌) (t : SSet.Edge x y),
+      Arrow.mk (F.map (homMk t)) = Arrow.mk (G.map (homMk t))) : F = G :=
+  SSet.Truncated.HomotopyCategory.functor_ext (V := (SSet.truncation 2).obj X)
+    (fun x ↦ congrArg Comma.left (h x x (.id x)))
+      fun x y t ↦ ((Arrow.mk_eq_mk_iff _ _).1 (h x y (.ofTruncated t))).2.2
 
 /-- Every object of the homotopy category of a functor quasicategory is given by a map. -/
 theorem exists_functorHomotopyObj_eq (X : ((ihom K).obj C).HomotopyCategory) :

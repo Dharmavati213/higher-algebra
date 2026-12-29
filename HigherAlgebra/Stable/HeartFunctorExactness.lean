@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.HeartFunctors
 public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Preadditive.FullyFaithful
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.Evaluation
@@ -66,10 +67,6 @@ end Truncation
 section Zero
 
 variable {C : SSet.{u}} [C.Quasicategory]
-
-private theorem isZero_mk [HasZeroMorphisms C.HomotopyCategory] {x : C _⦋0⦌}
-    (h : LeanFormalizations.Quasicategories.IsZero C x) : IsZero (mk x) :=
-  (IsZero.iff_id_eq_zero _).2 (hom_ext_of_isZero_left h _ _)
 
 private theorem isZero_of_isZero_mk (hC : IsStable C) {x : C _⦋0⦌} (h : IsZero (mk x)) :
     LeanFormalizations.Quasicategories.IsZero C x :=
@@ -239,7 +236,7 @@ theorem IsTStructure.preservesFiniteColimits_and_leftTExact_tfae (hC : IsStable 
     · obtain ⟨n, hn⟩ := hb X
       exact ⟨n, by rwa [← (ht (-n)).1, neg_neg] at hn⟩
     · induction X using SSet.HomotopyCategory.rec with
-      | mk x => exact isZero_mk (hsep x fun n ↦ (hs n).1 ▸ hX _)
+      | mk x => exact Pointed.isZero_homotopyCategory (hsep x fun n ↦ (hs n).1 ▸ hX _)
 
 end Exactness
 
