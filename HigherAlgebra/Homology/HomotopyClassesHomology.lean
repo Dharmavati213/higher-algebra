@@ -33,7 +33,7 @@ variable {A : Type*} [Category* A]
 
 section Strict
 
-variable [Preadditive A] [CategoryWithHomology A] {P R : ChainComplex A ℤ} (n : ℤ)
+variable [HasZeroMorphisms A] [CategoryWithHomology A] {P R : ChainComplex A ℤ} (n : ℤ)
   (hP : ∀ k < n, IsZero (P.X k)) (hR : ∀ k > n, IsZero (R.X k))
 
 include hP hR

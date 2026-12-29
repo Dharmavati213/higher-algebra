@@ -18,7 +18,7 @@ The Dold–Kan construction is left adjoint to the normalized Moore complex. So 
 chain map from `T` to the normalized Moore complex of the constant object. This complex is `G` in
 degree zero and vanishes in the other degrees, because the only element of a constant object with a
 vanishing face is zero. The chain map is surjective with acyclic kernel, and the `HigherToposTheory`
-library shows that such maps correspond to trivial Kan fibrations.
+library shows that such a map gives a trivial Kan fibration.
 -/
 
 public section

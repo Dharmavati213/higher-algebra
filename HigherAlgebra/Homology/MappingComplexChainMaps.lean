@@ -10,6 +10,9 @@ Let `M` and `N` be chain complexes indexed by the integers. A chain map from `M`
 family of morphisms of degree zero. We show that these families are exactly the cycles of degree
 zero in the mapping complex, and that such a family is a boundary exactly when the chain map is
 homotopic to zero.
+
+The file `HigherAlgebra.Homology.MappingComplexHomology` has the version in general degree, for
+chain maps from `M` to a shifted complex.
 -/
 
 @[expose] public section
@@ -40,6 +43,11 @@ theorem ofHom_injective : Function.Injective (ofHom : (M ⟶ N) → Family M N 0
   intro f g h
   ext n
   exact (cancel_mono (N.XIsoOfEq (add_zero n).symm).hom).1 (congrFun h n)
+
+/-- The family of the identity map is the identity family. -/
+theorem ofHom_id (M : ChainComplex A ℤ) : ofHom (𝟙 M) = identity M := by
+  ext n
+  simp [ofHom_apply, identity]
 
 /-- The cochain attached to the family of a chain map is the cochain of the regraded map. -/
 theorem toCochain_ofHom (f : M ⟶ N) :

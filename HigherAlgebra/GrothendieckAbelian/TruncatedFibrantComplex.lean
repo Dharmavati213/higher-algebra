@@ -34,13 +34,13 @@ open scoped ZeroObject
 
 namespace HigherAlgebra.GrothendieckAbelian
 
-variable {A : Type*} [Category* A] [Abelian A]
+variable {A : Type*} [Category* A]
 
 /-- Let `t : M ⟶ τ` be a map of chain complexes that is an isomorphism in degree `n - 1` and a
 cokernel of the differential in degree `n`. If `t` has a left inverse up to homotopy, then `t.f n`
 has a right inverse. -/
-theorem exists_comp_f_eq_id_of_homotopy {M τ : ChainComplex A ℤ} (t : M ⟶ τ) (n : ℤ)
-    [IsIso (t.f (n - 1))] [Epi (t.f n)] (w : M.d (n + 1) n ≫ t.f n = 0) (g : τ ⟶ M)
+private theorem exists_comp_f_eq_id_of_homotopy [Preadditive A] {M τ : ChainComplex A ℤ} (t : M ⟶ τ)
+    (n : ℤ) [IsIso (t.f (n - 1))] [Epi (t.f n)] (w : M.d (n + 1) n ≫ t.f n = 0) (g : τ ⟶ M)
     (H : Homotopy (t ≫ g) (𝟙 M)) : ∃ r : τ.X n ⟶ M.X n, r ≫ t.f n = 𝟙 _ := by
   refine ⟨g.f n - τ.d n (n - 1) ≫ inv (t.f (n - 1)) ≫ H.hom (n - 1) n, ?_⟩
   have hH := H.comm n
@@ -51,6 +51,8 @@ theorem exists_comp_f_eq_id_of_homotopy {M τ : ChainComplex A ℤ} (t : M ⟶ �
   simp only [Category.assoc]
   rw [t.comm_assoc, reassoc_of% hH]
   simp [w]
+
+variable [Abelian A]
 
 /-- Let `M` be a chain complex such that `M ⟶ 0` has the right lifting property for all
 monomorphisms that are quasi-isomorphisms. Let `t : M ⟶ τ` be a quasi-isomorphism that is the

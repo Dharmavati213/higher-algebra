@@ -12,9 +12,10 @@ universe w v u
 
 namespace HABook
 
-/-- Higher Algebra, Remark 1.3.5.17. The proof takes for `M'` the truncation `τ` itself and for `s`
-the identity. This is possible because the truncation of a fibrant complex at `n` is fibrant if the
-homology vanishes above degree `n`. -/
+/-- Higher Algebra, Remark 1.3.5.17. The source takes for `M'` an injective resolution of the
+truncation `τ`. The proof here takes `τ` itself, and the identity for `s`. This is possible because
+`τ` is fibrant: its term in degree `n` is a retract of the injective object `M.X n`, and its other
+terms are isomorphic to terms of `M` or zero. -/
 theorem truncatedFibrantModel : HASpec.truncatedFibrantModel.{w, v, u} := by
   intro A _ _ _ trivialCofibrations fibrant M n hM hn
   have h : trivialCofibrations =
