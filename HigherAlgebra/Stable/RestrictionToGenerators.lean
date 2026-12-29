@@ -43,7 +43,7 @@ namespace HigherAlgebra.Stable
     ∀ (J : Type u) [Finite J], PreservesColimitsOfShape (nerve (Discrete J)) (functorOfObject X)
 
 /-- Restriction along `j` sends a functor `F` to `j ≫ F`. -/
-theorem functorOfObject_pre_app {B K E : SSet.{u}} (j : B ⟶ K) (X : ((ihom K).obj E) _⦋0⦌) :
+private theorem functorOfObject_pre_app {B K E : SSet.{u}} (j : B ⟶ K) (X : ((ihom K).obj E) _⦋0⦌) :
     functorOfObject (mk (((pre j).app E).app (op ⦋0⦌) X)) = j ≫ functorOfObject (mk X) := by
   have h {T : SSet.{u}} (F : T ⟶ E) :
       functorOfObject (mk (SSet.functionSpaceVertexEquiv T E F)) = F := Equiv.symm_apply_apply _ _
