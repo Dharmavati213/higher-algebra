@@ -2,7 +2,7 @@ module
 
 public import HigherAlgebra.Pointed.SuspensionGrid
 public import HigherAlgebra.SimplexCategory.Faces
-import HigherAlgebra.Limits.PushoutsInPosets
+import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Nerve.Cones
 import HigherToposTheory.Chapter7.PosetColimitTransitivity
 
@@ -107,6 +107,7 @@ private theorem isColimitDiagram_diagonal {H : (Δ[n] : SSet.{u}) ⊗ Δ[n] ⟶ 
   | zero => exact isColimitDiagram_posetCocone_of_prop _ (Or.inr rfl)
   | succ k =>
     have hk := k.castSucc_lt_succ.le
+    have hk' := k.castSucc_lt_succ.ne
     have h₀ (a : Vertex.{u} n) : a ≠ mk k.succ k.succ ↔ fst a ≠ k.succ ∨ snd a ≠ k.succ := by
       rw [← not_and_or]
       exact not_congr ⟨fun h ↦ h ▸ ⟨rfl, rfl⟩, fun h ↦ ULift.ext (Prod.ext h.1 h.2)⟩
@@ -125,17 +126,18 @@ private theorem isColimitDiagram_diagonal {H : (Δ[n] : SSet.{u}) ⊗ Δ[n] ⟶ 
         rw [h', h'']
       · exact isColimitDiagram_posetCocone_of_prop _ (Or.inl h)
     · refine (isColimitDiagram_posetCocone_iff_isPushoutSquare _
-        (σ := gridSquare k ≫ (gridIso n).inv) (w := mk k.castSucc k.castSucc)
-        (u := mk k.succ k.castSucc) (v := mk k.castSucc k.succ) (t := mk k.succ k.succ) ?_ ?_ ?_ ?_
+        (σ := gridSquare k ≫ (gridIso n).inv) (t := mk k.castSucc k.castSucc)
+        (x := mk k.succ k.castSucc) (y := mk k.castSucc k.succ) (w := mk k.succ k.succ) ?_ ?_ ?_ ?_
         ⟨hk, le_rfl⟩ ⟨le_rfl, hk⟩ ⟨le_rfl, hk⟩ ⟨hk, le_rfl⟩
-        (fun x h₁ h₂ ↦ ⟨h₂.1, h₁.2⟩) fun x hx ↦ ?_).2 ?_
+        ((h₀ (mk _ _)).2 (.inr hk')) ((h₀ (mk _ _)).2 (.inl hk')) ((h₀ (mk _ _)).2 (.inl hk'))
+        (fun x hx hx' ↦ ?_) fun x _ h₁ h₂ ↦ ⟨h₂.1, h₁.2⟩).2 ?_
       iterate 4
         exact (congrArg ((gridIso n).inv.app _) (gridSquare_app k _ _)).trans (gridIso_inv_app _ _)
       · have h₁ : (fst x).1 ≤ k + 1 := hx.1
         have h₂ : (snd x).1 ≤ k + 1 := hx.2
-        refine (h₀ x).trans (show _ ↔ (fst x ≤ k.succ ∧ snd x ≤ k.castSucc) ∨
-          (fst x ≤ k.castSucc ∧ snd x ≤ k.succ) from ?_)
-        simp only [ne_eq, Fin.ext_iff, Fin.le_def, Fin.val_succ, Fin.val_castSucc]
+        have h₃ := (h₀ x).1 hx'
+        change (fst x ≤ k.succ ∧ snd x ≤ k.castSucc) ∨ (fst x ≤ k.castSucc ∧ snd x ≤ k.succ)
+        simp only [ne_eq, Fin.ext_iff, Fin.le_def, Fin.val_succ, Fin.val_castSucc] at h₃ ⊢
         omega
       · rw [Category.assoc, Iso.inv_hom_id_assoc]
         exact hH k
