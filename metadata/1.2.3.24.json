@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.24",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.alexanderWhitneyNatural",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5084#issuecomment-8146621996",
     "sha256": "b3ad6acf5de058b60a196a058ee957315712ee05c27ec8ee38ce9bc26690c0b2"
-  }
+  },
+  "proof": "HABook.alexanderWhitneyNatural",
+  "implementation": "HigherAlgebra.DoldKan.normalizedAlexanderWhitney_naturality",
+  "mode": "derived"
 }

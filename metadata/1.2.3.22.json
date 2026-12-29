@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.22",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.alexanderWhitney",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5084#issuecomment-8146621996",
     "sha256": "f5085bfcf26fa7845bdcbf2c21c06615df5d2b4b479c123372612608f6c624d2"
-  }
+  },
+  "proof": "HABook.alexanderWhitney",
+  "implementation": "HigherAlgebra.DoldKan.r_f_comp_eq_iff_eq_normalizedAlexanderWhitney_f",
+  "mode": "derived"
 }
