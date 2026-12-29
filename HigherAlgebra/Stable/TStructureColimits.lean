@@ -9,6 +9,7 @@ import HigherAlgebra.Stable.TruncationFunctors
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.StronglySaturatedReflections
 
 /-!
 # t-structures and colimits of one shape
@@ -81,13 +82,13 @@ theorem stableUnderColimitsOfShape_shift (hC : IsStable C) {Q : ObjectProperty C
       StableUnderColimitsOfShape (shift Q (n + 1)) K := by
     rw [stableUnderColimitsOfShape_iff] at H ⊢
     intro c hc hk
-    rw [hl, ← colimitConeApex_comp]
+    rw [hl, ← colimitConeApex_comp_app]
     exact H _ (hL c hc) fun k ↦ (hl n _).1 (hk k)
   have key₂ (n : ℤ) (H : StableUnderColimitsOfShape (shift Q (n + 1)) K) :
       StableUnderColimitsOfShape (shift Q n) K := by
     rw [stableUnderColimitsOfShape_iff] at H ⊢
     intro c hc hk
-    rw [← hs, ← colimitConeApex_comp]
+    rw [← hs, ← colimitConeApex_comp_app]
     exact H _ (hS c hc) fun k ↦ (hs n _).2 (hk k)
   induction n using Int.induction_on with
   | zero => rwa [shift_zero hC hQ]
