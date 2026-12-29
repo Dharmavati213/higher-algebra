@@ -34,12 +34,9 @@ a split monomorphism.
 public section
 
 open CategoryTheory CategoryTheory.Limits Opposite HigherToposTheory
-open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategories HigherAlgebra.Quasicategory
 open HigherAlgebra.Stable
-open SSet (functionSpaceVertexEquiv)
-open SSet.HomotopyCategory (mk)
 open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open HigherToposTheory.AbelianSheafCohomology (homotopyCategoryFunctorNerveMapIso)
 open scoped Simplicial

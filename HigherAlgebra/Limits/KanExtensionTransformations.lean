@@ -23,8 +23,8 @@ transformation.
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
-open CartesianMonoidalCategory (fst lift)
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategories
+open HigherToposTheory.AbelianSheafCohomology (nerveMap_app_nerveVertex)
 open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open HigherToposTheory.CompactGlobalSectionsMate
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
@@ -89,12 +89,6 @@ private theorem natTransHom_eq {α α' : SSet.Homotopy F G}
   rw [homMk_homEdge_eq _ _ h₀, homMk_homEdge_eq _ _ h₀, cancel_epi, cancel_mono] at h
   exact (bijective_mapHomotopyCategory_evalAtVertex_of_isFinal ha ha' F G hG).1 h
 
-omit [C.Quasicategory] ha ha' hG in
-private theorem nerveMap_app (j : A ⥤ D) (a : A) :
-    (nerveMap j).app (op ⦋0⦌) (nerveVertex a) =
-      nerveVertex (j.obj a) :=
-  ComposableArrows.ext₀ rfl
-
 end
 
 variable {j : A ⥤ D} {P : ObjectProperty (nerve D).HomotopyCategory} (h : IsFullInclusion j P)
@@ -112,11 +106,11 @@ private theorem exists_homotopy_app_eq
     subst hy
     obtain ⟨α₀, rfl⟩ := exists_homotopy_homEdge_eq ha ha' (F := nerveMap j ≫ F)
       (G := nerveMap j ≫ G) (fun b hb ↦
-        (congrArg (fun x ↦ G.app _ x) (nerveMap_app j b)) ▸ hG b hb) g
+        (congrArg (fun x ↦ G.app _ x) (nerveMap_app_nerveVertex j b)) ▸ hG b hb) g
     obtain ⟨α, hα⟩ := h.exists_homotopy hF α₀
     refine ⟨α, (congrArg homMk (homEdge_homotopyPrecomp (nerveMap j) α _)).symm.trans ?_⟩
     exact homMk_homEdge_eq_of_natTransHom_eq (natTransHom_congr hα) _
-  exact key _ (nerveMap_app j a) g
+  exact key _ (nerveMap_app_nerveVertex j a) g
 
 private theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
     (hα : (homotopyCategoryFunctorMap α).app (j.obj a) =
@@ -125,8 +119,8 @@ private theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
   -- The restrictions to `A` have the same class.
   have h₁ : natTransHom (homotopyPrecomp (nerveMap j) α) =
       natTransHom (homotopyPrecomp (nerveMap j) α') := by
-    refine natTransHom_eq ha ha' (fun b hb ↦ (congrArg (fun x ↦ G.app _ x) (nerveMap_app j b)) ▸
-      hG b hb) ?_
+    refine natTransHom_eq ha ha' (fun b hb ↦
+      (congrArg (fun x ↦ G.app _ x) (nerveMap_app_nerveVertex j b)) ▸ hG b hb) ?_
     have key (y : (nerve D) _⦋0⦌) (hy : (nerveMap j).app _ (nerveVertex a) = y)
         (hy' : homMk (homEdge α y) = homMk (homEdge α' y)) :
         homMk (homEdge α ((nerveMap j).app _ (nerveVertex a))) =
@@ -134,7 +128,7 @@ private theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
       subst hy
       exact hy'
     rw [homEdge_homotopyPrecomp, homEdge_homotopyPrecomp]
-    exact key _ (nerveMap_app j a) hα
+    exact key _ (nerveMap_app_nerveVertex j a) hα
   -- So the restrictions to the full subcategory have the same class.
   obtain ⟨e, he⟩ := h.exists_iso
   have h₂ : (fullSubcategory (nerve D) P).ι = e.inv ≫ nerveMap j :=
@@ -185,8 +179,8 @@ theorem isIso_of_isComponent (hG' : IsPointwiseLeftKan P G)
   have hf' := isComponent_app β d
   obtain ⟨γ, hγ⟩ := exists_homotopy_isComponent_comp α β
   obtain ⟨γ', hγ'⟩ := exists_homotopy_isComponent_comp β α
-  have hι := isComponent_homotopyRefl F
-  have hι' := isComponent_homotopyRefl G
+  have hι := isComponent_refl F
+  have hι' := isComponent_refl G
   subst hX hY
   refine ⟨_, isComponent_unique h hF ha ha' hF' (hγ _ hg hβ) ?_ (hγ _ hf hf') (hι d),
     isComponent_unique h hG' ha ha' hG (hγ' _ hβ hg) ?_ (hγ' _ hf' hf) (hι' d)⟩
