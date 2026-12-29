@@ -33,6 +33,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
 open LeanFormalizations.Quasicategories (IsZero exists_edge_of_homotopyCategory_hom
   leftCylinderEndpoint)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open HigherAlgebra.Nerve HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open SSet (Edge functionSpaceVertexEquiv)
 open SSet.HomotopyCategory (homMk mk)
@@ -192,14 +193,14 @@ private theorem exists_edge_const {x : C _⦋0⦌} (p : ∀ n, Edge x (F.app (op
 /-- Let `y` be a diagram indexed by the integers. Maps `x ⟶ y n` that are compatible in the
 homotopy category with the maps `y n ⟶ y (n + 1)` are the values of a map from the constant diagram
 on `x` to `y`. -/
-theorem exists_edge_constantDiagram {x : C _⦋0⦌} {y : ((ihom intNerve.{u}).obj C) _⦋0⦌}
+theorem exists_edge_constantDiagrams {x : C _⦋0⦌} {y : ((ihom intNerve.{u}).obj C) _⦋0⦌}
     (p : ∀ n, Edge x (towerValue y n))
     (hp : ∀ n, homMk (p n) ≫ homMk (towerEdge y (Int.le_add_one (le_refl n))) =
       homMk (p (n + 1))) :
-    ∃ h : Edge ((constantDiagram C).app (op ⦋0⦌) x) y,
+    ∃ h : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) y,
       ∀ n, (h.map (evalAtVertex (intVertex n) C)).edge = (p n).edge := by
   obtain ⟨h, hh⟩ := exists_edge_const p hp
-  exact ⟨h.ofEq (constantDiagram_app x).symm (Equiv.apply_symm_apply _ y), fun n ↦
+  exact ⟨h.ofEq (constantDiagrams_app _ x).symm (Equiv.apply_symm_apply _ y), fun n ↦
     (functionSpaceEdgeValue_edge h _).symm.trans (hh n)⟩
 
 end Existence
@@ -293,20 +294,19 @@ private theorem hasFiberSequence_value (hC : IsStable C)
 private theorem isSuspension_const (hC : IsStable C) {z z' : C _⦋0⦌} (h : IsSuspension z z') :
     IsSuspension (functionSpaceVertexEquiv intNerve C (SSet.const z))
       (functionSpaceVertexEquiv intNerve C (SSet.const z')) := by
-  have key (k : intNerve.{u} _⦋0⦌) : constantDiagram C ≫ evalAtVertex k C = 𝟙 C := by
-    rw [← constantDiagram_evalAtVertex (level k), intVertex_level]
-  have hF : IsExact (constantDiagram C) := by
+  have key (k : intNerve.{u} _⦋0⦌) := constantDiagrams_comp_evalAtVertex (C := C) k
+  have hF : IsExact (constantDiagrams intNerve C) := by
     refine ⟨fun x hx ↦ (isZero_functionSpace_iff hC _).2 fun k ↦ ?_, fun σ hσ ↦
       ⟨(isZero_functionSpace_iff hC _).2 fun k ↦ ?_,
         (isPullbackSquare_functionSpace_iff hC _).2 fun k ↦ ?_⟩⟩
-    · change IsZero C ((constantDiagram C ≫ evalAtVertex k C).app (op ⦋0⦌) x)
+    · change IsZero C ((constantDiagrams intNerve C ≫ evalAtVertex k C).app (op ⦋0⦌) x)
       rwa [key]
-    · change IsZero C ((σ ≫ constantDiagram C ≫ evalAtVertex k C).app (op ⦋0⦌) _)
+    · change IsZero C ((σ ≫ constantDiagrams intNerve C ≫ evalAtVertex k C).app (op ⦋0⦌) _)
       rw [key, Category.comp_id]
       exact hσ.1
     · rw [Category.assoc, key, Category.comp_id]
       exact hσ.2
-  rw [← constantDiagram_app, ← constantDiagram_app]
+  rw [← constVertex, ← constVertex, ← constantDiagrams_app, ← constantDiagrams_app]
   exact h.map hC (hC.functorCategory _) hF
 
 /-- The theorem below for a diagram given as a map. -/
@@ -404,16 +404,16 @@ object `w` a compatible family of maps `w ⟶ r n` is zero, and that for each fa
 `d n : w ⟶ r (n + 1)` there are maps `a n : w ⟶ r n` such that `a (n + 1)` is the sum of `d n` and
 of the composite of `a n` with `r n ⟶ r (n + 1)`. Then there is only one map from a constant diagram
 to `r` in the homotopy category. -/
-theorem subsingleton_constantDiagram_hom [Preadditive C.HomotopyCategory] (hC : IsStable C)
+theorem subsingleton_constantDiagrams_hom [Preadditive C.HomotopyCategory] (hC : IsStable C)
     {r : ((ihom intNerve.{u}).obj C) _⦋0⦌}
     (h₀ : ∀ (w : C _⦋0⦌) (a : ∀ n, mk w ⟶ mk (towerValue r n)),
       (∀ n, a n ≫ homMk (towerEdge r (Int.le_add_one (le_refl n))) = a (n + 1)) → ∀ n, a n = 0)
     (h₁ : ∀ (w : C _⦋0⦌) (d : ∀ n, mk w ⟶ mk (towerValue r (n + 1))),
       ∃ a : ∀ n, mk w ⟶ mk (towerValue r n),
         ∀ n, a (n + 1) = a n ≫ homMk (towerEdge r (Int.le_add_one (le_refl n))) + d n)
-    (z : C _⦋0⦌) : Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk r) := by
+    (z : C _⦋0⦌) : Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk r) := by
   have h := subsingleton_const_hom hC ((functionSpaceVertexEquiv intNerve C).symm r) h₀ h₁ z
-  rwa [Equiv.apply_symm_apply, ← constantDiagram_app] at h
+  rwa [Equiv.apply_symm_apply, ← constVertex, ← constantDiagrams_app] at h
 
 end Values
 
