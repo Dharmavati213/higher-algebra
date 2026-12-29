@@ -1,6 +1,6 @@
 {
   "ref": "2.1.2.21",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.symmetricMonoidalNerve",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5136#issuecomment-8149975911",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.symmetricMonoidalNerve",
   "implementation": "HigherAlgebra.ColoredOperad.isSymmetricMonoidal_nerve_and_exists_iso",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5407#issuecomment-8177701133",
+    "sha256": "26dbdd0ae8e7f75b990358d79fb88dd1d65c22668941bf00def9c44924c720fb"
+  }
 }
