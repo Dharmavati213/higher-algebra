@@ -4,15 +4,15 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Stable.FiberSequences
 public import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Limits.EquivalencesOnMaps
-import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.ColimitConesOfFiberSequences
 import HigherAlgebra.Stable.ConnectiveColimits
-import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.PointwiseSuspension
-import HigherAlgebra.Stable.PointwiseTruncationPair
 import HigherAlgebra.Stable.SuspensionLoopClass
+-- For the private theorem `isZero_of_isEquivalenceEdge`.
+import all HigherAlgebra.Stable.Towers
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 
 /-!
 # Cones with connective resolutions are colimit cones
@@ -33,7 +33,7 @@ zero, and `B` is isomorphic to `L`.
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory
-open LeanFormalizations.Quasicategories (IsZero exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories (IsZero)
 open HigherAlgebra.Limits HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open SSet (Edge)
 open SSet.HomotopyCategory (homMk mk)
@@ -63,27 +63,6 @@ private theorem isIso_of_isZero (hx : IsZero C x) (hb : IsZero C b)
     (φ : mk x ⟶ mk b) : IsIso φ :=
   ⟨(nonempty_iso_of_isZero hb hx).some.hom, hom_ext_of_isZero_left hx _ _,
     hom_ext_of_isZero_left hb _ _⟩
-
-/-- If the first map of a fiber sequence is an isomorphism, then the last term is zero. -/
-private theorem isZero_of_isIso (hC : IsStable C) (h : HasFiberSequence f g)
-    (hf : IsIso (homMk f)) : IsZero C b := by
-  obtain ⟨-, ⟨_⟩⟩ := hC.hasFiniteProducts_and_nonempty_preadditive
-  obtain ⟨z, hz⟩ := hC.1
-  obtain ⟨j⟩ := nonempty_edge_of_isZero_left hz x
-  obtain ⟨y, q, hq⟩ := hC.exists_hasFiberSequence_right j
-  obtain ⟨z', k, hk, hz'⟩ := hq.exists_rotate hC
-  have hz' := hz'.isZero hC hz
-  -- The cofiber of a map from a zero object is an isomorphism.
-  have hq' : IsIso (homMk q) := by
-    obtain ⟨s, hs⟩ := hk.exists_comp_eq (φ := 𝟙 _) (hom_ext_of_isZero_right hz' _ _)
-    obtain ⟨r, hr⟩ := hq.exists_eq_comp hC (φ := 𝟙 _) (hom_ext_of_isZero_left hz _ _)
-    have : s = r := by rw [← Category.comp_id s, ← hr, reassoc_of% hs]
-    exact ⟨s, by rw [this, hr], hs⟩
-  obtain ⟨d, l, hl, hd⟩ := h.exists_rotate_back hC
-  obtain ⟨σ, _, _, _, hσ, hs⟩ := hl
-  obtain ⟨τ, _, _, _, hτ, ht⟩ := hq
-  exact hd.isZero hC (isZero_of_nonempty_iso hz ((nonempty_iso_of_isFiberSequence hσ hτ hs ht
-    (asIso (homMk f)) (asIso (homMk q)) rfl).map Iso.symm))
 
 /-- The zero objects, as a class of objects of the homotopy category. -/
 private abbrev zeroObjects (C : SSet.{u}) : ObjectProperty C.HomotopyCategory := fun X ↦
@@ -255,7 +234,8 @@ theorem IsTStructure.isColimitDiagram_of_resolutions (hC : IsStable C) (h : IsTS
     (fun q hq ↦ (hP.isColimitDiagram_comp_ι_iff hC q).2 hq) B (h𝓚 B hB)
   obtain ⟨W, w, hW⟩ := hD.exists_hasFiberSequence_right l
   have hWb (k) : IsZero C ((evalAtVertex (b.app (op ⦋0⦌) k) C).app (op ⦋0⦌) W) :=
-    isZero_of_isIso hC (hW.map (isExact_evalAtVertex hC _)) (hl k)
+    isZero_of_isEquivalenceEdge hC (hW.map (isExact_evalAtVertex hC _))
+      ((EdgeClass.isEquivalenceEdge_edge_iff _).2 (hl k))
   have hWn (n : ℕ) : shift P n (mk ((evalAtVertex t C).app (op ⦋0⦌) W)) := by
     have hp := pair (isTruncationPair_zero_top hC) (h.isTruncationPair hC n) rfl
     have hW' := (hp.left_iff hD (x := W)).2 fun G hG ↦ by

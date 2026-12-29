@@ -4,9 +4,11 @@ public import HigherAlgebra.DGCategory.Nerve.DegreeZeroInclusion
 public import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.DGCategory.ChainComplexesSimplicial
 import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
-import HigherAlgebra.DGCategory.Nerve.ChainComplexesUnderlying
+-- For the private theorem `isMappingPullback`.
+import all HigherAlgebra.DGCategory.Nerve.ChainComplexesStable
 import HigherAlgebra.DGCategory.Nerve.ConnectiveComplexes
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
+import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.DGCategory.Nerve.DiagramFamilies
 import HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
 import HigherAlgebra.DoldKan.JoinComplexes
@@ -16,7 +18,6 @@ import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.LeftCompleteRealizations
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
-import HigherToposTheory.Chapter6.SplitAugmentedSimplicialColimits
 
 /-!
 # Connective objects as geometric realizations of projective objects
@@ -180,27 +181,10 @@ private theorem isMappingPullback (h : IsDegreewiseSplit (.mk a.hom p.hom w))
     {Z : (boundedBelow B).FullSubcategory} (hZ : Limits.IsZero Z.obj)
     (sq : CommSq a (ObjectProperty.homMk 0 : X ⟶ Z) p (ObjectProperty.homMk 0)) :
     (underlying B).IsMappingPullback sq where
-  ext {Q q x y} h₁ _ := by
-    funext n
-    obtain ⟨r, -, hr, -, -⟩ := h.exists_splitting (n + q)
-    have h₃ : (x : MappingComplex.Family Q.obj X.obj q) n ≫ a.hom.f (n + q) =
-        (y : MappingComplex.Family Q.obj X.obj q) n ≫ a.hom.f (n + q) :=
-      (comp_chainMapEquivZeroCycles_left a.hom x n).symm.trans ((congrFun h₁ n).trans
-        (comp_chainMapEquivZeroCycles_left a.hom y n))
-    have h₄ := h₃ =≫ r
-    rwa [Category.assoc, Category.assoc, hr, Category.comp_id, Category.comp_id] at h₄
-  exists_eq {Q q} x y hxy := by
-    have hx (n : ℤ) : (x : MappingComplex.Family Q.obj T.obj q) n ≫ p.hom.f (n + q) = 0 :=
-      (comp_chainMapEquivZeroCycles_left p.hom x n).symm.trans ((congrFun hxy n).trans
-        ((comp_chainMapEquivZeroCycles_left (0 : Z.obj ⟶ K.obj) y n).trans comp_zero))
-    choose r s _ _ hrs using h.exists_splitting
-    refine ⟨(fun n ↦ (x : MappingComplex.Family Q.obj T.obj q) n ≫ r (n + q) :
-        MappingComplex.Family Q.obj X.obj q),
-      funext fun n ↦ ?_, funext fun n ↦ (isZero_X_of_isZero hZ (n + q)).eq_of_tgt _ _⟩
-    refine (comp_chainMapEquivZeroCycles_left a.hom _ n).trans ?_
-    have h₂ := (x : MappingComplex.Family Q.obj T.obj q) n ≫= hrs (n + q)
-    rwa [Preadditive.comp_add, ← Category.assoc, ← Category.assoc, hx, zero_comp, add_zero,
-      Category.comp_id] at h₂
+  ext {Q _ _ _} h₁ h₂ :=
+    (HigherAlgebra.isMappingPullback h hZ).ext (K := Q.obj) h₁ h₂
+  exists_eq {Q _} x y hxy :=
+    (HigherAlgebra.isMappingPullback h hZ).exists_eq (K := Q.obj) x y hxy
 
 omit [HasZeroObject B] in
 /-- A degreewise split sequence of complexes gives a fiber sequence. -/
@@ -287,20 +271,8 @@ private theorem isZero_of_shift_connective [EnoughProjectives A] {x : M.toSSet _
     LeanFormalizations.Quasicategories.IsZero M.toSSet x := by
   have := M.quasicategory
   have hM := isStable_of_projective M
-  have hz (n : ℤ) : IsZero ((M.complex x).homology n) := by
-    obtain ⟨s, hs, rfl⟩ := hM.exists_isSuspensionFamily x 0
-    obtain ⟨m, hm⟩ : ∃ m : ℕ, n < m := ⟨n.toNat + 1, by lia⟩
-    have h := (hs.shift_iff hM isClosedUnderIsomorphisms_connective (-m) m).1 (by
-      rw [neg_add_cancel]
-      exact hx m)
-    have h' (k : ℕ) : IsZero ((M.complex (s (-m + k))).homology (n - m + k)) := by
-      induction k with
-      | zero => simpa using connective_mk_iff.1 h (n - m) (by lia)
-      | succ k ih =>
-        obtain ⟨i⟩ := nonempty_homology_iso_of_isSuspension (hs (-m + k)) (n - m + k + 1)
-        rw [add_sub_cancel_right] at i
-        simpa only [Nat.cast_add, Nat.cast_one, ← add_assoc] using ih.of_iso i
-    simpa using h' m
+  have hz (n : ℤ) : IsZero ((M.complex x).homology n) :=
+    shift_connective_mk_iff.1 (hx (n.toNat + 1)) n (by lia)
   obtain ⟨z, hz'⟩ := hM.1
   obtain ⟨E, -⟩ := M.exists_edge_complexMap_eq (x := x) (y := z) 0
   have := isIso_homMk_of_isIso_homologyMap E fun n ↦
