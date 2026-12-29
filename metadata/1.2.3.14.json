@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.simplicialAbelianGroups",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5073#issuecomment-8145952125",
     "sha256": "d98c5bc7b5e30fedba3bb7e65c7fd3171e28482e6b92d3bc2cf60d0bb7d7a5cd"
+  },
+  "proof": "HABook.simplicialAbelianGroups",
+  "implementation": "HigherAlgebra.SimplicialAbelian.homotopyGroupEquivHomology_mk",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5310#issuecomment-8169754567",
+    "sha256": "774365213e862c6696b34a42dfb988ec8aa75847cdfe6f1f6a1b29e7d89060d6"
   }
 }
