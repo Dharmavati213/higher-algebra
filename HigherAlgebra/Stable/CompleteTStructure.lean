@@ -1,7 +1,6 @@
 module
 
 public import HigherAlgebra.Stable.LeftCompletionFunctor
-import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Stable.ConstantDiagrams
@@ -87,8 +86,8 @@ private theorem exists_hasFiberSequence_reindexDiagram (hC : IsStable C) (v w : 
 /-- The existence of limits of sequences, with the bound for the class `P`. -/
 private abbrev HasSequentialLimits (P : ObjectProperty C.HomotopyCategory) : Prop :=
   ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e ∧
-      ∀ N : ℤ, (∀ m, m ≤ N → P (mk (towerValue F m))) → shift P (-1) (mk x)
+    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+      IsUniversalConstant e ∧ ∀ N : ℤ, (∀ m, m ≤ N → P (mk (towerValue F m))) → shift P (-1) (mk x)
 
 /-- A diagram whose values become arbitrarily connective at small integers has no nonzero maps from
 constant diagrams. -/
@@ -103,7 +102,7 @@ private theorem subsingleton_hom_of_connective (hC : IsStable C) (hP : P.IsClose
     obtain ⟨N, hN⟩ := hF (n + 1)
     have := he.shift_of_le hC hP H hN
     rwa [add_sub_cancel_right] at this
-  have hx' := (isExact_constantDiagrams _ hC).isZero_app hx
+  have hx' := (isExact_constantDiagrams intNerve hC).isZero_app hx
   refine ⟨fun φ ψ ↦ ?_⟩
   obtain ⟨φ, rfl⟩ := (he z).2 φ
   obtain ⟨ψ, rfl⟩ := (he z).2 ψ
@@ -129,8 +128,8 @@ private theorem subsingleton_hom_reindexDiagram_min (hC : IsStable C) (h : IsTSt
       (h.shift_le_shift hC (show k ≤ 2 - m by omega) _ (hw' _ m _))⟩
   obtain ⟨d, k, hk, hs⟩ := hab.exists_rotate_back hE
   obtain ⟨z', hz'⟩ := hC.exists_isSuspension z
-  exact hk.subsingleton_hom ((hz'.map hC hE (isExact_constantDiagrams _ hC)).subsingleton_hom_left hE
-    hs (hr' z')) (hw z)
+  exact hk.subsingleton_hom ((hz'.map hC hE
+    (isExact_constantDiagrams _ hC)).subsingleton_hom_left hE hs (hr' z')) (hw z)
 
 /-- Let `w` be a diagram without nonzero maps from constant diagrams. If the maps `w m ⟶ w n` have
 cofibers in `P[2-n]`, then `w n` lies in `P[1-n]`. -/

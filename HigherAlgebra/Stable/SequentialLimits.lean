@@ -3,8 +3,6 @@ module
 public import HigherAlgebra.Stable.CompletenessCriterion
 import HigherAlgebra.Limits.ColimitConeTransformations
 import HigherAlgebra.Limits.OneDimensionalColimits
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
-import HigherAlgebra.Quasicategories.OppositeDiagrams
 import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Stable.ReflectedDiagrams
 import HigherAlgebra.Stable.SequentialColimits
@@ -117,16 +115,17 @@ private theorem exists_edge_of_isColimitDiagram [C.op.Quasicategory]
       (reflectedDiagramIso C).hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm F))
     (hc : IsColimitDiagram c) {x : C _⦋0⦌} (hx : SSet.opObjEquiv.symm x = rightConePoint c) :
     ∃ e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F, ∀ z : C _⦋0⦌, Function.Bijective
-      fun φ : mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk ((constantDiagrams intNerve C).app (op ⦋0⦌) x) ↦
-        φ ≫ homMk e := by
+      fun φ : mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶
+        mk ((constantDiagrams intNerve C).app (op ⦋0⦌) x) ↦ φ ≫ homMk e := by
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
   have : ((ihom intNerve.{u}).obj C.op).Quasicategory := functorSimplicialSet_quasicategory _ _
   have : (opFunctor.obj ((ihom intNerve.{u}).obj C)).Quasicategory := quasicategory_op
   let Φ := reflectedDiagramIso C
-  have hconst (y : C _⦋0⦌) : (constantDiagrams intNerve C.op).app (op ⦋0⦌) (SSet.opObjEquiv.symm y) =
-      Φ.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm ((constantDiagrams intNerve C).app (op ⦋0⦌) y)) :=
+  have hconst (y : C _⦋0⦌) :
+      (constantDiagrams intNerve C.op).app (op ⦋0⦌) (SSet.opObjEquiv.symm y) =
+        Φ.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm ((constantDiagrams intNerve C).app (op ⦋0⦌) y)) :=
     congrArg (fun k ↦ k.app (op ⦋0⦌) (SSet.opObjEquiv.symm y))
-      (oppositeDiagramIso_constantDiagrams intNerve C).symm
+      (oppositeDiagramIso_constantDiagrams C).symm
   -- The universal property of the colimit cone in the category of diagrams in the opposite.
   let IsUniversal (t : C _⦋0⦌ → ((ihom intNerve.{u}).obj C.op) _⦋0⦌) : Prop :=
     ∃ e : mk (Φ.hom.app (op ⦋0⦌) (SSet.opObjEquiv.symm F)) ⟶ mk (t x),
@@ -136,8 +135,9 @@ private theorem exists_edge_of_isColimitDiagram [C.op.Quasicategory]
     obtain ⟨ff⟩ := (isFullyFaithful_constantDiagrams (C := C.op)).ordinary
     have := Limits.exists_hom_bijective_of_isColimitDiagram (K := intNerve) hc
     change ∃ e : mk (SSet.functionSpaceVertexEquiv intNerve C.op
-      (simplicialRightConeDiagram.app _ ≫ c)) ⟶ (mapHomotopyCategory (constantDiagrams intNerve C.op)).obj
-        (mk (rightConePoint c)), ∀ z : C.op.HomotopyCategory, Function.Bijective
+      (simplicialRightConeDiagram.app _ ≫ c)) ⟶
+        (mapHomotopyCategory (constantDiagrams intNerve C.op)).obj (mk (rightConePoint c)),
+        ∀ z : C.op.HomotopyCategory, Function.Bijective
           fun g : mk (rightConePoint c) ⟶ z ↦
             e ≫ (mapHomotopyCategory (constantDiagrams intNerve C.op)).map g at this
     rw [hcF, ← hx] at this
@@ -184,8 +184,9 @@ theorem IsTStructure.exists_edge_constantDiagrams (hC : IsStable C) (h : IsTStru
         SSet.Subcomplex.range p ≤ fullSubcategory C P)
     (F : ((ihom intNerve.{u}).obj C) _⦋0⦌) :
     ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (Opposite.op ⦋0⦌) x) F),
-      (∀ z : C _⦋0⦌, Function.Bijective fun φ : mk ((constantDiagrams intNerve C).app (Opposite.op ⦋0⦌) z) ⟶
-        mk ((constantDiagrams intNerve C).app (Opposite.op ⦋0⦌) x) ↦ φ ≫ homMk e) ∧
+      (∀ z : C _⦋0⦌, Function.Bijective fun φ :
+        mk ((constantDiagrams intNerve C).app (Opposite.op ⦋0⦌) z) ⟶
+          mk ((constantDiagrams intNerve C).app (Opposite.op ⦋0⦌) x) ↦ φ ≫ homMk e) ∧
       ∀ N : ℤ, (∀ m, m ≤ N → P (mk (towerValue F m))) → shift P (-1) (mk x) := by
   have : C.op.Quasicategory := quasicategory_op
   obtain ⟨c, hcG, hc, hN⟩ := (IsTStructure.op hC h).exists_isColimitDiagram_intNerve

@@ -1,9 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.CoproductColimits
-public import HigherToposTheory.Chapter4.FiniteColimits
 import HigherToposTheory.Chapter4.KappaSmallColimits
-import HigherToposTheory.Chapter4.DiagramDecomposition
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.PushoutPasting
 

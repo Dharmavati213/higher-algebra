@@ -41,8 +41,8 @@ map from a constant diagram to `F` factors uniquely through it in the homotopy c
 @[expose] def IsUniversalConstant {x : C _⦋0⦌} {F : ((ihom intNerve.{u}).obj C) _⦋0⦌}
     (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F) : Prop :=
   ∀ z : C _⦋0⦌, Function.Bijective
-    fun φ : mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk ((constantDiagrams intNerve C).app (op ⦋0⦌) x) ↦
-      φ ≫ homMk e
+    fun φ : mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶
+      mk ((constantDiagrams intNerve C).app (op ⦋0⦌) x) ↦ φ ≫ homMk e
 
 variable [C.Quasicategory] {P Q : ObjectProperty C.HomotopyCategory}
 
@@ -84,18 +84,20 @@ theorem nonempty_iso {e' : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) 
 map has no nonzero maps from constant diagrams. -/
 theorem subsingleton_hom (hC : IsStable C)
     (H : ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e)
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+        IsUniversalConstant e)
     (he : IsUniversalConstant e) {g : Edge F G} (hg : HasFiberSequence e g) (z : C _⦋0⦌) :
     Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk G) := by
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  exact (isExact_constantDiagrams _ hC).subsingleton_hom_of_hasFiberSequence hC (hC.functorCategory _)
-    isFullyFaithful_constantDiagrams.ordinary H hg he z
+  exact (isExact_constantDiagrams _ hC).subsingleton_hom_of_hasFiberSequence hC
+    (hC.functorCategory _) isFullyFaithful_constantDiagrams.ordinary H hg he z
 
 /-- The diagrams equivalent to constant diagrams, and the diagrams without nonzero maps from
 constant diagrams. -/
 private theorem isTruncationPair (hC : IsStable C)
     (H : ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e) :
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+        IsUniversalConstant e) :
     IsTruncationPair (C := (ihom intNerve.{u}).obj C)
       (fun X ↦ ∃ c, Nonempty (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) c) ≅ X))
       (fun X ↦ ∀ z, Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ X)) := by
@@ -108,7 +110,8 @@ sequence from a constant diagram is universal if the last term has no nonzero ma
 diagrams. -/
 theorem of_hasFiberSequence (hC : IsStable C)
     (H : ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e)
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+        IsUniversalConstant e)
     {g : Edge F G} (hg : HasFiberSequence e g)
     (hG : ∀ z, Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk G)) :
     IsUniversalConstant e := by
@@ -121,7 +124,8 @@ of `F`, then the constant value of the universal map to `G` is a suspension of t
 universal map to `F`. -/
 theorem isSuspension (hC : IsStable C)
     (H : ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e)
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+        IsUniversalConstant e)
     {e' : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) y) G} (he : IsUniversalConstant e)
     (he' : IsUniversalConstant e') (hFG : IsSuspension F G) : IsSuspension x y := by
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
@@ -136,8 +140,8 @@ theorem isSuspension (hC : IsStable C)
     ⟨Iso.refl _⟩
   have hl' : IsUniversalConstant l' := of_hasFiberSequence hC H hm' fun z ↦ by
     obtain ⟨z', hz'⟩ := hC.exists_isSuspension_left z
-    exact (IsSuspension.subsingleton_hom_iff hE (hz'.map hC hE (isExact_constantDiagrams _ hC)) hs'').2
-      (he.subsingleton_hom hC H hg z')
+    exact (IsSuspension.subsingleton_hom_iff hE (hz'.map hC hE (isExact_constantDiagrams _ hC))
+      hs'').2 (he.subsingleton_hom hC H hg z')
   obtain ⟨i⟩ := hs'.nonempty_iso_right hE hFG (Iso.refl _)
   exact hy'.congr ⟨Iso.refl _⟩ (hl'.nonempty_iso he' i)
 
@@ -146,7 +150,8 @@ a constant diagram, whose value lies in `P[-1]` if `F m` lies in `P` for all sma
 lies in `P[k]` for all small `m`, then the value for `F` lies in `P[k-1]`. -/
 theorem shift_of_le (hC : IsStable C) (hP : P.IsClosedUnderIsomorphisms)
     (H : ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e ∧
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F),
+        IsUniversalConstant e ∧
         ∀ N : ℤ, (∀ m, m ≤ N → P (mk (towerValue F m))) → shift P (-1) (mk x))
     (he : IsUniversalConstant e) {k N : ℤ} (hF : ∀ m, m ≤ N → shift P k (mk (towerValue F m))) :
     shift P (k - 1) (mk x) := by

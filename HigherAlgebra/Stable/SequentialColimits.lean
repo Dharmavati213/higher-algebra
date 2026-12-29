@@ -3,16 +3,11 @@ module
 public import HigherAlgebra.Nerve.Integers
 public import HigherAlgebra.Stable.TruncationPair
 public import HigherToposTheory.Chapter4.CoproductColimits
-public import HigherToposTheory.Chapter7.PullbackSquareFibres
 import HigherAlgebra.Limits.OneDimensionalColimits
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
-import HigherToposTheory.Chapter4.CofinalUndercategories
-import HigherToposTheory.Chapter4.NatSpineCofinality
-import HigherToposTheory.Chapter5.KappaContinuity
 import HigherToposTheory.Chapter5.SequentialDiagramComparison
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import HigherToposTheory.Chapter6.SaturatedPushoutSquares

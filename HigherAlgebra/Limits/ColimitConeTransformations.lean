@@ -1,17 +1,14 @@
 module
 
-public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
-import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
-import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.RightConeSeparatedLabels
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
