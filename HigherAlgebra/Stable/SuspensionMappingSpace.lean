@@ -32,6 +32,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (IsZero cylinderMappingFiber cylinderMappingFiberVertexEquiv
   cylinderMappingFiber_kanComplex exists_edge_of_homotopyCategory_hom)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open scoped Simplicial
 
 universe u
@@ -74,10 +75,10 @@ private theorem homMk_map_eq_iff {A B : SSet.{u}} [A.Quasicategory] [B.Quasicate
 
 private theorem isNullMap_family (ho : IsNullMap o) :
     IsNullMap ((familyIso T X Y).hom.app _ (constVertex T o)) := by
-  rw [← constDiagram_app T o, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
-    constDiagram_comp_familyIso_hom]
-  exact ho.map (constDiagram T C)
-    (fun z hz => by rw [constDiagram_app]; exact isZero_constVertex hz) _ _
+  rw [← constantDiagrams_app T o, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
+    constantDiagrams_comp_familyIso_hom]
+  exact ho.map (constantDiagrams T C)
+    (fun z hz => by rw [constantDiagrams_app]; exact isZero_constVertex hz) _ _
 
 /-- Let `s` be a suspension square from `X` to `S` and let `o` be a null map from `X` to `Y`. The
 family `β` of loops at `o` is a family of loops of the family `α` of arrows from `S` to `Y`: in the
@@ -139,13 +140,13 @@ theorem exists_left (β : T ⟶ cylinderMappingFiber o o) : ∃ α, IsLoopFamily
 /-- The constant family at a null map has the constant family of constant loops. -/
 theorem const {o' : (cylinderMappingFiber S Y) _⦋0⦌} (ho' : IsNullMap o') :
     IsLoopFamily (T := T) hC hs ho (SSet.const o') (SSet.const (constLoop o)) := by
-  refine (isLoopOf_id hC hs ho ho').map hC ((IsStable.functorCategory T hC)) (constDiagram T C)
-    (fun z hz => by rw [constDiagram_app]; exact isZero_constVertex hz) _ rfl
-    (constDiagram_app T X) (constDiagram_app T S) (constDiagram_app T Y) (AreHomotopic.refl _)
-    ?_ _ (familyEdge_const o') ?_
-  · rw [← constDiagram_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
-      constDiagram_app]
-  · rw [← constDiagram_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply]
+  refine (isLoopOf_id hC hs ho ho').map hC ((IsStable.functorCategory T hC)) (constantDiagrams T C)
+    (fun z hz => by rw [constantDiagrams_app]; exact isZero_constVertex hz) _ rfl
+    (constantDiagrams_app T X) (constantDiagrams_app T S) (constantDiagrams_app T Y)
+    (AreHomotopic.refl _) ?_ _ (familyEdge_const o') ?_
+  · rw [← constantDiagrams_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
+      constantDiagrams_app]
+  · rw [← constantDiagrams_comp_familyIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply]
     refine congrArg ((familyIso T X Y).hom.app _) ((familyEdge_const _).trans ?_)
     rw [vertexEquiv_constLoop]
 
@@ -161,7 +162,7 @@ theorem comp_left (h : IsLoopFamily hC hs ho α β) {T' : SSet.{u}} (k : T' ⟶ 
     (pre_app_constVertex k X) (pre_app_constVertex k S) (pre_app_constVertex k Y)
     (AreHomotopic.refl _) ?_ _ (familyEdge_comp_left k α) ?_
   · rw [constSquare, constSquare, ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
-      ← Functor.map_comp, constDiagram_comp_pre]
+      ← Functor.map_comp, constantDiagrams_comp_pre]
   · rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, familyIso_hom_comp_pre,
       NatTrans.comp_app, ConcreteCategory.comp_apply, pre_app_constVertex]
   · rw [SSet.Edge.map_edge, SSet.Edge.map_edge, ← ConcreteCategory.comp_apply,
@@ -196,7 +197,7 @@ theorem map (h : IsLoopFamily hC hs ho α β) (hD : IsStable D) (F : C ⟶ D)
     (U := (familyIso T X Y).inv ≫ (ihom T).map U ≫ (familyIso T X' Y').hom) ?_ ?_ _
     (familyEdge_comp_mappingFiberMap F hS hY α) ?_
   · rw [constSquare, constSquare, ← hss', ← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
-      ← Functor.map_comp, constDiagram_comp_ihom_map, Functor.map_comp]
+      ← Functor.map_comp, constantDiagrams_comp_ihom_map, Functor.map_comp]
     rfl
   · rw [hu]
     exact ((areHomotopic_ihom_map T hU).comp_right _).comp_left _
