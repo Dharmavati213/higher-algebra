@@ -7,7 +7,6 @@ import HigherAlgebra.Operad.TrivialOperadFiber
 import HigherAlgebra.Operad.UnderlyingMarked
 import HigherAlgebra.SimplicialCategory.FullyFaithfulLeftAdjoint
 import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # Free ∞-operads on ∞-categories
@@ -37,13 +36,29 @@ universe u
 
 namespace HigherAlgebra.Operad.SmallInfinityOperad
 
+/-- Let `P` be an ∞-operad over the trivial ∞-operad. The inclusion of its fiber over `⟨1⟩`, with
+only the degenerate edges marked, induces weak homotopy equivalences on the mapping spaces into all
+∞-operads. -/
+theorem simplicialGeometricWeakEquivalences_precomp_fiberι (P : SmallInfinityOperad.{u})
+    (hP : ∃ s, s ≫ trivialOperad.{u} = P.1.2)
+    (i : (const (const_mem_inertEdges vertexOne)).obj (MarkedSSet.flat.obj P.underlying.1) ⟶
+      P.preoperad)
+    (hi : i.hom.left.hom = fiberι vertexOne P.preoperad) {Z : MarkedOver inertEdges.{u}}
+    (hZ : IsMarkedOperad Z) : simplicialGeometricWeakEquivalences (precomp i Z) := by
+  obtain ⟨s, hs⟩ := hP
+  refine simplicialGeometricWeakEquivalences_precomp_of_isPullback P.isInfinityOperad hs i ?_ hZ
+  rw [hi]
+  exact (IsPullback.of_hasPullback _ _).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
+    (Category.id_comp _).symm (stdSimplex.isTerminalObj₀.hom_ext _ _)
+    ((Category.comp_id _).trans (Category.id_comp _).symm)
+    ((Category.comp_id _).trans (Category.id_comp _).symm)
+
 /-- Let `P` be an ∞-operad over the trivial ∞-operad. Restriction to the fibers over `⟨1⟩` is a weak
 homotopy equivalence from the mapping space of `P` and `Q` to the mapping space of their underlying
 ∞-categories. -/
 theorem simplicialGeometricWeakEquivalences_underlyingMap (P Q : SmallInfinityOperad.{u})
     (hP : ∃ s, s ≫ trivialOperad.{u} = P.1.2) :
     simplicialGeometricWeakEquivalences (underlyingMap P Q) := by
-  obtain ⟨s, hs⟩ := hP
   have h₁ := const_mem_inertEdges vertexOne.{u}
   obtain ⟨κ, hκ, h⟩ := exists_underlyingMap_eq P Q
   let g : MarkedSSet.flat.obj P.underlying.1 ⟶ fiberObj vertexOne P.preoperad :=
@@ -70,13 +85,8 @@ theorem simplicialGeometricWeakEquivalences_underlyingMap (P Q : SmallInfinityOp
   refine MorphismProperty.comp_mem _ _ _
     ((HigherToposTheory.simplicialGeometricWeakEquivalences_uliftFunctor_map_iff _).2 ?_)
     (MorphismProperty.of_isIso _ _)
-  refine simplicialGeometricWeakEquivalences_precomp_of_isPullback P.isInfinityOperad hs i ?_
+  exact simplicialGeometricWeakEquivalences_precomp_fiberι P hP i hi
     (isMarkedOperad_naturalPreoperad Q.isInfinityOperad)
-  rw [hi]
-  exact (IsPullback.of_hasPullback _ _).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
-    (Category.id_comp _).symm (stdSimplex.isTerminalObj₀.hom_ext _ _)
-    ((Category.comp_id _).trans (Category.id_comp _).symm)
-    ((Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- If there is a map from `P` to an ∞-operad over the trivial ∞-operad, then `P` is also over the
 trivial ∞-operad. -/

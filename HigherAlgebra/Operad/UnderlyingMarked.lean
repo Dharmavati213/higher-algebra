@@ -18,7 +18,9 @@ a weak equivalence of marked simplicial sets
 The maps from the constant object of `X` to an ∞-operad `P` are the maps from `X` to the fiber of
 `P` over `⟨1⟩`. This fiber is the underlying ∞-category of `P` with its equivalences marked
 (`SmallInfinityOperad.fiberObj_preoperad`), and every ∞-category is of this form
-(`SmallInfinityOperad.exists_underlying_iso`).
+(`SmallInfinityOperad.exists_underlying_iso`). So the fibers of ∞-operads over `⟨1⟩` are, up to
+isomorphism, the ∞-categories with marked equivalences
+(`SmallInfinityOperad.exists_iso_fiberObj_preoperad_iff`).
 -/
 
 public section
@@ -48,6 +50,19 @@ theorem exists_underlying_iso (C : SSet.{u}) [C.Quasicategory] :
       Nonempty (C ≅ P.underlying.1) := by
   obtain ⟨O, _, p, hp, ⟨i⟩⟩ := exists_isInfinityOperad_comp_trivialOperad C
   exact ⟨⟨⟨O, p ≫ trivialOperad⟩, ‹_›, hp⟩, ⟨p, rfl⟩, ⟨i⟩⟩
+
+/-- A marked simplicial set is isomorphic to the fiber over `⟨1⟩` of an ∞-operad if and only if it
+is isomorphic to an ∞-category with its equivalences marked. -/
+theorem exists_iso_fiberObj_preoperad_iff (Y : MarkedSSet.{u}) :
+    (∃ P : SmallInfinityOperad.{u}, Nonempty (Y ≅ fiberObj vertexOne P.preoperad)) ↔
+      ∃ (C : SSet.{u}) (_ : C.Quasicategory), Nonempty (Y ≅ equivalenceMarking C) := by
+  constructor
+  · rintro ⟨P, h⟩
+    exact ⟨P.underlying.1, P.underlying.2, P.fiberObj_preoperad ▸ h⟩
+  · rintro ⟨C, _, ⟨i⟩⟩
+    obtain ⟨P, -, ⟨j⟩⟩ := exists_underlying_iso C
+    have := P.underlying.2
+    exact ⟨P, ⟨i ≪≫ equivalenceMarkingIso j ≪≫ eqToIso P.fiberObj_preoperad.symm⟩⟩
 
 end SmallInfinityOperad
 
