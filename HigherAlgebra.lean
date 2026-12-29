@@ -110,6 +110,7 @@ import HigherAlgebra.DoldKan.SimplexFamilyProduct
 import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
+import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.PointedTarget
@@ -194,6 +195,7 @@ import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.Limits.ConeComparison
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
+import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.KernelFamily
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.LowDegreeCofinality
