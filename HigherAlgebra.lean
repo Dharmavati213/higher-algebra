@@ -195,6 +195,7 @@ import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.Limits.ConeComparison
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
+import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.KernelFamily
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.LowDegreeCofinality
