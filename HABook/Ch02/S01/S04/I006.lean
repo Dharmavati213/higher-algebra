@@ -54,8 +54,8 @@ private theorem exists_natural {Z : MarkedOver inertEdges.{u}} (hZ : IsMarkedOpe
       IsInfinityOperad p ∧ natural X p = Z :=
   ⟨_, hZ.choose, _, hZ.choose_spec.1, natural_eq hZ⟩
 
-/-- Higher Algebra, Proposition 2.1.4.6. The general model structure is stated for objects whose
-marked edges are the inert edges. They are the objects `natural X p` for ∞-operads `p`. -/
+/-- Higher Algebra, Proposition 2.1.4.6. The general theorem describes the fibrant objects as the
+∞-operads whose marked edges are the inert edges. They are the objects `natural X p`. -/
 theorem preoperadModelStructure : HASpec.preoperadModelStructure.{u} := by
   obtain ⟨M, hC, hW, hl, hc, hs, hf, hF⟩ := exists_modelCategory.{u}
   let := M

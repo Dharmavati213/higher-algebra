@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.MarkedSimplicialSet.LeftMarkedAnodyneOver
 public import HigherAlgebra.MarkedSimplicialSet.TensorCotensor
 public import HigherAlgebra.SimplicialCategory.LocalEquivalences
+import HigherToposTheory.Appendix.TerminalExtension
 import LeanFormalizations.Quasicategories.StandardSimplexInitialEdgeFace
 
 /-!
@@ -24,6 +25,7 @@ sets there is a restriction map `Z ^ L ⟶ Z ^ K`.
 @[expose] public section
 
 open CategoryTheory HigherAlgebra.SimplicialCategory Limits MonoidalCategory Opposite SSet
+open HigherToposTheory.TerminalExtension (hasLiftingProperty_iff_of_isTerminal)
 open LeanFormalizations.Quasicategories (leftAnodyneExtensions leftAnodyneExtensions_initialVertex)
 open scoped Simplicial
 
@@ -44,13 +46,6 @@ abbrev cotensorMap {K L : SSet.{u}} (j : K ⟶ L) (Z : MarkedOver T) :
     cotensor hT L Z ⟶ cotensor hT K Z :=
   ((tensorCotensor hT).cotensor.map j.op).app Z
 
-/-- Lifting against the map to a terminal object does not depend on the terminal object. -/
-theorem hasLiftingProperty_terminal_iff {C : Type*} [Category* C] [HasTerminal C] {A B X Y : C}
-    (i : A ⟶ B) (p : X ⟶ Y) (hY : IsTerminal Y) :
-    HasLiftingProperty i (terminal.from X) ↔ HasLiftingProperty i p :=
-  HasLiftingProperty.iff_of_arrow_iso_right i (Arrow.isoMk (Iso.refl _)
-    (terminalIsTerminal.uniqueUpToIso hY) (hY.hom_ext _ _))
-
 variable [HasTerminal (MarkedOver T)]
 
 /-- An object is local for the left marked anodyne maps if and only if its map to `S` has the right
@@ -58,7 +53,7 @@ lifting property for them. -/
 theorem isLocal_leftMarkedAnodyneOver_iff {Z : MarkedOver T} (f : Z ⟶ base hT) :
     IsLocal (leftMarkedAnodyneOver T) Z ↔ (leftMarkedAnodyneOver T).rlp f :=
   forall₃_congr fun _ _ i ↦ imp_congr_right fun _ ↦
-    hasLiftingProperty_terminal_iff i f (isTerminalBase hT)
+    hasLiftingProperty_iff_of_isTerminal i _ f terminalIsTerminal (isTerminalBase hT)
 
 /-- The tensor of `i` with `K` lifts against `Z` if and only if `i` lifts against `Z ^ K`. -/
 theorem hasLiftingProperty_tensor_iff {A B : MarkedOver T} (i : A ⟶ B) (K : SSet.{u})
@@ -69,8 +64,8 @@ theorem hasLiftingProperty_tensor_iff {A B : MarkedOver T} (i : A ⟶ B) (K : SS
     ((tensorCotensor hT).tensorCotensor.adj K).isRightAdjoint
   refine (((tensorCotensor hT).tensorCotensor.adj K).hasLiftingProperty_iff i
     (terminal.from Z)).trans ?_
-  exact (hasLiftingProperty_terminal_iff i _ (IsTerminal.isTerminalObj
-    ((tensorCotensor hT).cotensor.obj (op K)) _ terminalIsTerminal)).symm
+  exact (hasLiftingProperty_iff_of_isTerminal i _ _ terminalIsTerminal
+    (IsTerminal.isTerminalObj ((tensorCotensor hT).cotensor.obj (op K)) _ terminalIsTerminal)).symm
 
 /-- The cotensors of a local object for the left marked anodyne maps are local. -/
 theorem isLocal_cotensor {Z : MarkedOver T} (hZ : IsLocal (leftMarkedAnodyneOver T) Z)
@@ -124,7 +119,7 @@ theorem hasLiftingProperty_tensor_of_pushoutTensor {Z A B : MarkedOver T} (i : A
         ((hI.isInitialObj ((tensor T).obj X)).to Z)) fun X m ↦ by
       apply (tensorCotensor hT).tensorCotensor.homEquiv.symm.injective
       exact (hI.isInitialObj ((tensor T).obj X)).hom_ext _ _
-  exact (hasLiftingProperty_terminal_iff i _ ht).2 h
+  exact (hasLiftingProperty_iff_of_isTerminal i _ _ terminalIsTerminal ht).2 h
 
 /-- Let `Z` be local for the left marked anodyne maps. A cofibration that lifts against `Z` also
 lifts against `Z ^ Δ[n]`. -/

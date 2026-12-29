@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.MarkedSimplicialSet.CotensorLifting
 public import HigherAlgebra.Quasicategory.DiscreteCone
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
+import HigherToposTheory.Appendix.TerminalExtension
 import HigherAlgebra.Quasicategory.RelativeLimit
 
 /-!
@@ -35,6 +36,7 @@ open HigherToposTheory (JoinLiftingProblem MarkedSSet MarkedSSetOver
   simplicialLeftCone simplicialLeftConeDiagram)
 open HigherToposTheory.MarkedSSet (ofEdgesLift)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherToposTheory.TerminalExtension (hasLiftingProperty_iff_of_isTerminal)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -415,7 +417,7 @@ variable [HasTerminal (MarkedOver T)] {Z : MarkedOver T}
 private theorem hasMarkedLimits_iff (f : Z ⟶ base hT) :
     HasMarkedLimits γ f ↔ (limitMaps γ hT hγ).rlp (terminal.from Z) :=
   (limitMaps_rlp_iff γ hT hγ f).symm.trans (forall₃_congr fun _ _ i ↦ imp_congr_right fun _ ↦
-    (hasLiftingProperty_terminal_iff i f (isTerminalBase hT)).symm)
+    (hasLiftingProperty_iff_of_isTerminal i _ f terminalIsTerminal (isTerminalBase hT)).symm)
 
 variable (hZ : IsLocal (leftMarkedAnodyneOver T) Z)
   (h : HasMarkedLimits γ ((isTerminalBase hT).from Z))

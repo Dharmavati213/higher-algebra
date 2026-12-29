@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.ProperModelCategories
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
+import HigherToposTheory.Appendix.TerminalExtension
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.Recognition
@@ -45,6 +46,7 @@ open HigherAlgebra.SimplicialCategory HomotopicalAlgebra Limits MorphismProperty
 open HigherToposTheory (IsCombinatorialModelCategory IsLeftProper IsSimplicialModelCategory
   simplicialGeometricWeakEquivalences trivialKanFibrations)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
+open HigherToposTheory.TerminalExtension (hasLiftingProperty_iff_of_isTerminal)
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
@@ -122,7 +124,8 @@ private theorem isLocal_iff {Z : MarkedOver inertEdges.{u}} :
   have h : (⨆ N, coneFamily N).rlp (terminal.from Z) ↔
       (⨆ N, coneFamily N).rlp ((isTerminalBase const_mem_inertEdges).from Z) :=
     forall₃_congr fun _ _ i ↦ imp_congr_right fun _ ↦
-      hasLiftingProperty_terminal_iff i _ (isTerminalBase const_mem_inertEdges)
+      hasLiftingProperty_iff_of_isTerminal i _ _ terminalIsTerminal
+        (isTerminalBase const_mem_inertEdges)
   rw [← h]
   exact ⟨fun H ↦ ⟨fun _ _ i hi ↦ H i (Or.inl hi), fun _ _ i hi ↦ H i (Or.inr hi)⟩,
     fun H _ _ i hi ↦ hi.elim (H.1 i) (H.2 i)⟩
@@ -155,9 +158,11 @@ private theorem hasLiftingProperty_pushoutTensor_coneFamily {Z : MarkedOver iner
         (leg_inertCone_mem M) h₁ (h₂ M) n)
       ((liftsMarkedCones_inertCone_iff m₁).1 fun M ↦ ?_) N
     refine (coneMaps_rlp_iff _ const_mem_inertEdges (leg_inertCone_mem M) _).1 fun _ _ k hk ↦ ?_
-    rw [← hasLiftingProperty_terminal_iff _ _ (isTerminalBase const_mem_inertEdges)]
+    rw [← hasLiftingProperty_iff_of_isTerminal _ _ _ terminalIsTerminal
+      (isTerminalBase const_mem_inertEdges)]
     refine hasLiftingProperty_cotensor_stdSimplex _ h₁ k (coneMaps_le_cofibrations _ _ _ k hk) ?_ n
-    rw [hasLiftingProperty_terminal_iff _ _ (isTerminalBase const_mem_inertEdges)]
+    rw [hasLiftingProperty_iff_of_isTerminal _ _ _ terminalIsTerminal
+      (isTerminalBase const_mem_inertEdges)]
     exact (coneMaps_rlp_iff _ const_mem_inertEdges (leg_inertCone_mem M) _).2 (h₃ M) k hk
 
 include hG in
