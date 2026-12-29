@@ -13,6 +13,10 @@ are the elements of `J`. The mapping space from `a` to `b` is the nerve of the c
 and a path is a subset with least element `a` and greatest element `b`. We identify this mapping
 space with the nerve of the partially ordered set `EndpointSets a b` of these finite subsets.
 
+For `Fin (n + 1)`, `HigherToposTheory.CoherentSimplexHomSpaces.homIsoNerveSubsetPoset` and
+`eComp_comp_homIsoNerveSubsetPoset` give the same description with a poset of sets. Here `J` is any
+finite linear order and the poset consists of finite subsets of `J`.
+
 So a simplex `t` of dimension `m` is an increasing chain `pathSets t` of `m + 1` finite subsets. The
 identity of `a` is the constant chain at `{a}`, composition is the union of subsets, and an
 increasing map acts by taking images. A simplex is nondegenerate if its chain is strictly
@@ -137,12 +141,6 @@ theorem exists_pathSets_eq {S : Fin (m + 1) → Finset J} (hS : Monotone S)
   exact ⟨(homIsoNerve a b).inv.app (op ⦋m⦌) y,
     funext fun r => congrArg Subtype.val (setOfPath_pathOfSet (y.obj r))⟩
 
-variable (a b) in
-omit [Finite J] in
-/-- The mapping space from `a` to `b` is empty if `b < a`. -/
-theorem isEmpty_hom_of_lt (h : b < a) (m : ℕ) : IsEmpty ((mk a ⟶[SSet.{v}] mk b) _⦋m⦌) :=
-  ⟨fun t => (Path.le (i := a) (j := b) ((t : ComposableArrows (Path a b) m).obj 0)).not_gt h⟩
-
 /-- The subsets of the identity of `a` are `{a}`. -/
 theorem pathSets_id (z : (𝟙_ SSet.{v}) _⦋m⦌) (r : Fin (m + 1)) :
     pathSets ((eId SSet.{v} (mk a)).app (op ⦋m⦌) z) r = {a} := by
@@ -178,7 +176,8 @@ theorem mem_nonDegenerate_iff_strictMono_pathSets (t : (mk a ⟶[SSet.{v}] mk b)
 omit [Finite J] in
 /-- The sets of a flag that starts at `{a, b}` and adds elements between `a` and `b` have least
 element `a` and greatest element `b`. -/
-theorem flag_mem {i : Fin m → J} (hab : a ≤ b) (hi : ∀ j, a ≤ i j ∧ i j ≤ b) (r : Fin (m + 1)) :
+private theorem flag_mem {i : Fin m → J} (hab : a ≤ b) (hi : ∀ j, a ≤ i j ∧ i j ≤ b)
+    (r : Fin (m + 1)) :
     IsLeast (flag {a, b} i r : Set J) a ∧ IsGreatest (flag {a, b} i r : Set J) b := by
   have h (x) (hx : x ∈ flag {a, b} i r) : a ≤ x ∧ x ≤ b := by
     rw [mem_flag, mem_insert, mem_singleton] at hx

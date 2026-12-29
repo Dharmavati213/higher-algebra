@@ -17,7 +17,7 @@ theorem coherentNerveChains : HASpec.coherentNerveChains.{w, v} := by
   unfold HASpec.coherentNerveChains
   intro J P
   refine ⟨fun a b => homIsoNerve a b, fun n m a b t r => coe_pathSets t r,
-    fun n m a b h => isEmpty_hom_of_lt a b h m, fun n m a z r => pathSets_id z r,
+    fun n m a b h => ⟨fun t => (Path.le (t.obj 0)).not_gt h⟩, fun n m a z r => pathSets_id z r,
     fun n m a b c s t r => ?_, fun C _ _ =>
       ⟨fun n => thickeningFunctorEquiv, fun n F => rfl, fun m n α F => ?_⟩,
     fun n m a b i hab hi hi' => ?_⟩

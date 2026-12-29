@@ -23,43 +23,33 @@ namespace HigherAlgebra.PermutationSum
 
 variable {M : Type*} [AddCommGroup M] {m : ℕ}
 
-/-- The permutation that sends `0` to `j` and is `σ` on the other elements. -/
-def insertZero (j : Fin (m + 1)) (σ : Perm (Fin m)) : Perm (Fin (m + 1)) :=
-  j.cycleRange.symm * Perm.decomposeFin.symm (0, σ)
+/-- `Equiv.Perm.decomposeFin'Symm`, also for `m = 0`. -/
+private noncomputable def insertZero : ∀ {m : ℕ}, Fin (m + 1) → Perm (Fin m) → Perm (Fin (m + 1))
+  | 0, _, _ => 1
+  | _ + 1, j, σ => Perm.decomposeFin'Symm j σ
 
-/-- The value of `insertZero j σ` at `0`. -/
-@[simp] theorem insertZero_zero (j : Fin (m + 1)) (σ : Perm (Fin m)) : insertZero j σ 0 = j := by
-  simp [insertZero]
+private theorem insertZero_zero (j : Fin (m + 1)) (σ : Perm (Fin m)) : insertZero j σ 0 = j := by
+  cases m with
+  | zero => exact Subsingleton.elim (α := Fin 1) _ _
+  | succ m => rfl
 
-/-- The value of `insertZero j σ` at a successor. -/
-@[simp] theorem insertZero_succ (j : Fin (m + 1)) (σ : Perm (Fin m)) (l : Fin m) :
+private theorem insertZero_succ (j : Fin (m + 1)) (σ : Perm (Fin m)) (l : Fin m) :
     insertZero j σ l.succ = j.succAbove (σ l) := by
-  simp [insertZero]
-
-/-- The sign of `insertZero j σ`. -/
-theorem sign_insertZero (j : Fin (m + 1)) (σ : Perm (Fin m)) :
-    (Perm.sign (insertZero j σ) : ℤ) = (-1) ^ (j : ℕ) * Perm.sign σ := by
-  simp [insertZero, Fin.sign_cycleRange]
-
-/-- Every permutation of `Fin (m + 1)` is `insertZero j σ` for exactly one pair `(j, σ)`. -/
-theorem bijective_insertZero (m : ℕ) :
-    Function.Bijective fun p : Fin (m + 1) × Perm (Fin m) => insertZero p.1 p.2 := by
-  refine (Fintype.bijective_iff_injective_and_card _).2 ⟨?_, ?_⟩
-  · rintro ⟨j, σ⟩ ⟨j', σ'⟩ h
-    have h0 := Equiv.congr_fun h 0
-    simp only [insertZero_zero] at h0
-    subst h0
-    refine Prod.ext rfl (Equiv.ext fun l => ?_)
-    have h1 := Equiv.congr_fun h l.succ
-    simp only [insertZero_succ] at h1
-    exact Fin.succAbove_right_injective h1
-  · simp [Fintype.card_perm, Nat.factorial_succ]
+  cases m with
+  | zero => exact l.elim0
+  | succ m => rfl
 
 private theorem sum_eq_sum_insertZero (g : Perm (Fin (m + 1)) → M) :
     ∑ σ, (Perm.sign σ : ℤ) • g σ =
       ∑ j : Fin (m + 1), (-1 : ℤ) ^ (j : ℕ) • ∑ σ, (Perm.sign σ : ℤ) • g (insertZero j σ) := by
-  rw [← (bijective_insertZero m).sum_comp, Fintype.sum_prod_type]
-  simp only [sign_insertZero, mul_smul, smul_sum]
+  cases m with
+  | zero =>
+    have : Subsingleton (Perm (Fin (0 + 1))) := inferInstanceAs (Subsingleton (Perm (Fin 1)))
+    rw [Fintype.sum_eq_single 1 fun σ hσ => (hσ (Subsingleton.elim _ _)).elim]
+    simp [insertZero]
+  | succ m =>
+    rw [← (Perm.decomposeFin'Symm_uncurry_bijective m).sum_comp, Fintype.sum_prod_type]
+    simp [insertZero, mul_smul, smul_sum]
 
 /-- A signed sum, ordered by the value at the first place. -/
 theorem sum_first (g : Fin (m + 1) → (Fin m → Fin (m + 1)) → M) :
@@ -87,7 +77,7 @@ theorem sum_last (g : (Fin m → Fin (m + 1)) → M) :
 
 /-- The permutation that sends `i` to `0` and is `σ`, followed by the successor map, on the other
 elements. -/
-def insertAt (i : Fin (m + 1)) (σ : Perm (Fin m)) : Perm (Fin (m + 1)) :=
+@[no_expose] noncomputable def insertAt (i : Fin (m + 1)) (σ : Perm (Fin m)) : Perm (Fin (m + 1)) :=
   (insertZero i σ⁻¹)⁻¹
 
 /-- The value of `insertAt i σ` at `i`. -/

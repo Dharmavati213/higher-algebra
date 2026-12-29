@@ -19,12 +19,13 @@ and let `f` be an element whose differential is the signed sum of the values of 
 the maximal flags. Then `c` can be extended to the cube such that the signed sum of its values at
 the maximal flags is `f`.
 
-The difference of two solutions leads to the following statement, see `exists_isPrimitive`. Let `g`
-be a cocycle that is zero on the boundary of the cube. Then `g` is the coboundary of a cochain `s`
-that is zero on the boundary and has a prescribed signed sum. The proof is by induction on `k`. The
-cube for `k + 1` elements is the product of the cube for `k` elements with an interval. The sums of
-`g` over the prisms of this product give a cocycle for `k` elements, and a primitive of this cocycle
-determines the values of `s` on the cube for `k + 1` elements.
+The difference of two solutions leads to the following statement. Let `g` be a cocycle that is zero
+on the boundary of the cube, and let `f` be an element whose differential is the signed sum of `g`.
+Then `g` is the coboundary of a cochain `s` that is zero on the boundary and has the signed sum `f`.
+The proof is by induction on `k`. The cube for `k + 1` elements is the product of the cube for `k`
+elements with an interval. The sums of `g` over the prisms of this product give a cocycle for `k`
+elements, and a primitive of this cocycle determines the values of `s` on the cube for `k + 1`
+elements.
 -/
 
 @[expose] public section
@@ -766,14 +767,14 @@ theorem IsChainBetween.comp_succAbove {A B : Finset ι} {m : ℕ} {x : Fin (m + 
   hx.comp_monotone (Fin.strictMono_succAbove t).monotone
 
 /-- The flags of the rearrangements of `e` are chains between `A` and `A ∪ {e 0, …, e (k - 1)}`. -/
-theorem isChainBetween_flag {k : ℕ} (A : Finset ι) (e : Fin k → ι) (σ : Equiv.Perm (Fin k)) :
-    IsChainBetween A (A ∪ univ.image e) (flag A fun l => e (σ l)) :=
+private theorem isChainBetween_flag {k : ℕ} (A : Finset ι) (e : Fin k → ι)
+    (σ : Equiv.Perm (Fin k)) : IsChainBetween A (A ∪ univ.image e) (flag A fun l => e (σ l)) :=
   ⟨monotone_flag _ _, (flag_zero _ _).ge, (flag_perm_last _ _ _).le⟩
 
 omit [DecidableEq ι] in
 /-- The function `familyFaceSum g m` depends only on the values of `g` at chains between `A` and `B`
 if it is applied to such a chain. -/
-theorem familyFaceSum_congr {A B : Finset ι} {g g' : ∀ m : ℕ, (Fin (m + 1) → Finset ι) → V}
+private theorem familyFaceSum_congr {A B : Finset ι} {g g' : ∀ m : ℕ, (Fin (m + 1) → Finset ι) → V}
     (h : ∀ m x, IsChainBetween A B x → g m x = g' m x) :
     ∀ (m : ℕ) (x : Fin (m + 1) → Finset ι), IsChainBetween A B x →
       familyFaceSum g m x = familyFaceSum g' m x
