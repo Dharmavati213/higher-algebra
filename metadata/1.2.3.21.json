@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.21",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.multiAdditiveComplexes",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5074#issuecomment-8145964363",
     "sha256": "25452d8716363f344c478e8e5eb0beaf410fed28622004cdf193b38db5962946"
-  }
+  },
+  "proof": "HABook.multiAdditiveComplexes",
+  "implementation": "HigherAlgebra.MultiAdditive.nonempty_totalComplexData_iff",
+  "mode": "derived"
 }

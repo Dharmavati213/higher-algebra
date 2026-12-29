@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.19",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.multiAdditive",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5074#issuecomment-8145964363",
     "sha256": "814125ec65f5f3d9785039c4c3653815dc1301deb4314d2a218d6e3f096ab6df"
-  }
+  },
+  "proof": "HABook.multiAdditive",
+  "implementation": "HigherAlgebra.MultiAdditive.isMultiAdditive_iff_preservesFiniteCoproducts",
+  "mode": "derived"
 }
