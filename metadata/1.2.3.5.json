@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.doldKanConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5065#issuecomment-8145335579",
     "sha256": "f0f24c5806ed1b6d5f4da903f75533a9ab57a6672db962016c4c3367c7e9806e"
-  }
+  },
+  "proof": "HABook.doldKanConstruction",
+  "implementation": "HigherAlgebra.DoldKan.SumFormula.nonempty_iff",
+  "mode": "derived"
 }
