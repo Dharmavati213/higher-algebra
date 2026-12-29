@@ -21,6 +21,9 @@ A fiber sequence of cones is a cofiber sequence, and colimits commute with colim
 colimit cone if `A` and `X` are. For the other two cases we rotate the sequence and use that a cone
 is a colimit cone exactly when its suspension is one, because the suspension functor of `C` is an
 equivalence.
+
+A cone is here a functor on a simplicial set `S` with a map `i` from the join of the base and a
+point. So the results also apply to augmented simplicial objects.
 -/
 
 public section
@@ -36,27 +39,23 @@ universe u
 
 namespace HigherAlgebra.Stable
 
-variable {C K : SSet.{u}} [C.Quasicategory]
+variable {C K S : SSet.{u}} [C.Quasicategory] {i : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ S}
 
 /-- A colimit in the quasicategory of cones, computed vertexwise, of colimit cones. -/
 private theorem isColimitDiagram_apex {L : SSet.{u}}
-    (q : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ (ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C)
+    (q : simplicialJoin L (Δ[0] : SSet.{u}) ⟶ (ihom S).obj C)
     (hq : ∀ x, IsColimitDiagram (q ≫ evalAtVertex x C))
-    (h : ∀ l : L _⦋0⦌, IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm
+    (h : ∀ l : L _⦋0⦌, IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm
       ((simplicialJoinInl L (Δ[0] : SSet.{u}) ≫ q).app (op ⦋0⦌) l)))
-    {Y : ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C) _⦋0⦌}
-    (hY : SSet.yonedaEquiv (simplicialJoinInr L Δ[0] ≫ q) = Y) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm Y) := by
+    {Y : ((ihom S).obj C) _⦋0⦌} (hY : SSet.yonedaEquiv (simplicialJoinInr L Δ[0] ≫ q) = Y) :
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm Y) := by
   subst hY
-  have e (f : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ C) : IsColimitDiagram (𝟙 _ ≫ f) =
-      IsColimitDiagram f := congrArg _ (Category.id_comp f)
-  exact (e _).mp (isColimitDiagram_comp_of_pointwise (𝟙 (simplicialJoin K (Δ[0] : SSet.{u}))) q
-    (fun x ↦ hq _) fun l ↦ (e _).mpr (h l))
+  exact isColimitDiagram_comp_of_pointwise i q (fun x ↦ hq _) h
 
 /-- A zero object of the quasicategory of cones is a colimit cone. -/
 theorem isColimitDiagram_of_isZero (hC : IsStable C)
-    {Z : ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C) _⦋0⦌} (hZ : IsZero _ Z) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm Z) := by
+    {Z : ((ihom S).obj C) _⦋0⦌} (hZ : IsZero _ Z) :
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm Z) := by
   refine isColimitDiagram_apex (L := ⊥_ SSet.{u})
     ((simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).inv ≫
       SSet.const Z) (fun x ↦ ?_) (fun l ↦
@@ -93,26 +92,26 @@ private theorem spanVertex_cases (x : (Λ[2, 0] : SSet.{u}) _⦋0⦌)
   · obtain rfl := hx (SSet.horn₂₀.ι₀₂.app _ (SSet.stdSimplex.obj₀Equiv.symm 1)) rfl
     exact h₂ 1 ▸ h₀₁
 
-variable {A X B : ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C) _⦋0⦌}
+variable {A X B : ((ihom S).obj C) _⦋0⦌}
 
 /-- In a fiber sequence of cones in a stable quasicategory, the third cone is a colimit cone if the
 first and the second are. -/
 theorem HasFiberSequence.isColimitDiagram_right (hC : IsStable C) {f : Edge A X} {g : Edge X B}
-    (h : HasFiberSequence f g) (hA : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm A))
-    (hX : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm X)) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm B) := by
-  have hD := hC.functorCategory (simplicialJoin K (Δ[0] : SSet.{u}))
-  have := quasicategory_ihom (simplicialJoin K (Δ[0] : SSet.{u})) C
+    (h : HasFiberSequence f g) (hA : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A))
+    (hX : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm X)) :
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm B) := by
+  have hD := hC.functorCategory S
+  have := quasicategory_ihom S C
   obtain ⟨σ, Z, p, q, hσ, hs⟩ := h
   have hpo : IsPushoutSquare σ := (hD.isPushoutSquare_iff_isPullbackSquare σ).2 hσ.2
   obtain ⟨-, -, h₂, -⟩ := isStable_iff_admitsPullbacks_and_admitsPushouts.1 hC
   obtain ⟨h₀₀, h₁₀, h₀₁, h₁₁⟩ := hs.corners
-  have hZ : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm Z) :=
+  have hZ : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm Z) :=
     isColimitDiagram_of_isZero hC (h₀₁ ▸ hσ.1)
   refine isColimitDiagram_apex (horn20RightConeIsoSquare.hom ≫ σ)
     ((isColimitDiagram_functorSimplicialSet_iff _ fun _ ↦ h₂ _).1 hpo) (fun l ↦ ?_) ?_
   · refine spanVertex_cases l (fun v ↦ IsColimitDiagram
-      ((SSet.functionSpaceVertexEquiv _ C).symm (σ.app _ v))) ?_ ?_ ?_
+      (i ≫ (SSet.functionSpaceVertexEquiv S C).symm (σ.app _ v))) ?_ ?_ ?_
     · rwa [h₀₀]
     · rwa [h₁₀]
     · rwa [h₀₁]
@@ -122,10 +121,10 @@ theorem HasFiberSequence.isColimitDiagram_right (hC : IsStable C) {f : Edge A X}
 
 /-- A cone in a stable quasicategory is a colimit cone exactly when its suspension is one. -/
 theorem IsSuspension.isColimitDiagram_iff (hC : IsStable C) (h : IsSuspension A B) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm A) ↔
-      IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm B) := by
-  have hD := hC.functorCategory (simplicialJoin K (Δ[0] : SSet.{u}))
-  have := quasicategory_ihom (simplicialJoin K (Δ[0] : SSet.{u})) C
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A) ↔
+      IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm B) := by
+  have hD := hC.functorCategory S
+  have := quasicategory_ihom S C
   obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
   obtain ⟨τ, hτ⟩ := exists_isLoopSection hC.1 hC.hasFiber
   have he : SSet.categoricalEquivalences (suspension σ) :=
@@ -135,11 +134,11 @@ theorem IsSuspension.isColimitDiagram_iff (hC : IsStable C) (h : IsSuspension A 
       (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
         (hC.areHomotopic_loopFunctor_comp_suspension hσ hτ)⟩
   rw [← isColimitDiagram_comp_iff_of_categoricalEquivalences he
-    ((SSet.functionSpaceVertexEquiv _ C).symm A)]
+    (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A), Category.assoc]
   obtain ⟨hs, hz, h₀, h₁⟩ := isSuspensionSquare_iff.1
-    ((isSuspensionSection_diagramSection (K := simplicialJoin K (Δ[0] : SSet.{u})) hC hσ).2 A)
+    ((isSuspensionSection_diagramSection (K := S) hC hσ).2 A)
   have ev (q) (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) : ((SSet.functionSpaceVertexEquiv _
-      ((ihom (simplicialJoin K (Δ[0] : SSet.{u}))).obj C)).symm q).app (op ⦋0⦌) v =
+      ((ihom S).obj C)).symm q).app (op ⦋0⦌) v =
         (evalAtVertex v _).app _ q := by
     rw [← evalAtVertex_app_functionSpaceVertexEquiv, Equiv.apply_symm_apply]
   have h' : IsSuspension A (SSet.functionSpaceVertexEquiv _ C
@@ -148,19 +147,19 @@ theorem IsSuspension.isColimitDiagram_iff (hC : IsStable C) (h : IsSuspension A 
     rw [ev, h₁, diagramSection_comp_evalAtVertex, ← SSet.functionSpaceVertexEquiv_post,
       Equiv.apply_symm_apply]
     rfl
-  exact isColimitDiagram_iff_of_areHomotopic ((areHomotopic_iff_nonempty_iso
-    (C := simplicialJoin K (Δ[0] : SSet.{u})) _ _).2
+  exact isColimitDiagram_iff_of_areHomotopic (AreHomotopic.comp_left i <| (areHomotopic_iff_nonempty_iso
+    (C := S) _ _).2
       (h'.nonempty_iso_right hD (by rwa [Equiv.apply_symm_apply]) (Iso.refl _)))
 
 /-- In a fiber sequence of cones in a stable quasicategory, the first cone is a colimit cone if the
 second and the third are. -/
 theorem HasFiberSequence.isColimitDiagram_left (hC : IsStable C) {f : Edge A X} {g : Edge X B}
     (h : HasFiberSequence f g)
-    (hX : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm X))
-    (hB : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm B)) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm A) := by
-  have hD := hC.functorCategory (simplicialJoin K (Δ[0] : SSet.{u}))
-  have := quasicategory_ihom (simplicialJoin K (Δ[0] : SSet.{u})) C
+    (hX : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm X))
+    (hB : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm B)) :
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A) := by
+  have hD := hC.functorCategory S
+  have := quasicategory_ihom S C
   obtain ⟨D, k, hk, hs⟩ := h.exists_rotate hD
   exact (hs.isColimitDiagram_iff hC).2 (hk.isColimitDiagram_right hC hX hB)
 
@@ -168,11 +167,11 @@ theorem HasFiberSequence.isColimitDiagram_left (hC : IsStable C) {f : Edge A X} 
 first and the third are. -/
 theorem HasFiberSequence.isColimitDiagram_middle (hC : IsStable C) {f : Edge A X} {g : Edge X B}
     (h : HasFiberSequence f g)
-    (hA : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm A))
-    (hB : IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm B)) :
-    IsColimitDiagram ((SSet.functionSpaceVertexEquiv _ C).symm X) := by
-  have hD := hC.functorCategory (simplicialJoin K (Δ[0] : SSet.{u}))
-  have := quasicategory_ihom (simplicialJoin K (Δ[0] : SSet.{u})) C
+    (hA : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A))
+    (hB : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm B)) :
+    IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm X) := by
+  have hD := hC.functorCategory S
+  have := quasicategory_ihom S C
   obtain ⟨D, k, hk, hs⟩ := h.exists_rotate hD
   exact hk.isColimitDiagram_left hC hB ((hs.isColimitDiagram_iff hC).1 hA)
 
