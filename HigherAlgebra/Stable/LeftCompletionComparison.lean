@@ -8,11 +8,10 @@ import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
-import HigherToposTheory.Chapter6.RepresentedConeLocality
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.LocalizationIntersection
+import HigherToposTheory.Chapter6.RepresentedConeLocality
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
