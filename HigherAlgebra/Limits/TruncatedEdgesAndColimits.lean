@@ -587,8 +587,9 @@ theorem isWeaklyContractible_colimitConeApex_of_edge {Y K : SSet.{u}} [Y.Quasica
   have hs : (stdSimplex.obj₀Equiv.symm 0 : (Δ[0] : SSet.{u}) _⦋0⦌) = SSet.yonedaEquiv (𝟙 _) :=
     stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
   rw [← ClosedComplementLocality.isWeaklyContractible_leftMappingSpace_iff_rightMappingSpace]
-  refine (congrArg (fun s ↦ IsWeaklyContractible (LeanFormalizations.Quasicategories.leftMappingSpace
-    (G.app (op ⦋0⦌) ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) s)) q)) hs).mp
+  refine (congrArg (fun s ↦ IsWeaklyContractible
+    (LeanFormalizations.Quasicategories.leftMappingSpace
+      (G.app (op ⦋0⦌) ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) s)) q)) hs).mp
       (ClosedComplementSubtopos.isWeaklyContractible_leftMappingSpace_of_colimitDiagram
         G hG _ fun k ↦ ?_)
   rw [ClosedComplementLocality.isWeaklyContractible_leftMappingSpace_iff_rightMappingSpace]
