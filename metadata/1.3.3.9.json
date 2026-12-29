@@ -1,9 +1,12 @@
 {
   "ref": "1.3.3.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.rightExactProjectiveRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5220#issuecomment-8154858433",
     "sha256": "243053996b83f6ce674d2d802ab4c232667ae664b8785b244d081289f5ed463a"
-  }
+  },
+  "proof": "HABook.rightExactProjectiveRestriction",
+  "implementation": "HigherAlgebra.ProjectiveObjects.isEquivalence_rightExactRestriction",
+  "mode": "derived"
 }
