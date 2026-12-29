@@ -4,7 +4,6 @@ public import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter3.MarkedPushoutProducts
 import HigherToposTheory.Chapter5.CocartesianParametrizedOvercategories
 -- We use the definition of `localizationCorrespondenceProj`, which the library does not expose.
 import all HigherToposTheory.Chapter5.Localizations
