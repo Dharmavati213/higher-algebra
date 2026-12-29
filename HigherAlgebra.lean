@@ -113,6 +113,7 @@ import HigherAlgebra.DoldKan.SumFormula
 import HigherAlgebra.Excision.Cofiber
 import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
+import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
@@ -219,6 +220,7 @@ import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.InvertingEdges
+import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
