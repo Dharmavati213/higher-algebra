@@ -8,6 +8,7 @@ public import HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.PullbackCancellation
+import HigherAlgebra.Quasicategories.NerveHomotopyCategory
 import HigherAlgebra.Stable.ExactColimits
 import HigherAlgebra.Stable.HeartAbelian
 import HigherAlgebra.Stable.SuspensionLoopClass
@@ -29,7 +30,7 @@ public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge)
-open HigherAlgebra.Limits HigherAlgebra.Pointed
+open HigherAlgebra.Limits HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open SSet (Edge mapHomotopyCategory)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
@@ -40,47 +41,12 @@ namespace HigherAlgebra.Stable
 
 section Nerve
 
-variable (A : Type w) [Category.{v} A]
-
-/-- The functor from the homotopy category of the nerve of `A` to `A`. -/
-private noncomputable def nerveHomotopyCategoryFunctor : (nerve A).HomotopyCategory ⥤ A :=
-  SSet.Truncated.HomotopyCategory.lift (V := (SSet.truncation 2).obj (nerve A))
-    (fun x ↦ nerveEquiv x)
-    (fun e ↦ nerve.homEquiv (Edge.ofTruncated e))
-    (fun x ↦ nerve.homEquiv_id x) (fun h ↦ nerve.homEquiv_comp h)
-
-/-- The functor on the class of an edge. -/
-private theorem nerveHomotopyCategoryFunctor_map {x y : (nerve A) _⦋0⦌} (e : Edge x y) :
-    (nerveHomotopyCategoryFunctor A).map (homMk e) = nerve.homEquiv e :=
-  Category.id_comp _
-
-/-- The homotopy category of the nerve of `A` is equivalent to `A`. -/
-private theorem isEquivalence_nerveHomotopyCategoryFunctor :
-    (nerveHomotopyCategoryFunctor A).IsEquivalence where
-  essSurj := ⟨fun a ↦ ⟨mk (nerveEquiv.symm a), ⟨Iso.refl _⟩⟩⟩
-  full := ⟨fun {x y} f ↦ by
-    induction x using SSet.HomotopyCategory.rec with | mk x => ?_
-    induction y using SSet.HomotopyCategory.rec with | mk y => ?_
-    exact ⟨homMk (nerve.homEquiv.symm f),
-      (nerveHomotopyCategoryFunctor_map A _).trans (Equiv.apply_symm_apply _ _)⟩⟩
-  faithful := ⟨fun {x y} f g h ↦ by
-    induction x using SSet.HomotopyCategory.rec with | mk x => ?_
-    induction y using SSet.HomotopyCategory.rec with | mk y => ?_
-    obtain ⟨f, rfl⟩ :=
-      LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom f
-    obtain ⟨g, rfl⟩ :=
-      LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
-    exact congrArg homMk (nerve.homEquiv.injective
-      ((nerveHomotopyCategoryFunctor_map A f).symm.trans
-        (h.trans (nerveHomotopyCategoryFunctor_map A g))))⟩
-
-variable {A}
+variable {A : Type w} [Category.{v} A]
 
 /-- A map of `A` is a monomorphism if and only if its class in the homotopy category of the nerve
 is one. -/
 private theorem mono_homMk_edgeMk_iff {x y : A} (φ : x ⟶ y) :
     Mono (homMk (nerve.edgeMk φ)) ↔ Mono φ := by
-  have := isEquivalence_nerveHomotopyCategoryFunctor A
   have h : (nerveHomotopyCategoryFunctor A).map (homMk (nerve.edgeMk φ)) = φ :=
     (nerveHomotopyCategoryFunctor_map A _).trans (nerve.homEquiv_edgeMk φ)
   rw [← (nerveHomotopyCategoryFunctor A).mono_map_iff_mono, h]
