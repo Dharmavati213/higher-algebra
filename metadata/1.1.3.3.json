@@ -1,6 +1,6 @@
 {
   "ref": "1.1.3.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.subcategoryStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5094#issuecomment-8146896654",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.subcategoryStable",
   "implementation": "HigherAlgebra.Stable.IsClosedUnderCofibers.isClosedUnderFibers",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5330#issuecomment-8171127440",
+    "sha256": "8e03779e594319d465e3e8b739050ae992b217bd8e844bb8b57e17dee0b439d6"
+  }
 }
