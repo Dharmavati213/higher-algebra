@@ -21,8 +21,6 @@ equations that hold in all values of `T`. In particular all laws of a differenti
 hold because they hold in every differential graded category.
 -/
 
-@[expose] public section
-
 open CategoryTheory
 
 universe u
@@ -30,6 +28,8 @@ universe u
 namespace HigherAlgebra.DGCat
 
 variable {k : Type u} [CommRing k] {O : Type u}
+
+@[expose] public section
 
 /-- A labelling of a differential graded category by types `O` and `G`. -/
 @[ext]
@@ -63,11 +63,15 @@ theorem Labelling.ext_of_arrow {E : DGCat.{u, u} k} {φ ψ : Labelling G E}
     exact Arrow.mk_injective (h g)
   rfl
 
+end
+
+variable {G : O → O → ℤ → Type u}
+
 namespace Presentation
 
 variable (k) in
 /-- Formal expressions in labels. -/
-inductive Expr (G : O → O → ℤ → Type u) : O → O → ℤ → Type u
+private inductive Expr (G : O → O → ℤ → Type u) : O → O → ℤ → Type u
   | gen {a b : O} {n : ℤ} (g : G a b n) : Expr G a b n
   | zero (a b : O) (n : ℤ) : Expr G a b n
   | add {a b : O} {n : ℤ} (x y : Expr G a b n) : Expr G a b n
@@ -78,7 +82,7 @@ inductive Expr (G : O → O → ℤ → Type u) : O → O → ℤ → Type u
   | d {a b : O} {n : ℤ} (m : ℤ) (x : Expr G a b n) : Expr G a b m
 
 /-- The value of an expression for a given labelling. -/
-def Expr.eval {E : DGCat.{u, u} k} (φ : Labelling G E) :
+private def Expr.eval {E : DGCat.{u, u} k} (φ : Labelling G E) :
     ∀ {a b : O} {n : ℤ}, Expr k G a b n → (E.str.Map (φ.obj a) (φ.obj b)).X n
   | _, _, _, .gen g => φ.hom g
   | _, _, _, .zero _ _ _ => 0
@@ -89,13 +93,13 @@ def Expr.eval {E : DGCat.{u, u} k} (φ : Labelling G E) :
   | _, _, _, .d m x => (E.str.Map _ _).d _ m (x.eval φ)
 
 /-- A class of labellings. -/
-abbrev LabellingClass (k : Type u) [CommRing k] (G : O → O → ℤ → Type u) :=
+private abbrev LabellingClass (k : Type u) [CommRing k] (G : O → O → ℤ → Type u) :=
   ∀ E : DGCat.{u, u} k, Labelling G E → Prop
 
 variable (P : LabellingClass k G)
 
 /-- Expressions modulo the equations that hold for all labellings in a class. -/
-def Hom (a b : O) (n : ℤ) : Type u :=
+private def Hom (a b : O) (n : ℤ) : Type u :=
   Quot fun x y : Expr k G a b n => ∀ E (φ : Labelling G E), P E φ → x.eval φ = y.eval φ
 
 namespace Hom
@@ -103,39 +107,39 @@ namespace Hom
 variable {P} {a b c : O} {n : ℤ}
 
 /-- The value of a class of expressions for a labelling in the class. -/
-def eval {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) (x : Hom P a b n) :
+private def eval {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) (x : Hom P a b n) :
     (E.str.Map (φ.obj a) (φ.obj b)).X n :=
   Quot.lift (Expr.eval φ) (fun _ _ h => h E φ hφ) x
 
 /-- Two classes of expressions agree if they have the same values for all labellings in `P`. -/
-theorem ext {x y : Hom P a b n}
+private theorem ext {x y : Hom P a b n}
     (h : ∀ E (φ : Labelling G E) (hφ : P E φ), x.eval φ hφ = y.eval φ hφ) : x = y := by
   induction x using Quot.ind
   induction y using Quot.ind
   exact Quot.sound h
 
 /-- The class of the formal zero. -/
-instance : Zero (Hom P a b n) := ⟨Quot.mk _ (.zero a b n)⟩
+private instance : Zero (Hom P a b n) := ⟨Quot.mk _ (.zero a b n)⟩
 
 /-- The sum of two classes is the class of the formal sum. -/
-instance : Add (Hom P a b n) :=
+private instance : Add (Hom P a b n) :=
   ⟨Quot.map₂ .add (fun x _ _ h E φ hφ => congrArg (x.eval φ + ·) (h E φ hφ))
     (fun _ _ y h E φ hφ => congrArg (· + y.eval φ) (h E φ hφ))⟩
 
 /-- The scalar multiple of a class is the class of the formal multiple. -/
-instance : SMul k (Hom P a b n) :=
+private instance : SMul k (Hom P a b n) :=
   ⟨fun r => Quot.map (.smul r) fun _ _ h E φ hφ => congrArg (r • ·) (h E φ hφ)⟩
 
 /-- The negative of a class is its multiple by `-1`. -/
-instance : Neg (Hom P a b n) := ⟨fun x => (-1 : k) • x⟩
+private instance : Neg (Hom P a b n) := ⟨fun x => (-1 : k) • x⟩
 
 /-- The composite of two classes of expressions. -/
-def comp {p q : ℤ} (h : p + q = n) : Hom P b c p → Hom P a b q → Hom P a c n :=
+private def comp {p q : ℤ} (h : p + q = n) : Hom P b c p → Hom P a b q → Hom P a c n :=
   Quot.map₂ (.comp h) (fun _ _ _ h' E φ hφ => congrArg (E.str.comp h _) (h' E φ hφ))
     (fun _ _ _ h' E φ hφ => congrArg (fun g => E.str.comp h g _) (h' E φ hφ))
 
 /-- The differential of a class of expressions. -/
-def d (m : ℤ) : Hom P a b n → Hom P a b m :=
+private def d (m : ℤ) : Hom P a b n → Hom P a b m :=
   Quot.map (.d m) fun _ _ h E φ hφ => congrArg ((E.str.Map _ _).d n m) (h E φ hφ)
 
 section
@@ -144,29 +148,29 @@ variable {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ)
 
 /-- The value of zero is zero. -/
 @[simp]
-theorem eval_zero : (0 : Hom P a b n).eval φ hφ = 0 := rfl
+private theorem eval_zero : (0 : Hom P a b n).eval φ hφ = 0 := rfl
 
 /-- The value of a sum is the sum of the values. -/
 @[simp]
-theorem eval_add (x y : Hom P a b n) : (x + y).eval φ hφ = x.eval φ hφ + y.eval φ hφ := by
+private theorem eval_add (x y : Hom P a b n) : (x + y).eval φ hφ = x.eval φ hφ + y.eval φ hφ := by
   induction x using Quot.ind
   induction y using Quot.ind
   rfl
 
 /-- The value of a multiple is the multiple of the value. -/
 @[simp]
-theorem eval_smul (r : k) (x : Hom P a b n) : (r • x).eval φ hφ = r • x.eval φ hφ := by
+private theorem eval_smul (r : k) (x : Hom P a b n) : (r • x).eval φ hφ = r • x.eval φ hφ := by
   induction x using Quot.ind
   rfl
 
 /-- The value of a negative is the negative of the value. -/
 @[simp]
-theorem eval_neg (x : Hom P a b n) : (-x).eval φ hφ = -x.eval φ hφ :=
+private theorem eval_neg (x : Hom P a b n) : (-x).eval φ hφ = -x.eval φ hφ :=
   (eval_smul φ hφ (-1) x).trans (neg_one_smul k _)
 
 /-- The value of a composite is the composite of the values. -/
 @[simp]
-theorem eval_comp {p q : ℤ} (h : p + q = n) (y : Hom P b c p) (x : Hom P a b q) :
+private theorem eval_comp {p q : ℤ} (h : p + q = n) (y : Hom P b c p) (x : Hom P a b q) :
     (comp h y x).eval φ hφ = E.str.comp h (y.eval φ hφ) (x.eval φ hφ) := by
   induction x using Quot.ind
   induction y using Quot.ind
@@ -174,7 +178,7 @@ theorem eval_comp {p q : ℤ} (h : p + q = n) (y : Hom P b c p) (x : Hom P a b q
 
 /-- The value of a differential is the differential of the value. -/
 @[simp]
-theorem eval_d (m : ℤ) (x : Hom P a b n) :
+private theorem eval_d (m : ℤ) (x : Hom P a b n) :
     (d m x).eval φ hφ = (E.str.Map _ _).d n m (x.eval φ hφ) := by
   induction x using Quot.ind
   rfl
@@ -182,7 +186,7 @@ theorem eval_d (m : ℤ) (x : Hom P a b n) :
 end
 
 /-- The classes of expressions form an abelian group. -/
-instance : AddCommGroup (Hom P a b n) where
+private instance : AddCommGroup (Hom P a b n) where
   add_assoc x y z := ext fun _ _ _ => by simp [add_assoc]
   zero_add x := ext fun _ _ _ => by simp
   add_zero x := ext fun _ _ _ => by simp
@@ -192,7 +196,7 @@ instance : AddCommGroup (Hom P a b n) where
   zsmul := zsmulRec
 
 /-- The classes of expressions form a module. -/
-instance : Module k (Hom P a b n) where
+private instance : Module k (Hom P a b n) where
   one_smul x := ext fun _ _ _ => by simp
   mul_smul r s x := ext fun _ _ _ => by simp [mul_smul]
   smul_zero r := ext fun _ _ _ => by simp
@@ -201,7 +205,7 @@ instance : Module k (Hom P a b n) where
   zero_smul x := ext fun _ _ _ => by simp
 
 /-- The value of a class of expressions is linear. -/
-def evalLinear {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) :
+private def evalLinear {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) :
     Hom P a b n →ₗ[k] (E.str.Map (φ.obj a) (φ.obj b)).X n where
   toFun := eval φ hφ
   map_add' := eval_add φ hφ
@@ -209,7 +213,7 @@ def evalLinear {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) :
 
 /-- Values commute with signs. -/
 @[simp]
-theorem eval_units_smul {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) (r : ℤˣ)
+private theorem eval_units_smul {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) (r : ℤˣ)
     (x : Hom P a b n) : (r • x).eval φ hφ = r • x.eval φ hφ :=
   map_zsmul (evalLinear φ hφ) (r : ℤ) x
 
@@ -217,7 +221,7 @@ end Hom
 
 /-- The differential graded category with objects `O` whose homogeneous elements are the
 expressions modulo the equations that hold for all labellings in `P`. -/
-def category : DGCategory.{u, u} k O where
+private def category : DGCategory.{u, u} k O where
   Map a b :=
     { X n := ModuleCat.of k (Hom P a b n)
       d n m := ModuleCat.ofHom
@@ -252,23 +256,24 @@ def category : DGCategory.{u, u} k O where
       exact E.str.assoc hrq hqp ha hb _ _ _
 
 /-- The differential graded category with objects `O` that belongs to a class of labellings. -/
-def cat : DGCat.{u, u} k := ⟨O, category P⟩
+private def cat : DGCat.{u, u} k := ⟨O, category P⟩
 
 /-- The labelling of `cat P`. -/
-def label : Labelling G (cat P) where
+private def label : Labelling G (cat P) where
   obj a := a
   hom g := (Quot.mk _ (.gen g) : Hom P _ _ _)
 
 variable {P}
 
 /-- The functor out of `cat P` that belongs to a labelling in the class. -/
-def desc {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) : cat P ⟶ E :=
+private def desc {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) : cat P ⟶ E :=
   DGFunctor.ofMapHom (D₁ := category P) φ.obj (fun x => Hom.eval φ hφ x) (Hom.eval_add φ hφ)
     (Hom.eval_smul φ hφ) (fun _ => Hom.eval_d φ hφ) (fun _ => rfl) (Hom.eval_comp φ hφ)
 
 /-- A functor out of `cat P` sends the class of an expression to the value of the expression for the
 labelling that belongs to the functor. -/
-theorem mapHom_mk {E : DGCat.{u, u} k} (F : cat P ⟶ E) {a b : O} {n : ℤ} (x : Expr k G a b n) :
+private theorem mapHom_mk {E : DGCat.{u, u} k} (F : cat P ⟶ E)
+    {a b : O} {n : ℤ} (x : Expr k G a b n) :
     DGFunctor.mapHom F (X := a) (Y := b) (Quot.mk _ x : Hom P a b n) =
       x.eval ((label P).map F) := by
   induction x with
@@ -282,7 +287,7 @@ theorem mapHom_mk {E : DGCat.{u, u} k} (F : cat P ⟶ E) {a b : O} {n : ℤ} (x 
   | d m x hx => exact (DGFunctor.mapHom_d F m _).trans (congrArg _ hx)
 
 /-- Functors out of `cat P` are determined by the labelling of their target. -/
-theorem cat_hom_ext {E : DGCat.{u, u} k} {F F' : cat P ⟶ E}
+private theorem cat_hom_ext {E : DGCat.{u, u} k} {F F' : cat P ⟶ E}
     (h : (label P).map F = (label P).map F') : F = F' := by
   have hobj : DGFunctor.obj F = DGFunctor.obj F' := congrArg Labelling.obj h
   refine DGFunctor.ext_of_heq (congrFun hobj) fun {a b n} x => ?_
@@ -291,7 +296,8 @@ theorem cat_hom_ext {E : DGCat.{u, u} k} {F F' : cat P ⟶ E}
   exact (heq_of_eq (mapHom_mk F x)).trans ((key h).trans (heq_of_eq (mapHom_mk F' x)).symm)
 
 /-- The functors to labellings in the class distinguish the arrows of `cat P`. -/
-theorem arrow_ext {n : ℤ} {f g : (cat P).Arrow n} (hsrc : f.src = g.src) (htgt : f.tgt = g.tgt)
+private theorem arrow_ext {n : ℤ} {f g : (cat P).Arrow n} (hsrc : f.src = g.src)
+    (htgt : f.tgt = g.tgt)
     (h : ∀ E (φ : Labelling G E) (hφ : P E φ), Arrow.map (desc φ hφ) f = Arrow.map (desc φ hφ) g) :
     f = g := by
   obtain ⟨a, b, f⟩ := f
@@ -301,26 +307,26 @@ theorem arrow_ext {n : ℤ} {f g : (cat P).Arrow n} (hsrc : f.src = g.src) (htgt
   exact congrArg _ (Hom.ext (P := P) fun E φ hφ => Arrow.mk_injective (h E φ hφ))
 
 /-- Two labels are equivalent if they label the same object in all labellings of the class. -/
-def Obj (P : LabellingClass k G) : Type u :=
+private def Obj (P : LabellingClass k G) : Type u :=
   Quot fun a b : O => ∀ E (φ : Labelling G E), P E φ → φ.obj a = φ.obj b
 
 /-- The labels of homogeneous elements between classes of labels of objects. -/
-inductive Gen (P : LabellingClass k G) : Obj P → Obj P → ℤ → Type u
+private inductive Gen (P : LabellingClass k G) : Obj P → Obj P → ℤ → Type u
   | mk {a b : O} {n : ℤ} (g : G a b n) : Gen P (Quot.mk _ a) (Quot.mk _ b) n
 
 /-- A labelling by classes of labels defines a labelling. -/
-def pull {E : DGCat.{u, u} k} (ψ : Labelling (Gen P) E) : Labelling G E where
+private def pull {E : DGCat.{u, u} k} (ψ : Labelling (Gen P) E) : Labelling G E where
   obj a := ψ.obj (Quot.mk _ a)
   hom g := ψ.hom (.mk g)
 
 /-- A labelling in the class defines a labelling by classes of labels. -/
-def push {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) : Labelling (Gen P) E where
+private def push {E : DGCat.{u, u} k} (φ : Labelling G E) (hφ : P E φ) : Labelling (Gen P) E where
   obj := Quot.lift φ.obj fun _ _ h => h E φ hφ
   hom | .mk g => φ.hom g
 
 /-- A labelling by classes of labels is determined by the labelling that it defines. -/
-theorem pull_injective {E : DGCat.{u, u} k} {ψ ψ' : Labelling (Gen P) E} (h : pull ψ = pull ψ') :
-    ψ = ψ' := by
+private theorem pull_injective {E : DGCat.{u, u} k} {ψ ψ' : Labelling (Gen P) E}
+    (h : pull ψ = pull ψ') : ψ = ψ' := by
   refine Labelling.ext_of_arrow (fun a => ?_) fun g => ?_
   · induction a using Quot.ind with | mk a
     exact congrArg (fun φ : Labelling G E => φ.obj a) h
@@ -328,6 +334,8 @@ theorem pull_injective {E : DGCat.{u, u} k} {ψ ψ' : Labelling (Gen P) E} (h : 
     exact congrArg (fun φ : Labelling G E => φ.arrow g) h
 
 end Presentation
+
+public section
 
 open Presentation in
 /-- Suppose that a labelling belongs to a class `P` whenever the functors that send it into `P`
@@ -374,5 +382,7 @@ theorem isCorepresentable_of_labelling (T : DGCat.{u, u} k ⥤ Type u)
     exact ⟨F, hl E ((hmap F t).trans hF)⟩
   · intro E E' g F
     exact ConcreteCategory.congr_hom (T.map_comp F g) t
+
+end
 
 end HigherAlgebra.DGCat

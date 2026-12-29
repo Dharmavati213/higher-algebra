@@ -39,14 +39,18 @@ instance (n : ℤ) : (arrows.{u, u} k n).IsCorepresentable := by
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0
 
-/-- The category of small differential graded categories is locally presentable. -/
-instance : IsLocallyPresentable.{u} (DGCat.{u, u} k) := by
+/-- The category of small differential graded categories is locally finitely presentable. -/
+instance isCardinalLocallyPresentable_aleph0 :
+    IsCardinalLocallyPresentable (DGCat.{u, u} k) Cardinal.aleph0.{u} := by
   have (n : ℤ) : (arrows.{u, u} k n).IsCardinalAccessible Cardinal.aleph0.{u} :=
     ⟨fun J _ hJ => by
       have : IsFiltered J := isFiltered_of_isCardinalFiltered J Cardinal.aleph0.{u}
       infer_instance⟩
-  exact ⟨Cardinal.aleph0, inferInstance,
-    isCardinalLocallyPresentable_of_isCorepresentable _ (arrows.{u, u} k)
-      (fun _ _ h => hom_ext h) isIso_of_bijective⟩
+  exact isCardinalLocallyPresentable_of_isCorepresentable _ (arrows.{u, u} k)
+    (fun _ _ h => hom_ext h) isIso_of_bijective
+
+/-- The category of small differential graded categories is locally presentable. -/
+instance : IsLocallyPresentable.{u} (DGCat.{u, u} k) :=
+  ⟨Cardinal.aleph0, inferInstance, inferInstance⟩
 
 end HigherAlgebra.DGCat
