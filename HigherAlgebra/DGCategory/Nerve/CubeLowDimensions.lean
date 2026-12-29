@@ -68,7 +68,8 @@ private theorem eq_subsetSum (hn : n ≤ 2) {a b : Fin (n + 1)} (hab : a < b) {m
   · exact (signedFlagSum_one _ _ _).symm
 
 /-- For `n ≤ 2`, a family that comes from a simplicial functor is determined by its signed sums. -/
-theorem IsFunctorial.eq_of_subsetSum_eq (hn : n ≤ 2) (hc : c.IsFunctorial) (hc' : c'.IsFunctorial)
+private theorem IsFunctorial.eq_of_subsetSum_eq (hn : n ≤ 2) (hc : c.IsFunctorial)
+    (hc' : c'.IsFunctorial)
     (h : ∀ I a b z, HasEnds I a b z → c.subsetSum I a b z = c'.subsetSum I a b z) : c = c' := by
   have key (N : ℕ) : ∀ (a b : Fin (n + 1)) (m : ℕ) (x : Fin (m + 1) → Finset (Fin (n + 1))),
       (b : ℕ) - a < N → c a b m x = c' a b m x := by

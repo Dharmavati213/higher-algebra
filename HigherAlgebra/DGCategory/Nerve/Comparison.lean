@@ -83,11 +83,11 @@ theorem coherentFamily_apply {n m : ℕ} (F : (SimplicialNerve C) _⦋n⦌) {I :
       S.chain ((EnrichedFunctor.map F (vertex a) (vertex b)).app (op ⦋m⦌)
         (flagSimplex (fun l => e (σ l)) h.2.2.1.le fun l => he.between (σ l))) := by
   refine ((S.cubeFamily F).subsetSum_of_enumerates h.2.2.1 he).trans (sum_congr rfl fun σ _ => ?_)
-  rw [← downSets_flagSimplex (fun l => e (σ l)) h.2.2.1.le fun l => he.between (σ l)]
-  exact congrArg _ (S.cubeFamily_downSets F _)
+  rw [← vertexSets_flagSimplex (fun l => e (σ l)) h.2.2.1.le fun l => he.between (σ l)]
+  exact congrArg _ (S.cubeFamily_vertexSets F _)
 
 /-- A map to the differential graded nerve is the comparison map if it gives the same families. -/
-theorem eq_comparison {Θ : SimplicialNerve C ⟶ M.toSSet}
+private theorem eq_comparison {Θ : SimplicialNerve C ⟶ M.toSSet}
     (h : ∀ (n : ℕ) (F : (SimplicialNerve C) _⦋n⦌),
       (M.equiv n (Θ.app (op ⦋n⦌) F)).1 = (S.cubeFamily F).toFamily) : Θ = S.comparison M := by
   refine NatTrans.ext (funext fun Δ => ConcreteCategory.hom_ext _ _ fun F => ?_)
@@ -188,6 +188,7 @@ private theorem exists_simplex {r : ℕ} (G : (SimplicialNerve C) _⦋r + 2⦌)
   · rw [cubes_map, cubes_map, hF]
     exact h3 j hj
 
+/-- The simplex of the restriction of a map `g` to a face is the face of the simplex of `g`. -/
 private theorem yonedaEquiv_δ_comp {X : SSet.{u}} (j : Fin (n + 2)) (g : Δ[n + 1] ⟶ X) :
     yonedaEquiv (stdSimplex.δ j ≫ g) = X.map (SimplexCategory.δ j).op (yonedaEquiv g) :=
   (yonedaEquiv_naturality (SimplexCategory.δ j) g).symm

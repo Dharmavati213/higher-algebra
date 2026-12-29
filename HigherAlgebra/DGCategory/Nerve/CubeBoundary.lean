@@ -33,7 +33,7 @@ noncomputable def restrict (α : Fin (l + 1) →o Fin (n + 1))
 
 /-- If the elements of `c'` are the elements of `c` for the image subsets under `α`, then `c'` is
 the restriction of `c`. -/
-theorem restrict_eq (α : Fin (l + 1) →o Fin (n + 1)) {X : Fin (n + 1) → C}
+private theorem restrict_eq (α : Fin (l + 1) →o Fin (n + 1)) {X : Fin (n + 1) → C}
     {c : CubeFamily D X} {c' : CubeFamily D fun j => X (α j)} (hc' : c'.IsFunctorial)
     (h : ∀ a b m x, IsPathChain a b x → c (α a) (α b) m (fun r => (x r).image α) = c' a b m x) :
     restrict α ⟨X, c⟩ = ⟨fun j => X (α j), c'⟩ := by

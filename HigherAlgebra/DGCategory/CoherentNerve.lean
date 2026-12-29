@@ -141,7 +141,7 @@ theorem iso_app_apply {X Y : C} {n m : ℕ} (s : (X ⟶[SSet.{v}] Y) _⦋n⦌) (
   exact congrArg (((S.iso X Y).hom.app (op ⦋n⦌) s).1 m) (Category.id_comp α).symm
 
 /-- Maps to a mapping space are determined by the chains of their values. -/
-theorem hom_ext {X Y : C} {K : SSet.{v}} {f g : K ⟶ (X ⟶[SSet.{v}] Y)}
+theorem hom_ext_chain {X Y : C} {K : SSet.{v}} {f g : K ⟶ (X ⟶[SSet.{v}] Y)}
     (h : ∀ (n : ℕ) (x : K _⦋n⦌), S.chain (f.app (op ⦋n⦌) x) = S.chain (g.app (op ⦋n⦌) x)) :
     f = g := by
   rw [← cancel_mono (S.iso X Y).hom]
@@ -176,25 +176,25 @@ simplex. -/
 noncomputable def cubeFamily
     (F : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 1)))) C) :
     CubeFamily D fun j => F.obj (vertex j) := fun a b m =>
-  Function.extend downSets (fun t => S.chain ((F.map (vertex a) (vertex b)).app (op ⦋m⦌) t)) 0
+  Function.extend vertexSets (fun t => S.chain ((F.map (vertex a) (vertex b)).app (op ⦋m⦌) t)) 0
 
 variable (F : EnrichedFunctor SSet.{v} (SimplicialThickening (ULift.{v} (Fin (n + 1)))) C)
   {a b i : Fin (n + 1)} {m : ℕ}
 
 /-- The value of `cubeFamily` at the chain of subsets of a simplex. -/
-theorem cubeFamily_downSets (t : (ThickeningHom.{v} a b) _⦋m⦌) :
-    S.cubeFamily F a b m (downSets t) =
+theorem cubeFamily_vertexSets (t : (ThickeningHom.{v} a b) _⦋m⦌) :
+    S.cubeFamily F a b m (vertexSets t) =
       S.chain ((F.map (vertex a) (vertex b)).app (op ⦋m⦌) t) :=
-  downSets_injective.extend_apply _ _ t
+  vertexSets_injective.extend_apply _ _ t
 
 private theorem cubeFamily_eq_zero {x : Fin (m + 1) → Finset (Fin (n + 1))}
     (h : ¬ IsPathChain a b x) : S.cubeFamily F a b m x = 0 :=
-  Function.extend_apply' _ _ _ fun ⟨t, ht⟩ => h (ht ▸ isPathChain_downSets t)
+  Function.extend_apply' _ _ _ fun ⟨t, ht⟩ => h (ht ▸ isPathChain_vertexSets t)
 
 private theorem iso_map_app (t : (ThickeningHom.{v} a b) _⦋m⦌) {l : ℕ} (β : ⦋l⦌ ⟶ ⦋m⦌) :
     ((S.iso _ _).hom.app (op ⦋m⦌) ((F.map (vertex a) (vertex b)).app (op ⦋m⦌) t)).1 l β =
-      S.cubeFamily F a b l (downSets t ∘ β.toOrderHom) := by
-  rw [iso_app_apply, ← downSets_map, cubeFamily_downSets]
+      S.cubeFamily F a b l (vertexSets t ∘ β.toOrderHom) := by
+  rw [iso_app_apply, ← vertexSets_map, cubeFamily_vertexSets]
   exact congrArg S.chain
     (ConcreteCategory.congr_hom ((F.map (vertex a) (vertex b)).naturality β.op) t).symm
 
@@ -205,38 +205,38 @@ theorem isFunctorial_cubeFamily : (S.cubeFamily F).IsFunctorial where
     by_cases hx : IsPathChain a b x
     swap
     · exact S.cubeFamily_eq_zero F hx
-    obtain ⟨t, rfl⟩ := exists_downSets_eq hx
+    obtain ⟨t, rfl⟩ := exists_vertexSets_eq hx
     have ht : t ∈ (ThickeningHom.{v} a b).degenerate m := by
       by_contra h1
-      exact h (injective_downSets_of_nonDegenerate h1)
+      exact h (injective_vertexSets_of_nonDegenerate h1)
     obtain ⟨l, hl, β, _, y, rfl⟩ := (SSet.mem_degenerate_iff _ _).1 ht
-    rw [downSets_map, ← iso_map_app]
+    rw [vertexSets_map, ← iso_map_app]
     refine ((S.iso _ _).hom.app _ _).2.eq_zero _ fun h1 => ?_
     have := Fintype.card_le_of_injective _ h1
     simp at this
     lia
   d_succ {a b m x} hx := by
-    obtain ⟨t, rfl⟩ := exists_downSets_eq hx
+    obtain ⟨t, rfl⟩ := exists_vertexSets_eq hx
     have h := ((S.iso _ _).hom.app (op ⦋m + 1⦌)
       ((F.map (vertex a) (vertex b)).app (op ⦋m + 1⦌) t)).2.d_succ (𝟙 _)
     simp only [iso_map_app] at h
     exact h
   d_zero {a b x} hx := by
-    obtain ⟨t, rfl⟩ := exists_downSets_eq hx
+    obtain ⟨t, rfl⟩ := exists_vertexSets_eq hx
     have h := ((S.iso _ _).hom.app (op ⦋0⦌)
       ((F.map (vertex a) (vertex b)).app (op ⦋0⦌) t)).2.d_zero (𝟙 _)
     rw [iso_map_app] at h
     exact h
   one a := by
     let z : (𝟙_ SSet.{v}) _⦋0⦌ := PUnit.unit
-    rw [← downSets_id (a := a) z, cubeFamily_downSets]
+    rw [← vertexSets_id (a := a) z, cubeFamily_vertexSets]
     exact (congrArg S.chain (ConcreteCategory.congr_hom
       (NatTrans.congr_app (F.map_id (vertex a)) (op ⦋0⦌)) z)).trans (S.chain_id _ 0 z)
   comp {a i b m x y} hx hy := by
-    obtain ⟨s, rfl⟩ := exists_downSets_eq hx
-    obtain ⟨t, rfl⟩ := exists_downSets_eq hy
+    obtain ⟨s, rfl⟩ := exists_vertexSets_eq hx
+    obtain ⟨t, rfl⟩ := exists_vertexSets_eq hy
     let z : (ThickeningHom.{v} a i ⊗ ThickeningHom.{v} i b) _⦋m⦌ := (s, t)
-    rw [← downSets_comp, cubeFamily_downSets]
+    rw [← vertexSets_comp, cubeFamily_vertexSets]
     refine (congrArg S.chain (ConcreteCategory.congr_hom (NatTrans.congr_app
       (F.map_comp (vertex a) (vertex i) (vertex b)) (op ⦋m⦌)) z)).trans ?_
     refine (S.chain_comp _ _).trans (sum_congr rfl fun p _ => ?_)
@@ -247,15 +247,15 @@ variable {X : Fin (n + 1) → C} {c : CubeFamily D X} (hc : c.IsFunctorial)
 
 private noncomputable def cubeMap (a b : Fin (n + 1)) :
     ThickeningHom.{v} a b ⟶ normalizedFamilies (D.Map (X a) (X b)) where
-  app Δ := ↾fun t => ⟨fun m α => c a b m (downSets (m := Δ.unop.len) t ∘ α.toOrderHom), by
+  app Δ := ↾fun t => ⟨fun m α => c a b m (vertexSets (m := Δ.unop.len) t ∘ α.toOrderHom), by
     have h {m : ℕ} (α : ⦋m⦌ ⟶ ⦋Δ.unop.len⦌) :
-        IsPathChain a b (downSets (m := Δ.unop.len) t ∘ α.toOrderHom) :=
-      isPathChain_downSets ((ThickeningHom.{v} a b).map α.op t)
+        IsPathChain a b (vertexSets (m := Δ.unop.len) t ∘ α.toOrderHom) :=
+      isPathChain_vertexSets ((ThickeningHom.{v} a b).map α.op t)
     exact ⟨fun α h' => hc.eq_zero_of_not_injective fun h => h' h.of_comp,
       fun α => hc.d_succ (h α), fun α => hc.d_zero (h α)⟩⟩
 
 private theorem chain_cubeMap (t : (ThickeningHom.{v} a b) _⦋m⦌) :
-    S.chain ((cubeMap hc a b ≫ (S.iso _ _).inv).app (op ⦋m⦌) t) = c a b m (downSets t) := by
+    S.chain ((cubeMap hc a b ≫ (S.iso _ _).inv).app (op ⦋m⦌) t) = c a b m (vertexSets t) := by
   have h := ConcreteCategory.congr_hom (NatTrans.congr_app (S.iso (X a) (X b)).inv_hom_id (op ⦋m⦌))
     ((cubeMap hc a b).app (op ⦋m⦌) t)
   exact (congrArg (fun y : (normalizedFamilies (D.Map (X a) (X b))) _⦋m⦌ => y.1 m (𝟙 _)) h).trans
@@ -264,8 +264,8 @@ private theorem chain_cubeMap (t : (ThickeningHom.{v} a b) _⦋m⦌) :
 private theorem chain_map_cubeMap (t : (ThickeningHom.{v} a b) _⦋m⦌) {l : ℕ} (β : ⦋l⦌ ⟶ ⦋m⦌) :
     S.chain ((X a ⟶[SSet.{v}] X b).map β.op
       ((cubeMap hc a b ≫ (S.iso _ _).inv).app (op ⦋m⦌) t)) =
-        c a b l (downSets t ∘ β.toOrderHom) := by
-  rw [← downSets_map, ← S.chain_cubeMap hc]
+        c a b l (vertexSets t ∘ β.toOrderHom) := by
+  rw [← vertexSets_map, ← S.chain_cubeMap hc]
   exact congrArg S.chain
     (ConcreteCategory.congr_hom ((cubeMap hc a b ≫ (S.iso _ _).inv).naturality β.op) t).symm
 
@@ -283,18 +283,18 @@ private noncomputable def toFunctor :
   obj a := X a.as.down
   map a b := cubeMap hc a.as.down b.as.down ≫ (S.iso _ _).inv
   map_id a := by
-    refine S.hom_ext fun m z => ?_
+    refine S.hom_ext_chain fun m z => ?_
     refine (S.chain_cubeMap hc (a := a.as.down) (b := a.as.down)
       ((eId SSet.{v} (vertex a.as.down)).app (op ⦋m⦌) z)).trans ?_
-    rw [downSets_id, apply_singleton hc]
+    rw [vertexSets_id, apply_singleton hc]
     exact (S.chain_id _ m z).symm
   map_comp a b d := by
-    refine S.hom_ext fun m z => ?_
+    refine S.hom_ext_chain fun m z => ?_
     obtain ⟨s, t⟩ := z
     refine (S.chain_cubeMap hc (a := a.as.down) (b := d.as.down)
       ((eComp SSet.{v} (vertex a.as.down) (vertex b.as.down) (vertex d.as.down)).app (op ⦋m⦌)
         (s, t))).trans ?_
-    rw [downSets_comp, hc.comp (isPathChain_downSets s) (isPathChain_downSets t)]
+    rw [vertexSets_comp, hc.comp (isPathChain_vertexSets s) (isPathChain_vertexSets t)]
     refine Eq.trans (sum_congr rfl fun p _ => ?_) (S.chain_comp _ _).symm
     exact congrArg₂ _ (S.chain_map_cubeMap hc t _).symm (S.chain_map_cubeMap hc s _).symm
 
@@ -307,8 +307,8 @@ theorem exists_cubeFamily_eq :
   refine ⟨S.toFunctor hc, Sigma.ext rfl (heq_of_eq ?_)⟩
   funext a b m x
   by_cases hx : IsPathChain a b x
-  · obtain ⟨t, rfl⟩ := exists_downSets_eq hx
-    exact (S.cubeFamily_downSets _ t).trans (S.chain_cubeMap hc t)
+  · obtain ⟨t, rfl⟩ := exists_vertexSets_eq hx
+    exact (S.cubeFamily_vertexSets _ t).trans (S.chain_cubeMap hc t)
   · exact (S.cubeFamily_eq_zero _ hx).trans (hc.eq_zero hx).symm
 
 /-- A simplicial functor is determined by its objects and by the chains of its values. -/
@@ -322,10 +322,10 @@ theorem cubeFamily_ext
   obtain rfl : X = Y := funext fun a => congrFun h1 a.as.down
   congr 1
   funext a b
-  refine S.hom_ext fun m t => ?_
-  have h3 := congrFun (congrFun₂ (congrFun (eq_of_heq h2) a.as.down) b.as.down m) (downSets t)
-  exact (S.cubeFamily_downSets ⟨X, Fm, F1, F2⟩ t).symm.trans
-    (h3.trans (S.cubeFamily_downSets ⟨X, Gm, G1, G2⟩ t))
+  refine S.hom_ext_chain fun m t => ?_
+  have h3 := congrFun (congrFun₂ (congrFun (eq_of_heq h2) a.as.down) b.as.down m) (vertexSets t)
+  exact (S.cubeFamily_vertexSets ⟨X, Fm, F1, F2⟩ t).symm.trans
+    (h3.trans (S.cubeFamily_vertexSets ⟨X, Gm, G1, G2⟩ t))
 
 /-- The elements of the restriction of a simplicial functor along a monotone map are given by the
 images of the subsets. -/
@@ -333,9 +333,9 @@ theorem cubeFamily_functor_comp {l : ℕ} (α : Fin (l + 1) →o Fin (n + 1)) {a
     {x : Fin (m + 1) → Finset (Fin (l + 1))} (hx : IsPathChain a b x) :
     S.cubeFamily (EnrichedFunctor.comp SSet.{v} (functor α.uliftMap) F) a b m x =
       S.cubeFamily F (α a) (α b) m fun r => (x r).image α := by
-  obtain ⟨t, rfl⟩ := exists_downSets_eq hx
-  rw [cubeFamily_downSets, ← downSets_functorMap α t]
-  exact (S.cubeFamily_downSets F (a := α a) (b := α b) _).symm
+  obtain ⟨t, rfl⟩ := exists_vertexSets_eq hx
+  rw [cubeFamily_vertexSets, ← vertexSets_functorMap α t]
+  exact (S.cubeFamily_vertexSets F (a := α a) (b := α b) _).symm
 
 end CubeFamily
 

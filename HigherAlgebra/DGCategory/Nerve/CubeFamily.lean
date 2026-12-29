@@ -436,7 +436,7 @@ variable {c}
 
 /-- The composites in the boundary of the family `toFamily`. The hypotheses only concern the
 elements of `c` between `a` and `i` and between `i` and `b` for `a < i < b`. -/
-theorem signedFlagSum_insert {m : ℕ} {a b : Fin (n + 1)}
+private theorem signedFlagSum_insert {m : ℕ} {a b : Fin (n + 1)}
     (hc : ∀ i, a < i → i < b → ∀ m x, ¬ Function.Injective x → c a i m x = 0 ∧ c i b m x = 0)
     (g : (Fin (m + 1) → Finset (Fin (n + 1))) → (D.Map (X a) (X b)).X (m : ℤ))
     (hg : ∀ i, a < i → i < b → ∀ x y, IsPathChain a i x → IsPathChain i b y →
