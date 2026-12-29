@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.4.10",
+  "state": "reviewed",
+  "spec": "HASpec.operadicSliceModelStructure",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
+    "sha256": "eb82d9b6fa766a496c5e5b255b79699586b97612a347afd44c194e2ec8cba1bc"
+  }
+}
