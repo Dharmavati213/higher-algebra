@@ -9,8 +9,8 @@ import HigherAlgebra.DGCategory.Nerve.ModelMaps
 # Additive functors and the nerve of chain complexes
 
 An additive functor `F` from `A` to `B` acts on the families of the differential graded category of
-chain complexes, by its action in each degree. This action preserves coherent families, and it
-commutes with the action of monotone maps. If `F` is faithful, then it also reflects coherence.
+chain complexes, by its action in each degree. This action commutes with the action of monotone
+maps. If `F` is faithful, then it preserves and reflects coherent families.
 
 We apply this to the inclusion of a full subcategory of `A` on a property `P`. The complexes in this
 subcategory are the complexes in `A` whose terms have the property `P`. We prove that their
