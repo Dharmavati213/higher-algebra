@@ -17,6 +17,7 @@ theorem relativeAlgebras : HASpec.relativeAlgebras.{u} := by
     ⟨HigherAlgebra.Operad.IsOperadFibration.quasicategory_relativeAlgebraSubcomplex hp,
       HigherAlgebra.Operad.IsOperadFibration.exists_isCategoricalFibration_isPullback hp hα⟩,
     fun _ _ _ _ _ hα ↦ ?_⟩
-  exact ⟨(Category.comp_id _).symm.trans hα.1, HigherAlgebra.Operad.relativeAlgebraSubcomplex_id _ _⟩
+  exact ⟨(Category.comp_id _).symm.trans hα.1,
+    HigherAlgebra.Operad.relativeAlgebraSubcomplex_id _ _⟩
 
 end HABook
