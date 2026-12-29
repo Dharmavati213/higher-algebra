@@ -89,6 +89,8 @@ import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
 import HigherAlgebra.Excision.Defs
+import HigherAlgebra.Excision.FunctorCategory
+import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.FactorizationSystems.Basic
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.Nerve
@@ -111,6 +113,7 @@ import HigherAlgebra.FinitePointed.Square
 import HigherAlgebra.FinitePointed.Triangles
 import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
+import HigherAlgebra.FiniteSpaces.Colimits
 import HigherAlgebra.FiniteSpaces.Defs
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GrothendieckAbelian.FibrantComplex
@@ -238,6 +241,8 @@ import HigherAlgebra.Pointed.SuspensionGroup
 import HigherAlgebra.Pointed.ZeroMorphism
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Pointed.ZeroSquares
+import HigherAlgebra.PointedObjects.Colimits
+import HigherAlgebra.PointedObjects.Free
 import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.ArrowsToFinal
@@ -320,6 +325,7 @@ import HigherAlgebra.SimplicialSet.HighCells
 import HigherAlgebra.SimplicialSet.KanSigmaPi
 import HigherAlgebra.SimplicialSet.ProductSimplices
 import HigherAlgebra.SimplicialSet.RightMappingSpace
+import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Stable.ExactFunctor
 import HigherAlgebra.Stable.ExtensionClosure
 import HigherAlgebra.Stable.FiberSequences
