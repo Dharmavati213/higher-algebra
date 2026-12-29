@@ -54,8 +54,8 @@ public section
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory
--- `cyl X P` is the full subcategory of `X × Δ¹` on all objects over `0` and the objects over `1` with
--- the property `P`.
+-- `cyl X P` is the full subcategory of `X × Δ¹` on all objects over `0` and the objects over `1`
+-- with the property `P`.
 open HigherToposTheory renaming localizationCorrespondenceSubcomplex → cyl
 open LeanFormalizations.Quasicategories (opEdgeMap_comp
   ArrowHomotopyComparison.compStruct_of_homMk_comp_eq innerFibrations_iff_op_innerFibrations
