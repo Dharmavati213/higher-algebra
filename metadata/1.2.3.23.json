@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.23",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.alexanderWhitneyOrder",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5084#issuecomment-8146621996",
     "sha256": "14311dcfcbfe7db06c941d83b0535190cb45367eec7df5544099cab7fe9f7b91"
+  },
+  "proof": "HABook.alexanderWhitneyOrder",
+  "implementation": "HigherAlgebra.DoldKan.forall_normalizedAlexanderWhitney_comp_iso_reindex_eq_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5329#issuecomment-8171096555",
+    "sha256": "f05a586ead50e35723abc8b11f0cb218bc1a284665824de1421a5250c6e11dad"
   }
 }

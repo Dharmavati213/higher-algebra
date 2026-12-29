@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadFactorizationSystem",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5101#issuecomment-8146963603",
     "sha256": "7af5189c2f916010876f49ef0dab2aa85edf66a5aff4a3aed6582378d99f19cf"
+  },
+  "proof": "HABook.operadFactorizationSystem",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.isFactorizationSystem",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5345#issuecomment-8171673700",
+    "sha256": "a63c2e840c093a76dc881d3dae8555fb5680cdab23e87ad9e8f197ed296c3394"
   }
 }

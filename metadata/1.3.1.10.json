@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.dgNerveQuasicategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5097#issuecomment-8147195802",
     "sha256": "3f253e9d8611b7f1b02192e24cbd59a40799451afd604bfda43ffc8fe210d902"
+  },
+  "proof": "HABook.dgNerveQuasicategory",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.quasicategory",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5313#issuecomment-8169662684",
+    "sha256": "b7f932f732e0e10995e621e6be8603bd6fd1a2d61a7805d4cfde551ebeeaa059"
   }
 }

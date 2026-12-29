@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.14",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.dgUnderlyingSimplicialCategoryFibrant",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5118#issuecomment-8148066335",
     "sha256": "2de928bcbe5b92df263e737986c49c9ebab358d4fdfa6d119b92e1dafaf4ce1d"
+  },
+  "proof": "HABook.dgUnderlyingSimplicialCategoryFibrant",
+  "implementation": "HigherAlgebra.SimplicialAbelian.isFibrantSimplicialCategory_of_iso_forget",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5331#issuecomment-8171202179",
+    "sha256": "9da81ed3a80f1e9604ec3a5f782ca434882717deb77e89dc802907a470e9d8c3"
   }
 }
