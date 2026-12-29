@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.25",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadicNerveFiber",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
     "sha256": "ddfdcf84dd5d35193579207467e4be28497b02448f91ae1f67010c6f56785d0b"
+  },
+  "proof": "HABook.operadicNerveFiber",
+  "implementation": "HigherAlgebra.SimplicialColoredOperad.isPullback_inclusion",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5342#issuecomment-8171515429",
+    "sha256": "85bf75f9a4131d3e3d5b1ef25e63c5dfc85af9bc19ab5cf194febc336bcd4697"
   }
 }
