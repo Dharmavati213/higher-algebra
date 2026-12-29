@@ -82,7 +82,7 @@ theorem hasConnectiveLayers_of_isExtensionByZero (hC : IsStable C) (h : IsTStruc
     rw [show (-1 : ℤ) + 1 = 0 from rfl, shift_zero hC h.1]
     have e (i : Fin 2) : τ.app (op ⦋0⦌) (squareShapeVertex i 0) = _ :=
       ConcreteCategory.congr_hom (NatTrans.congr_app hτ' (op ⦋0⦌)) (stdSimplex.obj₀Equiv.symm i)
-    refine hP.left_of_isCofiberSequence hC hτ ?_ ?_
+    refine hP.isClosedUnderCofibers_left hC _ hτ ?_ ?_
     · rw [e 0, edge_app_zero]
       exact (hP.left_iff hC).2 fun b _ ↦ ⟨hom_ext_of_isZero_left (hD.isZero (n := -1) (by lia))⟩
     · rw [e 1, edge_app_one]

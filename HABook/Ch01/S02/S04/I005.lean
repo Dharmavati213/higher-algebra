@@ -3,11 +3,11 @@ module
 public import HASpec.Ch01.S02.S04.I005
 import HigherAlgebra.FilteredObjects.ConnectiveColimit
 import HigherAlgebra.FilteredObjects.GeometricRealization
+import HigherAlgebra.FilteredObjects.RealizationExistence
 import HigherAlgebra.GappedObjects.AssociatedSpectralSequence
 import HigherAlgebra.Homology.FirstQuadrantSpectralObject
 import HigherAlgebra.Limits.ConstantSequences
 import HigherAlgebra.Limits.SequentialColimits
-import HigherAlgebra.Stable.ConnectiveSequences
 import HigherAlgebra.Stable.ConnectiveKanExtensions
 import HigherAlgebra.Stable.FilteredObjectConvergence
 
@@ -29,8 +29,8 @@ namespace HABook
 the layer `m` is the `m`-fold suspension of a cofiber of connective objects. So the spectral object
 of its homotopy objects satisfies the vanishing conditions of a first quadrant spectral sequence,
 and the statements on the pages are true for all such spectral objects. The colimit of the filtered
-object is the geometric realization of `X`. It exists because the cofibers of the maps between the
-stages become more and more connective. -/
+object is the geometric realization of `X`. If the t-structure is left complete, then it exists
+because every simplicial object with connective terms has a geometric realization. -/
 theorem connectiveSpectralSequenceConverges :
     HASpec.connectiveSpectralSequenceConverges.{v, w} := by
   intro C _ P Q (hC : IsStable C) (h : IsTStructure P Q) s hs h₁ h₂ h₃ h₄ h₅ h₆ h₇ hD T below above
@@ -109,14 +109,14 @@ theorem connectiveSpectralSequenceConverges :
       (congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans
         ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _ ≫ x) h₁))
     exact iff_of_eq (congrArg (_ = _ ≫ ·) (h₂ _))
-  · obtain ⟨c, hc, hc'⟩ : ∃ c : simplicialRightCone (smallNerve ℕ) ⟶ C,
-        simplicialRightConeDiagram.app _ ≫ c = smallNerveMap row ≫ F ∧ IsColimitDiagram c := by
+  · have hV₀ : ∃ V, IsRealization V X := by
       obtain hc | hc := hc
-      · exact hc _ countable_smallNerve_nat _
-      · exact h.exists_isColimitDiagram_of_shift_cofiber hC hc (hP.shift_cofiber_sequence hC h hD)
-    obtain ⟨d, hd', hd⟩ := exists_isPointwiseLeftKan_withTop hc'
+      · obtain ⟨c, hc, hc'⟩ := hc _ countable_smallNerve_nat (smallNerveMap row ≫ F)
+        obtain ⟨d, hd', hd⟩ := exists_isPointwiseLeftKan_withTop hc'
+        exact hF.exists_isRealization_iff.2 ⟨d, hd'.trans hc, hd⟩
+      · exact exists_isRealization_of_isLeftComplete hC h hc hX
     obtain rfl := hY.2
-    refine ⟨hF.exists_isRealization_iff.2 ⟨d, hd'.trans hc, hd⟩, fun V hV ↦ ?_⟩
+    refine ⟨hV₀, fun V hV ↦ ?_⟩
     have hV' : P (mk (V.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (op WithInitial.star))))) := by
       refine IsTruncationPair.left_of_isPointwiseLeftKan hC (h.isTruncationPair_left hC) hV.2
         (fun ⟨⟨a⟩⟩ ha ↦ ?_) _
@@ -127,7 +127,7 @@ theorem connectiveSpectralSequenceConverges :
       (hl : ∀ k : ℕ, Represents (nerveEdge (AsSmall.up.map
         (homOfLE (le_top : (k : WithTop ℕ) ≤ ⊤))) ≫ d) (leg k)) n An hA ↦ ?_⟩
     obtain ⟨hd₁, hd₂⟩ := (IsCompatible.isRealization_iff hd hF).1 hV
-    replace hD : IsExtensionByZero (smallNerveMap WithTop.coe_mono.functor ≫ d)
+    replace hD : IsExtensionByZero (smallNerveMap natToTop ≫ d)
       (pairsFromBot _ ≫ Y) := hd₁ ▸ hD
     exact existsUnique_heartFunctor_iso.{v, w} hD hl hC h hπ hs H hd₂ hP hV' (fun k ↦
       heartFunctor_map_comp_to_cone_point.{v, w} hD hl

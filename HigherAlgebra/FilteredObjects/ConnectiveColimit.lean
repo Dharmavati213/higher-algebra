@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.FilteredObjects.ExtensionByZero
+public import HigherAlgebra.FilteredObjects.LastStage
 import HigherAlgebra.Limits.ConstantSequences
 import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Stable.SequentialCofibers
@@ -39,7 +40,7 @@ variable {C : SSet.{u}}
 
 private theorem nerveEdge_coe_comp (d : smallNerve.{u} (WithTop ℕ) ⟶ C) {k m : ℕ} (hm : k ≤ m) :
     nerveEdge (AsSmall.up.map (homOfLE (WithTop.coe_le_coe.2 hm : (k : WithTop ℕ) ≤ m))) ≫ d =
-      nerveEdge (AsSmall.up.map (homOfLE hm)) ≫ smallNerveMap WithTop.coe_mono.functor ≫ d := by
+      nerveEdge (AsSmall.up.map (homOfLE hm)) ≫ smallNerveMap natToTop ≫ d := by
   rw [← Category.assoc]
   refine congrArg (· ≫ d) ((SSet.yonedaEquiv_symm_comp _ _).trans (congrArg _ ?_)).symm
   exact ComposableArrows.ext₁ rfl rfl (ULift.ext (Subsingleton.elim _ _))
@@ -87,7 +88,7 @@ theorem shift_cofiber_to_colimit (hC : IsStable C) (h : IsTStructure P Q)
     {d : smallNerve.{u} (WithTop ℕ) ⟶ C}
     (hd : IsPointwiseLeftKan (smallProperty (· ≠ (⊤ : WithTop ℕ))) d)
     {D : nerve (ULift.{u} ℤ) ⟶ C}
-    (hD : IsExtensionByZero (smallNerveMap WithTop.coe_mono.functor ≫ d) D)
+    (hD : IsExtensionByZero (smallNerveMap natToTop ≫ d) D)
     (hP : HasConnectiveLayers P D) (k : ℕ) {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (hσ : IsCofiberSequence σ) (hσ' : squareTopEdge σ =
       nerveEdge (AsSmall.up.map (homOfLE (le_top : (k : WithTop ℕ) ≤ ⊤))) ≫ d) :
@@ -109,7 +110,7 @@ variable {C : SSet.{max w v}} [C.Quasicategory] {P Q : ObjectProperty C.Homotopy
   [Pretriangulated C.HomotopyCategory] [(heartFunctor π₀ e).IsHomological]
   {ι : CategoryTheory.shiftFunctor C.HomotopyCategory (1 : ℤ) ≅ mapHomotopyCategory (suspension σ)}
   {d : smallNerve.{max w v} (WithTop ℕ) ⟶ C} {D : nerve (ULift.{max w v} ℤ) ⟶ C}
-  (hD : IsExtensionByZero (smallNerveMap WithTop.coe_mono.functor ≫ d) D) {y : C _⦋0⦌}
+  (hD : IsExtensionByZero (smallNerveMap natToTop ≫ d) D) {y : C _⦋0⦌}
   {l : ∀ j : ℤ, mk (D.app (op ⦋0⦌) (nerveEquiv.symm ⟨j⟩)) ⟶ mk y}
   (hl : ∀ k : ℕ, Represents (nerveEdge (AsSmall.up.map
     (homOfLE (le_top : (k : WithTop ℕ) ≤ ⊤))) ≫ d) (l k)) {n : ℤ}
@@ -168,7 +169,7 @@ of the sequence by zero. The maps from `π n (Y (⊥, j))` to `π n` of the cone
 with the maps of `Y`. -/
 theorem heartFunctor_map_comp_to_cone_point
     {Y : nerve (OrderedPairs (WithBot (ULift.{max w v} ℤ))) ⟶ C}
-    (hD : IsExtensionByZero (smallNerveMap WithTop.coe_mono.functor ≫ d) (pairsFromBot _ ≫ Y))
+    (hD : IsExtensionByZero (smallNerveMap natToTop ≫ d) (pairsFromBot _ ≫ Y))
     {l : ∀ j : ℤ, mk (Y.app (op ⦋0⦌) (nerveEquiv.symm (pairFromBot ⟨j⟩))) ⟶ mk y}
     (hl : ∀ k : ℕ, Represents (nerveEdge (AsSmall.up.map
       (homOfLE (le_top : (k : WithTop ℕ) ≤ ⊤))) ≫ d) (l k)) {j j' : ℤ} (hj : j ≤ j') :

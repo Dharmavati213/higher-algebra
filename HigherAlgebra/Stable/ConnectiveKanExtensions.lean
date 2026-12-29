@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.Nerve.CostructuredArrowCones
+public import HigherAlgebra.Stable.FullSubcategory
 public import HigherAlgebra.Stable.TruncationPair
 public import HigherToposTheory.Chapter4.FullInclusionKanExtension
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -34,11 +35,9 @@ namespace HigherAlgebra.Stable.IsTruncationPair
 variable {C : SSet.{u}} [C.Quasicategory] {A B : ObjectProperty C.HomotopyCategory}
 
 /-- The cofiber of a map between objects of the first class is in the first class. -/
-theorem left_of_isCofiberSequence (hC : IsStable C) (h : IsTruncationPair A B)
-    {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsCofiberSequence σ)
-    (h₀ : A (mk (σ.app (op ⦋0⦌) (squareShapeVertex 0 0))))
-    (h₁ : A (mk (σ.app (op ⦋0⦌) (squareShapeVertex 1 0)))) :
-    A (mk (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))) := by
+theorem isClosedUnderCofibers_left (hC : IsStable C) (h : IsTruncationPair A B) :
+    IsClosedUnderCofibers A := by
+  intro σ hσ h₀ h₁
   obtain ⟨f, g, hfg⟩ :=
     ((hC.isFiberSequence_iff_isCofiberSequence σ).2 hσ).exists_hasFiberSequence
   obtain ⟨c, k, hk, hc⟩ := hfg.exists_rotate hC

@@ -217,7 +217,7 @@ theorem shift_skeletonLayer (hC : IsStable C) (h : IsTStructure P Q) (hG : IsSke
   obtain ⟨σ, hσ, hσ'⟩ := hC.hasCofiber
     (nerveEdge (AsSmall.up.map (succPair n (op (WithInitial.of ⦋n + 1⦌)))) ≫ G)
   have h₁ : P (mk (σ.app _ (squareShapeVertex 1 1))) := by
-    refine (h.isTruncationPair_left hC).left_of_isCofiberSequence hC hσ ?_ ?_
+    refine (h.isTruncationPair_left hC).isClosedUnderCofibers_left hC _ hσ ?_ ?_
     · have e : σ.app _ (squareShapeVertex 0 0) = _ :=
         ConcreteCategory.congr_hom (NatTrans.congr_app hσ' (op ⦋0⦌)) (stdSimplex.obj₀Equiv.symm 0)
       rw [e]
