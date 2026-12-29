@@ -16,8 +16,8 @@ lies over `S` and sends each pair of a marked edge of `X` and an arbitrary edge 
 edge of `Y`. The inclusion is compatible with restriction along maps `X ⟶ X'`, with identities and
 with composition. So questions about mapping spaces become questions about maps of simplicial sets.
 
-For marked simplicial sets without a base the mapping space is the simplicial set `sharpMap X Y`.
-Its inclusion `sharpMapInclusion X Y` has the same properties.
+The library `HigherToposTheory` has the same inclusion for marked simplicial sets without a base. It
+is `MarkedSSet.sharpMapIncl`.
 -/
 
 @[expose] public section
@@ -125,59 +125,3 @@ theorem precomp_comp_homInclusion {X X' : MarkedOver T} (i : X ⟶ X') (Y : Mark
     Iso.inv_hom_id_assoc]
 
 end HigherAlgebra.MarkedOver
-
-namespace HigherAlgebra
-
-/-- The inclusion of the mapping space of the marked simplicial sets `X` and `Y` into the simplicial
-set of all maps of simplicial sets from `X` to `Y`. -/
-noncomputable def sharpMapInclusion (X Y : MarkedSSet.{u}) :
-    (MarkedSSet.sharpMap X Y : SSet.{u}) ⟶ (ihom X.obj).obj Y.obj :=
-  (MarkedSSet.sharpMap X Y).ι ≫ (ihomSubcomplex X Y).ι
-
-instance (X Y : MarkedSSet.{u}) : Mono (sharpMapInclusion X Y) :=
-  @mono_comp _ _ _ _ _ _ (SSet.Subcomplex.instMonoι _) _ (SSet.Subcomplex.instMonoι _)
-
-/-- The map `X × K ⟶ Y` of a map from `K` to the mapping space underlies the morphism of marked
-simplicial sets given by `sharpMapEquiv`. -/
-theorem uncurry_comp_sharpMapInclusion {K : SSet.{u}} {X Y : MarkedSSet.{u}}
-    (g : K ⟶ (MarkedSSet.sharpMap X Y : SSet.{u})) :
-    uncurry (g ≫ sharpMapInclusion X Y) =
-      ((β_ X (sharp.obj K)).hom ≫ sharpMapEquiv K X Y g).hom := by
-  have h := congrArg MarkedSSet.Hom.hom ((β_ X (sharp.obj K)).hom_inv_id_assoc
-    (uncurryHom ((sharpHomEquivMarkedCore K (ihomObj X Y)).symm g)))
-  refine Eq.trans ?_ h.symm
-  rfl
-
-/-- A map `h : X × K ⟶ Y` comes from a map from `K` to the mapping space if and only if it sends the
-pairs of a marked edge and an arbitrary edge to marked edges. -/
-theorem exists_uncurry_comp_sharpMapInclusion_iff {K : SSet.{u}} {X Y : MarkedSSet.{u}}
-    (h : X.obj ⊗ K ⟶ Y.obj) :
-    (∃ g : K ⟶ (MarkedSSet.sharpMap X Y : SSet.{u}), uncurry (g ≫ sharpMapInclusion X Y) = h) ↔
-      ∀ a ∈ X.marked, ∀ f : (Δ[1] : SSet.{u}) ⟶ K, lift a f ≫ h ∈ Y.marked := by
-  constructor
-  · rintro ⟨g, rfl⟩ a ha f
-    rw [uncurry_comp_sharpMapInclusion]
-    exact ((β_ X (sharp.obj K)).hom ≫ sharpMapEquiv K X Y g).map_mem (e := lift a f)
-      ⟨(congrArg (· ∈ X.marked) (lift_fst a f)).mpr ha, trivial⟩
-  · intro hm
-    let φ : X ⊗ sharp.obj K ⟶ Y := ⟨h, fun {b} hb ↦ by
-      rw [← lift_comp_fst_snd b]
-      exact hm _ hb.1 _⟩
-    refine ⟨(sharpMapEquiv K X Y).symm ((β_ X (sharp.obj K)).inv ≫ φ), ?_⟩
-    rw [uncurry_comp_sharpMapInclusion, Equiv.apply_symm_apply, Iso.hom_inv_id_assoc]
-
-/-- Restriction along `α : X ⟶ X'` is composition with the map of simplicial sets. -/
-theorem markedCoreMap_pre_comp_sharpMapInclusion {X X' : MarkedSSet.{u}} (α : X ⟶ X')
-    (Y : MarkedSSet.{u}) : markedCoreMap ((pre α).app Y) ≫ sharpMapInclusion X Y =
-      sharpMapInclusion X' Y ≫ (pre α.hom).app Y.obj := by
-  have h : ((pre α).app Y).hom ≫ (ihomSubcomplex X Y).ι =
-      (ihomSubcomplex X' Y).ι ≫ (pre α.hom).app Y.obj := by
-    apply uncurry_injective
-    refine (congrArg MarkedSSet.Hom.hom (uncurry_pre α Y)).trans (Eq.symm ?_)
-    refine (uncurry_natural_left _ _).trans ((congrArg _ (uncurry_pre _ _)).trans ?_)
-    exact whisker_exchange_assoc _ _ _
-  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (ihomSubcomplex X Y).ι)
-    (markedCoreMap_ι ((pre α).app Y))).trans ?_)
-  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h).trans (Category.assoc _ _ _).symm)
-
-end HigherAlgebra
