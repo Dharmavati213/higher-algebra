@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Pointed.CofiberSequences
 public import HigherAlgebra.Pointed.SuspensionGroup
+public import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherAlgebra.Pointed.CofiberChoices
 import HigherAlgebra.Quasicategories.ArrowsToFinal
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
@@ -151,6 +152,33 @@ theorem exists_isSuspensionSection (hC : IsPointed C)
     ConcreteCategory.congr_hom (NatTrans.congr_app hs (op ⦋0⦌)) x
   rw [hx] at h
   exact h
+
+/-- Any two functorial choices of suspension squares are homotopic. -/
+theorem IsSuspensionSection.areHomotopic (hC : IsPointed C)
+    (h : ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasCofiber f)
+    {σ τ : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C} (hσ : IsSuspensionSection σ)
+    (hτ : IsSuspensionSection τ) : AreHomotopic σ τ := by
+  have := quasicategory_ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1]) C
+  have : (suspensionSquares C : SSet.{u}).Quasicategory := by
+    unfold suspensionSquares
+    infer_instance
+  let p := (suspensionSquares C).ι ≫ evalAtVertex (squareShapeVertex 0 0) C
+  have hp : SSet.categoricalEquivalences p := SSet.categoricalEquivalence_of_rlp_monomorphisms (by
+    rw [SSet.rlp_monomorphisms]
+    exact trivialKanFibrations_suspensionSquares hC h)
+  obtain ⟨r, hr, -⟩ := (SSet.categoricalEquivalences_iff_exists_inverse p).1 hp
+  have hr := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hr
+  -- Both choices are lifts of the identity along the equivalence `p`.
+  have key {ρ : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C} (hρ : IsSuspensionSection ρ) :
+      AreHomotopic (r ≫ (suspensionSquares C).ι) ρ := by
+    let l := SSet.Subcomplex.lift ρ (range_le_suspensionSquares ρ fun x =>
+      ⟨_, _, hρ.isSuspensionSquare x⟩)
+    have hl : l ≫ (suspensionSquares C).ι = ρ := SSet.Subcomplex.lift_ι _ _
+    have hlp : l ≫ p = 𝟙 C := by
+      rw [← Category.assoc, hl, hρ.comp_evalAtVertex_zero_zero]
+    have := (hr.comp_left l).comp_right (suspensionSquares C).ι
+    rwa [← Category.assoc l, hlp, Category.id_comp, Category.comp_id, hl] at this
+  exact (key hσ).symm.trans (key hτ)
 
 namespace IsSuspensionSection
 

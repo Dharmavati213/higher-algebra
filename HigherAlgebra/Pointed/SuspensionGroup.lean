@@ -15,6 +15,13 @@ This gives a bijection between the morphisms from `S` to `Y` and the loop classe
 from `X` to `Y`. The composition of loops makes the set of morphisms a group. The group structure is
 natural in `Y`, and natural in `S` for the maps of suspension squares. The transposed square is
 classified by the inverse morphism.
+
+The library LeanFormalizations compares the mapping space out of a suspension with the based loops
+of a mapping space, for one suspension and one target
+(`exists_suspension_loop_basedMappingSpaceEquivalences` in
+`LeanFormalizations.Quasicategories.BasedKanMappingLoops`). That result gives homotopy equivalences,
+but no compatibility with maps of squares. Here we need the morphism that a given square classifies,
+and its behavior under maps in both variables and under transposition.
 -/
 
 public section

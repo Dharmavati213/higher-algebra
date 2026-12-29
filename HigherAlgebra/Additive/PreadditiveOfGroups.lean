@@ -11,7 +11,9 @@ homomorphism. Then the category is preadditive. The groups are automatically com
 morphism `(f * g) ≫ (𝟙 * 𝟙)` has two expansions.
 
 Conversely, in a preadditive category with binary biproducts there is only one natural group
-structure on the morphisms out of a given object.
+structure on the morphisms out of a given object. This is meant for the triangulated structure on
+the homotopy category of a stable quasicategory, where the sum of morphisms is compared with the
+composition of loops.
 -/
 
 public section
@@ -66,9 +68,9 @@ theorem nonempty_preadditive_of_groups {ι : Type w} (S : ι → D) (hS : ∀ X,
            add_comp := fun _ _ _ => h₁
            comp_add := fun _ _ _ => h₂ }⟩
 
-/-- In a preadditive category with a zero object and binary biproducts, a group structure on the
+/-- In a preadditive category with binary biproducts, a group structure on the
 morphisms out of `S` for which postcomposition is a homomorphism is the addition of morphisms. -/
-theorem mul_eq_add_of_comp [Preadditive D] [HasZeroObject D] [HasBinaryBiproducts D] {S : D}
+theorem mul_eq_add_of_comp [Preadditive D] [HasBinaryBiproducts D] {S : D}
     [∀ Y, Group (S ⟶ Y)]
     (mul_comp : ∀ {Y Z : D} (f g : S ⟶ Y) (h : Y ⟶ Z), (f * g) ≫ h = (f ≫ h) * (g ≫ h))
     {Y : D} (f g : S ⟶ Y) : f * g = f + g := by

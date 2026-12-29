@@ -483,5 +483,4 @@ theorem exists_monoidHom_loop (t : (nullTriangles X Y) _⦋0⦌)
 
 end Map
 
-
 end HigherAlgebra.Pointed

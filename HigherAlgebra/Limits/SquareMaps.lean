@@ -254,7 +254,7 @@ private theorem iff_exists_hom [C.Quasicategory]
     exact ⟨e, _, _, rfl, rfl, rfl, rfl⟩
 
 /-- The identity map of a square. -/
-theorem id (h₀ : (evalAtVertex (squareShapeVertex 0 0) C).app _ q = X)
+protected theorem id (h₀ : (evalAtVertex (squareShapeVertex 0 0) C).app _ q = X)
     (h₁ : (evalAtVertex (squareShapeVertex 1 1) C).app _ q = S) :
     HasSquareMap q q (𝟙 (SSet.HomotopyCategory.mk X)) (𝟙 (SSet.HomotopyCategory.mk S)) := by
   subst h₀ h₁
@@ -267,7 +267,7 @@ variable [C.Quasicategory]
   {ψ : SSet.HomotopyCategory.mk S ⟶ SSet.HomotopyCategory.mk S'}
 
 /-- The composition of two maps of squares. -/
-theorem comp {φ' : SSet.HomotopyCategory.mk X' ⟶ SSet.HomotopyCategory.mk X''}
+protected theorem comp {φ' : SSet.HomotopyCategory.mk X' ⟶ SSet.HomotopyCategory.mk X''}
     {ψ' : SSet.HomotopyCategory.mk S' ⟶ SSet.HomotopyCategory.mk S''}
     (h : HasSquareMap q q' φ ψ) (h' : HasSquareMap q' q'' φ' ψ') :
     HasSquareMap q q'' (φ ≫ φ') (ψ ≫ ψ') := by

@@ -18,6 +18,8 @@ with composition on both sides, and coproducts with suspensions exist.
 
 In every additive structure on the homotopy category, the sum of morphisms from a suspension is the
 composition of loops, and the transpose of a zero square is classified by the negative morphism.
+These two statements are not needed for the additive structure itself. They are meant for the
+triangulated structure, where the sign appears in the rotation of a triangle.
 -/
 
 public section
@@ -88,7 +90,6 @@ theorem mul_eq_add [Preadditive C.HomotopyCategory] [HasBinaryBiproducts C.Homot
     (hs : IsSuspensionSquare X S s)
     (θ θ' : SSet.HomotopyCategory.mk S ⟶ SSet.HomotopyCategory.mk Y) :
     (hs.group Y).mul θ θ' = θ + θ' := by
-  have : HasZeroObject C.HomotopyCategory := ⟨_, isZero_homotopyCategory hs.one_zero⟩
   let (Y : C.HomotopyCategory) : Group (SSet.HomotopyCategory.mk S ⟶ Y) :=
     hs.group (SSet.HomotopyCategory.objEquiv Y)
   exact mul_eq_add_of_comp (S := SSet.HomotopyCategory.mk S) (fun f g h => hs.mul_comp f g h) θ θ'

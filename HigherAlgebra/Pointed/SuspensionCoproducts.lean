@@ -4,12 +4,11 @@ public import HigherAlgebra.Pointed.CofiberSequences
 public import HigherAlgebra.Pointed.FiberSequences
 public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
 public import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
-import HigherAlgebra.Limits.ProductSquares
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.SquareInvariance
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
-import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherToposTheory.Chapter6.PullbackSquareProducts
 import HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafTest
 import LeanFormalizations.Quasicategories.FibrationDuality
 
@@ -27,7 +26,6 @@ public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite HigherToposTheory
 open HigherAlgebra.Limits
-open HigherAlgebra.Quasicategories (edge_app_one)
 open LeanFormalizations.Quasicategories (IsZero exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
@@ -52,17 +50,8 @@ theorem hasLimit_pair_of_loopSquare (hC : ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasF
     (SSet.HomotopyCategory.homMk bc ≫ SSet.HomotopyCategory.homMk ce)
   obtain ⟨x, xa, xb, σ, hσ, hσ'⟩ := exists_isPullbackSquare_of_paste hρ hs hbe.symm
     ((hC _).exists_isPullbackSquare h₁₀ ze)
-  have h₁ : σ.app (op ⦋0⦌) (squareShapeVertex 1 0) = ρ.app (op ⦋0⦌) (squareShapeVertex 0 0) := by
-    rw [← edge_app_one xa, hσ'.left]
-    rfl
-  have h₂ : σ.app (op ⦋0⦌) (squareShapeVertex 0 1) = Y := by
-    rw [← edge_app_one xb, hσ'.top]
-    rfl
-  have h₃ : σ.app (op ⦋0⦌) (squareShapeVertex 1 1) = ρ.app (op ⦋0⦌) (squareShapeVertex 0 1) := by
-    rw [← edge_app_one bc, hσ'.right]
-    rfl
-  have h := hasLimit_pair_of_isPullbackSquare hσ (h₃ ▸ h₀₁.2)
-  rwa [h₁, h₂] at h
+  obtain ⟨h⟩ := hσ.nonempty_isLimit_binaryFan hσ' h₀₁.2
+  exact ⟨_, h⟩
 
 /-- If every arrow has a fiber and every object of the homotopy category is isomorphic to a loop
 object, then the homotopy category has binary products. -/

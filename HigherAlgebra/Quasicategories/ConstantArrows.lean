@@ -23,6 +23,11 @@ Let `C` be a quasicategory. A map from the constant arrow at `x` to an arrow `h`
 from `x` to the source of `h`: evaluation at the vertex `0` is an equivalence on the mapping space.
 Dually, a map from an arrow `f` to the constant arrow at `y` amounts to a map from the target of `f`
 to `y`. The proof uses that the constant arrow is a Kan extension of its value at either vertex.
+
+The library HigherToposTheory has the functor of constant arrows `constantArrowFunctor` and shows
+that it is adjoint to the evaluations at both vertices
+(`HigherToposTheory.Chapter6.EtalePropositionComplete`). Those statements assert that adjunctions
+exist. Here we show that the maps of mapping spaces given by evaluation are equivalences.
 -/
 
 public section
