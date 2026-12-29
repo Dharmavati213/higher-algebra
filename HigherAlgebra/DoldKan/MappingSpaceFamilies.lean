@@ -182,12 +182,6 @@ to normalized families of maps from `X` to `L` indexed by the simplices of `K`. 
 noncomputable def mapFamilyEquiv : (K ⟶ (X ⟶[SSet.{v}] Γ₀.obj L)) ≃ MapFamily K X L :=
   (Functor.functorHomEquiv X (Γ₀.obj L) K).trans (Equiv.ofBijective _ MapFamily.ofHomObj_bijective)
 
-/-- The values of the family of a map to the mapping space. -/
-theorem mapFamilyEquiv_val (f : K ⟶ (X ⟶[SSet.{v}] Γ₀.obj L)) (m : ℕ) (k : K _⦋m⦌) :
-    (mapFamilyEquiv X L K f).val m k =
-      (f.app (op ⦋m⦌) k).app (op ⦋m⦌) (𝟙 _) ≫ (Normalization.gamma L).r.f m :=
-  rfl
-
 /-- Maps to a mapping space are determined by the values at the identities, followed by the
 projections to `L`. -/
 theorem mappingSpace_hom_ext {f g : K ⟶ (X ⟶[SSet.{v}] Γ₀.obj L)}

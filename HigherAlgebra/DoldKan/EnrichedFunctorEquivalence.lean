@@ -20,8 +20,8 @@ this category to simplicial objects of `A`.
 * If idempotents split in `A`, it is an equivalence of simplicial categories
   (`isGeometricEquivalence_enrichedFunctor`), and the functor of nerves is a categorical equivalence
   (`isCategoricalEquivalence_simplicialNerve_enrichedFunctor`).
-* If `A` has an object that is not zero, then some of its maps of mapping spaces are not
-  isomorphisms (`exists_not_isIso_enrichedMap`).
+* If idempotents split in `A` and `A` has an object that is not zero, then some of its maps of
+  mapping spaces are not isomorphisms (`exists_not_isIso_enrichedMap`).
 -/
 
 public section

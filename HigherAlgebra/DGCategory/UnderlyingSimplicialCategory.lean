@@ -165,7 +165,8 @@ theorem chain_simplicialModel
     (U.simplicialModel hi θ h₁ h₂).chain s = SimplicialModel.gammaChain i θ s := by
   rw [simplicialModel, SimplicialModel.chain_ofGamma]
 
-/-- The chain of the vertex of a morphism. -/
+/-- If the vertex of a morphism `f` has the chain `e` of `f`, then all degenerate simplices of this
+vertex have the family `unit n e`. -/
 theorem _root_.HigherAlgebra.DGCategory.SimplicialModel.iso_eHomEquiv (S : D.SimplicialModel)
     {X Y : C} {f : X ⟶ Y}
     (h : S.chain ((eHomEquiv SSet.{v} f).app (op ⦋0⦌) PUnit.unit) = (U.equiv f).1) (n : ℕ)

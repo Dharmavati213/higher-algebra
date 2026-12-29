@@ -6,9 +6,10 @@ public import HigherToposTheory.Chapter4.ChainComplexMappingComposition
 /-!
 # Eilenberg–Zilber chains
 
-The Eilenberg–Zilber chain `ezChain p k` is a chain of degree `p + k` on the product of `⦋p⦌` and
-`⦋k⦌`. We define these chains by recursion: each one is the cone of the total boundary of the
-previous ones. We prove the following statements.
+The Eilenberg–Zilber chain of `p` and `k` is a chain of degree `p + k` on the product of `⦋p⦌` and
+`⦋k⦌`. We define chains `ezChain s p k` of degree `s` by recursion on `s`: each one is the cone of
+the total boundary of the previous ones. Only the chains with `s = p + k` have a meaning. We prove
+the following statements for them.
 
 * The boundary of an Eilenberg–Zilber chain is the total boundary (`boundary_ezChain`).
 * If one of the two factors is mapped by a map that is not injective, then the image of the chain is

@@ -9,13 +9,14 @@ public import Mathlib.AlgebraicTopology.ExtraDegeneracy
 # Chains on a product of two simplices
 
 An `m`-simplex of the product of `⦋p⦌` and `⦋k⦌` is a pair of monotone maps from `⦋m⦌`. We study the
-free abelian groups `ProductChains p k m` on these pairs. They are functorial in `⦋p⦌` and `⦋k⦌`,
-and they form a chain complex with the alternating sum of the faces as the boundary. The cone with
-vertex `(0, 0)` is a contraction of this complex.
+free abelian groups `ProductChains p k m` on these pairs. They are functorial in `⦋p⦌` and `⦋k⦌`.
+The boundary of a chain is the alternating sum of its faces. The cone with vertex `(0, 0)` raises
+the degree by one. In positive degrees, the boundary of the cone of `z` is `z` minus the cone of the
+boundary of `z` (`ProductChains.boundary_cone`).
 
-For a family of chains `G p k` in `ProductChains p k m`, the alternating sums of the images under
-the faces of `⦋p⦌` and of `⦋k⦌` are the two differentials of a double complex. We define its total
-differential `ProductChains.totalBoundary`. We also define the subgroup of degenerate chains.
+For a family of chains `G p k` in `ProductChains p k m`, we take the alternating sums of the images
+under the faces of `⦋p⦌` and of `⦋k⦌`. The chain `ProductChains.totalBoundary` is the sum of these
+two chains with a sign. We also define the subgroup of degenerate chains.
 -/
 
 @[expose] public section
