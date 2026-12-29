@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter5.HomotopicCones
 import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import HigherToposTheory.Chapter6.FunctorFamilies
+import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 
 /-!
 # Preservation of coproducts, tested on generators
@@ -38,10 +39,10 @@ variable {A P E K L : SSet.{u}} [A.Quasicategory] [P.Quasicategory] [E.Quasicate
 private theorem symm_app_comp_map {T X Z Z' : SSet.{u}} (w : X ⟶ (ihom T).obj Z) (G : Z ⟶ Z')
     (k : X _⦋0⦌) : (SSet.functionSpaceVertexEquiv T Z').symm ((w ≫ (ihom T).map G).app (op ⦋0⦌) k) =
       (SSet.functionSpaceVertexEquiv T Z).symm (w.app (op ⦋0⦌) k) ≫ G := by
-  have h : swapFamily (w ≫ (ihom T).map G) = swapFamily w ≫ (ihom X).map G := by
-    rw [swapFamily, swapFamily, uncurry_natural_right, ← Category.assoc, curry_natural_right]
-  rw [← swapFamily_evaluation, ← swapFamily_evaluation, h, Category.assoc,
-    ihom_map_comp_evalAtVertex, Category.assoc]
+  obtain ⟨g, hg⟩ := (SSet.functionSpaceVertexEquiv T Z).surjective (w.app (op ⦋0⦌) k)
+  rw [← hg, Equiv.symm_apply_apply, Equiv.symm_apply_eq,
+    ← SSet.functionSpaceVertexEquiv_post, hg]
+  rfl
 
 /-- Evaluation of a family of functors after a change of the target. -/
 private theorem comp_map_evalAtVertex {T X Z Z' : SSet.{u}} (w : X ⟶ (ihom T).obj Z) (G : Z ⟶ Z')

@@ -89,7 +89,8 @@ theorem preservesColimitsOfShape_discrete_of_homotopyCategory {F : X ⟶ Y}
   rw [Category.comp_id] at hκ
   have hφ (k : (nerve (Discrete J)) _⦋0⦌) : IsIso (homMk (functionSpaceEdgeValue κ
       ((simplicialJoinInl (nerve (Discrete J)) (Δ[0] : SSet.{u})).app (op ⦋0⦌) k))) :=
-    isIso_homMk_of_edge_eq (κ.map (evalAtVertex _ Y)) _ (functionSpaceEdgeValue_edge κ _).symm (hκ k)
+    isIso_homMk_of_edge_eq (κ.map (evalAtVertex _ Y)) _ (functionSpaceEdgeValue_edge κ _).symm
+      (hκ k)
   obtain ⟨h₁⟩ := nonempty_isColimit hZ
   obtain ⟨h₂⟩ := nonempty_isColimit hc
   have h₃ := isColimitCofanMkObjOfIsColimit (mapHomotopyCategory F) _ _ h₂

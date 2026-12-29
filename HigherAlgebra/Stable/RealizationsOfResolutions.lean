@@ -1,22 +1,24 @@
 module
 public import HigherAlgebra.Stable.ConnectiveResolutions
-import HigherAlgebra.Limits.EquivalencesOnMaps
-import HigherAlgebra.Stable.Evaluation
-import HigherAlgebra.Stable.FiniteLimits
 public import HigherToposTheory.Chapter6.OriginalHemisphereSpacesExactness
+import HigherAlgebra.Limits.EquivalencesOnMaps
 import HigherAlgebra.Limits.InfinityConnectiveEdges
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
-import HigherToposTheory.Chapter6.CechNerveZeroTruncation
+import HigherAlgebra.Stable.Evaluation
+import HigherAlgebra.Stable.FiniteLimits
+import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter6.CechNerveExistence
+import HigherToposTheory.Chapter6.CechNerveZeroTruncation
 import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
+import HigherToposTheory.Chapter6.CotopologicalLocalizations
 import HigherToposTheory.Chapter6.LeftExactInfinityCategories
+import HigherToposTheory.Chapter6.NToposCechInduction
 import HigherToposTheory.Chapter6.OriginalHemispherePresheafExactness
 import HigherToposTheory.Chapter6.ToposSectionProperties
-import HigherToposTheory.Chapter6.NToposCechInduction
-import HigherToposTheory.Chapter6.CotopologicalLocalizations
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.ToposShape.ProSpaces
+import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 
 /-!
 # Left exact functors to spaces that preserve realizations of connective objects
@@ -59,14 +61,6 @@ private theorem small_augmentedSimplicialObjectIndex :
     (f := fun z : ComposableArrows (AsSmall.{u + 1} AugmentedSimplexCategory)ᵒᵖ d.unop.len ↦
       z ⋙ AsSmall.down.op) fun _ _ h ↦ congrArg (· ⋙ AsSmall.up.op) h
 
-private theorem map_comp_evalAtVertex {K X Y : SSet.{u}} (k : K _⦋0⦌) (T : X ⟶ Y) :
-    (ihom K).map T ≫ evalAtVertex k Y = evalAtVertex k X ≫ T := by
-  have h := uncurry_natural_right (𝟙 ((ihom K).obj X)) T
-  simp only [Category.id_comp] at h
-  rw [comp_evalAtVertex, h, ← Category.assoc]
-  have hv := comp_evalAtVertex k (𝟙 ((ihom K).obj X))
-  rw [← hv, Category.id_comp]
-
 variable {C : SSet.{u + 1}} [C.Quasicategory] {P Q : ObjectProperty C.HomotopyCategory}
 
 /-- A functor `T` to spaces such that, for each fiber sequence `a ⟶ x ⟶ b` with `a` in `P`, each
@@ -105,11 +99,11 @@ private theorem isSimplicialResolution_cech (hC : IsStable C) (h : IsTStructure 
   have hW' : IsCechNerveOf (W ≫ post T) ((shiftEdge Y).map (post T)) := by
     refine ⟨(isCechNerve_functorSpaces_iff _).2 fun s ↦ ?_, congrArg ((post T).app (op ⦋1⦌)) hW.2⟩
     exact (congrArg IsCechNerve ((Category.assoc W _ _).trans
-      (congrArg (W ≫ ·) (map_comp_evalAtVertex s T)))).mpr (hW.comp_of_isLeftExact (hev s)).1
+      (congrArg (W ≫ ·) (ihom_map_comp_evalAtVertex s T)))).mpr (hW.comp_of_isLeftExact (hev s)).1
   refine hW'.isEffectiveEpimorphism_iff.1 (isEffectiveEpimorphism_functorSpaces_of_pointSurjective _
     fun s ↦ ?_)
   obtain ⟨F, f, hf⟩ := hD.exists_hasFiberSequence_left (shiftEdge Y)
-  exact pointSurjective_map_of_eq (map_comp_evalAtVertex s T).symm _
+  exact pointSurjective_map_of_eq (ihom_map_comp_evalAtVertex s T).symm _
     (hT' _ _ (hf.map (isExact_evalAtVertex hC s)) ((hY.fiber hC h hf).prop s))
 
 /-- Evaluation at a vertex preserves connectivity. -/
@@ -156,21 +150,11 @@ private abbrev IsConeResolution
   IsColimitDiagram (simplicialObjectAugmentationIso.{u + 1}.hom ≫
     (SSet.functionSpaceVertexEquiv augmentedSimplicialObjectIndex.{u + 1} spaces.{u}).symm V)
 
-private theorem map_app_functionSpaceVertexEquiv {B X Y : SSet.{u}} (U : B ⟶ X) (F : X ⟶ Y) :
-    ((ihom B).map F).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv B X U) =
-      SSet.functionSpaceVertexEquiv B Y (U ≫ F) := by
-  have h {D : SSet.{u}} (U : B ⟶ D) :
-      SSet.functionSpaceVertexEquiv _ D U = SSet.yonedaEquiv (curry (fst _ Δ[0] ≫ U)) := by
-    simp only [SSet.functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply,
-      Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry', ← curry_natural_left,
-      CartesianMonoidalCategory.rightUnitor_hom, whiskerLeft_fst_assoc]
-  rw [h, h, ← SSet.yonedaEquiv_comp, ← curry_natural_right, Category.assoc]
-
 omit [C.Quasicategory] in
 private theorem post_app (T : C ⟶ spaces.{u}) (Y : AugmentedSimplicialObjectIn C) :
     (post T).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv _ C Y) =
       SSet.functionSpaceVertexEquiv _ spaces.{u} (Y ≫ T) :=
-  map_app_functionSpaceVertexEquiv Y T
+  SSet.functionSpaceVertexEquiv_post Y T
 
 private theorem exists_cone_post (hC : IsStable C) (h : IsTStructure P Q)
     {T : C ⟶ spaces.{u}} (hT : IsLeftExact T) (hT' : LiftsPoints P T)
