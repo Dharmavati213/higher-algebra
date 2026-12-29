@@ -1,9 +1,12 @@
 {
   "ref": "1.1.4.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.stableSections",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5125#issuecomment-8148357030",
     "sha256": "2a13b60145700a763303aba3fbc8321ba997f3499128d865980ca1385326e29e"
-  }
+  },
+  "proof": "HABook.stableSections",
+  "implementation": "HigherAlgebra.Stable.isStable_sectionSpace",
+  "mode": "derived"
 }
