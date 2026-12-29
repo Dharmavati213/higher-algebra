@@ -4,10 +4,9 @@ public import HigherAlgebra.DGCategory.Nerve.DerivedHomology
 public import HigherAlgebra.Pointed.SuspensionFunctor
 public import HigherAlgebra.Stable.FiberSequences
 import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
-import HigherAlgebra.DGCategory.Nerve.ChainComplexesUnderlying
-import HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
+-- `import all` gives access to the private `underlying` and `isMappingPushout`.
+import all HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
 import HigherAlgebra.DGCategory.Nerve.StrictSquareMaps
-import HigherAlgebra.Homology.MappingComplexPushout
 import HigherAlgebra.Homology.MappingConeHomology
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Projective.RightExactExtension
@@ -52,29 +51,6 @@ variable {A : Type u} [Category.{v} A]
 section Cone
 
 variable [Preadditive A] {Q : ObjectProperty (ChainComplex A ℤ)}
-
-private noncomputable def underlying (Q : ObjectProperty (ChainComplex A ℤ)) :
-    (fullChainComplexDGCategory Q).UnderlyingCategory where
-  equiv := fullChainMapEquivZeroCycles
-  equiv_id X := chainMapEquivZeroCycles_id X.obj
-  equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
-
-private theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
-    {f : X ⟶ Y} {g : X ⟶ Z} {f' : Y ⟶ T} {g' : Z ⟶ T} (sq : CommSq f g f' g')
-    (h : IsPushout f.hom g.hom f'.hom g'.hom) : (underlying Q).IsMappingPushout sq where
-  ext {K p x y} h₁ h₂ := by
-    refine moduleComplexPrecomp_ext h K.obj p x y (funext fun n ↦ ?_) (funext fun n ↦ ?_)
-    · exact (comp_chainMapEquivZeroCycles_right g'.hom x n).symm.trans ((congrFun h₂ n).trans
-        (comp_chainMapEquivZeroCycles_right g'.hom y n))
-    · exact (comp_chainMapEquivZeroCycles_right f'.hom x n).symm.trans ((congrFun h₁ n).trans
-        (comp_chainMapEquivZeroCycles_right f'.hom y n))
-  exists_eq {K p} x y hxy := by
-    obtain ⟨z, h₁, h₂⟩ := exists_moduleComplexPrecomp_eq h K.obj p y x (funext fun n ↦
-      (comp_chainMapEquivZeroCycles_right g.hom y n).symm.trans ((congrFun hxy n).symm.trans
-        (comp_chainMapEquivZeroCycles_right f.hom x n)))
-    exact ⟨z, funext fun n ↦ (comp_chainMapEquivZeroCycles_right f'.hom z n).trans
-      (congrFun h₂ n), funext fun n ↦ (comp_chainMapEquivZeroCycles_right g'.hom z n).trans
-        (congrFun h₁ n)⟩
 
 variable {M : (fullChainComplexDGCategory Q).NerveModel} {x y : M.toSSet _⦋0⦌}
   {Y Z : Q.FullSubcategory}
@@ -216,17 +192,6 @@ private theorem exists_map (hZ : Limits.IsZero Z.obj) (S : ToZero x Z) (S' : ToZ
 end ConeSequence
 
 end Cone
-
-/-- The mapping cone of a map between bounded below complexes is bounded below. -/
-private theorem boundedBelow_of_isMappingCone [Preadditive A]
-    {X Y K : ChainComplex A ℤ} {f : X ⟶ Y} {i : Y ⟶ K} {j : ∀ n : ℤ, X.X (n - 1) ⟶ K.X n}
-    (h : IsMappingCone f i j) (hX : boundedBelow A X) (hY : boundedBelow A Y) :
-    boundedBelow A K := by
-  rw [boundedBelow_iff] at hX hY ⊢
-  obtain ⟨a, ha⟩ := hX
-  obtain ⟨b, hb⟩ := hY
-  exact ⟨min a b, fun n hn ↦ (IsZero.iff_id_eq_zero _).2 (h.hom_ext_f
-    ((hb n (by lia)).eq_of_src _ _) ((ha (n - 1) (by lia)).eq_of_src _ _))⟩
 
 variable [Abelian A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
