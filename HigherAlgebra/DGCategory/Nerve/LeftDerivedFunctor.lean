@@ -10,6 +10,7 @@ import HigherAlgebra.Homology.LeftDerivedShift
 import HigherAlgebra.Preadditive.FullyFaithful
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
+import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.ExactFunctorSuspension
 import HigherAlgebra.Stable.RightTExactTruncation
 import HigherAlgebra.Stable.TriangulatedTStructure
@@ -161,7 +162,7 @@ theorem nonempty_iso_leftDerived
       exact ⟨Φ.obj Y, ⟨ι.mapIso (Φ.asEquivalence.unitIso.app Y).symm⟩⟩
   let G (n : ℤ) := mapHomotopyCategory F ⋙ H' n
   have hG (n : ℤ) : (G n).IsHomological := T.isHomological hM _ fun h ↦ by
-    have := exact_homology_of_hasFiberSequence (arrow_eq (hH' n)) (h.map_of_isExact hF₁)
+    have := exact_homology_of_hasFiberSequence (arrow_eq (hH' n)) (h.map hF₁)
     exact this
   -- The functor `F` commutes with the shift.
   have hs (n : ℤ) : Nonempty (CategoryTheory.shiftFunctor _ (1 : ℤ) ⋙ G (n + 1) ≅ G n) := by

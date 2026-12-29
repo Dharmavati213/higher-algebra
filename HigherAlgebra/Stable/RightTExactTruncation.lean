@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
+import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.SuspensionLoopClass
@@ -45,18 +46,6 @@ private theorem isIso_map_of_bijective {X Y : Type*} [Category* X] [Category* Y]
 section
 
 variable {C D : SSet.{u}}
-
-/-- An exact functor preserves fiber sequences of edges. -/
-theorem HasFiberSequence.map_of_isExact {F : C ⟶ D} (hF : IsExact F)
-    {a x b : C _⦋0⦌} {f : Edge a x} {g : Edge x b} (h : HasFiberSequence f g) :
-    HasFiberSequence (f.map F) (g.map F) := by
-  obtain ⟨σ, z, p, q, hσ, hs⟩ := h
-  have key {T : (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]} {y y' : C _⦋0⦌} {e : Edge y y'}
-      (he : SSet.yonedaEquiv.symm e.edge = T ≫ σ) :
-      SSet.yonedaEquiv.symm (e.map F).edge = T ≫ σ ≫ F := by
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, he, Category.assoc]
-  exact ⟨σ ≫ F, _, p.map F, q.map F, hF.isFiberSequence_comp hσ, key hs.left, key hs.top,
-    key hs.bottom, key hs.right⟩
 
 variable {P : ObjectProperty C.HomotopyCategory} {P' : ObjectProperty D.HomotopyCategory}
 
@@ -145,7 +134,7 @@ theorem IsTStructure.nonempty_truncation_comp_iso (hC : IsStable C) (hD : IsStab
     (mapHomotopyCategory G ⋙ mapHomotopyCategory τ') fun {_ _ _ _ g} hfg ha ↦ by
       refine isIso_map_of_bijective adj ((mapHomotopyCategory G).map (homMk g)) fun W ↦ ?_
       rw [SSet.mapHomotopyCategory_map_homMk]
-      exact (h'.isTruncationPair_right hD).bijective_homMk_comp_of_left hD (hfg.map_of_isExact hG)
+      exact (h'.isTruncationPair_right hD).bijective_homMk_comp_of_left hD (hfg.map hG)
         (hG.shift_mapHomotopyCategory_obj hC hD hGP 1 _ ha)
           (mapHomotopyCategory_fullSubcategory_ι_obj_mem W)
   simp only [mapHomotopyCategory_comp_eq_comp] at i ⊢
