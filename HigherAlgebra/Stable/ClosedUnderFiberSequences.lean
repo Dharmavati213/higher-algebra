@@ -172,7 +172,8 @@ theorem IsTStructure.restrict [C.Quasicategory] (hC : IsStable C)
     ⟨fun i hx ↦ h.2.1.of_iso ((SSet.mapHomotopyCategory _).mapIso i) hx⟩, fun X Y hX hY ↦ ?_,
     ⟨fun X hX ↦ h.2.2.2.1.1 _ hX, fun X hX ↦ h.2.2.2.1.2 _ hX⟩, fun x ↦ ?_⟩
   · have := h.2.2.1 _ _ hX hY
-    have e := (isFullyFaithful_fullSubcategory_ι (C := C) R).ordinary.some.homEquiv (X := X) (Y := Y)
+    have e := (isFullyFaithful_fullSubcategory_ι (C := C) R).ordinary.some.homEquiv
+      (X := X) (Y := Y)
     exact ⟨fun φ ψ ↦ e.injective (this.elim (e φ) (e ψ))⟩
   · obtain ⟨σ, hσ, e, ha, hb⟩ := h.2.2.2.2 x.1
     have hx : R (mk (σ.app (op ⦋0⦌) (squareShapeVertex 1 0))) :=

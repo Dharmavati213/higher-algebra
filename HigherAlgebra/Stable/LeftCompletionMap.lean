@@ -4,13 +4,12 @@ public import HigherAlgebra.Stable.LeftCompletionTStructure
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.TExact
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
-import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LocalizedCofiberFunctors
 import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.FunctorFamilies
+import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 
 /-!
@@ -21,10 +20,10 @@ Let `F : C ⟶ D` be a t-exact functor of stable quasicategories with t-structur
 the left completion of `C` to that of `D`, which is the only one with
 `F' ≫ ι = ι ≫ (ihom ℤ).map F`.
 
-We show that `F'` is t-exact, that the canonical functors to the left completions commute with `F`
-and `F'`, and that `F'` is an equivalence if `F` is one. For the exactness of `F'` we use that the
-cofiber of a map of towers in the left completion is the localization of its cofiber in the
-quasicategory of all diagrams.
+We show that `F'` is t-exact and that the canonical functors to the left completions commute with
+`F` and `F'`. If `F` is an equivalence, then `F'` is one, and `C` is left complete exactly when `D`
+is. For the exactness of `F'` we use that the cofiber of a map of towers in the left completion is
+the localization of its cofiber in the quasicategory of all diagrams.
 -/
 
 public section
@@ -165,7 +164,7 @@ theorem IsExact.ihom_map {F : C ⟶ D} (hF : IsExact F) (hC : IsStable C) (hD : 
 
 omit [C.Quasicategory] in
 /-- Composition with `F` commutes with equivalences of functors in the argument `F`. -/
-theorem areHomotopic_ihom_map {F G : C ⟶ D} (h : AreHomotopic F G) (K : SSet.{u}) :
+private theorem areHomotopic_ihom_map {F G : C ⟶ D} (h : AreHomotopic F G) (K : SSet.{u}) :
     AreHomotopic ((ihom K).map F) ((ihom K).map G) := by
   rw [← curry_uncurry ((ihom K).map F), ← curry_uncurry ((ihom K).map G), areHomotopic_curry_iff,
     uncurry_ihom_map, uncurry_ihom_map]
@@ -239,5 +238,24 @@ theorem IsTExact.categoricalEquivalences_leftCompletion {F : C ⟶ D} (hF : IsTE
   · refine (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 (areHomotopic_of_comp_ι_eq hGF ?_ ?_)
     · rw [Category.assoc, hF', ← Category.assoc, hG', Category.assoc, ← Functor.map_comp]
     · rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+
+/-- Left completeness is invariant under t-exact equivalences. -/
+theorem IsTExact.isLeftComplete_iff {F : C ⟶ D} (hF : IsTExact P Q P' Q' F)
+    (hFe : SSet.categoricalEquivalences F) (hC : IsStable C) (hD : IsStable D)
+    (h : IsTStructure P Q) (h' : IsTStructure P' Q') : IsLeftComplete Q ↔ IsLeftComplete Q' := by
+  have : (leftCompletion Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (leftCompletion Q' : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨θ, hθ⟩ := h.exists_isLeftCompletionFunctor hC
+  obtain ⟨θ', hθ'⟩ := h'.exists_isLeftCompletionFunctor hD
+  obtain ⟨F', hF'⟩ := hF.exists_leftCompletion hC hD h h'
+  have hFe' := hF.categoricalEquivalences_leftCompletion hFe hC hD h h' hF'
+  have key := hF.areHomotopic_leftCompletion hC hD h h' hθ hθ' hF'
+  rw [hθ.isLeftComplete_iff hC h, hθ'.isLeftComplete_iff hD h']
+  refine ⟨fun hθe ↦ SSet.categoricalEquivalences.of_precomp F θ' hFe
+    (categoricalEquivalences_of_areHomotopic key ?_), fun hθe ↦
+      SSet.categoricalEquivalences.of_postcomp θ F' hFe'
+        (categoricalEquivalences_of_areHomotopic key.symm ?_)⟩
+  · exact SSet.categoricalEquivalences.comp_mem _ _ hθe hFe'
+  · exact SSet.categoricalEquivalences.comp_mem _ _ hFe hθe
 
 end HigherAlgebra.Stable

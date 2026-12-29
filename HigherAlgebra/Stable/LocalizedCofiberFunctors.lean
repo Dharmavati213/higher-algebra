@@ -11,7 +11,6 @@ import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherToposTheory.Chapter5.FactorizationLocalization
-import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.RepresentedConeLocality
 

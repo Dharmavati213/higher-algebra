@@ -79,7 +79,8 @@ variable {P Q : ObjectProperty C.HomotopyCategory} {P' Q' : ObjectProperty D.Hom
 
 /-- The members of a family of t-exact functors are t-exact. -/
 theorem isTExact_uncurry [D.Quasicategory] (f : K ⟶ tExactFunctors P Q P' Q') (k : K _⦋0⦌) :
-    IsTExact P Q P' Q' (lift (𝟙 C) (SSet.const k) ≫ uncurry (f ≫ (tExactFunctors P Q P' Q').ι)) := by
+    IsTExact P Q P' Q'
+      (lift (𝟙 C) (SSet.const k) ≫ uncurry (f ≫ (tExactFunctors P Q P' Q').ι)) := by
   have : ((ihom C).obj D).Quasicategory := functorSimplicialSet_quasicategory _ _
   have h : IsTExact P Q P' Q' ((SSet.functionSpaceVertexEquiv C D).symm _) :=
     (mem_fullSubcategory_obj_zero _ _).1 (f.app (op ⦋0⦌) k).2
@@ -164,7 +165,8 @@ private theorem exists_bounded_family (hC : IsStable C) (hD : IsStable D) (h : I
 theorem existsUnique_isBoundedRestriction (hC : IsStable C) (hD : IsStable D)
     (h : IsTStructure P Q) (h' : IsTStructure P' Q') : ∃! r, IsBoundedRestriction P Q P' Q' r := by
   obtain ⟨V, e, hV⟩ := exists_bounded_family hC hD h h' (tExactEval P Q P' Q') isTExact_tExactEval
-  have : (fullSubcategory D (bounded Q') : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have : (fullSubcategory D (bounded Q') : SSet.{u}).Quasicategory :=
+    fullSubcategory_quasicategory _
   obtain ⟨r, hr⟩ := exists_uncurry_comp_ι_eq V hV
   refine ⟨r, isBoundedRestriction_iff.2 (by rw [hr, e]), fun r' h₁ ↦ tExactFunctors_ext ?_⟩
   rw [hr, ← cancel_mono (fullSubcategory D (bounded Q')).ι, isBoundedRestriction_iff.1 h₁, e]

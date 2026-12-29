@@ -7,7 +7,6 @@ import HigherAlgebra.Stable.LeftCompletionIdempotent
 import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
 import HigherToposTheory.Chapter6.FunctorFamilies
-import HigherToposTheory.Chapter6.StronglySaturatedReflections
 
 /-!
 # Left bounded and left complete t-structures

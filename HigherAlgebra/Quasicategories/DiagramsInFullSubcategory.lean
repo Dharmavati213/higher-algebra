@@ -2,7 +2,8 @@ module
 
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter3.CartesianExponentials
-import HigherToposTheory.Chapter5.LocalObjectLimits
+import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherToposTheory.Chapter6.LocalicTopoi
 
 /-!
 # Diagrams with values in a full subcategory
@@ -43,29 +44,17 @@ theorem isIso_diagrams_fullSubcategory
   have : ((ihom K).obj (fullSubcategory C R : SSet.{u})).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
   let T := fullSubcategory _ S
-  -- The values of the diagrams in `S` are in `R`.
-  obtain ⟨V, hV⟩ : ∃ V : K ⊗ (T : SSet.{u}) ⟶ (fullSubcategory C R : SSet.{u}),
-      V ≫ (fullSubcategory C R).ι = uncurry T.ι := by
-    refine ⟨SSet.Subcomplex.lift (uncurry T.ι) (range_le_fullSubcategory_of_vertices _ _ ?_),
-      SSet.Subcomplex.lift_ι _ _⟩
-    rintro ⟨k, x⟩
-    have h := hS _ ((mem_fullSubcategory_obj_zero _ _).1 x.2) k
-    have e : (SSet.functionSpaceVertexEquiv K C).symm x.1 = _ :=
-      LocalEquivalences.functionSpaceVertexEquiv_symm_app T.ι x
-    rw [e] at h
-    have hc : (SSet.const x : K ⟶ T).app (op ⦋0⦌) k = x := by simp
-    exact (congrArg (fun y ↦ R (mk ((uncurry T.ι).app (op ⦋0⦌) (k, y)))) hc).mp h
-  have hV' : curry V ≫ (ihom K).map (fullSubcategory C R).ι = T.ι := by
-    rw [← curry_natural_right, hV, curry_uncurry]
+  obtain ⟨V, hV⟩ := exists_lift_ihom_fullSubcategory R T.ι fun x k ↦
+    hS _ ((mem_fullSubcategory_obj_zero _ _).1 x.2) k
   obtain ⟨j, hj⟩ : ∃ j : (T : SSet.{u}) ⟶ (fullSubcategory _ S' : SSet.{u}),
-      j ≫ (fullSubcategory _ S').ι = curry V := by
-    refine ⟨SSet.Subcomplex.lift (curry V) (range_le_fullSubcategory_of_vertices _ _ fun x ↦
+      j ≫ (fullSubcategory _ S').ι = V := by
+    refine ⟨SSet.Subcomplex.lift (V) (range_le_fullSubcategory_of_vertices _ _ fun x ↦
       (hS' _).2 ?_), SSet.Subcomplex.lift_ι _ _⟩
-    have e := ConcreteCategory.congr_hom (congr_app hV' (op ⦋0⦌)) x
+    have e := ConcreteCategory.congr_hom (congr_app hV (op ⦋0⦌)) x
     exact (congrArg (fun y ↦ S (mk y)) e).mpr ((mem_fullSubcategory_obj_zero _ _).1 x.2)
   have : Mono i := mono_of_mono_fac hi
   have hji : j ≫ i = 𝟙 _ := by
-    rw [← cancel_mono T.ι, Category.assoc, hi, ← Category.assoc, hj, hV', Category.id_comp]
+    rw [← cancel_mono T.ι, Category.assoc, hi, ← Category.assoc, hj, hV, Category.id_comp]
   exact ⟨j, by rw [← cancel_mono i, Category.assoc, hji, Category.comp_id, Category.id_comp], hji⟩
 
 end HigherAlgebra.Quasicategories

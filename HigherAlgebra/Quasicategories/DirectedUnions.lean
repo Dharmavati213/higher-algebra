@@ -1,13 +1,9 @@
 module
 
 public import HigherToposTheory.Chapter1.FullSubcategory
-public import HigherToposTheory.Chapter1.CoherentRealizationHoms
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
-import HigherToposTheory.Chapter1.SimplicialGeometricEquivalenceCriterion
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
-import HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
+import HigherToposTheory.Chapter5.StrictDiagramFullyFaithful
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.LocalicLeftRestriction
 
@@ -27,7 +23,6 @@ Full faithfulness is a condition on two objects at a time. Two objects of the un
 public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
-open LeanFormalizations.Quasicategories.RightMappingComparison (realizedHomMap realizedHomMap_comp)
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 
@@ -35,26 +30,7 @@ universe u v
 
 namespace HigherAlgebra.Quasicategories
 
-variable {C D : SSet.{u}}
-
-/-- Let `F` be a functor such that any two objects are the images of two objects under a fully
-faithful functor `j` for which `j ≫ F` is fully faithful. Then `F` is fully faithful. -/
-theorem isFullyFaithful_of_pairs {F : C ⟶ D}
-    (h : ∀ x y : C _⦋0⦌, ∃ (A : SSet.{u}) (j : A ⟶ C) (a b : A _⦋0⦌), j.app (op ⦋0⦌) a = x ∧
-      j.app (op ⦋0⦌) b = y ∧ SimplicialMap.IsFullyFaithful j ∧
-        SimplicialMap.IsFullyFaithful (j ≫ F)) :
-    SimplicialMap.IsFullyFaithful F := by
-  rw [SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory]
-  intro x y
-  obtain ⟨A, j, a, b, rfl, rfl, hj, hjF⟩ := h x y
-  rw [SimplicialMap.isFullyFaithful_iff toSimplicialGeometricHomotopyCategory] at hj hjF
-  have := hj a b
-  have h' := hjF a b
-  rw [← realizedHomMap_comp coherentRealization coherentRealizationObjectsIso
-    (f := j) (g := F) rfl rfl rfl rfl rfl rfl rfl, Functor.map_comp] at h'
-  exact (isIso_comp_left_iff _ _).1 h'
-
-variable [C.Quasicategory] [D.Quasicategory] {ι : Type v}
+variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {ι : Type v}
   {R : ι → ObjectProperty C.HomotopyCategory} {S : ι → ObjectProperty D.HomotopyCategory}
 
 /-- **Equivalences on directed unions.** If a functor restricts to equivalences between the full
@@ -89,7 +65,7 @@ theorem exists_categoricalEquivalences_directedUnion {F : C ⟶ D}
     exact ⟨i, (congrArg (fun z ↦ S i (mk z)) (hG₀ i y)).mp
       ((mem_fullSubcategory_obj_zero _ _).1 ((G i).app (op ⦋0⦌) y).2)⟩
   refine ⟨H, hH, categoricalEquivalences_of_fullyFaithful_comp hH
-    (isFullyFaithful_of_pairs fun x y ↦ ?_) (isFullyFaithful_fullSubcategory_ι _) fun b ↦ ?_⟩
+    (StrictDiagram.isFullyFaithful_of_cover fun x y ↦ ?_) (isFullyFaithful_fullSubcategory_ι _) fun b ↦ ?_⟩
   · obtain ⟨i, hi⟩ := (mem_fullSubcategory_obj_zero _ _).1 x.2
     obtain ⟨j, hj⟩ := (mem_fullSubcategory_obj_zero _ _).1 y.2
     obtain ⟨k, hik, hjk⟩ := hR i j

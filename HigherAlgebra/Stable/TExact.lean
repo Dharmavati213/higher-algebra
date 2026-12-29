@@ -171,7 +171,8 @@ theorem IsExact.isLocalizationMorphism_iff {C D : SSet.{u}} [C.Quasicategory] [D
     {f : (Δ[1] : SSet.{u}) ⟶ C} :
     IsLocalizationMorphism (shift Q' n) (f ≫ F) ↔
       IsLocalizationMorphism (shift (Q'.inverseImage (SSet.mapHomotopyCategory F)) n) f := by
-  refine ⟨fun hf ↦ ?_, IsTExact.isLocalizationMorphism ⟨hF, fun _ ↦ ⟨_root_.id, _root_.id⟩⟩ hC hD h h'⟩
+  refine ⟨fun hf ↦ ?_,
+    IsTExact.isLocalizationMorphism ⟨hF, fun _ ↦ ⟨_root_.id, _root_.id⟩⟩ hC hD h h'⟩
   obtain ⟨x, y, e, rfl⟩ := exists_edge f
   obtain ⟨a, k, hk⟩ := hC.exists_hasFiberSequence_left e
   rw [← yonedaEquiv_symm_edge_map] at hf

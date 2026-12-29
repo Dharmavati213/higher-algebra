@@ -2,12 +2,9 @@ module
 
 public import HASpec.Ch01.S02.S01.I018
 import HigherAlgebra.Stable.BoundedCompleteComparison
-import HigherAlgebra.Stable.BoundedObjects
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LeftCompletionBounded
 import HigherAlgebra.Stable.LeftCompletionIdempotent
-import HigherAlgebra.Stable.LeftCompletionTStructure
-import HigherAlgebra.Stable.TExactFunctorCategory
 
 public section
 
@@ -49,10 +46,12 @@ theorem leftBoundedLeftComplete : HASpec.leftBoundedLeftComplete.{u} := by
     replace h : IsTStructure P Q := h
     replace hD : IsStable D := hD
     replace h' : IsTStructure P' Q' := h'
-    refine ⟨existsUnique_isBoundedRestriction hC hD h h', existsUnique_isCompletionFunctor hC hD h h',
-      fun hc hc' r hr ↦ IsBoundedRestriction.categoricalEquivalences_of_isLeftComplete hC hD h h'
-        hc hc' hr, fun hb hb' c hc ↦ IsCompletionFunctor.categoricalEquivalences_of_bounded hC hD h h'
-          hb hb' hc, fun F θ θ' hF hθ hθ' ↦ ?_⟩
+    refine ⟨existsUnique_isBoundedRestriction hC hD h h',
+      existsUnique_isCompletionFunctor hC hD h h',
+      fun hc hc' r hr ↦ IsBoundedRestriction.categoricalEquivalences_of_isLeftComplete
+        hC hD h h' hc hc' hr,
+      fun hb hb' c hc ↦ IsCompletionFunctor.categoricalEquivalences_of_bounded
+        hC hD h h' hb hb' hc, fun F θ θ' hF hθ hθ' ↦ ?_⟩
     replace hF : IsTExact P Q P' Q' F := hF
     obtain ⟨F', e⟩ := hF.exists_leftCompletion hC hD h h'
     exact ⟨F', e, hF.areHomotopic_leftCompletion hC hD h h' hθ hθ' e⟩

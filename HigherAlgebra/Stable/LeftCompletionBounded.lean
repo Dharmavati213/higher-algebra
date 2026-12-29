@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.BoundedObjects
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.TExact
+import HigherAlgebra.Quasicategories.DiagramsInFullSubcategory
 import HigherAlgebra.Quasicategories.DirectedUnions
 import HigherAlgebra.Stable.LeftCompletionComparison
 import HigherAlgebra.Stable.LeftCompletionMap
@@ -131,35 +132,13 @@ theorem IsTStructure.isIso_leftCompletion_bounded (hC : IsStable C) (h : IsTStru
     (hi : i ≫ (leftCompletion Q).ι = (leftCompletion (restrictClass (bounded Q) Q)).ι ≫
       (ihom intNerve).map (fullSubcategory C (bounded Q)).ι) : IsIso i := by
   have hB := h.isClosedUnderFiberSequences_bounded_right hC
-  let A := fullSubcategory C (bounded Q)
-  let T := leftCompletion Q
-  have hT (x : (T : SSet.{u}) _⦋0⦌) :
-      IsTower Q ((SSet.functionSpaceVertexEquiv intNerve C).symm (T.ι.app (op ⦋0⦌) x)) :=
-    (mem_fullSubcategory_obj_zero _ _).1 x.2
-  -- The values of the towers are left bounded.
-  obtain ⟨V, hV⟩ : ∃ V : intNerve.{u} ⊗ (T : SSet.{u}) ⟶ A, V ≫ A.ι = uncurry T.ι := by
-    refine ⟨SSet.Subcomplex.lift (uncurry T.ι) (range_le_fullSubcategory_of_vertices _ _
-      fun ⟨k, x⟩ ↦ ⟨-level k, ?_⟩), SSet.Subcomplex.lift_ι _ _⟩
-    have := (hT x).1 (level k)
-    rw [intVertex_level, LocalEquivalences.functionSpaceVertexEquiv_symm_app, NatTrans.comp_app,
-      ConcreteCategory.comp_apply] at this
-    refine (congrArg (fun v ↦ shift Q (-level k) (mk ((uncurry T.ι).app (op ⦋0⦌) v))) ?_).mp this
-    exact Prod.ext rfl (const_app_zero_vertex x k)
-  have hV' : curry V ≫ (ihom intNerve).map A.ι = T.ι := by
-    rw [← curry_natural_right, hV, curry_uncurry]
-  obtain ⟨j, hj⟩ : ∃ j : (T : SSet.{u}) ⟶ leftCompletion (restrictClass (bounded Q) Q),
-      j ≫ (leftCompletion (restrictClass (bounded Q) Q)).ι = curry V := by
-    refine ⟨SSet.Subcomplex.lift (curry V) (range_le_fullSubcategory_of_vertices _ _ fun x ↦ ?_),
-      SSet.Subcomplex.lift_ι _ _⟩
-    refine ((hB.isExact_ι hC).isTower_comp_iff (hB.isStable_fullSubcategory hC) hC
-      (h.isTStructure_bounded_right hC) h).1 ?_
-    refine (congrArg (IsTower Q) ?_).mp (hT x)
-    refine Eq.trans ?_ (functionSpaceVertexEquiv_symm_ihom_map A.ι _)
-    exact congrArg (SSet.functionSpaceVertexEquiv intNerve C).symm
-      (ConcreteCategory.congr_hom (congr_app hV' (op ⦋0⦌)) x).symm
-  have : Mono i := mono_of_mono_fac hi
-  have hji : j ≫ i = 𝟙 _ := by
-    rw [← cancel_mono T.ι, Category.assoc, hi, ← Category.assoc, hj, hV', Category.id_comp]
-  exact ⟨j, by rw [← cancel_mono i, Category.assoc, hji, Category.comp_id, Category.id_comp], hji⟩
+  refine isIso_diagrams_fullSubcategory (R := bounded Q) (fun x hx k ↦ ⟨-level k, ?_⟩)
+    (fun y ↦ ?_) hi
+  · have := hx.1 (level k)
+    rwa [intVertex_level] at this
+  · refine Iff.trans ?_ (iff_of_eq (congrArg (IsTower Q)
+      (functionSpaceVertexEquiv_symm_ihom_map (fullSubcategory C (bounded Q)).ι y).symm))
+    exact ((hB.isExact_ι hC).isTower_comp_iff (hB.isStable_fullSubcategory hC) hC
+      (h.isTStructure_bounded_right hC) h).symm
 
 end HigherAlgebra.Stable
