@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Homology.CochainComplexOpposite
 public import Mathlib.Algebra.Homology.QuasiIso
+import HigherToposTheory.Chapter4.ChainComplexMappingGroups
 
 /-!
 # Regrading of chain complexes and homology
@@ -15,6 +16,7 @@ equivalences of cochain complexes give homotopy equivalences of chain complexes.
 public section
 
 open CategoryTheory CategoryTheory.Limits
+open HigherToposTheory.ChainComplexMappingGroups (cochainHomotopyToChain)
 
 namespace HigherAlgebra.Homology
 
@@ -80,21 +82,6 @@ section Homotopy
 
 variable [Preadditive A]
 
-/-- A homotopy between maps of cochain complexes, regraded to chain complexes. -/
-@[expose] def homotopyChainComplex {K L : CochainComplex A ℤ} {f g : K ⟶ L} (h : Homotopy f g) :
-    Homotopy ((ChainComplex.cochainComplexEquivalence A).inverse.map f)
-      ((ChainComplex.cochainComplexEquivalence A).inverse.map g) where
-  hom i j := h.hom (-i) (-j)
-  zero i j hij := h.zero _ _ fun hij' => hij (by simp at hij' ⊢; lia)
-  comm n := by
-    let E := ChainComplex.cochainComplexEquivalence A
-    let k (i j : ℤ) : (E.inverse.obj K).X i ⟶ (E.inverse.obj L).X j := h.hom (-i) (-j)
-    refine (h.comm (-n)).trans (congrArg (· + g.f (-n)) (congrArg₂ (· + ·) ?_ ?_))
-    · exact (dNext_eq _ (show (ComplexShape.up ℤ).Rel (-n) (-(n - 1)) by simp; lia)).trans
-        (dNext_eq k (show (ComplexShape.down ℤ).Rel n (n - 1) by simp)).symm
-    · exact (prevD_eq _ (show (ComplexShape.up ℤ).Rel (-(n + 1)) (-n) by simp)).trans
-        (prevD_eq k (show (ComplexShape.down ℤ).Rel (n + 1) n by simp)).symm
-
 /-- A map of chain complexes is part of a homotopy equivalence if the attached map of cochain
 complexes is. -/
 theorem exists_homotopyEquiv_of_cochainComplex {M N : ChainComplex A ℤ} (f : M ⟶ N)
@@ -102,21 +89,15 @@ theorem exists_homotopyEquiv_of_cochainComplex {M N : ChainComplex A ℤ} (f : M
       ((ChainComplex.cochainComplexEquivalence A).functor.obj N))
     (he : e.hom = (ChainComplex.cochainComplexEquivalence A).functor.map f) :
     ∃ h : HomotopyEquiv M N, h.hom = f := by
-  let E := ChainComplex.cochainComplexEquivalence A
-  let e' : HomotopyEquiv (E.inverse.obj (E.functor.obj M)) (E.inverse.obj (E.functor.obj N)) :=
-    { hom := E.inverse.map e.hom
-      inv := E.inverse.map e.inv
-      homotopyHomInvId := ((Homotopy.ofEq (E.inverse.map_comp _ _).symm).trans
-        (homotopyChainComplex e.homotopyHomInvId)).trans (Homotopy.ofEq (E.inverse.map_id _))
-      homotopyInvHomId := ((Homotopy.ofEq (E.inverse.map_comp _ _).symm).trans
-        (homotopyChainComplex e.homotopyInvHomId)).trans (Homotopy.ofEq (E.inverse.map_id _)) }
-  refine ⟨((HomotopyEquiv.ofIso (E.unitIso.app M)).trans e').trans
-    (HomotopyEquiv.ofIso (E.unitIso.app N).symm), ?_⟩
-  change (E.unitIso.hom.app M ≫ E.inverse.map e.hom) ≫ E.unitIso.inv.app N = f
-  rw [he]
-  refine (congrArg (· ≫ E.unitIso.inv.app N) (E.unitIso.hom.naturality f).symm).trans ?_
-  exact (Category.assoc _ _ _).trans ((congrArg (f ≫ ·) (E.unitIso.hom_inv_id_app N)).trans
-    (Category.comp_id f))
+  let F := (ChainComplex.cochainComplexEquivalence A).functor
+  have hinv : F.map (F.preimage e.inv) = e.inv := F.map_preimage _
+  have h₁ : F.map (f ≫ F.preimage e.inv) = e.hom ≫ e.inv := by rw [F.map_comp, hinv, he]
+  have h₂ : F.map (F.preimage e.inv ≫ f) = e.inv ≫ e.hom := by rw [F.map_comp, hinv, he]
+  let H₁ : Homotopy (F.map (f ≫ F.preimage e.inv)) (F.map (𝟙 M)) :=
+    ((Homotopy.ofEq h₁).trans e.homotopyHomInvId).trans (Homotopy.ofEq (F.map_id M).symm)
+  let H₂ : Homotopy (F.map (F.preimage e.inv ≫ f)) (F.map (𝟙 N)) :=
+    ((Homotopy.ofEq h₂).trans e.homotopyInvHomId).trans (Homotopy.ofEq (F.map_id N).symm)
+  exact ⟨⟨f, F.preimage e.inv, cochainHomotopyToChain H₁, cochainHomotopyToChain H₂⟩, rfl⟩
 
 end Homotopy
 

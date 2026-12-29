@@ -18,9 +18,11 @@ cocycles of Mathlib's `CochainComplex.HomComplex` before and after composition w
 So composition with `φ` is a quasi-isomorphism of complexes of morphisms in both cases.
 
 The proof uses the mapping cone of `φ`, which is acyclic. Hence every cocycle from the cone to `L`,
-or from `K` to the cone, is a coboundary. A cocycle of `G` with a primitive of its composition
-with `φ` is the same as a cocycle of the cone, and a primitive of the latter gives a primitive of
-the given cocycle.
+or from `K` to the cone, is a coboundary. A cocycle from `G` to `L` with a primitive of its
+composition with `φ` gives a cocycle from the cone to `L`, up to signs. A primitive of the latter
+gives a primitive of the given cocycle. For the second statement, apply this to the zero cocycle
+with a given cocycle from `F` to `L` as primitive. For K-projective `K`, argue in the same way with
+cocycles from `K` to `F` and to the cone.
 -/
 
 public section
