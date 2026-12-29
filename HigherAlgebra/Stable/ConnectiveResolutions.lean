@@ -2,21 +2,16 @@ module
 
 public import HigherAlgebra.Stable.ColimitConesOfFiberSequences
 public import HigherAlgebra.Stable.FibersOfConnectiveColimits
-public import HigherAlgebra.Stable.ExactFunctor
 public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherAlgebra.Stable.Evaluation
-import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.SuspensionLoopClass
 import HigherAlgebra.Stable.TruncationExchange
-import HigherToposTheory.Chapter6.RealizationSmallFibers
-import HigherAlgebra.Stable.FiniteLimits
+import HigherAlgebra.Pointed.FiberPullbacks
+import HigherAlgebra.Limits.PullbackCancellation
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.CechShiftedSquares
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
-import HigherAlgebra.Pointed.FiberPullbacks
-import HigherAlgebra.Limits.PullbackCancellation
-import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusInvertsHigherSpheres
 
 /-!
 # Resolutions in the left class of a t-structure

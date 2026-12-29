@@ -3,9 +3,7 @@ module
 public import HigherAlgebra.Limits.TruncatedEdgesAndColimits
 public import HigherAlgebra.Stable.FiberSequences
 public import HigherAlgebra.Stable.TStructure
-public import Mathlib.CategoryTheory.Preadditive.Basic
 import HigherAlgebra.Stable.HomExactness
-import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Stable.HeartNerve
 import HigherAlgebra.Stable.TruncationSequence

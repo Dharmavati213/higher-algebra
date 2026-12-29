@@ -1,27 +1,21 @@
 module
 public import HigherAlgebra.Stable.ConnectiveResolutions
-public import HigherToposTheory.Chapter5.Presheaves
 import HigherAlgebra.Limits.EquivalencesOnMaps
 import HigherAlgebra.Stable.Evaluation
-import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.FiniteLimits
 public import HigherToposTheory.Chapter6.OriginalHemisphereSpacesExactness
 import HigherAlgebra.Limits.InfinityConnectiveEdges
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter6.CechNerveZeroTruncation
 import HigherToposTheory.Chapter6.CechNerveExistence
-import HigherToposTheory.Chapter6.ArrowPullbacks
 import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
 import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter6.OriginalHemispherePresheafExactness
 import HigherToposTheory.Chapter6.ToposSectionProperties
-import HigherToposTheory.Chapter6.LeftExactDetection
 import HigherToposTheory.Chapter6.NToposCechInduction
 import HigherToposTheory.Chapter6.CotopologicalLocalizations
 import HigherToposTheory.Chapter7.HypercompleteSheaves
-import HigherToposTheory.Chapter7.InfinityToposConnectivity
 import HigherToposTheory.Chapter7.InfinityToposPoints
-import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.ToposShape.ProSpaces
 
 /-!

@@ -3,18 +3,12 @@ module
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherToposTheory.Chapter5.CompactProjectiveObjects
 public import HigherToposTheory.Chapter5.FreeCocompletionExistence
-import HigherToposTheory.Chapter5.CompletelyCompactPresheaves
 import HigherToposTheory.Chapter5.CorepresentedGenerators
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
-import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter5.FullSubcategoryCocompletion
-import HigherToposTheory.Chapter5.IndAmbientArrows
 import HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint
-import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 import HigherToposTheory.Chapter6.TopologicalLocalizations.RepresentableSubobjects
-import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
 
 /-!
 # Free cocompletions from projective generators

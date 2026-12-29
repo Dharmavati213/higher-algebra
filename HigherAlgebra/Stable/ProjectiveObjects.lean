@@ -4,23 +4,16 @@ public import HigherAlgebra.Stable.ConnectiveResolutions
 public import HigherToposTheory.Chapter5.CompactProjectiveObjects
 public import HigherToposTheory.Chapter5.FreeCocompletionExistence
 import HigherAlgebra.Stable.ConnectiveColimits
-import HigherAlgebra.Stable.ExactFunctor
 import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.RealizationsOfResolutions
 import HigherAlgebra.Stable.SuspensionLoopClass
-import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.TStructureUniverseLift
-import HigherAlgebra.Stable.TruncationSequence
 import HigherAlgebra.Stable.UniverseLift
-import HigherToposTheory.Chapter5.AdjointCompactObjects
 import HigherToposTheory.Chapter5.CorepresentedGenerators
 import HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint
-import HigherToposTheory.Chapter6.ConnectivityUniverseLift
-import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter6.LeftFibrationUniqueness
-import HigherToposTheory.Chapter6.OriginalHemisphereUniverseLiftCore
 import HigherToposTheory.Chapter7.YonedaPathComponents
 
 /-!

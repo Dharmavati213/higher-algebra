@@ -4,11 +4,8 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter5.HomotopicCones
 import HigherToposTheory.Chapter5.PointwiseColimitDiagrams
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import HigherToposTheory.Chapter6.FunctorFamilies
-import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
 # Preservation of coproducts, tested on generators
