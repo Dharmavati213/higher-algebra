@@ -60,7 +60,6 @@ theorem exists_categoricalEquivalences_bounded (hC : IsStable C) (h : IsTStructu
           SSet.{u}),
       θ₁ ≫ (fullSubcategory _ (bounded (leftCompletionClass Q Q))).ι =
         (fullSubcategory C (bounded Q)).ι ≫ θ ∧ SSet.categoricalEquivalences θ₁ := by
-  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
   have : (leftCompletion Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   refine exists_categoricalEquivalences_directedUnion (R := fun n : ℤ ↦ shift Q n)
     (S := fun n : ℤ ↦ shift (leftCompletionClass Q Q) n)
@@ -133,7 +132,6 @@ theorem IsTStructure.isIso_leftCompletion_bounded (hC : IsStable C) (h : IsTStru
       (ihom intNerve).map (fullSubcategory C (bounded Q)).ι) : IsIso i := by
   have hB := h.isClosedUnderFiberSequences_bounded_right hC
   let A := fullSubcategory C (bounded Q)
-  have : (A : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   let T := leftCompletion Q
   have hT (x : (T : SSet.{u}) _⦋0⦌) :
       IsTower Q ((SSet.functionSpaceVertexEquiv intNerve C).symm (T.ι.app (op ⦋0⦌) x)) :=
