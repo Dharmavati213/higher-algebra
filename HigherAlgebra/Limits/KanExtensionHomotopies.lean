@@ -133,26 +133,13 @@ namespace IsFullInclusion
 variable {A D : Type u} [SmallCategory A] [SmallCategory D] {j : A ⥤ D} [C.Quasicategory]
   {P : ObjectProperty (nerve D).HomotopyCategory} {F G : nerve D ⟶ C}
 
-private theorem exists_iso (h : IsFullInclusion j P) :
-    ∃ e : nerve A ≅ (fullSubcategory (nerve D) P : SSet.{u}),
-      e.hom ≫ (fullSubcategory (nerve D) P).ι = nerveMap j := by
-  have := h.full
-  have := h.faithful
-  have : IsIso (nerveMap ((objectsOf P).lift j h.property)) := by
-    refine isIso_nerveMap _ ⟨fun a b hab ↦ h.injective (congrArg (fun x ↦ x.obj) hab), fun x ↦ ?_⟩
-    obtain ⟨a, ha⟩ := (h.property_iff _).1 x.property
-    exact ⟨a, ObjectProperty.FullSubcategory.ext ha⟩
-  refine ⟨asIso (nerveMap ((objectsOf P).lift j h.property) ≫ nerveToFullSubcategory P), ?_⟩
-  rw [asIso_hom, Category.assoc, nerveToFullSubcategory_ι]
-  rfl
-
 /-- Let `F` be a left Kan extension of its restriction to the full subcategory `A`. Then every
 transformation from the restriction of `F` to the restriction of `G` extends to a transformation
 from `F` to `G`. -/
 theorem exists_homotopy (h : IsFullInclusion j P) (hF : IsPointwiseLeftKan P F)
     (H₀ : SSet.Homotopy (nerveMap j ≫ F) (nerveMap j ≫ G)) :
     ∃ H : SSet.Homotopy F G, nerveMap j ▷ Δ[1] ≫ H.h = H₀.h := by
-  obtain ⟨e, he⟩ := h.exists_iso
+  obtain ⟨e, -, he⟩ := h.exists_iso_fullSubcategory
   have hi (x : (Δ[1] : SSet.{u}) _⦋0⦌) : lift (𝟙 _) (SSet.const x) ≫ e.inv ▷ Δ[1] ≫ H₀.h =
     e.inv ≫ lift (𝟙 _) (SSet.const x) ≫ H₀.h := rfl
   obtain ⟨H, hH⟩ := exists_extension (G := G) hF
@@ -174,7 +161,7 @@ homotopy category. -/
 theorem homMk_homEdge_eq (h : IsFullInclusion j P) (hF : IsPointwiseLeftKan P F)
     {H H' : SSet.Homotopy F G} (hH : nerveMap j ▷ Δ[1] ≫ H.h = nerveMap j ▷ Δ[1] ≫ H'.h)
     (x : (nerve D) _⦋0⦌) : homMk (homEdge H x) = homMk (homEdge H' x) := by
-  obtain ⟨e, he⟩ := h.exists_iso
+  obtain ⟨e, -, he⟩ := h.exists_iso_fullSubcategory
   refine Limits.homMk_homEdge_eq hF H H' ?_ x
   rwa [← he, comp_whiskerRight, Category.assoc, Category.assoc, cancel_epi] at hH
 
