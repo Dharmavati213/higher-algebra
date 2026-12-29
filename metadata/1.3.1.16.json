@@ -1,6 +1,6 @@
 {
   "ref": "1.3.1.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.dgNerveComparison",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5123#issuecomment-8148654856",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.dgNerveComparison",
   "implementation": "HigherAlgebra.DGCategory.SimplicialModel.eq_comparison_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5363#issuecomment-8172190662",
+    "sha256": "ff0d892778c34eacd6fdd3ef29d193a230e581ca774be426abcf7530385f450f"
+  }
 }
