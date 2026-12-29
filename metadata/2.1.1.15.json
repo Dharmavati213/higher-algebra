@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadObjectSequences",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5113#issuecomment-8147567834",
     "sha256": "383e6383076c8576c0eb5d7b8e97cf917d098a8eedd8c682bbb4f7324bac66ff"
-  }
+  },
+  "proof": "HABook.operadObjectSequences",
+  "implementation": "HigherAlgebra.Operad.IsDirectSum.exists_invStruct",
+  "mode": "derived"
 }
