@@ -51,12 +51,13 @@ theorem isValue_id (F : smallNerve.{u} J ⟶ C) {a : J} {x : C _⦋0⦌}
   subst hx
   exact smallHom_id F a ▸ isValue_smallHom F (𝟙 a)
 
-/-- Every arrow `a ⟶ b` has a value with a given source. -/
-theorem exists_isValue (F : smallNerve.{u} J ⟶ C) {a b : J} (φ : a ⟶ b) {x : C _⦋0⦌}
-    (hx : F.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a)) = x) :
-    ∃ (y : C _⦋0⦌) (f : mk x ⟶ mk y), IsValue F φ f := by
-  subst hx
-  exact ⟨_, _, isValue_smallHom F φ⟩
+/-- Every arrow `a ⟶ b` has a value with given ends. -/
+theorem exists_isValue (F : smallNerve.{u} J ⟶ C) {a b : J} (φ : a ⟶ b) {x y : C _⦋0⦌}
+    (hx : F.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a)) = x)
+    (hy : F.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj b)) = y) :
+    ∃ f : mk x ⟶ mk y, IsValue F φ f := by
+  subst hx hy
+  exact ⟨_, isValue_smallHom F φ⟩
 
 namespace IsValue
 
@@ -74,6 +75,11 @@ omit [C.Quasicategory] in
 theorem unique (h : IsValue F φ f) (h' : IsValue F φ f') : f = f' :=
   Represents.unique h h'
 
+omit [C.Quasicategory] in
+/-- Equal arrows have the same values. -/
+theorem congr {φ' : a ⟶ b} (h : IsValue F φ f) (e : φ' = φ) : IsValue F φ' f :=
+  e ▸ h
+
 /-- The value at a composite is the composite of the values. -/
 theorem comp (hf : IsValue F φ f) (hg : IsValue F ψ g) : IsValue F (φ ≫ ψ) (f ≫ g) := by
   obtain ⟨rfl, rfl⟩ := hf.ends_eq
@@ -81,6 +87,12 @@ theorem comp (hf : IsValue F φ f) (hg : IsValue F ψ g) : IsValue F (φ ≫ ψ)
   obtain rfl := hf.unique (isValue_smallHom F φ)
   obtain rfl := hg.unique (isValue_smallHom F ψ)
   exact smallHom_comp F φ ψ ▸ isValue_smallHom F (φ ≫ ψ)
+
+/-- A commutative square of arrows gives a commutative square of values. -/
+theorem comp_eq_comp {b' : J} {φ' : a ⟶ b'} {ψ' : b' ⟶ c} {y' : C _⦋0⦌} {f' : mk x ⟶ mk y'}
+    {g' : mk y' ⟶ mk z} (hf : IsValue F φ f) (hg : IsValue F ψ g) (hf' : IsValue F φ' f')
+    (hg' : IsValue F ψ' g') (h : φ ≫ ψ = φ' ≫ ψ') : f ≫ g = f' ≫ g' :=
+  (hf.comp hg).unique (h ▸ hf'.comp hg')
 
 /-- The value at `φ` is an isomorphism if and only if the map given by `φ` is an isomorphism. -/
 theorem isIso_iff (h : IsValue F φ f) : IsIso f ↔ IsIso (smallHom F φ) := by

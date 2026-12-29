@@ -145,7 +145,8 @@ theorem exists_withoutLast_eq {f : Faces (n + 1)} (h : Fin.last (n + 1) ∉ vert
     exact ⟨i.castPred hi', Finset.mem_preimage.2 (by rwa [Fin.castSucc_castPred]),
       Fin.castSucc_castPred _ _⟩
 
-private theorem withoutLast_empty : (withoutLast n).obj (empty n) = empty (n + 1) :=
+/-- The empty face of the `n`-simplex is the empty face of the `(n + 1)`-simplex. -/
+theorem withoutLast_empty : (withoutLast n).obj (empty n) = empty (n + 1) :=
   vertices_injective (by rw [vertices_withoutLast, vertices_empty, vertices_empty]; rfl)
 
 private theorem eq_empty {f : Faces n} (h : ¬ IsNonempty n f) : f = empty n :=
@@ -412,6 +413,26 @@ private theorem inf_insert_last (S : Finset (Fin (n + 2))) :
   rw [Finset.inf_insert]
   exact inf_eq_right.2 (Fin.le_last _)
 
+/-- The position of an index `(f, (1, e))` is `(0, 0)` if `f` contains all vertices, or if `e = 0`
+and `f` contains all vertices but the last. -/
+theorem boundaryPosition_eq_zero {f : Faces (n + 1)} {i e : Fin 2}
+    (h : IsBoundaryIndex n (f, (i, e))) (hi : i = 1)
+    (hf : insertIfZero (Fin.last (n + 1)) e (vertices f) = Finset.univ) :
+    (boundaryPosition n).obj ⟨(f, (i, e)), h⟩ = (0, 0) := by
+  subst hi
+  refine _root_.Prod.ext ?_ ?_
+  · change (vertices f).inf id = 0
+    have h₁ : (insert (Fin.last (n + 1)) (vertices f)).inf id = 0 := by
+      have h₂ : insert (Fin.last (n + 1)) (vertices f) = Finset.univ := by
+        unfold insertIfZero at hf
+        split_ifs at hf
+        exacts [hf, by rw [hf]; simp]
+      rw [h₂]
+      exact le_antisymm (Finset.inf_le (f := id) (Finset.mem_univ 0)) (Fin.zero_le _)
+    rwa [inf_insert_last] at h₁
+  · change (insertIfZero (Fin.last (n + 1)) e (vertices f))ᶜ.sup id = 0
+    rw [hf, Finset.compl_univ, Finset.sup_empty, bot_eq_zero]
+
 /-- The diagram given by a grid is a left Kan extension of its restriction to the nonempty faces. -/
 theorem IsSectionGrid.isPointwiseLeftKan_boundaryPosition (hs : IsSuspensionSection s)
     (hH : IsSectionGrid s H) : IsPointwiseLeftKan (smallProperty (IsNonemptyIndex n))
@@ -670,24 +691,8 @@ theorem IsSectionGrid.exists_homotopy_boundaryPosition [HasZeroMorphisms C.Homot
     ObjectProperty.FullSubcategory.ext (ObjectProperty.FullSubcategory.ext h)
   let hom {a a' : Q.FullSubcategory} (r : a.obj.obj ⟶ a'.obj.obj) : a ⟶ a' :=
     ObjectProperty.homMk (ObjectProperty.homMk r)
-  -- The values of the grid at `t` and at the faces that contain all vertices but the last.
-  have hpos {f : Faces (n + 1)} {i e : Fin 2} (h) (hi : i = 1)
-      (hf : insertIfZero (Fin.last (n + 1)) e (vertices f) = Finset.univ) :
-      (boundaryPosition n).obj ⟨(f, (i, e)), h⟩ = (0, 0) := by
-    subst hi
-    refine _root_.Prod.ext ?_ ?_
-    · change (vertices f).inf id = 0
-      have h₁ : (insert (Fin.last (n + 1)) (vertices f)).inf id = 0 := by
-        have h₂ : insert (Fin.last (n + 1)) (vertices f) = Finset.univ := by
-          unfold insertIfZero at hf
-          split_ifs at hf
-          exacts [hf, by rw [hf]; simp]
-        rw [h₂]
-        exact le_antisymm (Finset.inf_le (f := id) (Finset.mem_univ 0)) (Fin.zero_le _)
-      rwa [inf_insert_last] at h₁
-    · change (insertIfZero (Fin.last (n + 1)) e (vertices f))ᶜ.sup id = 0
-      rw [hf, Finset.compl_univ, Finset.sup_empty, bot_eq_zero]
-  have ht : (boundaryPosition n).obj (Φ.obj t) = (0, 0) := hpos _ rfl (by simp [insertIfZero])
+  have ht : (boundaryPosition n).obj (Φ.obj t) = (0, 0) :=
+    boundaryPosition_eq_zero _ rfl (by simp [insertIfZero])
   obtain rfl := (app_smallNerveMap_comp (Φ ⋙ boundaryPosition n) H ht).trans hx
   have hy' := (app_smallNerveMap_comp Φ W (a := t) rfl).symm
   obtain rfl := hy'.symm.trans hy
@@ -724,7 +729,7 @@ theorem IsSectionGrid.exists_homotopy_boundaryPosition [HasZeroMorphisms C.Homot
       by_cases h : insertIfZero (Fin.last (n + 1)) (ULift.down x).obj.obj.obj.2.2
         (vertices (ULift.down x).obj.obj.obj.1) = Finset.univ
       · refine .inl ((isIso_smallHom_smallNerveMap_comp_iff (Φ ⋙ boundaryPosition n) H u).2 ?_)
-        have := isIso_of_eq (ht.trans (hpos (ULift.down x).obj.obj.property
+        have := isIso_of_eq (ht.trans (boundaryPosition_eq_zero (ULift.down x).obj.obj.property
           (le_antisymm (Fin.le_last _) hu) h).symm) ((Φ ⋙ boundaryPosition n).map u)
         exact @isIso_smallHom _ _ _ _ H _ _ _ this
       · right
@@ -740,10 +745,9 @@ theorem IsSectionGrid.exists_homotopy_boundaryPosition [HasZeroMorphisms C.Homot
           obtain ⟨v⟩ := nonempty_hom (x := (upperFaces n 0).obj (coface j))
             (y := (ULift.down x).obj.obj) (fun i hi ↦ mem_vertices_coface.2 fun e ↦ hj₂ (e ▸ hi)) hu
             (Fin.zero_le _)
-          obtain ⟨y₁, f, hf⟩ := exists_isValue W ((upperFaces n 0).map (toCoface j)) hy'
-          obtain ⟨y₂, g, hg⟩ := exists_isValue W v hf.ends_eq.2
+          obtain ⟨f, hf⟩ := exists_isValue W ((upperFaces n 0).map (toCoface j)) hy' rfl
+          obtain ⟨g, hg⟩ := exists_isValue W v rfl rfl
           have h₁ := (isValue_comp_iff Φ W u _).1 (isValue_smallHom (smallNerveMap Φ ≫ W) u)
-          obtain rfl := h₁.ends_eq.2.symm.trans (hf.comp hg).ends_eq.2
           have h₂ := h₁.unique (Subsingleton.elim ((upperFaces n 0).map (toCoface j) ≫ v)
             (Φ.map u) ▸ hf.comp hg)
           refine (congrArg (σ ≫ ·) h₂).trans ?_
