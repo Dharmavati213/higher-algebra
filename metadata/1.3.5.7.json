@@ -1,9 +1,12 @@
 {
   "ref": "1.3.5.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.enoughInjectives",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5077#issuecomment-8146101157",
     "sha256": "fa89b64270ef24ed7f37aa4a26d4b9d1c93334487fb952b1a2f00767772513c9"
-  }
+  },
+  "proof": "HABook.enoughInjectives",
+  "implementation": "CategoryTheory.IsGrothendieckAbelian.enoughInjectives",
+  "mode": "derived"
 }
