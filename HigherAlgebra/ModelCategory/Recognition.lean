@@ -14,8 +14,8 @@ two out of three property, that the classes `F ⊓ W` and `F` are the right lift
 sets, and that every morphism with the left lifting property with respect to `F` is in `W`. We
 construct a combinatorial model structure with weak equivalences `W` and fibrations `F`.
 
-We also show that the weak equivalences and the fibrations determine a model structure, and that a
-combinatorial model structure can be transported along an equivalence of categories.
+We also show that a combinatorial model structure can be transported along an equivalence of
+categories.
 -/
 
 @[expose] public section
@@ -75,20 +75,6 @@ theorem isCombinatorialModelCategory_modelCategoryOfRLP [IsLocallyPresentable.{w
     IsCombinatorialModelCategory.{w} A :=
   letI := modelCategoryOfRLP W F I J hI hJ h
   IsCombinatorialModelCategory.of_rlp (I := I) (J := J) hI hJ
-
-/-- Two model structures with the same weak equivalences and the same fibrations are equal. -/
-theorem modelCategory_ext {M M' : ModelCategory A}
-    (hW : (letI := M; weakEquivalences A) = (letI := M'; weakEquivalences A))
-    (hF : (letI := M; fibrations A) = (letI := M'; fibrations A)) : M = M' := by
-  have hC : (letI := M; cofibrations A) = (letI := M'; cofibrations A) :=
-    (letI := M; (trivialFibrations_llp A).symm).trans
-      ((congrArg llp (congrArg₂ (· ⊓ ·) hF hW)).trans (letI := M'; trivialFibrations_llp A))
-  obtain ⟨⟨F⟩, ⟨C⟩, ⟨W⟩⟩ := M
-  obtain ⟨⟨F'⟩, ⟨C'⟩, ⟨W'⟩⟩ := M'
-  obtain rfl : W = W' := hW
-  obtain rfl : F = F' := hF
-  obtain rfl : C = C' := hC
-  rfl
 
 /-- The inverse image of the right lifting class of a small set under a right adjoint functor is the
 right lifting class of a small set. -/

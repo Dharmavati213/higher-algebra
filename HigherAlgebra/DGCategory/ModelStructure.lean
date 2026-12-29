@@ -7,6 +7,7 @@ import HigherAlgebra.DGCategory.Generators
 import HigherAlgebra.DGCategory.LocallyPresentable
 import HigherAlgebra.DGCategory.MappingPath
 import HigherAlgebra.ModelCategory.Recognition
+import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 
 /-!
 # The model structure on differential graded categories
@@ -67,14 +68,15 @@ theorem exists_modelCategory_of_isEquivalence {k : Type u} [CommRing k] {A : Typ
   obtain ⟨M, hW, hF, hM⟩ := exists_modelCategory_of_equivalence Φ.asEquivalence (modelCategory k) h₃
   rw [h₁] at hW
   rw [h₂] at hF
-  refine ⟨M, ⟨fun C D F => ?_, fun C D F => ?_, hM⟩, fun M' ⟨hW', hF'⟩ => modelCategory_ext ?_ ?_⟩
+  refine ⟨M, ⟨fun C D F => ?_, fun C D F => ?_, hM⟩, fun M' ⟨hW', hF'⟩ =>
+    EnrichedModel.modelCategory_eq_of_fibrations_weakEquivalences ?_ ?_⟩
   · rw [weakEquivalence_iff, hW]; rfl
   · rw [fibration_iff, hF]; rfl
-  · rw [hW]
-    ext C D F
-    exact (weakEquivalence_iff F).symm.trans (hW' F)
   · rw [hF]
     ext C D F
     exact (fibration_iff F).symm.trans (hF' F)
+  · rw [hW]
+    ext C D F
+    exact (weakEquivalence_iff F).symm.trans (hW' F)
 
 end HigherAlgebra.DGCat
