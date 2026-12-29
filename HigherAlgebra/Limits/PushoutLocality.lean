@@ -4,19 +4,21 @@ public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 import HigherToposTheory.Chapter1.WeakContractibility
+import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter6.RepresentedConeLocality
+import HigherToposTheory.Chapter6.SaturatedClassCriterion
 import HigherToposTheory.Chapter7.ClosedComplementLocality
--- The upstream lemma `representedEquivalences_pushout` is private. The public results that use it
--- assume small colimits or work in a slice of a presentable quasicategory. The functor
--- `representedBy` in its proof is not exposed either, so the lemma cannot be proved again here.
-import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 
 /-!
 # Pushouts of arrows that are inverted by the maps to an object
 
 Let `z` be an object of a quasicategory. An arrow `f : a ⟶ b` is inverted by the maps to `z` if
 precomposition with `f` is an equivalence from the space of maps `b ⟶ z` to the space of maps
-`a ⟶ z`. We show that this property is stable under pushouts; no other colimits are needed. We also
-show that `f` has the property if both spaces are contractible.
+`a ⟶ z`. We show that this property is stable under pushouts if the quasicategory has all pushouts.
+We also show that `f` has the property if both spaces are contractible.
+
+A pushout of `f` is a pushout of arrows, formed from `f` and two identities. The maps to `z` send
+this pushout to a limit of arrows between spaces, and a limit of equivalences is an equivalence.
 -/
 
 public section
@@ -68,16 +70,22 @@ theorem isIso_nativePrecomposition_of_isWeaklyContractible {a b z : C _⦋0⦌} 
   · rw [e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
   · rw [e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
 
-/-- If the edge `00 ⟶ 01` of a pushout square is inverted by the maps to `z`, then so is the edge
-`10 ⟶ 11`. -/
+/-- Let `C` have all pushouts. If the edge `00 ⟶ 01` of a pushout square is inverted by the maps to
+`z`, then so is the edge `10 ⟶ 11`. -/
 theorem _root_.HigherToposTheory.IsPushoutSquare.isIso_nativePrecomposition
+    (hC : ∀ p : (Λ[2, 0] : SSet.{u}) ⟶ C, ∃ c : simplicialRightCone (Λ[2, 0] : SSet.{u}) ⟶ C,
+      simplicialRightConeDiagram.app _ ≫ c = p ∧ IsColimitDiagram c)
     {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsPushoutSquare σ) (z : C _⦋0⦌)
     (h : IsIso (nativePrecomposition z (squareLeftEdge σ))) :
     IsIso (nativePrecomposition z (squareRightEdge σ)) := by
   rw [isIso_nativePrecomposition_iff_representedEdge] at h ⊢
-  exact (StronglySaturatedClasses.isStableUnderPushouts_iff_left_right _).1
+  refine (StronglySaturatedClasses.isStableUnderPushouts_iff_left_right _).1
     ((StronglySaturatedClasses.isStableUnderPushouts_iff_arrowCoherentPushoutSquare
-      {f | IsEquivalenceEdge (representedEdge z f)}).2
-        fun hs ↦ representedEquivalences_pushout z hs) σ hσ h
+      {f | IsEquivalenceEdge (representedEdge z f)}).2 fun hs ↦
+        mem_of_isColimitDiagram_arrowCoherentPushoutSquare (fun q hq hbase ↦ ?_)
+          (fun f hf ↦ representedEdge_of_equivalence z hf) hs) σ hσ h
+  exact representedEquivalences_apex_of_endpointLimits z q (fun i ↦
+    isLimitDiagram_representedCocone z
+      ((isColimitDiagram_functorSimplicialSet_iff q fun _ ↦ hC _).1 hq _)) hbase
 
 end HigherAlgebra.Limits
