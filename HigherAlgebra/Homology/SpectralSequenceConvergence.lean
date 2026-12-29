@@ -105,7 +105,7 @@ private theorem epi_ι_app_of_ofSequence {A : Type*} [Category* A] {X : ℕ → 
   rw [← c.w (homOfLE (Nat.le_add_left j k)), Category.assoc, Category.assoc, h₂]
 
 /-- Two epimorphisms with the same kernel differ by exactly one isomorphism. -/
-private theorem existsUnique_iso_of_epi {A : Type*} [Category* A] [Abelian A] {X Y Z : A}
+theorem existsUnique_iso_of_epi {A : Type*} [Category* A] [Abelian A] {X Y Z : A}
     (f : X ⟶ Y) (g : X ⟶ Z) [Epi f] [Epi g]
     (h : ∀ (T : A) (x : T ⟶ X), x ≫ f = 0 ↔ x ≫ g = 0) : ∃! Φ : Y ≅ Z, f ≫ Φ.hom = g := by
   let a := Abelian.epiDesc f g ((h _ _).1 (kernel.condition f))
@@ -187,7 +187,7 @@ abbrev columnMap (n : ℤ) {i m : ℤ} (h : i ≤ m) :
 variable {n : ℤ}
 
 /-- The maps out of the column are natural. -/
-private theorem columnMap_comp {i m i' m' : ℤ} (h : i ≤ m) (h' : i' ≤ m') (hi : i ≤ i')
+theorem columnMap_comp {i m i' m' : ℤ} (h : i ≤ m) (h' : i' ≤ m') (hi : i ≤ i')
     (hm : m ≤ m') : X.columnMap s hb n h ≫ (X.H n).map
       (homMk₁ (homOfLE (s.monotone hi)) (homOfLE (s.monotone hm)) :
         mk₁ (homOfLE (s.monotone h)) ⟶ mk₁ (homOfLE (s.monotone h'))) =
@@ -196,19 +196,23 @@ private theorem columnMap_comp {i m i' m' : ℤ} (h : i ≤ m) (h' : i' ≤ m') 
     ((congrArg (X.H n).map (Subsingleton.elim _ _)).trans ((X.H n).map_comp _ _))
 
 /-- The sequence `H^n(b ≤ s i) ⟶ H^n(b ≤ s m) ⟶ H^n(s i ≤ s m)` is exact. -/
-private theorem exact_columnMap {i m : ℤ} (h : i ≤ m) :
+theorem exact_columnMap {i m : ℤ} (h : i ≤ m) :
     ∃ w, (ShortComplex.mk ((X.column s hb n).map (homOfLE h)) (X.columnMap s hb n h) w).Exact :=
   ⟨_, X.exact₂ (homOfLE (hb i)) (homOfLE (s.monotone h)) (homOfLE (hb m)) rfl n⟩
 
 variable {X s hb} {N : ℤ} (hN : ∀ n, ∀ m ≤ N, IsZero ((X.column s hb n).obj m))
 include hN
 
-private theorem isZero_H_of_le {i m : ℤ} (h : i ≤ m) (hm : m ≤ N) :
+/-- If `H^n(b ≤ s m)` is zero for all `n` and all `m ≤ N`, then so is `H^n(s i ≤ s m)` for
+`i ≤ m ≤ N`. -/
+theorem isZero_H_of_le {i m : ℤ} (h : i ≤ m) (hm : m ≤ N) :
     IsZero ((X.H n).obj (mk₁ (homOfLE (s.monotone h)))) :=
   (X.exact₃ (homOfLE (hb i)) (homOfLE (s.monotone h)) (homOfLE (hb m)) rfl n (n + 1)
     rfl).isZero_of_both_isZero (hN _ _ hm) (hN _ _ (h.trans hm))
 
-private theorem epi_columnMap {i m : ℤ} (h : i ≤ m) (hi : i ≤ N) : Epi (X.columnMap s hb n h) :=
+/-- If `H^n(b ≤ s i)` is zero for all `n` and all `i ≤ N`, then the map
+`H^n(b ≤ s m) ⟶ H^n(s i ≤ s m)` is an epimorphism for all `i ≤ N`. -/
+theorem epi_columnMap {i m : ℤ} (h : i ≤ m) (hi : i ≤ N) : Epi (X.columnMap s hb n h) :=
   (X.exact₃ (homOfLE (hb i)) (homOfLE (s.monotone h)) (homOfLE (hb m)) rfl n (n + 1)
     rfl).epi_f ((hN _ _ hi).eq_zero_of_tgt _)
 
@@ -238,7 +242,7 @@ variable (hS : X.IsAssociated s S u) {p q r r' : ℤ} {hrr' : r + 1 = r'} {h : 1
 include hS hε
 
 /-- The map to the next page is compatible with the maps from the sources. -/
-private theorem factorThruImage_comp_nextPageMap :
+theorem factorThruImage_comp_nextPageMap :
     (X.H (-(p + q))).map (homMk₁ (homOfLE (s.monotone (show p - r' ≤ p - r by lia))) (𝟙 _) :
         mk₁ (homOfLE (s.monotone (show p - r' ≤ p by lia))) ⟶
           mk₁ (homOfLE (s.monotone (show p - r ≤ p by lia)))) ≫
@@ -248,6 +252,20 @@ private theorem factorThruImage_comp_nextPageMap :
   obtain ⟨⟨z, z₁, z₂⟩, -⟩ := hS.2 r h p q
   rw [← reassoc_of% z₁, Iso.hom_inv_id_assoc, hε, reassoc_of% z₂]
   simp
+
+/-- The map to the next page is compatible with the maps from the column. -/
+theorem columnMap_comp_nextPageMap :
+    X.columnMap s hb (-(p + q)) (show p - r ≤ p by lia) ≫
+      factorThruImage (X.transition s r h p q) ≫ (u r h p q).inv ≫ ε =
+        X.columnMap s hb (-(p + q)) (show p - r' ≤ p by lia) ≫
+          factorThruImage (X.transition s r' h' p q) ≫ (u r' h' p q).inv := by
+  have h₁ := X.columnMap_comp s hb (n := -(p + q)) (show p - r' ≤ p by lia)
+    (show p - r ≤ p by lia) (by lia) le_rfl
+  have h₂ : (X.column s hb (-(p + q))).map (homOfLE (le_refl p)) = 𝟙 _ :=
+    (X.column s hb (-(p + q))).map_id p
+  rw [h₂, Category.id_comp] at h₁
+  rw [← factorThruImage_comp_nextPageMap hS h' hε, ← h₁, Category.assoc]
+  rfl
 
 /-- The map to the next page is compatible with the maps to the targets. -/
 private theorem nextPageMap_comp_ι (hd : ∀ i, (S.page r h).d (p, q) i = 0) :
@@ -297,15 +315,8 @@ theorem existsUnique_iso_cokernel_imageSubobject [HasColimitsOfShape ℕ A]
     X.columnMap s hb (-(p + q)) (show p - (r₀ + k) ≤ p by lia) ≫
       factorThruImage (X.transition s (r₀ + k) (hr k) p q) ≫ (u (r₀ + k) (hr k) p q).inv
   have ha (k : ℕ) : a k ≫ ε k = a (k + 1) := by
-    have h₁ := X.columnMap_comp s hb (n := -(p + q)) (show p - (r₀ + (k + 1 : ℕ)) ≤ p by lia)
-      (show p - (r₀ + k) ≤ p by lia) (by lia) le_rfl
-    have h₂ := factorThruImage_comp_nextPageMap hS (hr (k + 1)) (hε k)
-    have h₃ : (X.column s hb (-(p + q))).map (homOfLE (le_refl p)) = 𝟙 _ :=
-      (X.column s hb (-(p + q))).map_id p
-    rw [h₃, Category.id_comp] at h₁
     simp only [a, Category.assoc]
-    rw [← h₂, ← h₁, Category.assoc]
-    rfl
+    exact columnMap_comp_nextPageMap hS (hr (k + 1)) (hε k)
   have hw (k : ℕ) : a k ≫ E.ι.app k = a 0 ≫ E.ι.app 0 := by
     induction k with
     | zero => rfl
