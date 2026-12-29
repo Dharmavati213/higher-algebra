@@ -1,6 +1,6 @@
 {
   "ref": "2.2.1.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.localizationCocartesianFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5250#issuecomment-8154646708",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.localizationCocartesianFibration",
   "implementation": "HigherAlgebra.Localization.isCocartesianFibration_essentialImage",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5319#issuecomment-8170459040",
+    "sha256": "54d6d40b23643a1e96a6859853bd0c0e325d8ee5196b0245b1ed4bfa7e7967dc"
+  }
 }
