@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
+import HigherToposTheory.Chapter5.CylinderUniverseLift
 -- The projection of the localization correspondence has no public description as the restriction of
 -- the projection of the cylinder, so its definition is unfolded.
 import all HigherToposTheory.Chapter5.Localizations
@@ -43,8 +44,9 @@ to the two triangles of the square of the unit, gives the end over `1`, where th
 is `q`.
 
 For the second statement, an edge of the full subcategory on `Q` is lifted to `C`, and the lift is
-moved into the full subcategory on `P` by `K`. The result lies over the composite of the given edge
-with an equivalence. Since `q` is an isofibration, the lift can be corrected.
+moved into the full subcategory on `P` by `K` and precomposed with the unit at its source, which is
+an equivalence. The result is `q`-coCartesian and lies over the composite of the given edge with an
+equivalence. Since `q` is an isofibration, it can be corrected to a lift of the given edge.
 -/
 
 public section
@@ -52,6 +54,9 @@ public section
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory
+-- `cyl X P` is the full subcategory of `X × Δ¹` on all objects over `0` and the objects over `1` with
+-- the property `P`.
+open HigherToposTheory renaming localizationCorrespondenceSubcomplex → cyl
 open LeanFormalizations.Quasicategories (opEdgeMap_comp
   ArrowHomotopyComparison.compStruct_of_homMk_comp_eq innerFibrations_iff_op_innerFibrations
   isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first
@@ -66,39 +71,7 @@ variable {C D X Y : SSet.{u}}
 
 /-! ### Triangles -/
 
-/-- The two triangles of the square that a cylinder `H` on `X` attaches to an edge `g` of `X`. -/
-private theorem exists_cylinder_triangles (H : X ⊗ Δ[1] ⟶ Y) (g : (Δ[1] : SSet.{u}) ⟶ X) :
-    ∃ σ σ' : (Δ[2] : SSet.{u}) ⟶ Y, stdSimplex.δ 1 ≫ σ = stdSimplex.δ 1 ≫ σ' ∧
-      stdSimplex.δ 2 ≫ σ = lift (SSet.const (edgeSource g)) (𝟙 _) ≫ H ∧
-      stdSimplex.δ 0 ≫ σ = g ≫ ι₁ ≫ H ∧ stdSimplex.δ 2 ≫ σ' = g ≫ ι₀ ≫ H ∧
-      stdSimplex.δ 0 ≫ σ' = lift (SSet.const (edgeTarget g)) (𝟙 _) ≫ H := by
-  have h₂₀ : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
-      (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) := by
-    refine (stdSimplex.δ_comp_σ_of_gt (i := (1 : Fin 2)) (j := (0 : Fin 1)) (by decide)).trans ?_
-    rw [stdSimplex.δ_one_eq_const, SSet.comp_const]
-  have h₀₁ : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
-      (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[1] : SSet.{u}) ⟶ Δ[1]) := by
-    refine (stdSimplex.δ_comp_σ_of_le (i := (0 : Fin 2)) (j := (0 : Fin 1)) (by decide)).trans ?_
-    rw [stdSimplex.δ_zero_eq_const, SSet.comp_const]
-  have h₀₀ : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) :=
-    stdSimplex.δ_comp_σ_self (i := (0 : Fin 2))
-  have h₁₀ : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) :=
-    stdSimplex.δ_comp_σ_succ (i := (0 : Fin 2))
-  have h₁₁ : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) :=
-    stdSimplex.δ_comp_σ_self (i := (1 : Fin 2))
-  have h₂₁ : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) :=
-    stdSimplex.δ_comp_σ_succ (i := (1 : Fin 2))
-  refine ⟨lift (stdSimplex.σ 0 ≫ g) (stdSimplex.σ 1) ≫ H,
-    lift (stdSimplex.σ 1 ≫ g) (stdSimplex.σ 0) ≫ H, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [CartesianMonoidalCategory.comp_lift_assoc, reassoc_of% h₂₀, reassoc_of% h₀₁,
-      reassoc_of% h₀₀, reassoc_of% h₁₀, reassoc_of% h₁₁, reassoc_of% h₂₁, h₂₀, h₀₁, h₀₀, h₁₀, h₁₁,
-      h₂₁, SSet.const_comp]
-  · rw [← Category.assoc g]
-    congr 1
-  · rw [← Category.assoc g]
-    congr 1
-
-/-- The first two faces of a triangle have the same source. -/
+/-- The first edge and the long edge of a triangle have the same source. -/
 private theorem δ_one_comp_δ_one (s : (Δ[2] : SSet.{u}) ⟶ X) :
     stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) ≫ s =
       stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) ≫ s :=
@@ -163,7 +136,7 @@ private theorem isCocartesianEdge_of_isEquivalenceEdge [X.Quasicategory] [Y.Quas
 /-- Let `q` be an isofibration of quasicategories and `s` a triangle of the base with invertible
 last edge. If the long edge of `s` has a coCartesian lift with source `x`, then so does the first
 edge of `s`. -/
-theorem exists_isCocartesianEdge_of_isEquivalenceEdge [X.Quasicategory] [Y.Quasicategory]
+private theorem exists_isCocartesianEdge_of_isEquivalenceEdge [X.Quasicategory] [Y.Quasicategory]
     {q : X ⟶ Y} (hq : quasicategoryIsofibrations q) (s : (Δ[2] : SSet.{u}) ⟶ Y)
     (hs : IsEquivalenceEdge (stdSimplex.δ 0 ≫ s)) {d : (Δ[1] : SSet.{u}) ⟶ X}
     (hd : IsCocartesianEdge q d) (hds : d ≫ q = stdSimplex.δ 1 ≫ s) :
@@ -310,11 +283,6 @@ private theorem prop_edgeTarget_cylinder {P : ObjectProperty X.HomotopyCategory}
   rw [h]
   exact (mem_fullSubcategory_obj_zero P _).1 (K.app (op ⦋0⦌) x).property
 
-/-- The full subcategory of the cylinder on `X` on all objects over `0` and on the objects over `1`
-with the property `P`. -/
-private abbrev cyl (X : SSet.{u}) (P : ObjectProperty X.HomotopyCategory) :=
-  fullSubcategory (X ⊗ (Δ[1] : SSet.{u})) (localizationSubcomplexProp X P)
-
 section
 
 variable {p : C ⟶ D} {P : ObjectProperty C.HomotopyCategory} {Q : ObjectProperty D.HomotopyCategory}
@@ -440,7 +408,8 @@ theorem isCocartesianEdge_comp_reflector [InnerFibration p]
       ((isCocartesianEdge_iff_shared _ _).1 (isCocartesianEdge_fullSubcategory_ι _ _))
       ((isCocartesianEdge_iff_shared _ _).1 (isCocartesianEdge_of_isPullback hw _ ?_))
     simpa [reassoc_of% hH', h₀] using he
-  obtain ⟨σ, σ', t₁, t₂, t₃, t₄, t₅⟩ := exists_cylinder_triangles H' e
+  obtain ⟨σ', σ, t₁, t₄, t₅, t₂, t₃⟩ := exists_naturalityTriangles H' e
+  replace t₁ := t₁.symm
   have a₁ : IsCocartesianEdge m (e ≫ ι₁ ≫ H') := by
     rw [← t₃, isCocartesianEdge_last_iff_long m σ (t₂ ▸ hu _), t₁,
       ← isCocartesianEdge_last_iff_long m σ' (t₄ ▸ a₀), t₅]
@@ -477,7 +446,8 @@ theorem isCocartesianFibration_fullSubcategory [P.IsClosedUnderIsomorphisms]
   obtain ⟨f, f₁, f₂, f₃⟩ := hp' (g ≫ (fullSubcategory D Q).ι) (x ≫ (fullSubcategory C P).ι)
     (by rw [Category.assoc, ← hq, reassoc_of% hx])
   obtain ⟨H, h₀, h₁, hH⟩ := hK.exists_unitCylinder
-  obtain ⟨σ, σ', t₁, t₂, t₃, t₄, t₅⟩ := exists_cylinder_triangles H f
+  obtain ⟨σ', σ, t₁, t₄, t₅, t₂, t₃⟩ := exists_naturalityTriangles H f
+  replace t₁ := t₁.symm
   rw [h₀, Category.comp_id] at t₄
   rw [h₁] at t₃
   have hx₀ : P (HomotopyCategory.mk (edgeSource f)) := by
