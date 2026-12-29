@@ -1,9 +1,12 @@
 {
   "ref": "1.3.1.8",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.dgNerveLowSimplices",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5097#issuecomment-8147195802",
     "sha256": "895a01899abf19fdbe782d689142fbdfa550b373c60617fe34790437ec3e776c"
-  }
+  },
+  "proof": "HABook.dgNerveLowSimplices",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.exists_triangle_eq_iff",
+  "mode": "derived"
 }
