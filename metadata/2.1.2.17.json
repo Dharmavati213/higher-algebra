@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.17",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.monoidalUnderlyingFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5129#issuecomment-8148318149",
     "sha256": "453b47a22e41de89d61368a3602e000dbfe435b484a1cee4d0077e9bf152e40f"
+  },
+  "proof": "HABook.monoidalUnderlyingFibration",
+  "implementation": "HigherAlgebra.Fibrations.classifierValue_of_isPullback",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5350#issuecomment-8171882749",
+    "sha256": "5d3ec39ce1909faf55ade42d497073fbfdd9bf309fa06d979e40816f0cbab85b"
   }
 }
