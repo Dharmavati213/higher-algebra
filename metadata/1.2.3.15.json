@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.15",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.normalizedKernel",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5071#issuecomment-8145801586",
     "sha256": "b9898aa9aaf0ad555e7baa91ebe7bc6d7e9f6e5e1b549b63e8ff59e0c7fd8e20"
+  },
+  "proof": "HABook.normalizedKernel",
+  "implementation": "HigherAlgebra.DoldKan.Normalization.exists_comp_i_f_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "4c3a3083e1c64b25161454b83aaab40517c7e108fd48668209f83e27cf028441"
   }
 }

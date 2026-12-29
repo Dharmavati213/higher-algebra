@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.6",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanSphere",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5073#issuecomment-8145952125",
     "sha256": "c953b9b32e7a43febc8e5892f1c1156fc701de4ebf5096108852c6505d864f77"
+  },
+  "proof": "HABook.doldKanSphere",
+  "implementation": "HigherAlgebra.DoldKan.existsUnique_gammaIsoCokernel",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5310#issuecomment-8169754567",
+    "sha256": "28b9de1e0756378b63d915e53ddaaa58a9ec627226d476c17d3d0c77d2e6a8fc"
   }
 }
