@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.26",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.fibrantSimplicialColoredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5131#issuecomment-8149081497",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.fibrantSimplicialColoredOperad",
   "implementation": "HigherAlgebra.SimplicialColoredOperad.isFibrant_iff_isFibrantSimplicialCategory",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5335#issuecomment-8171442742",
+    "sha256": "197bd08bd0388d03345d081a21f92d55ae4971cfc1f384fff1d42f37dd5b0f73"
+  }
 }
