@@ -10,7 +10,7 @@ import HigherAlgebra.Quasicategories.ContractibleMappingSpaces
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.HeartFunctors
-import HigherAlgebra.Stable.HomotopyCategoryExactness
+import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.TruncationExchange
 import HigherToposTheory.Chapter6.FiniteLimitsFromPullbacks
 import HigherToposTheory.Chapter6.LocalizationIntersection
@@ -272,9 +272,9 @@ theorem isTStructure_of_isTruncationPair (hC : IsStable C) {A B : ObjectProperty
 
 /-! ### Extensions of local objects -/
 
-section Extensions
+section Additive
 
-variable [HasZeroMorphisms C.HomotopyCategory]
+variable [Preadditive C.HomotopyCategory]
 
 /-- If local objects are closed under extensions, then the fibers of the localization maps are in
 the kernel. Let `a` be the fiber of `x ⟶ L x`, and let `d ⟶ a` be the next map to the left. The
@@ -296,11 +296,11 @@ private theorem exists_hasFiberSequence_of_extensions (hC : IsStable C)
   obtain ⟨e, k, hk, he⟩ := hi.exists_rotate hC
   obtain ⟨u⟩ := hd.nonempty_iso_right hC he (Iso.refl _)
   have hy := h hk (essentialImageProperty_app a) ⟨mk x, ⟨u⟩⟩
-  obtain ⟨v, hv⟩ := hj.exists_homMk_comp_eq hC (φ := homMk (η.app a) ≫ homMk i) (by
-    rw [← Category.assoc, ← hm, hi.homMk_comp_homMk_eq_zero])
+  obtain ⟨v, hv⟩ := hj.exists_eq_comp hC (φ := homMk (η.app a) ≫ homMk i) (by
+    rw [← Category.assoc, ← hm, hi.comp_eq_zero])
   obtain ⟨v', rfl⟩ := (bijective_comp hη x hy).2 v
-  obtain ⟨w, hw⟩ := hi.exists_comp_homMk_eq (φ := homMk (η.app a)) (by
-    rw [← hv, ← Category.assoc, hf.homMk_comp_homMk_eq_zero, zero_comp])
+  obtain ⟨w, hw⟩ := hi.exists_comp_eq (φ := homMk (η.app a)) (by
+    rw [← hv, ← Category.assoc, hf.comp_eq_zero, zero_comp])
   obtain ⟨c, l, hl, hc⟩ := hf.exists_rotate hC
   have hc' := kernelProperty_of_hasFiberSequence hC hη hl (app_mem_invertedEdges hη x)
   have := (hc.subsingleton_hom_iff hC hd).1
@@ -311,12 +311,6 @@ private theorem exists_hasFiberSequence_of_extensions (hC : IsStable C)
       change homMk (η.app a) ≫ φ = homMk (η.app a) ≫ ψ
       rw [ha, zero_comp, zero_comp])
   exact hC.isZero_of_subsingleton ⟨key⟩
-
-end Extensions
-
-section Additive
-
-variable [Preadditive C.HomotopyCategory]
 
 /-- Local objects are closed under extensions exactly when, for each suspension `c` of a local
 object, a map `L x ⟶ c` is determined by its composite with `x ⟶ L x`. -/
@@ -336,14 +330,14 @@ private theorem extensions_iff (hC : IsStable C) (hη : η.HasInvertibleWhiskeri
     obtain ⟨u⟩ := hb'.nonempty_iso_left hC hbc (Iso.refl _)
     have hy := h hi (isClosedUnderIsomorphisms_essentialImageProperty.of_iso u.symm hb)
       (essentialImageProperty_app x)
-    obtain ⟨v, hv⟩ := hp.exists_comp_homMk_eq (φ := homMk (η.app x)) (by
+    obtain ⟨v, hv⟩ := hp.exists_comp_eq (φ := homMk (η.app x)) (by
       rw [hr, Preadditive.comp_sub, sub_eq_zero]
       exact hφ)
     obtain ⟨s, rfl⟩ := (bijective_comp hη x hy).2 v
     have hs : s ≫ homMk p = 𝟙 _ := (bijective_comp hη x (essentialImageProperty_app x)).1 (by
       simpa using hv)
     rw [← sub_eq_zero, ← hr, ← Category.id_comp (homMk r), ← hs, Category.assoc,
-      hp.homMk_comp_homMk_eq_zero, comp_zero]
+      hp.comp_eq_zero, comp_zero]
   · intro h a x b f g hfg ha hb
     obtain ⟨c, k, hk, hc⟩ := hfg.exists_rotate hC
     obtain ⟨g', hg'⟩ := (bijective_comp hη x hb).2 (homMk g)
@@ -351,10 +345,10 @@ private theorem extensions_iff (hC : IsStable C) (hη : η.HasInvertibleWhiskeri
     -- The map `L x ⟶ b` lifts to a map `s : L x ⟶ x`.
     have h₀ : g' ≫ homMk k = 0 := h x ha hc (by
       change homMk (η.app x) ≫ g' ≫ homMk k = homMk (η.app x) ≫ 0
-      rw [← Category.assoc, hg', hk.homMk_comp_homMk_eq_zero, comp_zero])
-    obtain ⟨s, hs⟩ := hk.exists_comp_homMk_eq h₀
+      rw [← Category.assoc, hg', hk.comp_eq_zero, comp_zero])
+    obtain ⟨s, hs⟩ := hk.exists_comp_eq h₀
     -- The difference of `x ⟶ L x ⟶ x` and the identity factors through `a`. This corrects `s`.
-    obtain ⟨w, hw⟩ := hfg.exists_comp_homMk_eq (φ := homMk (η.app x) ≫ s - 𝟙 _) (by
+    obtain ⟨w, hw⟩ := hfg.exists_comp_eq (φ := homMk (η.app x) ≫ s - 𝟙 _) (by
       rw [Preadditive.sub_comp, Category.assoc, hs, hg', Category.id_comp, sub_self])
     obtain ⟨w', hw'⟩ := (bijective_comp hη x ha).2 w
     replace hw' : homMk (η.app x) ≫ w' = w := hw'
@@ -399,7 +393,11 @@ private theorem injective_loop_iff (hC : IsStable C)
           (mapHomotopyCategory (loopFunctor τ)).map (homMk (η.app x)) ≫ φ) ↔
       ∀ (x : C _⦋0⦌) {b c : C _⦋0⦌}, essentialImageProperty L (mk b) → IsSuspension b c →
         Function.Injective fun φ : mk (L.app (op ⦋0⦌) x) ⟶ mk c ↦ homMk (η.app x) ≫ φ := by
-  have := hC.isEquivalence_mapHomotopyCategory_loopFunctor hτ
+  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
+  have := isEquivalence_mapHomotopyCategory_functorZPow
+    (hC.areHomotopic_loopFunctor_comp_suspension hσ hτ)
+    (hC.areHomotopic_suspension_comp_loopFunctor hσ hτ) 1
+  rw [functorZPow_one] at this
   have key {b c : C _⦋0⦌} (h : IsSuspension b c) :
       Nonempty ((mapHomotopyCategory (loopFunctor τ)).obj (mk c) ≅ mk b) := by
     obtain ⟨σ, hσ⟩ := (SSet.functionSpaceVertexEquiv _ C).surjective (τ.app (op ⦋0⦌) c)
@@ -543,7 +541,10 @@ theorem tfae_isTStructure_kernelProperty (hC : IsStable C) (hη : η.HasInvertib
             (mapHomotopyCategory (loopFunctor τ)).map (homMk (η.app x)) ≫ φ,
       ∃! Q : ObjectProperty C.HomotopyCategory,
         IsTStructure (kernelProperty L) Q ∧ shift Q (-1) = essentialImageProperty L] := by
-  obtain ⟨_⟩ := hC.nonempty_preadditive
+  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
+  have := hC.isEquivalence_mapHomotopyCategory_shiftFunctor hσ hτ 1
+  rw [shiftFunctor, functorZPow_one] at this
+  obtain ⟨_⟩ := (hσ.hasFiniteProducts_and_nonempty_preadditive hC.1 hC.hasCofiber).2
   have hS := isQuasisaturated hC hη
   have hK : kernelEdges L ⊆ invertedEdges L := fun f hf ↦
     (mem_invertedEdges_iff_mem_kernelEdges hC hη hf.1).2 hf
