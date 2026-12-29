@@ -4,6 +4,7 @@ public import HigherAlgebra.Nerve.SmallKanExtensions
 public import HigherAlgebra.Nerve.SmallNerveProducts
 public import HigherAlgebra.Stable.StableQuasicategory
 import HigherAlgebra.Limits.InitialPart
+import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
 
 /-!
@@ -57,12 +58,6 @@ private theorem sliceLeft_family (i j : Fin 2) :
       cone P d ≫ smallNerveMap (inclusionAt J (i, j)) ≫ B := rfl
 
 omit [C.Quasicategory] in
-private theorem sliceRight_whiskerRight {K K' L : SSet.{u}} (k : K ⟶ K') (R : K' ⊗ L ⟶ C)
-    (x : K _⦋0⦌) : sliceRight (k ▷ L ≫ R) x = sliceRight R (k.app _ x) := by
-  rw [sliceRight, sliceRight, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight,
-    SSet.const_comp]
-
-omit [C.Quasicategory] in
 private theorem isLeftKanAt_iff (p : Fin 2 × Fin 2) :
     IsLeftKanAt P (smallNerveMap (inclusionAt J p) ≫ B) d ↔
       IsColimitConeAt (simplicialJoinInr _ _)
@@ -74,7 +69,7 @@ omit [C.Quasicategory] in
 private theorem isCofiberSequence_family (hB : ∀ a, IsCofiberSequence (squareInclusion a ≫ B)) (x) :
     IsCofiberSequence (sliceRight (family B P d) x) := by
   obtain ⟨a, ha⟩ := nerveVertex_surjective ((cone P d).app _ x)
-  rw [sliceRight_whiskerRight, ← ha]
+  rw [family, ← tensorHom_id, sliceRight_tensorHom_comp, Category.id_comp, ← ha]
   exact hB (ULift.down a)
 
 /-- Let `B` be a diagram of cofiber sequences in a stable quasicategory. If the first objects of the

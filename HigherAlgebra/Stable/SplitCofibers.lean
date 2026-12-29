@@ -6,6 +6,8 @@ public import Mathlib.CategoryTheory.Preadditive.Basic
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
 import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.Triangulated
+-- The lemma `exists_paste_vertical` on two pushout squares on top of each other is not public.
+import all HigherAlgebra.Pointed.Octahedron
 
 /-!
 # Cofibers and pushouts of split monomorphisms
@@ -27,10 +29,10 @@ public section
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite HigherToposTheory
 open CategoryTheory.Pretriangulated
 open HigherToposTheory.StronglySaturatedClasses
-  (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge isPushoutSquare_braiding_iff)
+  (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge)
 open HigherAlgebra.Limits HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open HigherAlgebra.Triangulated
-open SSet.HomotopyCategory (mk homMk)
+open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 
 universe u
@@ -76,18 +78,7 @@ theorem IsStable.exists_isColimit_cokernelCofork (hC : IsStable C)
 
 variable {l : mk X ⟶ mk X'} {v : mk X' ⟶ mk Y'} {w : mk Y ⟶ mk Y'}
 
-section Transpose
-
-omit [Preadditive C.HomotopyCategory] [HasFiniteProducts C.HomotopyCategory]
-
-omit [C.Quasicategory] in
-private theorem edges_braiding (A : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
-    squareLeftEdge ((β_ _ _).hom ≫ A) = squareTopEdge A ∧
-      squareTopEdge ((β_ _ _).hom ≫ A) = squareLeftEdge A ∧
-      squareRightEdge ((β_ _ _).hom ≫ A) = squareBottomEdge A ∧
-      squareBottomEdge ((β_ _ _).hom ≫ A) = squareRightEdge A :=
-  ⟨rfl, rfl, rfl, rfl⟩
-
+omit [Preadditive C.HomotopyCategory] [HasFiniteProducts C.HomotopyCategory] in
 /-- The cofiber sequence of the lower arrow of a pushout square gives a cofiber sequence of the
 upper arrow with the same cofiber. -/
 private theorem exists_cofiberSequence_top (hA : IsPushoutSquare A)
@@ -98,35 +89,12 @@ private theorem exists_cofiberSequence_top (hA : IsPushoutSquare A)
     ∃ O, RepresentsCofiberSequence O f (w ≫ q) ∧ HasSquareMap
       (SSet.functionSpaceVertexEquiv _ C O) (SSet.functionSpaceVertexEquiv _ C B) l
         (𝟙 (mk Z)) := by
-  obtain ⟨a₁, a₂, a₃, a₄⟩ := edges_braiding A
-  obtain ⟨b₁, b₂, b₃, b₄⟩ := edges_braiding B
-  obtain ⟨P, h₁, h₂⟩ := exists_rectangle ((β_ _ _).hom ≫ A) ((β_ _ _).hom ≫ B)
-    (a₃.trans (hBA.symm.trans b₁.symm))
-  have hf : Represents (squareLeftEdge (leftSquareInclusion ≫ P)) f := by rwa [h₁, a₁]
-  have hr : squareRightEdge (rightSquareInclusion ≫ P) = squareBottomEdge B := by rw [h₂, b₃]
-  have hw : Represents (squareBottomEdge (leftSquareInclusion ≫ P)) w := by rwa [h₁, a₄]
-  have hq : Represents (squareBottomEdge (rightSquareInclusion ≫ P)) q := by
-    rw [h₂, b₄]
-    exact hB.right
-  have hl : Represents (squareTopEdge (leftSquareInclusion ≫ P)) l := by rwa [h₁, a₂]
-  have h := (hasSquareMap_outer_right P hl hq.app_one).transpose
-  rw [h₂, SymmetricCategory.symmetry_assoc] at h
-  have hP := (isPushoutSquare_right_iff_outer_of_left P
-    (h₁ ▸ (isPushoutSquare_braiding_iff A).2 hA)).1
-      (h₂ ▸ (isPushoutSquare_braiding_iff B).2 hB.isCofiberSequence.2)
-  obtain ⟨k, hk⟩ := exists_represents (squareBottomEdge (outerSquareInclusion ≫ P))
-    hw.app_zero hq.app_one
-  obtain rfl : w ≫ q = k := Represents.comp_eq
-    (T := CartesianMonoidalCategory.lift (𝟙 _) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) ≫ P)
-    hw hq hk
-  obtain ⟨c₁, c₂, c₃, c₄⟩ := edges_braiding (outerSquareInclusion ≫ P)
-  refine ⟨(β_ _ _).hom ≫ outerSquareInclusion ≫ P,
-    ⟨⟨?_, (isPushoutSquare_braiding_iff _).2 hP⟩, c₂ ▸ hf, c₃ ▸ hk⟩, h⟩
-  have := congrArg (fun e ↦ LeanFormalizations.Quasicategories.IsZero C
-    (e.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))) hr
-  exact this.mpr hB.isCofiberSequence.1
-
-end Transpose
+  obtain ⟨g, hg⟩ := exists_represents (squareLeftEdge B)
+    ((congrArg (fun e ↦ e.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)) hBA).trans hl.app_one)
+    rfl
+  obtain ⟨O, hO, h₁, h₂, hr, -, h⟩ :=
+    exists_paste_vertical hA hB.isCofiberSequence.2 hBA hl hg hw hB.right
+  exact ⟨O, ⟨⟨isZero_zero_one_of_bottomEdge h₂ hB.isCofiberSequence.1, hO⟩, by rwa [h₁], hr⟩, h⟩
 
 omit [Preadditive C.HomotopyCategory] [HasFiniteProducts C.HomotopyCategory] in
 /-- Let `A` be a pushout square in a stable quasicategory with the maps `f : X ⟶ Y`, `l : X ⟶ X'`,

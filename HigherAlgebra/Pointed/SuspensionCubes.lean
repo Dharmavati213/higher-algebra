@@ -169,10 +169,10 @@ theorem comp_eq_of_isSectionGrid (hs : IsSuspensionSection s)
   obtain rfl := (app_position H position_whole).symm.trans hu.ends_eq.1
   obtain rfl := (app_position H position_empty).symm.trans hl.ends_eq.1
   have h := hH.mk_app_diagonal n n.lt_succ_self
-  have h₁ := isComponent_homotopyRefl (smallNerveMap (position n) ≫ H)
+  have h₁ := isComponent_refl (smallNerveMap (position n) ≫ H)
   have hκ : IsCubeComparison s (smallNerveMap (position n) ≫ H)
       (𝟙 (mk (H.app _ (nerveEquiv.symm (AsSmall.up.obj (0, 0)))))) (eqToHom h) := by
-    refine ⟨H, homotopyRefl _, 𝟙 _, Iso.refl _, 𝟙 _, h, hH, ?_, Category.comp_id _, ?_, by simp⟩
+    refine ⟨H, .refl _, 𝟙 _, Iso.refl _, 𝟙 _, h, hH, ?_, Category.comp_id _, ?_, by simp⟩
     · exact app_position H position_whole ▸ h₁ (AsSmall.up.obj (Faces.whole n))
     · exact app_position H position_empty ▸ h₁ (AsSmall.up.obj (Faces.empty n))
   exact ⟨h, (of_isSectionGrid hs hH).comp_eq_comp hs hκ hκ' β hu hl (Category.id_comp _).symm⟩
@@ -203,7 +203,7 @@ theorem eq_of_isCubeComparison (hs : IsSuspensionSection s) (hE : IsSuspensionCu
     {x y : C _⦋0⦌} {A : C.HomotopyCategory} {c : mk x ⟶ A}
     {κ κ' : mk y ⟶ (functorPower (mapHomotopyCategory (suspension s)) n).obj A}
     (hκ : IsCubeComparison s E c κ) (hκ' : IsCubeComparison s E c κ') : κ = κ' := by
-  have hβ := isComponent_homotopyRefl E
+  have hβ := isComponent_refl E
   have ⟨_, α, g, _, f, _, _, hg, _, hf, _⟩ := hκ
   obtain ⟨rfl, -⟩ := hg.ends_eq
   obtain ⟨rfl, -⟩ := hf.ends_eq

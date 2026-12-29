@@ -4,6 +4,9 @@ public import HigherAlgebra.Nerve.DiagramArrows
 public import Mathlib.AlgebraicTopology.SimplicialSet.Dimension
 import HigherToposTheory.Chapter1.ReedyStage.Words
 import HigherToposTheory.Chapter6.SpacesSliceBoundaryTest
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Transformations of diagrams of dimension one
@@ -30,6 +33,7 @@ open CategoryTheory MonoidalCategory Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open HigherAlgebra.Quasicategories
+open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
 open scoped Simplicial
 
 universe u
@@ -209,8 +213,8 @@ theorem exists_homotopy_of_hasDimensionLE_one [K.HasDimensionLE 1]
   have hP (n : ℕ) (t : Δ[n] ⟶ K) : IsPartial F G b t (t ▷ Δ[1] ≫ H) := by
     have h := (s.app _ (SSet.yonedaEquiv t)).2
     rwa [← hH, SSet.yonedaEquiv.injective (hs n (SSet.yonedaEquiv t))] at h
-  refine ⟨homotopyOfMap H (hom_ext_simplices fun n t ↦ ?_) (hom_ext_simplices fun n t ↦ ?_),
-    fun v ↦ ?_⟩
+  refine ⟨simplicialHomotopyOfCylinder H (hom_ext_simplices fun n t ↦ ?_)
+    (hom_ext_simplices fun n t ↦ ?_), fun v ↦ ?_⟩
   · rw [← (hP n t).source, SSet.ι₀_comp_assoc]
   · rw [← (hP n t).target, SSet.ι₁_comp_assoc]
   · have h := (hP 0 (SSet.yonedaEquiv.symm v)).component (SSet.stdSimplex.obj₀Equiv.symm 0)

@@ -112,16 +112,6 @@ theorem represents_nerveSquare (F : nerve D ⟶ C) {W X Y Z : D} {f : W ⟶ X} {
 
 section Transformation
 
-/-- A map on the cylinder with given ends, as a transformation between them. -/
-@[expose, simps]
-def homotopyOfMap {K C : SSet.{u}} {F G : K ⟶ C} (β : K ⊗ Δ[1] ⟶ C) (h₀ : SSet.ι₀ ≫ β = F)
-    (h₁ : SSet.ι₁ ≫ β = G) : SSet.Homotopy F G where
-  h := β
-  h₀ := h₀
-  h₁ := h₁
-  rel := ((SSet.Subcomplex.isInitialBot (X := K)).isInitialObj
-    (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _
-
 variable {F G : nerve D ⟶ C}
 
 /-- A transformation of diagrams gives a natural transformation of the functors to the homotopy
@@ -242,15 +232,11 @@ theorem exists_homotopy_isComponent_comp {H : nerve D ⟶ C} (α : SSet.Homotopy
   obtain rfl := hg.app_eq
   exact ⟨homEdge γ _, homEdge_yoneda γ _, (hγ _).symm⟩
 
-/-- The constant transformation from a diagram to itself. -/
-@[expose, simps! h]
-def homotopyRefl {K C : SSet.{u}} (F : K ⟶ C) : SSet.Homotopy F F :=
-  homotopyOfMap (CartesianMonoidalCategory.fst _ _ ≫ F) rfl rfl
-
 omit [C.Quasicategory] in
 /-- The components of the constant transformation are the identities. -/
-theorem isComponent_homotopyRefl (F : nerve D ⟶ C) (d : D) :
-    IsComponent (homotopyRefl F) d (𝟙 (mk (F.app _ (nerveEquiv.symm d)))) := by
+theorem isComponent_refl (F : nerve D ⟶ C) (d : D) :
+    IsComponent (SSet.RelativeMorphism.Homotopy.refl _ : SSet.Homotopy F F) d
+      (𝟙 (mk (F.app _ (nerveEquiv.symm d)))) := by
   obtain ⟨e, he, he'⟩ := represents_const (F.app _ (nerveEquiv.symm d))
   refine ⟨e, he.trans (Eq.trans ?_ (CartesianMonoidalCategory.lift_fst_assoc _ _ F).symm), he'⟩
   exact (SSet.const_comp _ _).symm

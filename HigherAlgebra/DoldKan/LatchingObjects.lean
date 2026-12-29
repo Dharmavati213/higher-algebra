@@ -13,6 +13,9 @@ import HigherAlgebra.Nerve.KanExtensionRestriction
 import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter1.FinitePosetAttachment
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Latching objects
@@ -37,6 +40,7 @@ open CartesianMonoidalCategory (fst lift)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Quasicategories HigherAlgebra.Stable
+open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (mk)
 open SimplicialObject.Splitting (IndexSet)
 open scoped Simplicial
@@ -234,7 +238,7 @@ theorem _root_.HigherAlgebra.Stable.IsStable.exists_isLatchingObject (hC : IsSta
     (smallNerveMap (properSurjections n).ι ≫ smallNerveMap (surjectionTarget n) ≫ X)
     fun d hd ↦ SurjectionPoset.hasColimitAt hC d hd _
   obtain ⟨α, hα⟩ := h.exists_homotopy (G := smallNerveMap (surjectionTarget n) ≫ X) hΛ'
-    (homotopyOfMap (fst _ _ ≫ smallNerveMap (properSurjections n).ι ≫ Λ) (by
+    (simplicialHomotopyOfCylinder (fst _ _ ≫ smallNerveMap (properSurjections n).ι ≫ Λ) (by
       rw [← Category.assoc, SSet.ι₀_fst, Category.id_comp]) (by
       rw [← Category.assoc, SSet.ι₁_fst, Category.id_comp, ← hΛ]))
   exact ⟨Λ, _, hΛ', α, hα, represents_homotopyCategoryFunctorMap α _⟩

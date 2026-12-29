@@ -11,6 +11,9 @@ import HigherAlgebra.Stable.ColimitsOfCofiberDiagrams
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
+-- The map of `simplicialHomotopyOfCylinder` has no public description, so its definition is
+-- unfolded.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # The cells of a simplicial object
@@ -52,6 +55,7 @@ open HigherAlgebra.Quasicategories HigherAlgebra.Stable
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
 open LeanFormalizations.Quasicategories (IsZero)
+open LeanFormalizations.Quasicategories (simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (mk)
 open HigherToposTheory.StronglySaturatedClasses (squareRightEdge)
 open scoped Simplicial CategoryTheory.Prod
@@ -301,7 +305,7 @@ private theorem exists_extension_lowerPairs (hC : IsStable C) (hF : IsStrictlyAs
   · exact congrArg (smallNerveMap (simplicesLTToLower n) ≫ ·) (lowerNonempty_eq hF n).symm
 
 /-- The functor `e ↦ ([-1], e)`. -/
-private abbrev emptyPairs (n : ℕ) : Fin 2 ⥤ (lowerPairs n).FullSubcategory :=
+abbrev emptyPairs (n : ℕ) : Fin 2 ⥤ (lowerPairs n).FullSubcategory :=
   (lowerPairs n).lift (Functor.prod' ((Functor.const _).obj (emptyOrdinal n)) (𝟭 _)) fun e ↦
     (by lia : (-1 : ℤ) < (n + e.val : ℕ))
 
@@ -472,7 +476,7 @@ theorem exists_isLatchingObject (h : IsSkeletalCell F n σ B) (hF : IsStrictlyAs
   let β : smallNerve.{u} (surjections n).FullSubcategoryᵒᵖ ⊗ Δ[1] ⟶ C :=
     smallNerveMap (surjectionTargetLE n ⋙ ordinalInclusion n) ▷ Δ[1] ≫ (cylinderIso _).hom ≫
       smallNerveMap (topInclusion _) ≫ B
-  refine ⟨b, hb, h.isPointwiseLeftKan_surjections, homotopyOfMap β rfl
+  refine ⟨b, hb, h.isPointwiseLeftKan_surjections, simplicialHomotopyOfCylinder β rfl
     (congrArg (smallNerveMap (surjectionTargetLE n) ≫ ·) (h.smallNerveMap_target_eq hF)),
     ?_, ?_⟩
   · have h₁ := congrArg (fun Z ↦ smallNerveMap (properToSimplicesLT n) ▷ Δ[1] ≫
