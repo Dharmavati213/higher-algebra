@@ -191,6 +191,7 @@ import HigherAlgebra.MarkedSimplicialSet.TensorEnrichment
 import HigherAlgebra.ModelCategory.HomotopyPullbackSymmetry
 import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
 import HigherAlgebra.ModelCategory.RelativeNerveComparison
+import HigherAlgebra.ModelCategory.ReplacementNerves
 import HigherAlgebra.Monoidal.IteratedMultiplication
 import HigherAlgebra.Monoidal.LaxListTensor
 import HigherAlgebra.Monoidal.LaxMonoidalOfIso
