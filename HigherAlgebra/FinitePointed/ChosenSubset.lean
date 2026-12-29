@@ -97,7 +97,7 @@ theorem isCartesianFibration : IsCartesianFibration (nerveMap projection.{u}) :=
 theorem fibration :
     (∀ (B : ChosenSubset.{u}) (X : FinitePointed.{u}) (f : X ⟶ B.1),
       ∃ φ : inverseImage B f ⟶ B, projection.map φ = f ∧ projection.IsStronglyCartesian f φ) ∧
-      projection.IsFibered ∧ IsCartesianFibration (nerveMap projection) :=
+      projection.{u}.IsFibered ∧ IsCartesianFibration (nerveMap projection.{u}) :=
   ⟨fun B _ f ↦ ⟨lift B f, rfl, lift_isStronglyCartesian B f⟩, isFibered, isCartesianFibration⟩
 
 /-- Forgetting the full subset recovers the original pointed map on the nose. -/
