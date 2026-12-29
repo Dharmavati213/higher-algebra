@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.8",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.unnormalizedComplex",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
     "sha256": "d6a4d8fd549f34504ceae0e16a7eb46daaa1b2ecf7f2ec76bc3f6f434b4ae5c5"
+  },
+  "proof": "HABook.unnormalizedComplex",
+  "implementation": "HigherAlgebra.SemiSimplicial.differential_comp_differential",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "1f322c163bf120484df5a8330f3f127336f92d4395e9a2fe2613face93373e72"
   }
 }
