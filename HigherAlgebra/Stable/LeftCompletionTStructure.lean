@@ -7,7 +7,6 @@ import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
 # The t-structure on the left completion
@@ -47,11 +46,6 @@ variable {C : SSet.{u}} [C.Quasicategory] {P Q R : ObjectProperty C.HomotopyCate
 
 section Suspension
 
-omit [C.Quasicategory] in
-private theorem reindexDiagram_id : reindexDiagram C id monotone_id = 𝟙 _ := by
-  rw [reindexDiagram, intMap_id, pre_id]
-  rfl
-
 /-- The diagram `n ↦ x (n + 1)`. -/
 private noncomputable abbrev advance (C : SSet.{u}) :
     (ihom intNerve).obj C ⟶ (ihom intNerve).obj C :=
@@ -63,19 +57,9 @@ private theorem exists_advance_homotopy (hC : IsStable C) :
     ∃ η : SSet.Homotopy (𝟙 _) (advance C), ∀ {x c : ((ihom intNerve).obj C) _⦋0⦌} (g : Edge _ c),
       HasFiberSequence (homEdge η x) g → ∀ n : ℤ, Nonempty (mk (towerValue c n) ≅
         mk ((hC.stepCofiber (lt_add_one n).le).app (op ⦋0⦌) x)) := by
-  obtain ⟨η, hη⟩ : ∃ η : SSet.Homotopy (𝟙 _) (advance C),
-      ∀ (x : ((ihom intNerve).obj C) _⦋0⦌) (n : ℤ),
-        lift (SSet.const x) (𝟙 _) ≫ η.h ≫ evalAtVertex (intVertex n) C =
-          SSet.yonedaEquiv.symm (towerEdge x (lt_add_one n).le).edge := by
-    have := exists_homotopy_reindexDiagram C id (fun n ↦ n + 1) monotone_id
-      (fun _ _ h ↦ add_le_add_left h 1) fun n ↦ (lt_add_one n).le
-    rwa [reindexDiagram_id] at this
-  refine ⟨η, fun {x c} g hg n ↦ ?_⟩
-  obtain ⟨g', hg'⟩ := hC.exists_hasFiberSequence_stepCofiber (lt_add_one n).le x
-  rw [← evalAtVertex_app_eq_towerValue]
-  refine (hg.map (isExact_evalAtVertex hC (intVertex n))).nonempty_iso_last hC hg'
-    (SSet.yonedaEquiv.symm.injective ?_)
-  rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc, hη]
+  have := hC.exists_homotopy_stepCofiber id (fun n ↦ n + 1) monotone_id
+    (fun _ _ h ↦ add_le_add_left h 1) fun n ↦ (lt_add_one n).le
+  rwa [reindexDiagram_id] at this
 
 /-- Let `y` be a suspension of the tower `x` in the left completion. Then `y n` is a suspension of
 `x (n + 1)`. -/
@@ -147,7 +131,8 @@ private theorem pointwiseProperty_iff_towerValue {x : ((ihom intNerve).obj C) _�
     exact this
 
 omit [C.Quasicategory] in
-private theorem leftCompletionClass_mono {R' : ObjectProperty C.HomotopyCategory} (hR : R ≤ R') :
+/-- The class of the towers with values in `R` grows with `R`. -/
+theorem leftCompletionClass_mono {R' : ObjectProperty C.HomotopyCategory} (hR : R ≤ R') :
     leftCompletionClass Q R ≤ leftCompletionClass Q R' := by
   intro X
   induction X using SSet.HomotopyCategory.rec with | mk x => ?_
@@ -155,7 +140,8 @@ private theorem leftCompletionClass_mono {R' : ObjectProperty C.HomotopyCategory
   exact fun hx n ↦ hR _ (hx n)
 
 omit [C.Quasicategory] in
-private theorem isClosedUnderIsomorphisms_leftCompletionClass (hR : R.IsClosedUnderIsomorphisms) :
+/-- The class of the towers with values in `R` is closed under isomorphisms if `R` is. -/
+theorem isClosedUnderIsomorphisms_leftCompletionClass (hR : R.IsClosedUnderIsomorphisms) :
     (leftCompletionClass Q R).IsClosedUnderIsomorphisms := by
   constructor
   intro X Y

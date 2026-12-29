@@ -1,19 +1,15 @@
 module
 
+public import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.TransformationMappingSpaces
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.OrthogonalObjects
-import HigherAlgebra.Stable.PointwiseTruncationPair
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter5.PresheafRecognition
-import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.LocalicLeftRestriction
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
-import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
@@ -41,6 +37,7 @@ open CartesianMonoidalCategory (fst snd lift)
 open HigherToposTheory.LocalEquivalences (nativePrecomposition)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda homotopyPrecomp
   homEdge_homotopyPrecomp areHomotopic_of_homotopy areHomotopic_of_comp_fullSubcategory_ι)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategories
 open SSet (Edge)
 open SSet.HomotopyCategory (homMk mk)
@@ -52,37 +49,22 @@ namespace HigherAlgebra.Stable
 
 variable {C : SSet.{u}}
 
-/-- The functor that sends an object `x` to the constant diagram on `x`. -/
-@[expose] noncomputable def constantDiagram (C : SSet.{u}) : C ⟶ (ihom intNerve.{u}).obj C :=
-  curry (snd intNerve.{u} C)
-
-/-- The value of `constantDiagram C` at `x` is the constant diagram on `x`. -/
-theorem constantDiagram_app (x : C _⦋0⦌) : (constantDiagram C).app (op ⦋0⦌) x =
-    SSet.functionSpaceVertexEquiv intNerve C (SSet.const x) := by
-  rw [← Equiv.symm_apply_eq, LocalEquivalences.functionSpaceVertexEquiv_symm_app,
-    constantDiagram, uncurry_curry]
-  exact CartesianMonoidalCategory.lift_snd _ _
-
 /-- The maps of a constant diagram are degenerate. -/
-theorem towerEdge_constantDiagram (x : C _⦋0⦌) {m n : ℤ} (h : m ≤ n) :
-    SSet.yonedaEquiv.symm (towerEdge ((constantDiagram C).app (op ⦋0⦌) x) h).edge =
+theorem towerEdge_constantDiagrams (x : C _⦋0⦌) {m n : ℤ} (h : m ≤ n) :
+    SSet.yonedaEquiv.symm (towerEdge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) h).edge =
       SSet.const x := by
-  rw [yonedaEquiv_symm_towerEdge, constantDiagram_app, Equiv.symm_apply_apply, SSet.comp_const]
-
-/-- The value at `n` of the constant diagram on `x` is `x`. -/
-theorem constantDiagram_evalAtVertex (n : ℤ) :
-    constantDiagram C ≫ evalAtVertex (intVertex n) C = 𝟙 C := by
-  rw [comp_evalAtVertex, constantDiagram, uncurry_curry, CartesianMonoidalCategory.lift_snd]
+  rw [yonedaEquiv_symm_towerEdge, constantDiagrams_app, constVertex,
+    Equiv.symm_apply_apply, SSet.comp_const]
 
 /-- The constant diagram on the value of `x` at `n` is the diagram `x` composed with the constant
 function `n`. -/
-theorem evalAtVertex_constantDiagram (n : ℤ) :
-    evalAtVertex (intVertex n) C ≫ constantDiagram C =
+theorem evalAtVertex_constantDiagrams (n : ℤ) :
+    evalAtVertex (intVertex n) C ≫ constantDiagrams intNerve C =
       reindexDiagram C (fun _ ↦ n) monotone_const := by
   have h : intMap.{u} (fun _ ↦ n) monotone_const = SSet.const (intVertex n) :=
     intNerve_hom_ext fun x ↦ by rw [level_intMap, const_app_zero_vertex, level_intVertex]
   apply uncurry_injective
-  rw [reindexDiagram, uncurry_pre, h, uncurry_natural_left, constantDiagram, uncurry_curry]
+  rw [reindexDiagram, uncurry_pre, h, uncurry_natural_left, constantDiagrams, uncurry_curry]
   have h' : (SSet.const (intVertex n) : intNerve.{u} ⟶ intNerve) ▷ (ihom intNerve.{u}).obj C =
       snd _ _ ≫ lift (SSet.const (intVertex n)) (𝟙 _) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
@@ -110,7 +92,8 @@ private theorem areHomotopic_reindexDiagram {A : SSet.{u}} (i : A ⟶ (ihom intN
   exact (yonedaEquiv_symm_edge_map _ _).symm
 
 /-- The functor that sends an object to its constant diagram is fully faithful. -/
-theorem isFullyFaithful_constantDiagram : SimplicialMap.IsFullyFaithful (constantDiagram C) := by
+theorem isFullyFaithful_constantDiagrams :
+    SimplicialMap.IsFullyFaithful (constantDiagrams intNerve C) := by
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
   -- The constant diagrams are the diagrams all of whose maps are equivalences.
   let D := fullSubcategory ((ihom intNerve.{u}).obj C) fun X ↦ ∀ (m n : ℤ) (h : m ≤ n),
@@ -119,18 +102,18 @@ theorem isFullyFaithful_constantDiagram : SimplicialMap.IsFullyFaithful (constan
   have hD (x : (D : SSet.{u}) _⦋0⦌) (m n : ℤ) (h : m ≤ n) :
       IsIso (homMk (towerEdge (D.ι.app (op ⦋0⦌) x) h)) :=
     (mem_fullSubcategory_obj_zero _ _).1 x.2 m n h
-  let c : C ⟶ (D : SSet.{u}) := SSet.Subcomplex.lift (constantDiagram C)
+  let c : C ⟶ (D : SSet.{u}) := SSet.Subcomplex.lift (constantDiagrams intNerve C)
     (range_le_fullSubcategory_of_vertices _ _ fun x m n h ↦ by
       exact isIso_homMk_of_edge_eq (Edge.mk' (SSet.yonedaEquiv (SSet.const x))) _
-        ((congrArg SSet.yonedaEquiv (towerEdge_constantDiagram x h)).symm.trans
+        ((congrArg SSet.yonedaEquiv (towerEdge_constantDiagrams x h)).symm.trans
           (Equiv.apply_symm_apply _ _)) (isEquivalenceEdge_const x))
-  have hc : c ≫ D.ι = constantDiagram C := SSet.Subcomplex.lift_ι _ _
+  have hc : c ≫ D.ι = constantDiagrams intNerve C := SSet.Subcomplex.lift_ι _ _
   let e : (D : SSet.{u}) ⟶ C := D.ι ≫ evalAtVertex (intVertex 0) C
   have h₁ : c ≫ e = 𝟙 C := by
-    rw [← constantDiagram_evalAtVertex 0, ← hc, Category.assoc]
+    rw [← constantDiagrams_comp_evalAtVertex (intVertex 0), ← hc, Category.assoc]
   have h₂ : AreHomotopic (e ≫ c) (𝟙 _) := by
     refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_
-    rw [Category.assoc, hc, Category.assoc, evalAtVertex_constantDiagram, Category.id_comp]
+    rw [Category.assoc, hc, Category.assoc, evalAtVertex_constantDiagrams, Category.id_comp]
     have ha := areHomotopic_reindexDiagram D.ι hD id (fun n ↦ max n 0) monotone_id
       (monotone_id.max monotone_const) fun n ↦ le_max_left n 0
     have hb := areHomotopic_reindexDiagram D.ι hD (fun _ ↦ 0) (fun n ↦ max n 0) monotone_const
@@ -162,11 +145,11 @@ omit [C.Quasicategory] in
 from the constant diagrams to the towers. -/
 private theorem IsLeftCompletionFunctor.exists_homotopy {θ : C ⟶ leftCompletion Q}
     (hθ : IsLeftCompletionFunctor Q θ) :
-    ∃ η : SSet.Homotopy (constantDiagram C) (θ ≫ (leftCompletion Q).ι),
+    ∃ η : SSet.Homotopy (constantDiagrams intNerve C) (θ ≫ (leftCompletion Q).ι),
       ∀ (x : C _⦋0⦌) (k : intNerve.{u} _⦋0⦌), IsLocalizationMorphism (shift Q (-level k))
         (SSet.yonedaEquiv.symm ((homEdge η x).map (evalAtVertex k C)).edge) := by
   obtain ⟨η, hη⟩ := hθ
-  let ζ : SSet.Homotopy (constantDiagram C) (θ ≫ (leftCompletion Q).ι) :=
+  let ζ : SSet.Homotopy (constantDiagrams intNerve C) (θ ≫ (leftCompletion Q).ι) :=
     ⟨curry ((α_ intNerve C (Δ[1] : SSet.{u})).inv ≫ η.h),
       (curry_natural_left _ _).symm.trans (congrArg curry η.h₀),
       (curry_natural_left _ _).symm.trans ((congrArg curry η.h₁).trans (curry_uncurry _)),
@@ -189,9 +172,10 @@ is a categorical equivalence. -/
 theorem IsLeftCompletionFunctor.categoricalEquivalences (hC : IsStable C) (h : IsTStructure P Q)
     {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ)
     (hK : ∀ (c : ℤ) (z : C _⦋0⦌) (r : ((ihom intNerve.{u}).obj C) _⦋0⦌),
-      diagonalShift P c (mk r) → Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk r))
+      diagonalShift P c (mk r) →
+        Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk r))
     (hT : ∀ y ∈ (leftCompletion Q).obj (op ⦋0⦌),
-      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagram C).app (op ⦋0⦌) x) y),
+      ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) y),
         ∀ n : ℤ, IsLocalizationMorphism (shift Q (-n))
           (SSet.yonedaEquiv.symm (e.map (evalAtVertex (intVertex n) C)).edge)) :
     SSet.categoricalEquivalences θ := by
@@ -222,7 +206,7 @@ theorem IsLeftCompletionFunctor.categoricalEquivalences (hC : IsStable C) (h : I
       fun ⟨c, hc⟩ ↦ ⟨c - 1, (key _).2 (by simpa using hc)⟩⟩
   have hT' : SimplicialMap.IsFullyFaithful (θ ≫ (leftCompletion Q).ι) := by
     refine isFullyFaithful_of_homotopy η (fun x y ↦ ?_) (fun x y ↦ ?_)
-      isFullyFaithful_constantDiagram
+      isFullyFaithful_constantDiagrams
     · exact ((isLocalizationMorphism_iff_forall_isIso_nativePrecomposition _ _).1
         (hloc _ (hη x))).2 _ (hloc _ (hη y)).prop_target
     · obtain ⟨r, f, hf⟩ := hE.exists_hasFiberSequence_left (homEdge η y)

@@ -5,7 +5,6 @@ import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.ContractibleMappingSpaces
-import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FunctorCategory
@@ -114,11 +113,6 @@ private theorem HasFiberSequence.exists_of_comp (hC : IsStable C) {x y z c d : C
   · rw [hUs.corners.2.2.1, ← hτs.corners.2.2.1]
     exact hτ.1
 
-omit [C.Quasicategory] in
-private theorem reindexDiagram_id : reindexDiagram C id monotone_id = 𝟙 _ := by
-  rw [reindexDiagram, intMap_id, pre_id]
-  rfl
-
 /-- The diagram `n ↦ x (n - 1)`. -/
 private noncomputable abbrev delay (C : SSet.{u}) :
     (ihom intNerve).obj C ⟶ (ihom intNerve).obj C :=
@@ -130,19 +124,9 @@ private theorem exists_delay_homotopy (hC : IsStable C) :
     ∃ η : SSet.Homotopy (delay C) (𝟙 _), ∀ {x c : ((ihom intNerve).obj C) _⦋0⦌} (g : Edge _ c),
       HasFiberSequence (homEdge η x) g → ∀ n : ℤ, Nonempty (mk (towerValue c n) ≅
         mk ((hC.stepCofiber (sub_one_lt n).le).app (op ⦋0⦌) x)) := by
-  obtain ⟨η, hη⟩ : ∃ η : SSet.Homotopy (delay C) (𝟙 _),
-      ∀ (x : ((ihom intNerve).obj C) _⦋0⦌) (n : ℤ),
-        lift (SSet.const x) (𝟙 _) ≫ η.h ≫ evalAtVertex (intVertex n) C =
-          SSet.yonedaEquiv.symm (towerEdge x (sub_one_lt n).le).edge := by
-    have := exists_homotopy_reindexDiagram C (fun n ↦ n - 1) id
-      (fun _ _ h ↦ sub_le_sub_right h 1) monotone_id fun n ↦ (sub_one_lt n).le
-    rwa [reindexDiagram_id] at this
-  refine ⟨η, fun {x c} g hg n ↦ ?_⟩
-  obtain ⟨g', hg'⟩ := hC.exists_hasFiberSequence_stepCofiber (sub_one_lt n).le x
-  rw [← evalAtVertex_app_eq_towerValue]
-  refine (hg.map (isExact_evalAtVertex hC (intVertex n))).nonempty_iso_last hC hg'
-    (SSet.yonedaEquiv.symm.injective ?_)
-  rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc, hη]
+  have := hC.exists_homotopy_stepCofiber (fun n ↦ n - 1) id
+    (fun _ _ h ↦ sub_le_sub_right h 1) monotone_id fun n ↦ (sub_one_lt n).le
+  rwa [reindexDiagram_id] at this
 
 /-- The maps from a diagram whose maps have cofibers in `P[2-n]` to a diagram `y` with `y n` in
 `P[1-n]` and in `Q[1-n]` are zero. -/
@@ -288,9 +272,9 @@ private theorem cofiberShift_anti (hC : IsStable C) (h : IsTStructure P Q) {c d 
 
 end Diagonal
 
-/-- The cofiber `w` of a map of towers has a fiber sequence `n ⟶ w ⟶ w'` in which `w'` is a tower
-and `n` satisfies the two conditions of `isWeaklyContractible_of_cofiberShift`. -/
-private theorem exists_tower_of_cofiber (hC : IsStable C) (h : IsTStructure P Q)
+/-- The cofiber `w` of a map of towers has a fiber sequence `a ⟶ w ⟶ w'` in which `w'` is a tower
+and `a n` lies in `C≥1-n` and in `C≤1-n` for each `n`. -/
+theorem exists_tower_of_cofiber (hC : IsStable C) (h : IsTStructure P Q)
     {x y w : ((ihom intNerve).obj C) _⦋0⦌} {f : Edge x y} {g : Edge y w}
     (hfg : HasFiberSequence f g) (hx : x ∈ (leftCompletion Q).obj (op ⦋0⦌))
     (hy : y ∈ (leftCompletion Q).obj (op ⦋0⦌)) :
