@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.chainTruncation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5068#issuecomment-8145544978",
     "sha256": "27aff61f90eb0089976b9d33856cf5df2bb43a0699398988359955bae597e48a"
+  },
+  "proof": "HABook.chainTruncation",
+  "implementation": "HigherAlgebra.Homology.counit_f_isZero_of_lt",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5298#issuecomment-8169247271",
+    "sha256": "1d8ddc1b0d26f4f71276132fd4ccf894a0ac7583cc6e26bf17837dcf8311c364"
   }
 }
