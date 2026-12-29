@@ -219,10 +219,10 @@ private theorem isPushoutSquare_fullSubcategory (hC : IsStable C)
     · rwa [h 0 1 (by decide)]
     · rwa [h 1 0 (by decide)]
 
-/-- Let `w` be a map between two squares, in either direction. Suppose that one of them is a pushout
-square, that the other one lies in the full subcategory on `P`, and that the maps to the objects of
-`P` invert the four components of `w`. Then the second square is a pushout square in the full
-subcategory. -/
+/-- Let `C` have pushouts, and let `w` be a map between two squares, in either direction. Suppose
+that one of them is a pushout square, that the other one lies in the full subcategory on `P`, and
+that the maps to the objects of `P` invert the four components of `w`. Then the second square is a
+pushout square in the full subcategory. -/
 theorem isPushoutSquare_fullSubcategory_of_arrowsInvertedBy
     (hC : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ C, ∃ c : simplicialRightCone (Λ[2, 0] : SSet.{u}) ⟶ C,
       simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c)

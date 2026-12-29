@@ -91,11 +91,4 @@ theorem of_comp_isIso (hB : B.IsClosedUnderIsomorphisms) {g : Edge x y'}
   rw [this]
   exact (h.bijective_homMk_comp hz).comp (asIso (homMk m)).homFromEquiv.symm.bijective
 
-/-- A map homotopic to a localization is a localization. -/
-theorem iff_of_areHomotopic (hB : B.IsClosedUnderIsomorphisms) {f g : (Δ[1] : SSet.{u}) ⟶ C}
-    (h : AreHomotopic f g) : IsLocalizationMorphism B f ↔ IsLocalizationMorphism B g := by
-  simp only [isLocalizationMorphism_iff_mem_arrowsInvertedBy]
-  exact and_congr ⟨hB.of_iso (h.iso_app_zero _).some, hB.of_iso (h.iso_app_zero _).some.symm⟩
-    (forall₂_congr fun z _ ↦ LocalEquivalences.representedEdge_iff_of_areHomotopic z h)
-
 end HigherToposTheory.IsLocalizationMorphism
