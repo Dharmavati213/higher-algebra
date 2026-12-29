@@ -34,12 +34,6 @@ namespace HigherAlgebra.FilteredObjects
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-private theorem isFullInclusion : IsFullInclusion (smallFunctor.{u} simplexInclusion)
-    (smallProperty nonemptyOrdinals) :=
-  isFullInclusion_smallFunctor
-    (fun _ _ h ↦ Opposite.unop_injective (WithInitial.of.inj (congrArg Opposite.unop h))) fun _ ↦
-      ⟨exists_simplexInclusion_obj_eq, fun ⟨_, ha⟩ ↦ ha ▸ Int.natCast_nonneg _⟩
-
 /-- The arrows from the nonempty ordinals to the empty ordinal. -/
 private abbrev arrowsToStar : AsSmall.{u} SimplexCategoryᵒᵖ ⥤
     CostructuredArrow (smallFunctor.{u} simplexInclusion)
@@ -53,7 +47,7 @@ theorem exists_isRealization_of_isColimitDiagram {X : smallNerve.{u} SimplexCate
     {c : simplicialRightCone (smallNerve.{u} SimplexCategoryᵒᵖ) ⟶ C}
     (hX : simplicialRightConeDiagram.app _ ≫ c = X) (hc : IsColimitDiagram c) :
     ∃ V, IsRealization V X := by
-  refine isFullInclusion.exists_isPointwiseLeftKan X fun ⟨⟨a⟩⟩ ha ↦ ?_
+  refine isFullInclusion_simplexInclusion.exists_isPointwiseLeftKan X fun ⟨⟨a⟩⟩ ha ↦ ?_
   cases a with
   | of a => exact absurd (Int.natCast_nonneg _) ha
   | star =>
