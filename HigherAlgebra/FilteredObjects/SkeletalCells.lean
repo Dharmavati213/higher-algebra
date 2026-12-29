@@ -300,14 +300,6 @@ private theorem exists_extension_lowerPairs (hC : IsStable C) (hF : IsStrictlyAs
     exact ⟨z, hz⟩
   · exact congrArg (smallNerveMap (simplicesLTToLower n) ≫ ·) (lowerNonempty_eq hF n).symm
 
-private theorem edge_comp_smallNerveMap {J J' : Type} [SmallCategory J] [SmallCategory J']
-    (G : J ⥤ J') {a b : J} (f : a ⟶ b) :
-    SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map f)).edge ≫ smallNerveMap.{u} G =
-      SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map (G.map f))).edge :=
-  (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg SSet.yonedaEquiv.symm
-    (ComposableArrows.ext₁ rfl rfl
-      (by exact ((Category.id_comp _).trans (Category.comp_id _)).symm)))
-
 /-- The functor `e ↦ ([-1], e)`. -/
 private abbrev emptyPairs (n : ℕ) : Fin 2 ⥤ (lowerPairs n).FullSubcategory :=
   (lowerPairs n).lift (Functor.prod' ((Functor.const _).obj (emptyOrdinal n)) (𝟭 _)) fun e ↦
@@ -322,8 +314,8 @@ private theorem emptyEdge_eq {E : smallNerve.{u} ((ordinalsLE n).FullSubcategory
       SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map (homOfLE n.le_succ))).edge ≫
         smallNerveMap strictRow ≫ F := by
   let f : (0 : Fin 2) ⟶ 1 := homOfLE (Fin.zero_le _)
-  have h₁ := edge_comp_smallNerveMap.{u} (emptyPairs n ⋙ (lowerPairs n).ι) f
-  have h₂ := edge_comp_smallNerveMap.{u} (addFunctor n) f
+  have h₁ := yonedaEquiv_symm_edgeMk_comp_smallNerveMap.{u} (emptyPairs n ⋙ (lowerPairs n).ι) f
+  have h₂ := yonedaEquiv_symm_edgeMk_comp_smallNerveMap.{u} (addFunctor n) f
   refine (congrArg (· ≫ E) h₁).symm.trans (Eq.trans ?_ (congrArg (· ≫ _) h₂))
   exact congrArg (SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map f)).edge ≫
     smallNerveMap (emptyPairs n) ≫ ·) hE
@@ -403,7 +395,7 @@ private theorem ι₀_squareInclusion (a : (ordinalsLE n).FullSubcategory) :
     ι₀ ≫ squareInclusion.{u} a =
       SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map (topArrow a))).edge :=
   (congrArg (· ≫ smallNerveMap (topInclusion _)) (lift_const_cylinderIso_hom a)).trans
-    (edge_comp_smallNerveMap _ _)
+    (yonedaEquiv_symm_edgeMk_comp_smallNerveMap _ _)
 
 private theorem squareRightEdge_squareInclusion (a : (ordinalsLE n).FullSubcategory) :
     squareRightEdge (squareInclusion.{u} a) =
@@ -434,7 +426,7 @@ theorem represents_topArrow_emptyOrdinal (h : IsSkeletalCell F n σ B) :
     Represents (SSet.yonedaEquiv.symm
         (nerve.edgeMk (AsSmall.up.map (topArrow (emptyOrdinal n)))).edge ≫ B)
       (smallHom (smallNerveMap strictRow ≫ F) (homOfLE n.le_succ)) := by
-  have h' := (congrArg (· ≫ B) (edge_comp_smallNerveMap.{u} (topInclusion _)
+  have h' := (congrArg (· ≫ B) (yonedaEquiv_symm_edgeMk_comp_smallNerveMap.{u} (topInclusion _)
     (cylinderArrow (emptyOrdinal n)))).symm.trans
       (emptyEdge_eq (E := smallNerveMap (topInclusion _) ≫ B) h.1)
   exact h'.symm ▸ represents_symm_mk₁_comp (smallNerveMap strictRow ≫ F) _
@@ -493,7 +485,7 @@ theorem exists_isLatchingObject (h : IsSkeletalCell F n σ B) (hF : IsStrictlyAs
           (nerve.edgeMk (AsSmall.up.map (topArrow (topOrdinal n)))).edge ≫ B :=
       (congrArg (· ≫ smallNerveMap (topInclusion _) ≫ B)
         (lift_const_cylinderIso_hom (topOrdinal n))).trans
-          (congrArg (· ≫ B) (edge_comp_smallNerveMap (topInclusion _) _))
+          (congrArg (· ≫ B) (yonedaEquiv_symm_edgeMk_comp_smallNerveMap (topInclusion _) _))
     exact h₁.symm ▸ hb
 
 /-- Let the simplicial object that `X` gives in the homotopy category have a splitting. Then the
