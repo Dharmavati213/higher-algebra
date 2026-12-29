@@ -21,7 +21,7 @@ public section
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Quasicategory
 open HigherAlgebra.SimplexCategory
-open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
 open scoped Simplicial CategoryTheory.Prod
@@ -39,7 +39,7 @@ abbrev nonemptyPairs : ObjectProperty (ℕ × SimplexCategoryᵒᵖ) := fun a �
     (nonemptyPairs.ι ⋙ (𝟭 ℕ).prod AugmentedSimplexCategory.inclusion.op)
     fun a ↦ Int.ofNat_le.2 a.property
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- A functor `F` on the pairs `(n, [k])` with `0 ≤ k ≤ n` is constant in the first direction if all
 maps from `F(m, [k])` to `F(n, [k])` are isomorphisms in the homotopy category. -/
@@ -143,8 +143,6 @@ private theorem hasInitialFactorizations_pairArrows (n : ℕ) : HasInitialFactor
     have hk := (Category.id_comp _).symm.trans (congrArg (fun z ↦ (ULift.down z).hom.2) hk)
     exact Quiver.Hom.unop_inj (ULift.ext (ObjectProperty.hom_ext _
       (congrArg (fun z ↦ WithInitial.down (Quiver.Hom.unop z)) hk)))
-
-variable [C.Quasicategory]
 
 /-- The left Kan extension condition at `(n, [-1])` is a condition on the slice `n`. -/
 private theorem isColimitDiagram_iff_slice {n : ℕ} (h : HasSlice skeletalPairs n)
