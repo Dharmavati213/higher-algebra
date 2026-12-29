@@ -39,7 +39,9 @@ the category of these factorizations has a terminal object. -/
     (L.obj t).hom ≫ g = f ∧ ∀ (t' : T) (g' : j.obj (L.obj t').right ⟶ x),
       (L.obj t').hom ≫ g' = f → ∃! k : t' ⟶ t, j.map (L.map k).right ≫ g = g'
 
-private def liftArrow (hj : ∀ a, objectsOf P (j.obj a)) :
+/-- The functor from the arrows `d ⟶ j a` to the arrows from `d` to objects with the property `P`,
+if all values of `j` have this property. -/
+@[expose] def liftArrow (hj : ∀ a, objectsOf P (j.obj a)) :
     StructuredArrow d j ⥤ StructuredArrow d (objectsOf P).ι where
   obj X := .mk (T := (objectsOf P).ι) (Y := (⟨j.obj X.right, hj _⟩ : (objectsOf P).FullSubcategory))
     (show d ⟶ (objectsOf P).ι.obj ⟨j.obj X.right, hj _⟩ from X.hom)
@@ -47,7 +49,9 @@ private def liftArrow (hj : ∀ a, objectsOf P (j.obj a)) :
   map_id _ := StructuredArrow.hom_ext _ _ (ObjectProperty.hom_ext _ (j.map_id _))
   map_comp _ _ := StructuredArrow.hom_ext _ _ (ObjectProperty.hom_ext _ (j.map_comp _ _))
 
-private theorem isCofinal_op_of_hasTerminalFactorizations (hj : ∀ a, objectsOf P (j.obj a))
+/-- A functor with terminal factorizations gives a functor to the arrows from `d` to objects with
+the property `P` that is cofinal in the sense for limits. -/
+theorem isCofinal_op_of_hasTerminalFactorizations (hj : ∀ a, objectsOf P (j.obj a))
     {L : T ⥤ StructuredArrow d j} (hL : HasTerminalFactorizations P L) :
     IsCofinal (SSet.opFunctor.map (nerveMap (L ⋙ liftArrow hj))) := by
   have h : IsCofinal (nerveMap (L ⋙ liftArrow hj).op) := by
@@ -74,6 +78,35 @@ private theorem isCofinal_op_of_hasTerminalFactorizations (hj : ∀ a, objectsOf
   rw [e]
   exact (isCofinal_of_isIso _).comp (h.comp (isCofinal_of_isIso _))
 
+/-- A functor to the arrows from `d` to objects with the property `P` that is cofinal in the sense
+for limits gives such a map to the comma simplicial set. -/
+theorem exists_map_relativeCoLink {L : T ⥤ StructuredArrow d (objectsOf P).ι}
+    (hL : IsCofinal (SSet.opFunctor.map (nerveMap L))) :
+    ∃ v : nerve T ⟶ relativeCoLink (fullSubcategory (nerve D) P).ι (SSet.const (nerveVertex d)),
+      IsCofinal (SSet.opFunctor.map v) ∧
+        v ≫ pullback.fst _ _ =
+          nerveMap L ≫ nerveStructuredArrowToPullback (objectsOf P).ι d ≫ pullback.snd _ _ ∧
+        v ≫ coLinkProjection (fullSubcategory (nerve D) P).ι _ =
+          nerveMap (L ⋙ StructuredArrow.proj _ _) ≫ nerveToFullSubcategory P := by
+  let M : pullback (nerveMap (objectsOf P).ι) (simplicialUndercategoryProjection
+      (SSet.const (nerveVertex d) : Δ[0] ⟶ nerve D)) ⟶
+        relativeCoLink (fullSubcategory (nerve D) P).ι (SSet.const (nerveVertex d)) :=
+    (pullbackSymmetry _ _).hom ≫ pullback.map _ _ _ _ (𝟙 _) (nerveToFullSubcategory P) (𝟙 _)
+      (by simp) (by rw [Category.comp_id, nerveToFullSubcategory_ι])
+  have : IsIso M := by
+    dsimp only [M]
+    infer_instance
+  refine ⟨nerveMap L ≫ nerveStructuredArrowToPullback (objectsOf P).ι d ≫ M, ?_, ?_, ?_⟩
+  · rw [Functor.map_comp]
+    exact hL.comp (isCofinal_of_isIso _)
+  · dsimp only [M]
+    simp only [Category.assoc, pullback.map, pullback.lift_fst, Category.comp_id,
+      pullbackSymmetry_hom_comp_fst]
+  · dsimp only [M]
+    simp only [Category.assoc, pullback.map, pullback.lift_snd, pullbackSymmetry_hom_comp_snd_assoc]
+    rw [reassoc_of% nerveStructuredArrowToPullback_fst (objectsOf P).ι d]
+    rfl
+
 private theorem exists_map_rightCommaLink {L : T ⥤ StructuredArrow d (objectsOf P).ι}
     (hL : IsCofinal (SSet.opFunctor.map (nerveMap L))) :
     ∃ v : nerve T ⟶ rightCommaLink P (nerveVertex d), IsCofinal (SSet.opFunctor.map v) ∧
@@ -86,21 +119,8 @@ private theorem exists_map_rightCommaLink {L : T ⥤ StructuredArrow d (objectsO
             nerveMap (L ⋙ StructuredArrow.proj _ _) ≫ nerveToFullSubcategory P from
     this _ (SSet.yonedaEquiv_symm_zero _)
   rintro _ rfl
-  let M : pullback (nerveMap (objectsOf P).ι) (simplicialUndercategoryProjection
-      (SSet.const (nerveVertex d) : Δ[0] ⟶ nerve D)) ⟶
-        relativeCoLink (fullSubcategory (nerve D) P).ι (SSet.const (nerveVertex d)) :=
-    (pullbackSymmetry _ _).hom ≫ pullback.map _ _ _ _ (𝟙 _) (nerveToFullSubcategory P) (𝟙 _)
-      (by simp) (by rw [Category.comp_id, nerveToFullSubcategory_ι])
-  have : IsIso M := by
-    dsimp only [M]
-    infer_instance
-  refine ⟨nerveMap L ≫ nerveStructuredArrowToPullback (objectsOf P).ι d ≫ M, ?_, ?_⟩
-  · rw [Functor.map_comp]
-    exact hL.comp (isCofinal_of_isIso _)
-  · dsimp only [M]
-    simp only [Category.assoc, pullback.map, pullback.lift_snd, pullbackSymmetry_hom_comp_snd_assoc]
-    rw [reassoc_of% nerveStructuredArrowToPullback_fst (objectsOf P).ι d]
-    rfl
+  obtain ⟨v, hv, -, h⟩ := exists_map_relativeCoLink hL
+  exact ⟨v, hv, h⟩
 
 /-- A diagram on the comma simplicial set of the arrows from `d` to objects of `P` has a limit if
 its restriction along a functor `L` with terminal factorizations has one. -/
