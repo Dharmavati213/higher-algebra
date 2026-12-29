@@ -69,7 +69,7 @@ private theorem exists_homotopy_of_isFinal {F G : nerve A ⟶ C} {k : T ⥤ A}
     (hG : ∀ a, ¬ objectsOf Q a → IsFinal C (G.app _ (nerveVertex a)))
     (H₀ : SSet.Homotopy (nerveMap k ≫ F) (nerveMap k ≫ G)) :
     ∃ H : SSet.Homotopy F G, nerveMap k ▷ Δ[1] ≫ H.h = H₀.h := by
-  obtain ⟨e, he⟩ := hk.exists_iso
+  obtain ⟨e, -, he⟩ := hk.exists_iso_fullSubcategory
   have hG' : IsPointwiseRightKan Q G := isPointwiseRightKan_of_isFinal Q G
     (fun {x y} f hy ↦ by
       obtain ⟨x, rfl⟩ := nerveVertex_surjective x
