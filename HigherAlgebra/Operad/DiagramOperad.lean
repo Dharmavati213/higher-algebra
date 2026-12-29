@@ -30,7 +30,9 @@ public section
 
 open CategoryTheory HigherAlgebra.Quasicategory HomotopicalAlgebra Limits MonoidalCategory
   MonoidalClosed Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration evalAtVertex)
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration evalAtVertex
+  leftFibrationCotensorFibreIso leftFibrationCotensorFibreIso_hom_fst)
+open HigherToposTheory.CoefficientSheafIntersection (functorSwapHom)
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open scoped Simplicial
 
@@ -83,10 +85,11 @@ theorem IsInfinityOperad.fiberwiseDiagrams [X.Quasicategory] (hr : IsInfinityOpe
   have : InnerFibration p :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
   have (s : O _⦋0⦌) : (strictFiber p s).Quasicategory := quasicategory_strictFiber s
-  choose e he using fiberwiseDiagrams.exists_strictFiber_iso K p
+  let e (s : O _⦋0⦌) := leftFibrationCotensorFibreIso p K (SSet.const s)
   exact ⟨T', g, fun i ↦ (e T).hom ≫ (ihom K).map (F i) ≫ (e (T' i)).inv, hg,
     fun i ↦ (hF i).elim fun _ h ↦
-      fiberwiseDiagrams.exists_isEdgeTransport_proj hp h (he T) (he (T' i)),
+      fiberwiseDiagrams.exists_isEdgeTransport_proj hp h
+        (leftFibrationCotensorFibreIso_hom_fst _ _ _) (leftFibrationCotensorFibreIso_hom_fst _ _ _),
     categoricalEquivalences_lift_ihom K hF' (e T) fun i ↦ e (T' i)⟩
 
 /-! ### Algebras -/
@@ -121,7 +124,7 @@ theorem exists_iso_relativeAlgebraSubcomplex_fiberwiseDiagrams (hr : HasInertLif
         (ihom K).obj (relativeAlgebraSubcomplex r α p : SSet.{u}),
       e.hom ≫ (ihom K).map (mapsOverInclusion α p _) =
         mapsOverInclusion α (fiberwiseDiagrams.proj K p) _ ≫
-          (ihom P).map (fiberwiseDiagrams.ι K p) ≫ ihomExchange P K X := by
+          (ihom P).map (fiberwiseDiagrams.ι K p) ≫ functorSwapHom P K X := by
   refine exists_iso_mapsOverSubcomplex_fiberwiseDiagrams fun F hF ↦ ?_
   have h (k : K _⦋0⦌) := isOperadMap_iff_isCocartesianEdge hr hp hα
     (F := F ≫ fiberwiseDiagrams.ι K p ≫ evalAtVertex k X)

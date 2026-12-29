@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Quasicategory.EdgeTransport
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter3.LeftFibrationCotensor
 import HigherAlgebra.Quasicategory.CocartesianExponentials
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 
@@ -11,8 +12,13 @@ import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 Let `p : X ⟶ S` be a map of simplicial sets and let `K` be a simplicial set. The simplicial set
 `fiberwiseDiagrams K p` is the fiber product of `Fun(K, X)` and `S` over `Fun(K, S)`, where `S` maps
 to the constant diagrams. A map `A ⟶ fiberwiseDiagrams K p` is a map `K ⊗ A ⟶ X` whose composite
-with `p` does not depend on `K` (`fiberwiseDiagrams.exists_lift`). The fiber over a vertex `s` of
-`S` is the simplicial set of maps from `K` to the fiber of `p` over `s`.
+with `p` does not depend on `K` (`fiberwiseDiagrams.exists_lift`).
+
+This simplicial set is `HigherToposTheory.leftFibrationCotensor p K`, which is defined for every map
+`p`. The names `fiberwiseDiagrams K p` and `fiberwiseDiagrams.proj K p` are abbreviations for it and
+for its projection to `S`. The isomorphism `HigherToposTheory.leftFibrationCotensorFibreIso`
+identifies the fiber over a vertex `s` of `S` with the simplicial set of maps from `K` to the fiber
+of `p` over `s`.
 
 Let `p` be a coCartesian fibration. Then the projection `fiberwiseDiagrams.proj K p` to `S` is a
 coCartesian fibration, because it is a base change of composition with `p`. Its coCartesian edges
@@ -35,9 +41,9 @@ namespace HigherAlgebra.Quasicategory
 variable {X S : SSet.{u}}
 
 /-- The diagrams of shape `K` in the fibers of `p`: the maps from `K` to `X` whose composite with
-`p` is constant. -/
+`p` is constant. This is a shorter name for `HigherToposTheory.leftFibrationCotensor p K`. -/
 noncomputable abbrev fiberwiseDiagrams (K : SSet.{u}) (p : X ⟶ S) : SSet.{u} :=
-  pullback ((ihom K).map p) (curry (snd K S))
+  HigherToposTheory.leftFibrationCotensor p K
 
 namespace fiberwiseDiagrams
 
@@ -49,9 +55,10 @@ variable (K : SSet.{u}) (p : X ⟶ S)
 noncomputable abbrev ι : fiberwiseDiagrams K p ⟶ (ihom K).obj X :=
   pullback.fst _ _
 
-/-- The vertex of the base over which a diagram in a fiber of `p` lies. -/
+/-- The vertex of the base over which a diagram in a fiber of `p` lies. This is a shorter name for
+`HigherToposTheory.leftFibrationCotensorProjection p K`. -/
 noncomputable abbrev proj : fiberwiseDiagrams K p ⟶ S :=
-  pullback.snd _ _
+  HigherToposTheory.leftFibrationCotensorProjection p K
 
 end
 
@@ -95,50 +102,12 @@ theorem isCocartesianEdge_proj_iff (hp : IsCocartesianFibration p)
     isCocartesianEdge_ihom_map_iff hp]
   simp only [Category.assoc]
 
-/-! ### Fibers -/
+/-! ### Transports -/
 
 /-- The fiber over `s` maps to the vertex `s` of the base. -/
 private theorem fst_comp (q : X ⟶ S) (s : S _⦋0⦌) :
     pullback.fst q (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) ≫ q = SSet.const s := by
   rw [pullback.condition, SSet.comp_const]
-
-/-- A map to `X` whose composite with `q` is constant at `s` is a map to the fiber over `s`. -/
-private theorem exists_strictFiber_lift {q : X ⟶ S} {s : S _⦋0⦌} (f : A ⟶ X)
-    (hf : f ≫ q = SSet.const s) : ∃ g : A ⟶ strictFiber q s, g ≫ pullback.fst _ _ = f :=
-  ⟨pullback.lift f (stdSimplex.isTerminalObj₀.from A) (by rw [hf, SSet.comp_const]),
-    pullback.lift_fst _ _ _⟩
-
-private theorem mono_strictFiber_fst (q : X ⟶ S) (s : S _⦋0⦌) :
-    Mono (pullback.fst q (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)) :=
-  ⟨fun _ _ h ↦ pullback.hom_ext h (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
-
-/-- The fiber of the simplicial set of diagrams over `s` is the simplicial set of maps from `K` to
-the fiber of `p` over `s`. The isomorphism is compatible with the maps to `Fun(K, X)`. -/
-theorem exists_strictFiber_iso (K : SSet.{u}) (p : X ⟶ S) (s : S _⦋0⦌) :
-    ∃ e : strictFiber (proj K p) s ≅ (ihom K).obj (strictFiber p s),
-      e.hom ≫ (ihom K).map (pullback.fst _ _) = pullback.fst _ _ ≫ ι K p := by
-  obtain ⟨F, hF⟩ := exists_strictFiber_lift (q := p) (s := s)
-    (uncurry (pullback.fst (proj K p) (SSet.const s) ≫ ι K p)) (by
-      rw [uncurry_comp, fst_comp, SSet.comp_const])
-  obtain ⟨L, hL, hL'⟩ := exists_lift (K := K) (p := p) (A := (ihom K).obj (strictFiber p s))
-    (uncurry ((ihom K).map (pullback.fst p (SSet.const s)))) (SSet.const s) (by
-      rw [← uncurry_natural_right, ← Functor.map_comp, fst_comp, SSet.comp_const, uncurry_eq,
-        ihom.ev_naturality, SSet.comp_const])
-  obtain ⟨G, hG⟩ := exists_strictFiber_lift (q := proj K p) (s := s) L hL'
-  have := mono_strictFiber_fst p s
-  have := mono_strictFiber_fst (proj K p) s
-  have h : curry F ≫ (ihom K).map (pullback.fst _ _) = pullback.fst _ _ ≫ ι K p := by
-    rw [← curry_natural_right, hF, curry_uncurry]
-  refine ⟨⟨curry F, G, ?_, ?_⟩, h⟩
-  · rw [← cancel_mono (pullback.fst (proj K p) (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)),
-      Category.assoc, hG, Category.id_comp]
-    refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, hL, curry_uncurry, h]
-    · rw [Category.assoc, hL', fst_comp, SSet.comp_const]
-  · rw [← cancel_mono ((ihom K).map (pullback.fst p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S))),
-      Category.assoc, h, reassoc_of% hG, hL, curry_uncurry, Category.id_comp]
-
-/-! ### Transports -/
 
 /-- The restrictions of an edge to its two endpoints. -/
 private theorem const_comp_yonedaEquiv_symm {s t : S _⦋0⦌} (g : Edge s t) :
@@ -179,7 +148,8 @@ private theorem lift_const_associator_inv {K A B : SSet.{u}} (k : K _⦋0⦌) (a
 
 /-- If `F` is a transport along `g` for a coCartesian fibration `p`, then composition with `F` is a
 transport along `g` for the diagrams in the fibers. Here the fibers are identified by isomorphisms
-that are compatible with the maps to `Fun(K, X)`. -/
+that are compatible with the maps to `Fun(K, X)`, for example by
+`HigherToposTheory.leftFibrationCotensorFibreIso`. -/
 theorem exists_isEdgeTransport_proj (hp : IsCocartesianFibration p) {s t : S _⦋0⦌} {g : Edge s t}
     {F : strictFiber p s ⟶ strictFiber p t} {H : strictFiber p s ⊗ Δ[1] ⟶ X}
     (hF : IsEdgeTransport p g F H) {e : strictFiber (proj K p) s ≅ (ihom K).obj (strictFiber p s)}

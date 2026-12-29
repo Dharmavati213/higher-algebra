@@ -21,6 +21,8 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory (comp_evalAtVertex evalAtVertex)
+open HigherToposTheory.CoefficientSheafIntersection (functorSwapHom
+  functorSwapHom_comp_functorSwapHom functorSwapHom_comp_functorSwapHom_assoc)
 open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint)
 open scoped Simplicial
 
@@ -61,6 +63,11 @@ private theorem uncurry_app_zero {Y : SSet.{u}} (G : T ⟶ (ihom K).obj Y) (k : 
   rw [comp_evalAtVertex]
   exact congrArg ((uncurry G).app (op ⦋0⦌)) (Prod.ext (const_app_zero k t).symm rfl)
 
+/-- The value of an exchanged map at a vertex `k` is composition with the evaluation at `k`. -/
+private theorem functorSwapHom_evalAtVertex (P K X : SSet.{u}) (k : K _⦋0⦌) :
+    functorSwapHom P K X ≫ evalAtVertex k _ = (ihom P).map (evalAtVertex k X) :=
+  HigherToposTheory.CoefficientSheafIntersection.functorSwapIso_hom_evalAtVertex P K X k
+
 variable {Q : (P ⟶ fiberwiseDiagrams K p) → Prop} {Q' : (P ⟶ X) → Prop}
 
 /-- Diagrams of shape `K` of maps over `S` with the property `Q'` are the same as maps over `S` to
@@ -73,7 +80,7 @@ theorem exists_iso_mapsOverSubcomplex_fiberwiseDiagrams
         (ihom K).obj (mapsOverSubcomplex a p Q' : SSet.{u}),
       e.hom ≫ (ihom K).map (mapsOverInclusion a p Q') =
         mapsOverInclusion a (fiberwiseDiagrams.proj K p) Q ≫
-          (ihom P).map (fiberwiseDiagrams.ι K p) ≫ ihomExchange P K X := by
+          (ihom P).map (fiberwiseDiagrams.ι K p) ≫ functorSwapHom P K X := by
   let i := mapsOverInclusion a (fiberwiseDiagrams.proj K p) Q
   let j := mapsOverInclusion a p Q'
   have pb : IsPullback ((ihom P).map (fiberwiseDiagrams.ι K p))
@@ -86,15 +93,15 @@ theorem exists_iso_mapsOverSubcomplex_fiberwiseDiagrams
   have hj : j ≫ (ihom P).map p = stdSimplex.isTerminalObj₀.from _ ≫ functionSpaceDiagramPoint a :=
     mapsOverInclusion_comp_map _ _ _
   -- from maps to diagrams to diagrams of maps
-  let G := i ≫ (ihom P).map (fiberwiseDiagrams.ι K p) ≫ ihomExchange P K X
+  let G := i ≫ (ihom P).map (fiberwiseDiagrams.ι K p) ≫ functorSwapHom P K X
   have hG (k : K _⦋0⦌) : G ≫ evalAtVertex k _ =
       i ≫ (ihom P).map (fiberwiseDiagrams.ι K p ≫ evalAtVertex k X) := by
-    simp only [G, Category.assoc, ihomExchange_evalAtVertex, Functor.map_comp]
+    simp only [G, Category.assoc, functorSwapHom_evalAtVertex, Functor.map_comp]
   obtain ⟨L, hL⟩ := exists_comp_mapsOverInclusion (a := a) (p := p) (Q := Q') (uncurry G) (by
       rw [← uncurry_natural_right]
       simp only [G, Category.assoc]
-      rw [← ihomExchange_naturality, pb.w_assoc, reassoc_of% hi, comp_map_curry_snd_ihomExchange,
-        uncurry_natural_left, uncurry_curry, ← Category.assoc]
+      rw [← functorSwapHom_naturality, pb.w_assoc, reassoc_of% hi,
+        comp_map_curry_snd_functorSwapHom, uncurry_natural_left, uncurry_curry, ← Category.assoc]
       exact congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ _)) (by
       rintro ⟨k, t⟩
       rw [uncurry_app_zero, hG, functionSpaceVertexEquiv_symm_comp_map]
@@ -103,18 +110,18 @@ theorem exists_iso_mapsOverSubcomplex_fiberwiseDiagrams
   have hφ : curry L ≫ (ihom K).map j = G := by
     rw [← curry_natural_right, hL, curry_uncurry]
   -- from diagrams of maps to maps to diagrams
-  let J := (ihom K).map j ≫ ihomExchange K P X
+  let J := (ihom K).map j ≫ functorSwapHom K P X
   have hJ : J ≫ (ihom P).map ((ihom K).map p) = (stdSimplex.isTerminalObj₀.from _ ≫
       functionSpaceDiagramPoint a) ≫ (ihom P).map (curry (snd K S)) := by
     have h : (ihom K).map j ≫ (ihom K).map ((ihom P).map p) =
         (stdSimplex.isTerminalObj₀.from _ ≫ functionSpaceDiagramPoint a) ≫
-          (ihom P).map (curry (snd K S)) ≫ ihomExchange P K S := by
-      rw [comp_map_curry_snd_ihomExchange, ← Functor.map_comp, hj]
+          (ihom P).map (curry (snd K S)) ≫ functorSwapHom P K S := by
+      rw [comp_map_curry_snd_functorSwapHom, ← Functor.map_comp, hj]
       apply uncurry_injective
       rw [uncurry_curry, uncurry_eq, ihom.ev_naturality, ← Category.assoc, ← Category.assoc]
       exact congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ _)
-    rw [Category.assoc, ← ihomExchange_naturality, reassoc_of% h, ihomExchange_comp_ihomExchange,
-      Category.comp_id, Category.assoc]
+    rw [Category.assoc, ← functorSwapHom_naturality, reassoc_of% h,
+      functorSwapHom_comp_functorSwapHom, Category.comp_id, Category.assoc]
   let M := pb.lift _ _ hJ
   have hM : M ≫ (ihom P).map (fiberwiseDiagrams.ι K p) = J := pb.lift_fst _ _ _
   have hM' : M ≫ (ihom P).map (fiberwiseDiagrams.proj K p) = _ := pb.lift_snd _ _ _
@@ -124,8 +131,8 @@ theorem exists_iso_mapsOverSubcomplex_fiberwiseDiagrams
     · rw [← functionSpaceVertexEquiv_symm_comp_map, hM', functionSpaceVertexEquiv_symm_const]
     · have h : M ≫ (ihom P).map (fiberwiseDiagrams.ι K p ≫ evalAtVertex k X) =
           evalAtVertex k _ ≫ j := by
-        rw [Functor.map_comp, reassoc_of% hM, ← ihomExchange_evalAtVertex, Category.assoc,
-          ihomExchange_comp_ihomExchange_assoc, HigherToposTheory.ihom_map_comp_evalAtVertex]
+        rw [Functor.map_comp, reassoc_of% hM, ← functorSwapHom_evalAtVertex, Category.assoc,
+          functorSwapHom_comp_functorSwapHom_assoc, HigherToposTheory.ihom_map_comp_evalAtVertex]
       rw [← functionSpaceVertexEquiv_symm_comp_map, h]
       exact prop_of_mapsOverSubcomplex ((evalAtVertex k _).app (op ⦋0⦌) t))
   change ψ ≫ i = M at hψ
@@ -133,13 +140,13 @@ theorem exists_iso_mapsOverSubcomplex_fiberwiseDiagrams
   · rw [← cancel_mono i]
     refine pb.hom_ext ?_ ?_
     · rw [Category.assoc (curry L), hψ, Category.assoc, hM, reassoc_of% hφ, Category.id_comp]
-      simp only [G, Category.assoc, ihomExchange_comp_ihomExchange, Category.comp_id]
+      simp only [G, Category.assoc, functorSwapHom_comp_functorSwapHom, Category.comp_id]
     · simp only [Category.assoc, hi]
       simp only [← Category.assoc]
       exact congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ _)
   · rw [← cancel_mono ((ihom K).map j), Category.assoc, hφ, Category.id_comp]
     simp only [G]
-    rw [reassoc_of% hψ, reassoc_of% hM, Category.assoc, ihomExchange_comp_ihomExchange,
+    rw [reassoc_of% hψ, reassoc_of% hM, Category.assoc, functorSwapHom_comp_functorSwapHom,
       Category.comp_id]
 
 end HigherAlgebra.Quasicategory
