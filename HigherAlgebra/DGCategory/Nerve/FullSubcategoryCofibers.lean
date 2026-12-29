@@ -1,10 +1,10 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.ComplexHomotopyCategory
+public import HigherAlgebra.DGCategory.Nerve.StrictSquares
 public import HigherAlgebra.Homology.MappingCone
 public import HigherAlgebra.Pointed.FiberSequences
 import HigherAlgebra.DGCategory.Nerve.ChainComplexesUnderlying
-import HigherAlgebra.DGCategory.Nerve.StrictSquares
 import HigherAlgebra.DGCategory.Nerve.ZeroObjects
 import HigherAlgebra.Homology.MappingComplexPushout
 import HigherAlgebra.Pointed.FiberUniqueness
@@ -36,13 +36,17 @@ namespace HigherAlgebra.DGCategory.NerveModel
 
 variable {A : Type u} [Category.{v} A] [Preadditive A] {Q : ObjectProperty (ChainComplex A ℤ)}
 
-private noncomputable def underlying (Q : ObjectProperty (ChainComplex A ℤ)) :
+/-- The category of the chain complexes with the property `Q`, as the underlying category of the
+differential graded category. -/
+@[expose] noncomputable def underlying (Q : ObjectProperty (ChainComplex A ℤ)) :
     (fullChainComplexDGCategory Q).UnderlyingCategory where
   equiv := fullChainMapEquivZeroCycles
   equiv_id X := chainMapEquivZeroCycles_id X.obj
   equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
 
-private theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
+/-- A pushout square of chain complexes is a mapping pushout in the category of the degree zero
+cycles. -/
+theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
     {f : X ⟶ Y} {g : X ⟶ Z} {f' : Y ⟶ T} {g' : Z ⟶ T} (sq : CommSq f g f' g')
     (h : IsPushout f.hom g.hom f'.hom g'.hom) : (underlying Q).IsMappingPushout sq where
   ext {K p x y} h₁ h₂ := by
