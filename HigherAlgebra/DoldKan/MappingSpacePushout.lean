@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Homology.MappingComplexPushout
 public import HigherAlgebra.Homology.TruncatedChainMap
+public import HigherAlgebra.SimplicialAbelian.KanFibration
 public import HigherToposTheory.Chapter1.HomotopyPullback
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 public import Mathlib.AlgebraicTopology.DoldKan.FunctorGamma
@@ -28,22 +29,19 @@ model structure is right proper.
 public section
 
 open CategoryTheory CategoryTheory.Limits HomotopicalAlgebra HigherToposTheory
-open HigherAlgebra.Homology HigherAlgebra.MappingComplex
+open HigherAlgebra.Homology HigherAlgebra.MappingComplex HigherAlgebra.SimplicialAbelian
+open AlgebraicTopology.DoldKan
 
 universe v u
 
 namespace HigherAlgebra.DoldKan
 
-/-- The simplicial set that underlies the Dold–Kan construction of a complex of abelian groups. -/
-noncomputable abbrev gammaSSet : ChainComplex AddCommGrpCat.{v} ℕ ⥤ SSet.{v} :=
-  AlgebraicTopology.DoldKan.Γ₀ ⋙ (SimplicialObject.whiskering _ _).obj (forget AddCommGrpCat.{v})
-
 /-- The Dold–Kan construction and the forgetful functor to simplicial sets preserve pullbacks. -/
-theorem isPullback_gammaSSet {S T U V : ChainComplex AddCommGrpCat.{v} ℕ} {f : S ⟶ T} {g : S ⟶ U}
-    {a : T ⟶ V} {b : U ⟶ V} (h : IsPullback f g a b) :
-    IsPullback (gammaSSet.map f) (gammaSSet.map g) (gammaSSet.map a) (gammaSSet.map b) :=
-  (h.map (Abelian.DoldKan.equivalence (A := AddCommGrpCat.{v})).inverse).map
-    ((Functor.whiskeringRight SimplexCategoryᵒᵖ _ _).obj (forget AddCommGrpCat.{v}))
+theorem isPullback_toSSet_map_gamma {S T U V : ChainComplex AddCommGrpCat.{v} ℕ} {f : S ⟶ T}
+    {g : S ⟶ U} {a : T ⟶ V} {b : U ⟶ V} (h : IsPullback f g a b) :
+    IsPullback (toSSet.map (Γ₀.map f)) (toSSet.map (Γ₀.map g))
+      (toSSet.map (Γ₀.map a)) (toSSet.map (Γ₀.map b)) :=
+  (h.map (Abelian.DoldKan.equivalence (A := AddCommGrpCat.{v})).inverse).map toSSet
 
 variable {A : Type u} [Category.{v} A] [Preadditive A]
 
@@ -67,12 +65,13 @@ theorem exists_isHomotopyPullback_of_isPushout [HasZeroObject A] {M M' N N' : Ch
     (htg : ∀ n x, iM n (tg.f n x) = (moduleComplexPrecomp Q g).f n (iN n x))
     (htg' : ∀ n x, iM' n (tg'.f n x) = (moduleComplexPrecomp Q g').f n (iN' n x))
     (htf' : ∀ n x, iN n (tf'.f n x) = (moduleComplexPrecomp Q f').f n (iN' n x)) :
-    ∃ s : CommSq (gammaSSet.map tf') (gammaSSet.map tg') (gammaSSet.map tg) (gammaSSet.map tf),
+    ∃ s : CommSq (toSSet.map (Γ₀.map tf')) (toSSet.map (Γ₀.map tg'))
+        (toSSet.map (Γ₀.map tg)) (toSSet.map (Γ₀.map tf)),
       IsHomotopyPullback s := by
-  have h := isPullback_gammaSSet (hN'.isPullback hN hM' hM
+  have h := isPullback_toSSet_map_gamma (hN'.isPullback hN hM' hM
     (moduleComplexPrecomp_comp_eq sq.toCommSq Q) (moduleComplexPrecomp_ext sq Q)
     (exists_moduleComplexPrecomp_eq sq Q) htf' htg' htg htf)
-  have : Fibration (gammaSSet.map tf) :=
+  have : Fibration (toSSet.map (Γ₀.map tf)) :=
     DoldKanMappingFibers.fibration_Γ_map tf fun n => hM'.surjective_map hM htf n.succ_pos
       (moduleComplexPrecomp_f_surjective Q f hf _)
   exact ⟨h.toCommSq, ModelCategory.isHomotopyPullback_of_isPullback_of_fibration_right h

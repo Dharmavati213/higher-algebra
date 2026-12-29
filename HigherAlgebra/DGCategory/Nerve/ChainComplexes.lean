@@ -48,7 +48,7 @@ theorem nonempty_homotopy_iff_exists_family {X Y : ChainComplex A ℤ} (f g : X 
   simp [differential, entry]
 
 /-- The chain maps between two complexes are the cycles of degree `0`. -/
-noncomputable def chainMapEquiv {X Y : ChainComplex A ℤ} : (X ⟶ Y) ≃
+noncomputable def chainMapEquivZeroCycles {X Y : ChainComplex A ℤ} : (X ⟶ Y) ≃
     {f : ((chainComplexDGCategory A).Map X Y).X 0 //
       ((chainComplexDGCategory A).Map X Y).d 0 (-1) f = 0} :=
   Equiv.ofBijective (fun f => ⟨ofHom f, (moduleComplex_d_apply (neg_add_cancel 1) _).trans
@@ -58,26 +58,23 @@ noncomputable def chainMapEquiv {X Y : ChainComplex A ℤ} : (X ⟶ Y) ≃
         ((moduleComplex_d_apply (neg_add_cancel 1) _).symm.trans x.2)).imp
           fun _ h => Subtype.ext h⟩
 
-/-- The cycle of a chain map is its family of components. -/
-theorem chainMapEquiv_val {X Y : ChainComplex A ℤ} (f : X ⟶ Y) :
-    (chainMapEquiv f).1 = ofHom f := rfl
-
 /-- The cycle of an identity is the identity. -/
-theorem chainMapEquiv_id (X : ChainComplex A ℤ) :
-    (chainMapEquiv (𝟙 X)).1 = (chainComplexDGCategory A).one X :=
+theorem chainMapEquivZeroCycles_id (X : ChainComplex A ℤ) :
+    (chainMapEquivZeroCycles (𝟙 X)).1 = (chainComplexDGCategory A).one X :=
   ofHom_id X
 
 /-- The cycle of a composite is the composite of the cycles. -/
-theorem chainMapEquiv_comp {X Y Z : ChainComplex A ℤ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (chainMapEquiv (f ≫ g)).1 = (chainComplexDGCategory A).comp (add_zero 0)
-      (chainMapEquiv g).1 (chainMapEquiv f).1 :=
+theorem chainMapEquivZeroCycles_comp {X Y Z : ChainComplex A ℤ} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    (chainMapEquivZeroCycles (f ≫ g)).1 = (chainComplexDGCategory A).comp (add_zero 0)
+      (chainMapEquivZeroCycles g).1 (chainMapEquivZeroCycles f).1 :=
   ofHom_comp f g
 
 /-- The difference of the cycles of two chain maps is a boundary exactly when the chain maps are
 homotopic. -/
-theorem exists_d_eq_chainMapEquiv_sub_iff {X Y : ChainComplex A ℤ} (f g : X ⟶ Y) :
+theorem exists_d_eq_chainMapEquivZeroCycles_sub_iff {X Y : ChainComplex A ℤ} (f g : X ⟶ Y) :
     (∃ z : ((chainComplexDGCategory A).Map X Y).X 1, ((chainComplexDGCategory A).Map X Y).d 1 0 z =
-      (chainMapEquiv f).1 - (chainMapEquiv g).1) ↔ Nonempty (Homotopy f g) := by
+        (chainMapEquivZeroCycles f).1 - (chainMapEquivZeroCycles g).1) ↔
+      Nonempty (Homotopy f g) := by
   rw [(Homotopy.equivSubZero (f := f) (g := g)).nonempty_congr,
     ← exists_differential_eq_ofHom_iff (zero_add 1)]
   refine exists_congr fun z => ?_
@@ -134,8 +131,9 @@ theorem pullback_chainComplexDGCategory {m n : ℕ} (α : Fin (m + 1) →o Fin (
   exact cast_one_apply _ hJ.2 _
 
 /-- The family of a chain of chain maps, in each degree. -/
-theorem ofComposableArrows_chainMapEquiv {n : ℕ} (F : ComposableArrows (ChainComplex A ℤ) n) :
-    ofComposableArrows (D := chainComplexDGCategory A) chainMapEquiv F =
+theorem ofComposableArrows_chainMapEquivZeroCycles {n : ℕ}
+    (F : ComposableArrows (ChainComplex A ℤ) n) :
+    ofComposableArrows (D := chainComplexDGCategory A) chainMapEquivZeroCycles F =
       ⟨F.obj, fun I {a b} {m} h k =>
         if hI : #I = 2 then
           (F.map (homOfLE h.2.2.1.le)).f k ≫ ((F.obj b).XIsoOfEq (by grind)).hom
@@ -161,22 +159,22 @@ variable (M : (chainComplexDGCategory A).NerveModel)
 /-- The edges of the nerve between two vertices are the chain maps between their complexes. -/
 noncomputable def edgeEquivChainMap (x y : M.toSSet _⦋0⦌) :
     M.toSSet.Edge x y ≃ (M.vertex x ⟶ M.vertex y) :=
-  (Equiv.ofBijective _ (cycle_bijective x y)).trans chainMapEquiv.symm
+  (Equiv.ofBijective _ (cycle_bijective x y)).trans chainMapEquivZeroCycles.symm
 
 variable {M}
 
 /-- The cycle of an edge is that of its chain map. -/
-theorem chainMapEquiv_edgeEquivChainMap {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) :
-    chainMapEquiv (M.edgeEquivChainMap x y E) = cycle E :=
-  chainMapEquiv.apply_symm_apply _
+theorem chainMapEquivZeroCycles_edgeEquivChainMap {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) :
+    chainMapEquivZeroCycles (M.edgeEquivChainMap x y E) = cycle E :=
+  chainMapEquivZeroCycles.apply_symm_apply _
 
 /-- The family of an edge is the family of its chain map. -/
 theorem equiv_edge_eq_ofComposableArrows {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) :
-    (M.equiv 1 E.edge).1 =
-      ofComposableArrows chainMapEquiv (ComposableArrows.mk₁ (M.edgeEquivChainMap x y E)) := by
+    (M.equiv 1 E.edge).1 = ofComposableArrows chainMapEquivZeroCycles
+      (ComposableArrows.mk₁ (M.edgeEquivChainMap x y E)) := by
   refine edgeData_bijective.1 ((edge_eq_cycle E).trans ?_)
   refine Sigma.ext rfl (heq_of_eq (Sigma.ext rfl (heq_of_eq ?_)))
-  rw [← chainMapEquiv_edgeEquivChainMap]
+  rw [← chainMapEquivZeroCycles_edgeEquivChainMap]
   exact (ofComposableArrows_pair _ (ComposableArrows.mk₁ (M.edgeEquivChainMap x y E))
     hasEnds_edge).symm
 
@@ -184,8 +182,8 @@ theorem equiv_edge_eq_ofComposableArrows {x y : M.toSSet _⦋0⦌} (E : M.toSSet
 theorem nonempty_compStruct_id_iff_nonempty_homotopy {x y : M.toSSet _⦋0⦌}
     (E E' : M.toSSet.Edge x y) : Nonempty (E.CompStruct (.id y) E') ↔
       Nonempty (Homotopy (M.edgeEquivChainMap x y E) (M.edgeEquivChainMap x y E')) := by
-  rw [nonempty_compStruct_id_iff, ← exists_d_eq_chainMapEquiv_sub_iff,
-    chainMapEquiv_edgeEquivChainMap, chainMapEquiv_edgeEquivChainMap]
+  rw [nonempty_compStruct_id_iff, ← exists_d_eq_chainMapEquivZeroCycles_sub_iff,
+    chainMapEquivZeroCycles_edgeEquivChainMap, chainMapEquivZeroCycles_edgeEquivChainMap]
 
 variable (M) in
 /-- The differential graded nerve of the category of chain complexes is a quasicategory. Its
@@ -195,7 +193,7 @@ theorem quasicategory_and_edges_of_chainComplexes : M.toSSet.Quasicategory ∧
     Function.Bijective M.vertex ∧
       ∀ x y : M.toSSet _⦋0⦌, ∃ φ : M.toSSet.Edge x y ≃ (M.vertex x ⟶ M.vertex y),
         (∀ E, (M.equiv 1 E.edge).1 =
-          ofComposableArrows chainMapEquiv (ComposableArrows.mk₁ (φ E))) ∧
+          ofComposableArrows chainMapEquivZeroCycles (ComposableArrows.mk₁ (φ E))) ∧
         ∀ E E', Nonempty (E.CompStruct (.id y) E') ↔ Nonempty (Homotopy (φ E) (φ E')) :=
   ⟨M.quasicategory, M.vertex_bijective, fun x y => ⟨M.edgeEquivChainMap x y,
     equiv_edge_eq_ofComposableArrows, nonempty_compStruct_id_iff_nonempty_homotopy⟩⟩

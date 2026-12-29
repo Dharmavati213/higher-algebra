@@ -27,7 +27,7 @@ theorem complexesInfinityCategory : HASpec.complexesInfinityCategory.{v, u} := b
   obtain ⟨h1, h2, h3⟩ := M.quasicategory_and_edges_of_chainComplexes
   refine ⟨h1, h2, fun x y => ?_⟩
   obtain ⟨φ, h4, h5⟩ := h3 x y
-  exact ⟨φ, fun E => (h4 E).trans (ofComposableArrows_chainMapEquiv _),
+  exact ⟨φ, fun E => (h4 E).trans (ofComposableArrows_chainMapEquivZeroCycles _),
     fun E E' => (h5 E E').trans (nonempty_homotopy_iff_exists_family _ _)⟩
 
 end HABook

@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.DGCategory.ChainComplexes
+public import HigherAlgebra.Homology.MappingComplexComposition
 import HigherAlgebra.Homology.EvaluationAdjunction
 
 /-!
@@ -44,11 +44,6 @@ def moduleComplexPrecomp (Q : ChainComplex A ℤ) {K L : ChainComplex A ℤ} (w 
   comm' _ q h := ModuleCat.hom_ext (LinearMap.ext fun f =>
     (moduleComplex_d_apply h _).trans ((differential_precomp w h f).trans
       (congrArg (precomp w Q q) (moduleComplex_d_apply h f)).symm))
-
-/-- The components of the composite with a chain map. -/
-theorem moduleComplexPrecomp_f_apply (Q : ChainComplex A ℤ) {K L : ChainComplex A ℤ} (w : K ⟶ L)
-    (p : ℤ) (f : Family L Q p) :
-    (moduleComplexPrecomp Q w).f p f = (fun n => w.f n ≫ f n : Family K Q p) := rfl
 
 /-- Composition with a chain map that has a retraction in each degree is surjective. -/
 theorem moduleComplexPrecomp_f_surjective (Q : ChainComplex A ℤ) {K L : ChainComplex A ℤ}

@@ -2,19 +2,21 @@ module
 
 public import HigherAlgebra.Homology.TruncatedChainMap
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+import HigherToposTheory.Chapter4.DoldKanMappingFibers
 
 /-!
 # Pullbacks of truncated chain complexes
 
 A chain map `φ : M ⟶ N` of unbounded chain complexes restricts to a chain map of the truncations of
 `M` and `N` to degrees `≥ 0`. We prove that truncation preserves pullback squares. The squares are
-described by elements in each degree. A chain map to the truncation of the corner is the same as a
-chain map to the corner, and this is built from its two components.
+described by elements in each degree. A square of chain complexes is a pullback if it is so in each
+degree. In degree `0` the elements of the truncation are the cycles, and an element of the corner
+is a cycle if its two components are cycles.
 -/
 
 public section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits HigherToposTheory.DoldKanMappingFibers
 
 universe v v' u
 
@@ -61,42 +63,19 @@ theorem isPullback (hM : IsTruncation M S iM) (hN : IsTruncation N T iN)
     refine hQ.injective n ((ha n _).trans ((congrArg (α.f n) (hf n x)).trans (Eq.trans ?_
       ((hb n _).trans (congrArg (β.f n) (hg n x))).symm)))
     exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom w n) (iM n x)
-  have key : ∀ (K : ChainComplex AddCommGrpCat.{v'} ℕ) (x : K ⟶ T) (y : K ⟶ U), x ≫ a = y ≫ b →
-      ∃ l : K ⟶ S, l ≫ f = x ∧ l ≫ g = y := by
-    intro K x y hxy
-    have h0 (n : ℕ) (z : K.X n) : α.f n (iN n (x.f n z)) = β.f n (iP n (y.f n z)) :=
-      (ha n _).symm.trans ((congrArg (iQ n) (ConcreteCategory.congr_hom
-        (HomologicalComplex.congr_hom hxy n) z)).trans (hb n _))
-    choose m hx hy using fun (n : ℕ) (z : K.X n) => surj n _ _ (h0 n z)
-    let m' (n : ℕ) : K.X n →+ M.X (n : ℤ) := .mk' (m n) fun z z' => inj n _ _
-      (by simp only [hx, map_add]) (by simp only [hy, map_add])
-    have cx := hN.isChainMap_comp x
-    have cy := hP.isChainMap_comp y
-    obtain ⟨l, hl⟩ := hM.exists_hom (φ := m') ⟨fun n z => inj n _ _
-        ((hom_d_apply φ _ _ _).symm.trans ((congrArg _ (hx _ z)).trans
-          ((cx.1 n z).trans (hx _ _).symm)))
-        ((hom_d_apply ψ _ _ _).symm.trans ((congrArg _ (hy _ z)).trans
-          ((cy.1 n z).trans (hy _ _).symm))),
-      fun z => inj (-1) _ _
-        ((hom_d_apply φ _ _ _).symm.trans ((congrArg _ (hx 0 z)).trans
-          ((cx.2 z).trans (map_zero _).symm)))
-        ((hom_d_apply ψ _ _ _).symm.trans ((congrArg _ (hy 0 z)).trans
-          ((cy.2 z).trans (map_zero _).symm)))⟩
-    refine ⟨l, ?_, ?_⟩
-    · ext n z
-      exact hN.injective n ((hf n _).trans ((congrArg (φ.f n) (hl n z)).trans (hx n z)))
-    · ext n z
-      exact hP.injective n ((hg n _).trans ((congrArg (ψ.f n) (hl n z)).trans (hy n z)))
-  refine ⟨⟨hw⟩, ⟨PullbackCone.IsLimit.mk _ (fun s => (key _ _ _ s.condition).choose)
-    (fun s => (key _ _ _ s.condition).choose_spec.1)
-    (fun s => (key _ _ _ s.condition).choose_spec.2) fun s l h1 h2 => ?_⟩⟩
-  have h3 := h1.trans (key _ _ _ s.condition).choose_spec.1.symm
-  have h4 := h2.trans (key _ _ _ s.condition).choose_spec.2.symm
-  ext n z
-  refine hM.injective n (inj n _ _ ?_ ?_)
-  · exact (hf n _).symm.trans ((congrArg (iN n) (ConcreteCategory.congr_hom
-      (HomologicalComplex.congr_hom h3 n) z)).trans (hf n _))
-  · exact (hg n _).symm.trans ((congrArg (iP n) (ConcreteCategory.congr_hom
-      (HomologicalComplex.congr_hom h4 n) z)).trans (hg n _))
+  refine isPullback_of_f hw fun n => (addCommGrp_isPullback_iff _ _ _ _).2
+    ⟨HomologicalComplex.congr_hom hw n, fun x y h₁ h₂ => hM.injective n (inj n _ _ ?_ ?_),
+      fun x y h => ?_⟩
+  · rw [← hf, ← hf, h₁]
+  · rw [← hg, ← hg, h₂]
+  · obtain ⟨z, hx, hy⟩ := surj n (iN n x) (iP n y) (by rw [← ha, ← hb, h])
+    have : ∃ s, iM n s = z := by
+      obtain rfl | hn := n.eq_zero_or_pos
+      · refine (hM.exists_eq_iff z).2 (inj (-1) _ _ ?_ ?_)
+        · rw [← hom_d_apply, hx, map_zero]; exact hN.isChainMap.2 x
+        · rw [← hom_d_apply, hy, map_zero]; exact hP.isChainMap.2 y
+      · exact (hM.bijective n hn).2 z
+    obtain ⟨s, rfl⟩ := this
+    exact ⟨s, hN.injective n ((hf n s).trans hx), hP.injective n ((hg n s).trans hy)⟩
 
 end HigherAlgebra.Homology.IsTruncation

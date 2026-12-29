@@ -13,7 +13,7 @@ universe v u
 
 namespace HABook
 
-/-- Higher Algebra, Proposition 1.3.2.16. A pushout of chain complexes along a map that splits in
+/-- Higher Algebra, Corollary 1.3.2.16. A pushout of chain complexes along a map that splits in
 each degree is a homotopy pushout. -/
 theorem splitHomotopyPushout : HASpec.splitHomotopyPushout.{v, u} := by
   intro A _ _ _ Map d IsTrunc DK U M M' N N' f g g' f' sq hf Q T i hT
