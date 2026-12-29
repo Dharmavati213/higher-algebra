@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter4.ColimitMappingSpaceCriterion
 public import HigherToposTheory.Chapter6.OvercategoryMappingFibers
 import HigherToposTheory.Chapter2.LowKanTruncation
 import HigherToposTheory.Chapter5.ArrowLimits
@@ -548,35 +549,16 @@ private theorem locMap_iff_slice' {x y : X _⦋0⦌} (q : Edge x y) (V : X _⦋0
     exact hk ▸ h k
   · exact fun h k ↦ h _ (simplicialOvercategoryProjection_overcategoryVertex k)
 
-/-- The apex of a cocone. -/
-abbrev coneApex {K Y : SSet.{u}} (g : simplicialRightCone K ⟶ Y) : Y _⦋0⦌ :=
-  g.app (op ⦋0⦌) ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌)
-    (stdSimplex.obj₀Equiv.symm 0))
-
-omit [X.Quasicategory] in
-private theorem yonedaEquiv_point {Y : SSet.{u}} (f : (Δ[0] : SSet.{u}) ⟶ Y) :
-    f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = SSet.yonedaEquiv f := by
-  have h := SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{u})) f
-  rw [Category.id_comp] at h
-  exact (congrArg _ (stdSimplex.obj₀Equiv.injective
-    (Subsingleton.elim (α := Fin 1) _ _))).trans h.symm
-
-omit [X.Quasicategory] in
-private theorem yonedaEquiv_comp_point {K Y : SSet.{u}} (g : simplicialRightCone K ⟶ Y) :
-    coneApex g = SSet.yonedaEquiv
-      (simplicialJoinInr K (Δ[0] : SSet.{u}) ≫ g) :=
-  yonedaEquiv_point (simplicialJoinInr K (Δ[0] : SSet.{u}) ≫ g)
-
 /-- The value of a cocone at a vertex of its shape. -/
 abbrev coneValue {K Y : SSet.{u}} (g : simplicialRightCone K ⟶ Y) (k : K _⦋0⦌) : Y _⦋0⦌ :=
   (simplicialRightConeDiagram.app K ≫ g).app (op ⦋0⦌) k
 
 /-- A cocone lifts to the slice over `y` as soon as its cone point is given an edge to `y`. -/
-theorem exists_lift_coneApex {K : SSet.{u}} (g : simplicialRightCone K ⟶ X) {y : X _⦋0⦌}
+theorem exists_lift_colimitConeApex {K : SSet.{u}} (g : simplicialRightCone K ⟶ X) {y : X _⦋0⦌}
     (t : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌)
-    (ht : (simplicialOvercategoryProjection _).app (op ⦋0⦌) t = coneApex g) :
+    (ht : (simplicialOvercategoryProjection _).app (op ⦋0⦌) t = colimitConeApex g) :
     ∃ G : simplicialRightCone K ⟶ simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X),
-      G ≫ simplicialOvercategoryProjection _ = g ∧ coneApex G = t := by
+      G ≫ simplicialOvercategoryProjection _ = g ∧ colimitConeApex G = t := by
   let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)
   have hπ : rightFibrations π :=
     (isRightFibration_iff_rightFibrations π).1 (isRightFibration_simplicialOvercategoryProjection _)
@@ -584,27 +566,31 @@ theorem exists_lift_coneApex {K : SSet.{u}} (g : simplicialRightCone K ⟶ X) {y
       (simplicialJoinInr K (Δ[0] : SSet.{u})) π g := ⟨by
     apply SSet.yonedaEquiv.injective
     rw [SSet.const_comp, SSet.yonedaEquiv_const, ht]
-    exact yonedaEquiv_comp_point g⟩
+    rfl⟩
   have := rightAnodyneExtensions_simplicialJoinInr_point K _ hπ
   obtain ⟨⟨l⟩⟩ := this.sq_hasLift sq
   refine ⟨l.l, l.fac_right, ?_⟩
   have e := congrArg SSet.yonedaEquiv l.fac_left
   rw [SSet.yonedaEquiv_const] at e
-  exact (yonedaEquiv_comp_point l.l).trans e
+  exact e
 
 /-- Let `G` be a colimit cocone in the slice over `y`, and `q` an object of the slice. Suppose
 that the mapping space from a value of `G` to `q` is contractible once it is nonempty, and that
 all values map to one value, which maps to `q`. Then the mapping space from the cone point to `q`
 is contractible. -/
-theorem isWeaklyContractible_coneApex_of_edge {Y K : SSet.{u}} [Y.Quasicategory]
+theorem isWeaklyContractible_colimitConeApex_of_edge {Y K : SSet.{u}} [Y.Quasicategory]
     (G : simplicialRightCone K ⟶ Y) (hG : IsColimitDiagram G) (q : Y _⦋0⦌) (k₀ : K _⦋0⦌)
     (hk₀ : ∀ k, Nonempty (Edge k k₀)) (h₀ : Nonempty (Edge (coneValue G k₀) q))
     (h : ∀ k, Nonempty (Edge (coneValue G k) q) →
       IsWeaklyContractible (rightMappingSpace (coneValue G k) q)) :
-    IsWeaklyContractible (rightMappingSpace (coneApex G) q) := by
+    IsWeaklyContractible (rightMappingSpace (colimitConeApex G) q) := by
+  have hs : (stdSimplex.obj₀Equiv.symm 0 : (Δ[0] : SSet.{u}) _⦋0⦌) = SSet.yonedaEquiv (𝟙 _) :=
+    stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
   rw [← ClosedComplementLocality.isWeaklyContractible_leftMappingSpace_iff_rightMappingSpace]
-  refine ClosedComplementSubtopos.isWeaklyContractible_leftMappingSpace_of_colimitDiagram
-    G hG _ fun k ↦ ?_
+  refine (congrArg (fun s ↦ IsWeaklyContractible (LeanFormalizations.Quasicategories.leftMappingSpace
+    (G.app (op ⦋0⦌) ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) s)) q)) hs).mp
+      (ClosedComplementSubtopos.isWeaklyContractible_leftMappingSpace_of_colimitDiagram
+        G hG _ fun k ↦ ?_)
   rw [ClosedComplementLocality.isWeaklyContractible_leftMappingSpace_iff_rightMappingSpace]
   obtain ⟨w⟩ := h₀
   obtain ⟨e⟩ := hk₀ k
@@ -621,12 +607,12 @@ private theorem locMap_coneApex {K : SSet.{u}} (g : simplicialRightCone K ⟶ X)
     (h₀ : LocMap (coneValue g k₀) (SSet.yonedaEquiv.symm q.edge))
     (h : ∀ k, IsWeq (coneFiberRestrictTo horn₂₂.ι₀₂ (rfl : _ ≫ cospanDiag q = _)
       (coneValue g k))) :
-    LocMap (coneApex g) (SSet.yonedaEquiv.symm q.edge) := by
+    LocMap (colimitConeApex g) (SSet.yonedaEquiv.symm q.edge) := by
   rw [locMap_iff_slice']
   intro t ht
   have : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
     quasicategory_simplicialOvercategory _
-  obtain ⟨G, hGg, rfl⟩ := exists_lift_coneApex g t ht
+  obtain ⟨G, hGg, rfl⟩ := exists_lift_colimitConeApex g t ht
   have hG : IsColimitDiagram G :=
     isColimitDiagram_of_isColimitDiagram_comp_projection _ G (hGg.symm ▸ hg)
   have hv (k : K _⦋0⦌) : (simplicialOvercategoryProjection _).app (op ⦋0⦌) (coneValue G k) =
@@ -634,7 +620,7 @@ private theorem locMap_coneApex {K : SSet.{u}} (g : simplicialRightCone K ⟶ X)
     change (simplicialRightConeDiagram.app K ≫ G ≫ simplicialOvercategoryProjection _).app
       (op ⦋0⦌) k = _
     rw [hGg]
-  refine isWeaklyContractible_coneApex_of_edge G hG _ k₀ hk₀ ?_ ?_
+  refine isWeaklyContractible_colimitConeApex_of_edge G hG _ k₀ hk₀ ?_ ?_
   · have := rightMappingSpace_kanComplex (coneValue G k₀)
       (overcategoryVertex q)
     obtain ⟨w⟩ := nonempty_obj0_of_isWeaklyContractible ((locMap_iff_slice' q _).1 h₀ _ (hv k₀))
@@ -850,7 +836,7 @@ theorem isEquivalenceOnMaps_iff (V : X _⦋0⦌) {x y : X _⦋0⦌} (q : Edge x 
 private theorem locMap_of_colimits (𝒢 𝒵 : X _⦋0⦌ → Prop)
     (hX : ∀ p : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c, IsInfinityLimit p c)
     (h𝒢 : ∀ V, 𝒢 V → ∃ (K : SSet.{u}) (g : simplicialRightCone K ⟶ X) (k₀ : K _⦋0⦌),
-      IsColimitDiagram g ∧ coneApex g = V ∧ (∀ k, 𝒢 (coneValue g k)) ∧ 𝒵 (coneValue g k₀) ∧
+      IsColimitDiagram g ∧ colimitConeApex g = V ∧ (∀ k, 𝒢 (coneValue g k)) ∧ 𝒵 (coneValue g k₀) ∧
         ∀ k, Nonempty (Edge k k₀))
     (n : ℕ) {x y : X _⦋0⦌} (q : Edge x y) (hq : IsTruncatedMorphism ((n : ℤ) - 2) q)
     (h𝒵 : ∀ Z, 𝒵 Z → LocMap Z (SSet.yonedaEquiv.symm q.edge)) (V : X _⦋0⦌) (hV : 𝒢 V) :
@@ -891,7 +877,7 @@ out of the objects of `𝒢`. -/
 theorem isEquivalenceOnMaps_of_colimits (𝒢 𝒵 : X _⦋0⦌ → Prop)
     (hX : ∀ p : (Λ[2, 2] : SSet.{u}) ⟶ X, ∃ c, IsInfinityLimit p c)
     (h𝒢 : ∀ V, 𝒢 V → ∃ (K : SSet.{u}) (g : simplicialRightCone K ⟶ X) (k₀ : K _⦋0⦌),
-      IsColimitDiagram g ∧ coneApex g = V ∧ (∀ k, 𝒢 (coneValue g k)) ∧ 𝒵 (coneValue g k₀) ∧
+      IsColimitDiagram g ∧ colimitConeApex g = V ∧ (∀ k, 𝒢 (coneValue g k)) ∧ 𝒵 (coneValue g k₀) ∧
         ∀ k, Nonempty (Edge k k₀))
     (n : ℕ) {x y : X _⦋0⦌} (q : Edge x y) (hq : IsTruncatedMorphism ((n : ℤ) - 2) q)
     (h𝒵 : ∀ Z, 𝒵 Z → IsEquivalenceOnMaps Z q) (V : X _⦋0⦌) (hV : 𝒢 V) :
@@ -913,18 +899,19 @@ theorem exists_comp_eq_of_coneValue {K : SSet.{u}} (g : simplicialRightCone K �
     (hg : IsColimitDiagram g) (k₀ : K _⦋0⦌) (hk₀ : ∀ k, Nonempty (Edge k k₀)) {x y : X _⦋0⦌}
     (q : Edge x y) (hq : ∀ k, IsTruncatedKanMap (-1) (edgePostcompose (coneValue g k) q))
     (e : Edge ((simplicialRightConeDiagram.app K).app (op ⦋0⦌) k₀)
-      ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))
-    (f : Edge (coneApex g) y) (l : HomotopyCategory.mk (coneValue g k₀) ⟶ HomotopyCategory.mk x)
+      (SSet.yonedaEquiv (simplicialJoinInr K Δ[0])))
+    (f : Edge (colimitConeApex g) y)
+    (l : HomotopyCategory.mk (coneValue g k₀) ⟶ HomotopyCategory.mk x)
     (hl : l ≫ HomotopyCategory.homMk q =
       HomotopyCategory.homMk (e.map g) ≫ HomotopyCategory.homMk f) :
-    ∃ m : HomotopyCategory.mk (coneApex g) ⟶ HomotopyCategory.mk x,
+    ∃ m : HomotopyCategory.mk (colimitConeApex g) ⟶ HomotopyCategory.mk x,
       m ≫ HomotopyCategory.homMk q = HomotopyCategory.homMk f := by
   have : (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).Quasicategory :=
     quasicategory_simplicialOvercategory _
-  obtain ⟨G, rfl, hGf⟩ := exists_lift_coneApex g (overcategoryVertex f)
+  obtain ⟨G, rfl, hGf⟩ := exists_lift_colimitConeApex g (overcategoryVertex f)
     (simplicialOvercategoryProjection_overcategoryVertex f)
   have hG := isColimitDiagram_of_isColimitDiagram_comp_projection _ G hg
-  have hf : HomotopyCategory.homMk (overVertexEdgeStruct y (coneApex G)) =
+  have hf : HomotopyCategory.homMk (overVertexEdgeStruct y (colimitConeApex G)) =
       HomotopyCategory.homMk f := congrArg HomotopyCategory.homMk
     (Edge.ext ((congrArg (fun v ↦ (overVertexEdgeStruct y v).edge) hGf).trans
       (overVertexEdgeStruct_overcategoryVertex_edge f)))
@@ -956,8 +943,8 @@ theorem exists_comp_eq_of_coneValue {K : SSet.{u}} (g : simplicialRightCone K �
       (hl.trans ((congrArg (_ ≫ ·) hf.symm).trans w))
     rw [overcategoryVertex_overVertexEdgeStruct] at m
     exact ⟨m⟩
-  have hc := isWeaklyContractible_coneApex_of_edge G hG _ k₀ hk₀ h₀ h'
-  have := rightMappingSpace_kanComplex (coneApex G) (overcategoryVertex q)
+  have hc := isWeaklyContractible_colimitConeApex_of_edge G hG _ k₀ hk₀ h₀ h'
+  have := rightMappingSpace_kanComplex (colimitConeApex G) (overcategoryVertex q)
   obtain ⟨w⟩ := nonempty_obj0_of_isWeaklyContractible hc
   have m := rightMappingSpaceVertexEquiv _ _ w
   rw [hGf] at m

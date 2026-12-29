@@ -163,7 +163,7 @@ private theorem exists_cone_post (hC : IsStable C) (h : IsTStructure P Q)
     ∃ (K : SSet.{u + 1}) (g : simplicialRightCone K ⟶
         functorSimplicialSet augmentedSimplicialObjectIndex.{u + 1} spaces.{u}) (k₀ : K _⦋0⦌),
       IsColimitDiagram g ∧
-        coneApex g = (post T).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv _ C Y) ∧
+        colimitConeApex g = (post T).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv _ C Y) ∧
         (∀ k, ∃ E, IsResolutionIn P E ∧ (post T).app (op ⦋0⦌) E = coneValue g k) ∧
           IsConeResolution (coneValue g k₀) ∧ ∀ k, Nonempty (Edge k k₀) := by
   obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_cospanLimits

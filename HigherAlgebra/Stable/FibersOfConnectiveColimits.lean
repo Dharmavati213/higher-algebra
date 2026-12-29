@@ -86,7 +86,7 @@ theorem IsTStructure.left_of_isColimitDiagram [Preadditive C.HomotopyCategory] (
     {K : SSet.{u}} (g : simplicialRightCone K ⟶ C) (hg : IsColimitDiagram g) (k₀ : K _⦋0⦌)
     (hk₀ : ∀ k, Nonempty (Edge k k₀)) (hP : ∀ k, P (mk (coneValue g k)))
     (e : Edge ((simplicialRightConeDiagram.app K).app (op ⦋0⦌) k₀)
-      ((simplicialJoinInr K Δ[0]).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)))
+      (SSet.yonedaEquiv (simplicialJoinInr K Δ[0])))
     {F : C _⦋0⦌} {f : Edge F (coneValue g k₀)} (hf : HasFiberSequence f (e.map g)) :
     P (mk F) := by
   obtain ⟨o, ho⟩ := hC.1

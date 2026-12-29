@@ -112,7 +112,7 @@ theorem _root_.HigherToposTheory.IsSimplicialResolution.exists_cone
     {V : AugmentedSimplicialObjectIn C} (hV : IsSimplicialResolution V) :
     ∃ (g : simplicialRightCone (simplexCategoryNerve.{u}).op ⟶ C)
       (k₀ : (simplexCategoryNerve.{u}).op _⦋0⦌), IsColimitDiagram g ∧
-        coneApex g = V.app (op ⦋0⦌) augmentedEmptyVertex ∧
+        colimitConeApex g = V.app (op ⦋0⦌) augmentedEmptyVertex ∧
           (∀ k, ∃ n : ℕ, coneValue g k = V.app (op ⦋0⦌) (augmentedSimplexVertex n)) ∧
             coneValue g k₀ = V.app (op ⦋0⦌) (augmentedSimplexVertex 0) ∧
               ∀ k, Nonempty (Edge k k₀) := by
@@ -231,8 +231,8 @@ private theorem left_fiber_augmentation (hC : IsStable C) (h : IsTStructure P Q)
         (nerveVertex (op (AsSmall.up.obj ⦋n⦌))))) = nerveVertex (ordinal n) :=
     (ConcreteCategory.congr_hom (NatTrans.congr_app simplicialObjectAugmentationIso_inl.{u}
       (op ⦋0⦌)) _).trans (inclusion_app_degree n)
-  have hz : i.hom.app (op ⦋0⦌) ((simplicialJoinInr (simplexCategoryNerve.{u}).op Δ[0]).app (op ⦋0⦌)
-      (SSet.stdSimplex.obj₀Equiv.symm 0)) = nerveVertex emptyOrdinal :=
+  have hz : i.hom.app (op ⦋0⦌) (SSet.yonedaEquiv
+      (simplicialJoinInr (simplexCategoryNerve.{u}).op Δ[0])) = nerveVertex emptyOrdinal :=
     ConcreteCategory.congr_hom (NatTrans.congr_app simplicialObjectAugmentationIso_inr.{u}
       (op ⦋0⦌)) _
   have hinv {n : ℕ} (x) : i.inv.app (op ⦋n⦌) (i.hom.app (op ⦋n⦌) x) = x :=
@@ -242,10 +242,9 @@ private theorem left_fiber_augmentation (hC : IsStable C) (h : IsTStructure P Q)
   let e₀ : Edge (X := augmentedSimplicialObjectIndex.{u}) (nerveVertex (ordinal 0))
     (nerveVertex emptyOrdinal) := nerve.edgeMk (augmentedShiftProjection.{u}.app emptyOrdinal)
   let e : Edge ((simplicialRightConeDiagram.app _).app (op ⦋0⦌) k₀)
-      ((simplicialJoinInr (simplexCategoryNerve.{u}).op Δ[0]).app (op ⦋0⦌)
-        (SSet.stdSimplex.obj₀Equiv.symm 0)) := (e₀.map i.inv).ofEq
-          ((congrArg (i.inv.app (op ⦋0⦌)) (hi 0)).symm.trans (hinv _))
-            ((congrArg (i.inv.app (op ⦋0⦌)) hz).symm.trans (hinv _))
+      (SSet.yonedaEquiv (simplicialJoinInr (simplexCategoryNerve.{u}).op Δ[0])) :=
+        (e₀.map i.inv).ofEq ((congrArg (i.inv.app (op ⦋0⦌)) (hi 0)).symm.trans (hinv _))
+          ((congrArg (i.inv.app (op ⦋0⦌)) hz).symm.trans (hinv _))
   obtain ⟨f', hf'⟩ := hf.exists_of_edge_eq (g' := e.map (i.hom ≫ Y))
     (hg.trans (congrArg (Y.app (op ⦋1⦌)) (hhom _).symm))
   refine h.left_of_isColimitDiagram hC (i.hom ≫ Y) hY k₀
