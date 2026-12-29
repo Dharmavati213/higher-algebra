@@ -208,6 +208,7 @@ import HigherAlgebra.Operad.MultimorphismSpace
 import HigherAlgebra.Operad.NerveCriterion
 import HigherAlgebra.Operad.OfArities
 import HigherAlgebra.Operad.OfColoredOperad
+import HigherAlgebra.Operad.OperadEnrichment
 import HigherAlgebra.Operad.OperadFibration
 import HigherAlgebra.Operad.OperadFibrationCriterion
 import HigherAlgebra.Operad.OperadMap
