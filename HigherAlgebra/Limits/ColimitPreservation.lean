@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.LocalizationColimits
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.StronglySaturatedReflections
 
 /-!
 # Transport of colimits of one shape
@@ -98,12 +99,6 @@ theorem PreservesColimitsOfShape.of_areHomotopic [D.Quasicategory] {F G : C ⟶ 
     (h : AreHomotopic F G) (hF : PreservesColimitsOfShape K F) : PreservesColimitsOfShape K G :=
   fun c hc ↦ (isColimitDiagram_comp_iff_of_areHomotopic h c).1 (hF c hc)
 
-/-- The cone point of the image of a cone is the image of the cone point. -/
-theorem colimitConeApex_comp (c : simplicialRightCone K ⟶ C) (F : C ⟶ D) :
-    colimitConeApex (c ≫ F) = F.app (op ⦋0⦌) (colimitConeApex c) := by
-  change SSet.yonedaEquiv ((_ ≫ c) ≫ F) = _
-  exact SSet.yonedaEquiv_comp _ _
-
 /-! ### Full subcategories -/
 
 variable [C.Quasicategory] {Q : ObjectProperty C.HomotopyCategory}
@@ -149,7 +144,7 @@ theorem stableUnderColimitsOfShape_iff_preservesColimitsOfShape
   · exact (Category.assoc _ _ _).symm.trans
       ((congrArg (· ≫ (HigherToposTheory.fullSubcategory C Q).ι) h₁).trans
         (SSet.Subcomplex.lift_ι _ _))
-  · exact (congrArg (fun x ↦ Q (mk x)) (colimitConeApex_comp c _)).mpr
+  · exact (congrArg (fun x ↦ Q (mk x)) (colimitConeApex_comp_app c _)).mpr
       ((mem_fullSubcategory_obj_zero Q _).1 (Subtype.property _))
 
 end HigherAlgebra.Limits
