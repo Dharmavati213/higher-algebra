@@ -166,6 +166,7 @@ import HigherAlgebra.Limits.RealizationsOfFiniteColimits
 import HigherAlgebra.Limits.SpanExtensions
 import HigherAlgebra.Limits.SquareComparison
 import HigherAlgebra.Limits.SquareFamilies
+import HigherAlgebra.Limits.SquareFamilyComparison
 import HigherAlgebra.Limits.SquareInvariance
 import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
