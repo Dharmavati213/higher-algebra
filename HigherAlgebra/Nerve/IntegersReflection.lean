@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Nerve.Integers
 public import LeanFormalizations.Quasicategories.CartesianEdges
+import HigherToposTheory.Chapter6.ZeroTopoiLocales
 
 /-!
 # The reflection of the integers
@@ -22,24 +23,22 @@ universe u
 
 namespace HigherAlgebra.Nerve
 
-/-- The negative of the integer at a vertex of the opposite nerve. -/
-private def reflectedLevel (k : intNerve.{u}.op _⦋0⦌) : ULift.{u} ℤ :=
-  ULift.up (-level (SSet.opObjEquiv k))
-
-private theorem reflectedLevel_le {x y : intNerve.{u}.op _⦋0⦌} (e : Edge x y) :
-    reflectedLevel x ≤ reflectedLevel y :=
-  ULift.up_le.2 (neg_le_neg (level_le (k := SSet.opObjEquiv y) (l := SSet.opObjEquiv x)
-    (Edge.mk (SSet.opObjEquiv e.edge) (by simp [SSet.δ_opObjEquiv, e.tgt_eq])
-      (by simp [SSet.δ_opObjEquiv, e.src_eq]))))
+/-- The function `n ↦ -n` on the vertices of the opposite of the nerve of the integers. -/
+private def reflectedLevel : { f : intNerve.{u}.op _⦋0⦌ → ULift.{u} ℤ //
+    ∀ e : intNerve.{u}.op _⦋1⦌, f (intNerve.{u}.op.δ 1 e) ≤ f (intNerve.{u}.op.δ 0 e) } :=
+  ⟨fun k ↦ ULift.up (-level (SSet.opObjEquiv k)), fun e ↦ ULift.up_le.2 (neg_le_neg
+    (level_le (.mk (SSet.opObjEquiv e) (SSet.δ_opObjEquiv _ _ _) (SSet.δ_opObjEquiv _ _ _))))⟩
 
 /-- The map from the opposite of the nerve of the integers to the nerve that sends `n` to `-n`. -/
-private def reflection : intNerve.{u}.op ⟶ intNerve := ofVertices reflectedLevel reflectedLevel_le
+private noncomputable def reflection : intNerve.{u}.op ⟶ intNerve :=
+  (HigherToposTheory.nervePosetHomEquiv _ _).symm reflectedLevel
 
 private theorem level_reflection (k : intNerve.{u}.op _⦋0⦌) :
     level (reflection.app (op ⦋0⦌) k) = -level (SSet.opObjEquiv k) :=
-  congrArg ULift.down (value_ofVertices reflectedLevel reflectedLevel_le k)
+  congrArg (fun f ↦ ULift.down (f.1 k))
+    ((HigherToposTheory.nervePosetHomEquiv _ _).apply_symm_apply reflectedLevel.{u})
 
-private abbrev reflectionInv : intNerve.{u} ⟶ intNerve.{u}.op :=
+private noncomputable abbrev reflectionInv : intNerve.{u} ⟶ intNerve.{u}.op :=
   (SSet.opFunctorCompOpFunctorIso.app intNerve).inv ≫ opFunctor.map reflection
 
 private theorem reflectionInv_comp_reflection : reflectionInv.{u} ≫ reflection = 𝟙 _ :=
@@ -57,7 +56,7 @@ private theorem mono_reflection : Mono reflection.{u} := by
 
 /-- The isomorphism from the opposite of the nerve of the integers to the nerve that sends `n` to
 `-n`. -/
-def intReflection : intNerve.{u}.op ≅ intNerve where
+noncomputable def intReflection : intNerve.{u}.op ≅ intNerve where
   hom := reflection
   inv := reflectionInv
   hom_inv_id := by
