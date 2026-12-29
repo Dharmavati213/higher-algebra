@@ -110,6 +110,7 @@ import HigherAlgebra.DoldKan.SimplexFamilyProduct
 import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
+import HigherAlgebra.Excision.Cofiber
 import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.FunctorCategory
@@ -217,6 +218,7 @@ import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
+import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
