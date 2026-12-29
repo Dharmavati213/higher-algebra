@@ -1,6 +1,6 @@
 {
   "ref": "1.2.1.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.tStructureIndexing",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5064#issuecomment-8145309230",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.tStructureIndexing",
   "implementation": "HigherAlgebra.Triangulated.map_shiftFunctor_le_zero",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5295#issuecomment-8169059587",
+    "sha256": "da5022579067feebb7e007ce432008edcf464dee3ffc27167fdf42f0cc3b867e"
+  }
 }
