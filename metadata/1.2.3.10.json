@@ -1,6 +1,6 @@
 {
   "ref": "1.2.3.10",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.simplicialChains",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5073#issuecomment-8145952125",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.simplicialChains",
   "implementation": "HigherAlgebra.SimplicialAbelian.existsUnique_chainComplexIso",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5310#issuecomment-8169754567",
+    "sha256": "3ec118a88c752b229a973e9d647ed80a8712cf0088e38f0f3dce2762dc3c1857"
+  }
 }
