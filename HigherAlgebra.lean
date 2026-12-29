@@ -101,6 +101,7 @@ import HigherAlgebra.Fibrations.CylinderLifting
 import HigherAlgebra.Fibrations.RelativeInitialVertices
 import HigherAlgebra.Fibrations.SectionsOfInnerFibrations
 import HigherAlgebra.FinitePointed.Active
+import HigherAlgebra.FinitePointed.ChosenSubset
 import HigherAlgebra.FinitePointed.Defs
 import HigherAlgebra.FinitePointed.Fiber
 import HigherAlgebra.FinitePointed.FiberList
