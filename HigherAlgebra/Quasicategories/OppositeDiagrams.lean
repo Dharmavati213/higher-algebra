@@ -9,8 +9,8 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Functor
 
 Let `K` and `K'` be simplicial sets and let `i` be an isomorphism from `K'` to the opposite of `K`.
 A diagram of shape `K` in `C` then gives a diagram of shape `K'` in the opposite of `C`. This is an
-isomorphism `oppositeDiagramIso i C` from the opposite of `Fun(K, C)` to `Fun(K', C.op)`. We describe
-it on families of diagrams (`uncurry_oppositeDiagramIso`) and on single diagrams
+isomorphism `oppositeDiagramIso i C` from the opposite of `Fun(K, C)` to `Fun(K', C.op)`. We
+describe it on families of diagrams (`uncurry_oppositeDiagramIso`) and on single diagrams
 (`functionSpaceVertexEquiv_symm_oppositeDiagramIso`).
 -/
 
