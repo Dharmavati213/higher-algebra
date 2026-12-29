@@ -1,9 +1,12 @@
 {
   "ref": "1.2.4.14",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.pullbackIffCofiberEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5194#issuecomment-8152448751",
     "sha256": "d3f0b4fa49e0c1c18a4b87f95efa64282e4719375428cae7771e4d1b74e5ea35"
-  }
+  },
+  "proof": "HABook.pullbackIffCofiberEquivalence",
+  "implementation": "HigherAlgebra.Stable.isPullbackSquare_topEdges_iff",
+  "mode": "derived"
 }
