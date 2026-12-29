@@ -6,15 +6,11 @@ public import HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.NerveColimits
-import HigherAlgebra.Limits.ProductDiagrams
-import HigherAlgebra.Limits.SequentialDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
 import HigherAlgebra.Stable.PointwiseSquares
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
-import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.SaturatedOrdinaryNerve
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
-import Mathlib.CategoryTheory.Limits.Comma
 
 /-!
 # Exact colimits from a stable quasicategory

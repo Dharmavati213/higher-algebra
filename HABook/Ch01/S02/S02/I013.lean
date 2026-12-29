@@ -2,17 +2,13 @@ module
 
 public import HASpec.Ch01.S02.S02.I013
 import HigherAlgebra.Limits.ColimitPreservation
-import HigherAlgebra.Limits.SequentialDiagrams
 import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.HeartColimits
 import HigherAlgebra.Stable.TruncationColimits
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
-import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
-import HigherToposTheory.Chapter5.LocalizationColimits
-import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 
 public section
@@ -86,10 +82,7 @@ theorem sequentialColimitsExact : HASpec.sequentialColimitsExact.{v, w} := by
       (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₂,
       (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁⟩
   have hA : HasColimitsOfShape sequenceShape (nerve A) :=
-    IsLocalizationFunctor.hasColimitsOfShape
-      ⟨j, isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁ h₂,
-        AccessibleLocalization.isFullyFaithful_of_categoricalEquivalences hj⟩
-      (h.hasColimitsOfShape_heart hC hK)
+    .of_categoricalEquivalences hj (h.hasColimitsOfShape_heart hC hK)
   refine ⟨fun i hi ↦ ⟨isFullyFaithful_comp hj hi, fun π hπ ↦
     isQuasicategoryLeftAdjoint_comp hP h₁ h₂ hi (isDoubleTruncation_of_eq hP hQ hπ)⟩, hA,
     (hasColimitsOfShape_sequenceShape_nerve_iff A).1 hA, fun hcomp ↦ ?_⟩

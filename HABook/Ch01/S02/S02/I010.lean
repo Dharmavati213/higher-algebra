@@ -3,8 +3,6 @@ module
 public import HASpec.Ch01.S02.S02.I010
 import HigherAlgebra.GappedObjects.AssociatedSpectralSequence
 import HigherAlgebra.GappedObjects.FilteredObjects
-import HigherAlgebra.GappedObjects.Transformations
-import HigherAlgebra.Homology.SpectralSequenceMaps
 import HigherAlgebra.Stable.HeartHomological
 
 public section

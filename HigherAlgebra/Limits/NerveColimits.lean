@@ -2,11 +2,11 @@ module
 
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Quasicategories.NerveHomotopyCategory
+public import HigherAlgebra.Quasicategories.RepresentedMorphisms
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 public import Mathlib.CategoryTheory.Limits.HasLimits
 import HigherAlgebra.Limits.ColimitPreservation
-import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
 import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
 
@@ -19,7 +19,8 @@ Let `A` be an ordinary category and let `J` be a small category.
   (`hasColimitsOfShape_nerve_iff`).
 * Let `f` be a functor from a quasicategory `C` to the nerve of `A`, and let `q` be a cone diagram
   in `C` that `f` sends to a colimit diagram. The functor from the homotopy category of `C` to `A`
-  sends the legs of `q` to a colimit cocone in `A` (`exists_isColimit_homotopyCategory`).
+  sends the legs of `q` to a colimit cocone in `A` (`exists_isColimit_homotopyCategory`). The same
+  holds for every isomorphic functor (`exists_isColimit_of_iso`).
 -/
 
 public section
@@ -194,5 +195,48 @@ theorem exists_isColimit_homotopyCategory {C : SSet.{max w v}} [C.Quasicategory]
   exact exists_isColimit_of_eq (Limits.isColimitOfPreserves (AsSmall.equiv (C := A)).inverse hc)
     (fun j ↦ (hl j).choose) (fun i j g ↦ (hG _).trans (hm g).choose_spec.choose_spec)
     hx _ fun j ↦ (hG _).trans (hl j).choose_spec.choose_spec
+
+/-- A colimit cocone that is the image of a family of morphisms under a functor gives a colimit
+cocone for an isomorphic functor. -/
+private theorem exists_isColimit_map_of_iso {D : Type*} [Category* D] {G G' : D ⥤ A} (i : G' ≅ G)
+    {F : J ⥤ D} {x : D} (l : ∀ j, F.obj j ⟶ x)
+    (h : ∃ w, Nonempty (Limits.IsColimit (Limits.Cocone.mk (G'.obj x)
+      { app j := G'.map (l j), naturality := w } : Limits.Cocone (F ⋙ G')))) :
+    ∃ w, Nonempty (Limits.IsColimit (Limits.Cocone.mk (G.obj x)
+      { app j := G.map (l j), naturality := w } : Limits.Cocone (F ⋙ G))) := by
+  obtain ⟨w, ⟨h⟩⟩ := h
+  have hi (j : J) : i.inv.app _ ≫ G'.map (l j) ≫ i.hom.app _ = G.map (l j) := by
+    rw [i.hom.naturality, Iso.inv_hom_id_app_assoc]
+  have w' ⦃j k : J⦄ (g : j ⟶ k) : (F ⋙ G).map g ≫ G.map (l k) =
+      G.map (l j) ≫ ((Functor.const J).obj (G.obj x)).map g := by
+    have hw := w g
+    dsimp at hw ⊢
+    rw [Category.comp_id] at hw ⊢
+    rw [← hi k, i.inv.naturality_assoc, reassoc_of% hw, hi]
+  let c : Limits.Cocone (F ⋙ G) := Limits.Cocone.mk (G.obj x)
+    { app j := G.map (l j), naturality := w' }
+  let c' : Limits.Cocone (F ⋙ G') := Limits.Cocone.mk (G'.obj x)
+    { app j := G'.map (l j), naturality := w }
+  exact ⟨w', ⟨Limits.IsColimit.equivOfNatIsoOfIso (Functor.isoWhiskerLeft F i) c' c
+    (Limits.Cocone.ext (i.app x) fun j ↦ (Category.assoc _ _ _).trans (hi j)) h⟩⟩
+
+/-- Let `q` be a cone diagram in `C` which the functor `f : C ⟶ nerve A` sends to a colimit diagram,
+and let the functor `G` from the homotopy category of `C` to `A` be isomorphic to the one given by
+`f`. If the morphisms `l j` are represented by the legs of `q`, then the morphisms `G (l j)` form a
+colimit cocone. -/
+theorem exists_isColimit_of_iso {C : SSet.{max w v}} [C.Quasicategory] {f : C ⟶ nerve A}
+    {G : C.HomotopyCategory ⥤ A} (i : mapHomotopyCategory f ⋙ nerveHomotopyCategoryFunctor A ≅ G)
+    {q : simplicialRightCone (nerve J) ⟶ C} (hq : IsColimitDiagram (q ≫ f)) {X : nerve J ⟶ C}
+    (hX : simplicialJoinInl _ _ ≫ q = X)
+    {l : ∀ j : J, mk (X.app (op ⦋0⦌) (nerveEquiv.symm j)) ⟶ mk (colimitConeApex q)}
+    (hl : ∀ j, Represents (SSet.yonedaEquiv.symm (joinConeLeg q (nerveEquiv.symm j)).edge) (l j)) :
+    ∃ w, Nonempty (Limits.IsColimit (Limits.Cocone.mk (G.obj (mk (colimitConeApex q)))
+      { app j := G.map (l j), naturality := w } :
+        Limits.Cocone (homotopyCategoryFunctor X ⋙ G))) := by
+  subst hX
+  obtain rfl : l = fun j ↦ homMk (joinConeLeg q (nerveEquiv.symm j)) := funext fun j ↦ by
+    obtain ⟨e, he, hl⟩ := hl j
+    exact hl.symm.trans (congrArg homMk (Edge.ext (SSet.yonedaEquiv.symm.injective he)))
+  exact exists_isColimit_map_of_iso i _ (exists_isColimit_homotopyCategory f q hq)
 
 end HigherAlgebra.Limits
