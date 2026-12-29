@@ -1,9 +1,12 @@
 {
   "ref": "1.3.5.11",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.acyclicMappingComplex",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5081#issuecomment-8146172092",
     "sha256": "6547bcea4f7ea8fa722be86a7b9af14e8786ed3341e54d90cb3d332cc00abf6c"
-  }
+  },
+  "proof": "HABook.acyclicMappingComplex",
+  "implementation": "HigherAlgebra.Homology.acyclic_of_family",
+  "mode": "derived"
 }

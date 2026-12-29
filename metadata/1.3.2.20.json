@@ -1,9 +1,12 @@
 {
   "ref": "1.3.2.20",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.projectiveMapping",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5081#issuecomment-8146172092",
     "sha256": "7ed54aecaf4ae0f87f6be3f225624d423640f484fe382af7ccc595f1d1f9d880"
-  }
+  },
+  "proof": "HABook.projectiveMapping",
+  "implementation": "HigherAlgebra.Homology.exists_quasiIso_family_postcomp",
+  "mode": "derived"
 }
