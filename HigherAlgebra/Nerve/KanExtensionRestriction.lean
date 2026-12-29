@@ -123,12 +123,6 @@ theorem isPointwiseLeftKan_iff_of_le {P₀ P₁ : ObjectProperty (nerve D).Homot
     change P₀ (HomotopyCategory.mk ((f ≫ (fullSubcategory (nerve D) P₁).ι).app _ _)) ↔ _
     rw [nerveToFullSubcategory_ι]
     exact iff_of_eq (congrArg (fun x ↦ P₀ (HomotopyCategory.mk x)) (ComposableArrows.ext₀ rfl))
-  have hP (z) : objectsOf ((P₀.inverseImage (mapHomotopyCategory
-      (fullSubcategory (nerve D) P₁).ι)).inverseImage (mapHomotopyCategory f)) z ↔
-        objectsOf P₀ z.obj := by
-    change P₀ (HomotopyCategory.mk ((f ≫ (fullSubcategory (nerve D) P₁).ι).app _ _)) ↔ _
-    rw [nerveToFullSubcategory_ι]
-    exact iff_of_eq (congrArg (fun x ↦ P₀ (HomotopyCategory.mk x)) (ComposableArrows.ext₀ rfl))
   refine (isColimitDiagram_restrict_iff (isCofinal_of_trivialKanFibrations
     (trivialKanFibrations_commaProjection f hf _ _)) _).2 ?_
   rw [commaProjection_inducedCone, ← Category.assoc, nerveToFullSubcategory_ι]
