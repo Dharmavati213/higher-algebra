@@ -1,9 +1,12 @@
 {
   "ref": "1.2.1.3",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.tStructureHalves",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5064#issuecomment-8145309230",
     "sha256": "0e8a74c2020f4b4bf0691335a811fe69bab04523959a257be06fc0fe415ecd7b"
-  }
+  },
+  "proof": "HABook.tStructureHalves",
+  "implementation": "HigherAlgebra.Triangulated.ge_iff_forall_eq_zero",
+  "mode": "derived"
 }
