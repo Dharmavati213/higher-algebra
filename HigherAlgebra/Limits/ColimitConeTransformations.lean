@@ -22,8 +22,8 @@ maps from `F` to the constant diagram on `z` (`exists_hom_bijective_of_isColimit
 
 There are two steps. A colimit cone is a left Kan extension of its base, so restriction to the base
 is a bijection on the maps from the cone `c` to a constant cone. The cone point is a final object of
-the shape of the cone. For a shape `A` with a final object `v`, evaluation at `v` is a bijection from
-the maps in the homotopy category of functors from `F` to a constant functor `z` to the maps
+the shape of the cone. For a shape `A` with a final object `v`, evaluation at `v` is a bijection
+from the maps in the homotopy category of functors from `F` to a constant functor `z` to the maps
 `F v ⟶ z` (`bijective_mapHomotopyCategory_evalAtVertex_const`).
 -/
 
