@@ -202,6 +202,13 @@ private theorem coLinkEvaluation_eq (i : A ⟶ B) (σ : (Δ[0] : SSet.{u}) ⟶ B
     coLinkEvaluation i σ = (simplicialUndercategoryHomEquiv σ _ (pullback.fst _ _)).val :=
   rfl
 
+/-- The canonical cone corresponds to the projection from the comma object to the undercategory. -/
+theorem map_comp_rightCommaCone (f : Y ⟶ rightCommaLink T x) :
+    simplicialLeftConeFunctor.map f ≫ rightCommaCone T x =
+      (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm x) Y (f ≫ pullback.fst _ _)).val := by
+  rw [homEquiv_val, ← coLinkEvaluation_eq]
+  rfl
+
 /-- A map to the comma object is determined by the corresponding cone. -/
 theorem rightCommaLink_hom_ext {s t : Y ⟶ rightCommaLink T x}
     (h : simplicialLeftConeFunctor.map s ≫ rightCommaCone T x =
