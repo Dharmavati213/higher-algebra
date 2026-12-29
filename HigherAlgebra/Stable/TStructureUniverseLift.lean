@@ -19,7 +19,8 @@ public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.RelativeHomotopyBoundary (uliftSquareIso uliftHorn22Iso)
-open LeanFormalizations.Quasicategories (quasicategory_ulift_iff exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories
+  (quasicategory_ulift_iff exists_edge_of_homotopyCategory_hom)
 open HigherAlgebra.Pointed HigherAlgebra.Limits
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial Prod

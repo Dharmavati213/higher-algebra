@@ -97,7 +97,8 @@ variable {A X B : ((ihom S).obj C) _⦋0⦌}
 /-- In a fiber sequence of cones in a stable quasicategory, the third cone is a colimit cone if the
 first and the second are. -/
 theorem HasFiberSequence.isColimitDiagram_right (hC : IsStable C) {f : Edge A X} {g : Edge X B}
-    (h : HasFiberSequence f g) (hA : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A))
+    (h : HasFiberSequence f g)
+    (hA : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm A))
     (hX : IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm X)) :
     IsColimitDiagram (i ≫ (SSet.functionSpaceVertexEquiv S C).symm B) := by
   have hD := hC.functorCategory S
@@ -147,8 +148,8 @@ theorem IsSuspension.isColimitDiagram_iff (hC : IsStable C) (h : IsSuspension A 
     rw [ev, h₁, diagramSection_comp_evalAtVertex, ← SSet.functionSpaceVertexEquiv_post,
       Equiv.apply_symm_apply]
     rfl
-  exact isColimitDiagram_iff_of_areHomotopic (AreHomotopic.comp_left i <| (areHomotopic_iff_nonempty_iso
-    (C := S) _ _).2
+  exact isColimitDiagram_iff_of_areHomotopic (AreHomotopic.comp_left i <|
+    (areHomotopic_iff_nonempty_iso (C := S) _ _).2
       (h'.nonempty_iso_right hD (by rwa [Equiv.apply_symm_apply]) (Iso.refl _)))
 
 /-- In a fiber sequence of cones in a stable quasicategory, the first cone is a colimit cone if the

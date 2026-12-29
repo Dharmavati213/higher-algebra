@@ -28,10 +28,10 @@ import HigherToposTheory.Chapter7.ToposShape.ProSpaces
 # Left exact functors to spaces that preserve realizations of connective objects
 
 Let `C` be a stable ∞-category with a t-structure `(P, Q)`, and let `T` be a left exact functor from
-`C` to spaces. We assume that for each fiber sequence `a ⟶ x ⟶ b` with `a` in `P` each point of `T b`
-lifts to `T x`. Then `T` preserves the geometric realization of each simplicial object with values
-in `P`. An example is the functor of maps out of an object that has only one map to each object of
-`P[1]`.
+`C` to spaces. We assume that for each fiber sequence `a ⟶ x ⟶ b` with `a` in `P` each point of
+`T b` lifts to `T x`. Then `T` preserves the geometric realization of each simplicial object with
+values in `P`. An example is the functor of maps out of an object that has only one map to each
+object of `P[1]`.
 
 For the proof, let `Y` be a resolution in `P`, and let `κ : Z ⟶ T Y` be the map from the geometric
 realization of the simplicial object `(T Yₙ)`. We factor `κ` in the ∞-topos of augmented simplicial
@@ -48,7 +48,6 @@ public section
 open CategoryTheory Limits Opposite
 open HigherToposTheory hiding rightMappingSpace_kanComplex rightMappingSpaceMap
   rightMappingSpace
-open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open HigherToposTheory.RelativeHomotopyBoundary HigherToposTheory.LeftExactInfinityCategories
 open CategoryTheory.MonoidalCategory CategoryTheory.CartesianMonoidalCategory MonoidalClosed
 open HigherAlgebra.Quasicategories HigherAlgebra.Limits
@@ -100,7 +99,8 @@ private theorem pointSurjective_map_of_eq {X : SSet.{u + 1}} {F G : X ⟶ spaces
 
 private theorem isSimplicialResolution_cech (hC : IsStable C) (h : IsTStructure P Q)
     {T : C ⟶ spaces.{u}} (hT : IsLeftExact T) (hT' : LiftsPoints P T)
-    {Y : AugmentedSimplicialObjectIn C} (hY : IsResolutionIn P (SSet.functionSpaceVertexEquiv _ C Y))
+    {Y : AugmentedSimplicialObjectIn C}
+    (hY : IsResolutionIn P (SSet.functionSpaceVertexEquiv _ C Y))
     {W : AugmentedSimplicialObjectIn ((ihom augmentedSimplicialObjectIndex.{u + 1}).obj C)}
     (hW : IsCechNerveOf W (shiftEdge Y)) : IsSimplicialResolution (W ≫ post T) := by
   have hD := IsStable.functorCategory augmentedSimplicialObjectIndex.{u + 1} hC
@@ -154,7 +154,7 @@ private theorem isIso_map_evalAtVertex_right {S : SSet.{u + 1}} [FunctorToTypes.
   refine hS.isIso_homMk_of_isNConnective_of_isTruncatedMorphism (n := n) ?_
     ((isTruncatedMorphism_functorSpaces_iff_forall (by omega) p).1 hp s)
   refine (hS.isNConnective_iff_comp ?_ hl').2 (isNConnective_of_isIso _ hf _)
-  exact ((SSet.mapHomotopyCategory (evalAtVertex s spaces.{u})).map_comp (homMk l) (homMk p)).symm.trans
+  exact ((SSet.mapHomotopyCategory (evalAtVertex s spaces.{u})).map_comp _ _).symm.trans
     (congrArg (SSet.mapHomotopyCategory (evalAtVertex s spaces.{u})).map hlp)
 
 private abbrev IsConeResolution
@@ -184,7 +184,8 @@ private theorem exists_cone_post (hC : IsStable C) (h : IsTStructure P Q)
     (hY : IsResolutionIn P (SSet.functionSpaceVertexEquiv _ C Y)) :
     ∃ (K : SSet.{u + 1}) (g : simplicialRightCone K ⟶
         functorSimplicialSet augmentedSimplicialObjectIndex.{u + 1} spaces.{u}) (k₀ : K _⦋0⦌),
-      IsColimitDiagram g ∧ coneApex g = (post T).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv _ C Y) ∧
+      IsColimitDiagram g ∧
+        coneApex g = (post T).app (op ⦋0⦌) (SSet.functionSpaceVertexEquiv _ C Y) ∧
         (∀ k, ∃ E, IsResolutionIn P E ∧ (post T).app (op ⦋0⦌) E = coneValue g k) ∧
           IsConeResolution (coneValue g k₀) ∧ ∀ k, Nonempty (Edge k k₀) := by
   obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_cospanLimits
@@ -205,8 +206,8 @@ private theorem exists_cone_post (hC : IsStable C) (h : IsTStructure P Q)
     exact (AugmentedSimplicialObjectIn.isGeometricRealization_decalage (Y ≫ T)).2
 
 /-- Let `T` be a left exact functor from a stable quasicategory with a t-structure `(P, Q)` to
-spaces. Suppose that for each fiber sequence `a ⟶ x ⟶ b` with `a` in `P` each point of `T b` lifts to
-`T x`. Then `T` preserves the geometric realizations of resolutions in `P`. -/
+spaces. Suppose that for each fiber sequence `a ⟶ x ⟶ b` with `a` in `P` each point of `T b` lifts
+to `T x`. Then `T` preserves the geometric realizations of resolutions in `P`. -/
 theorem IsResolutionIn.isSimplicialResolution_comp (hC : IsStable C) (h : IsTStructure P Q)
     {T : C ⟶ spaces.{u}} (hT : IsLeftExact T) (hT' : LiftsPoints P T)
     {Y : AugmentedSimplicialObjectIn C}

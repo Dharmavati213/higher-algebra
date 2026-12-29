@@ -111,10 +111,10 @@ private theorem nonempty_edge_degree_zero (k : (simplexCategoryNerve.{u}).op _�
   exact ⟨(nerve.edgeMk (AsSmall.up.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)).op).map _⟩
 
 omit [C.Quasicategory] in
-/-- A simplicial resolution `V` is a colimit cone with the cone point `V₋₁` and the values `Vₙ`. Each
-vertex of the base has an edge to the vertex of degree zero. -/
-theorem _root_.HigherToposTheory.IsSimplicialResolution.exists_cone {V : AugmentedSimplicialObjectIn C}
-    (hV : IsSimplicialResolution V) :
+/-- A simplicial resolution `V` is a colimit cone with the cone point `V₋₁` and the values `Vₙ`.
+Each vertex of the base has an edge to the vertex of degree zero. -/
+theorem _root_.HigherToposTheory.IsSimplicialResolution.exists_cone
+    {V : AugmentedSimplicialObjectIn C} (hV : IsSimplicialResolution V) :
     ∃ (g : simplicialRightCone (simplexCategoryNerve.{u}).op ⟶ C)
       (k₀ : (simplexCategoryNerve.{u}).op _⦋0⦌), IsColimitDiagram g ∧
         coneApex g = V.app (op ⦋0⦌) augmentedEmptyVertex ∧

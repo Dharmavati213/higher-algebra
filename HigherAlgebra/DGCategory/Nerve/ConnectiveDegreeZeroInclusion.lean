@@ -24,8 +24,8 @@ namespace HigherAlgebra.DGCategory.NerveModel
 variable {A : Type u} [Category.{v} A] [Abelian A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
 
-/-- The condition for the inclusion in degree zero, with the values of the family in each degree. The
-elements of degree zero are the composites of the chain, and the other elements are zero. -/
+/-- The condition for the inclusion in degree zero, with the values of the family in each degree.
+The elements of degree zero are the composites of the chain, and the other elements are zero. -/
 theorem isDegreeZeroInclusion_iff
     {j : (CategoryTheory.nerve (isProjective A).FullSubcategory : SSet.{max u v}) ⟶ M.toSSet} :
     M.IsDegreeZeroInclusion j ↔

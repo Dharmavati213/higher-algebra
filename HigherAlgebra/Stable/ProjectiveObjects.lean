@@ -1,37 +1,59 @@
 module
-public import HigherAlgebra.Stable.RealizationsOfResolutions
-public import HigherAlgebra.Stable.TStructureUniverseLift
-public import HigherToposTheory.Chapter5.AdjointCompactObjects
-import HigherAlgebra.Stable.UniverseLift
-import HigherAlgebra.Stable.HomExactness
-import HigherAlgebra.Stable.ExactFunctor
-import HigherToposTheory.Chapter6.LeftExactInfinityCategories
-import HigherAlgebra.Stable.SuspensionLoopClass
-import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter6.ConnectivityUniverseLift
-import HigherToposTheory.Chapter6.LeftFibrationUniqueness
-import HigherToposTheory.Chapter7.YonedaPathComponents
-import HigherAlgebra.Stable.SuspensionObjects
-import HigherToposTheory.Chapter6.OriginalHemisphereUniverseLiftCore
-import HigherAlgebra.Stable.ConnectiveColimits
-import HigherAlgebra.Stable.HeartFunctors
-import HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint
-import HigherToposTheory.Chapter5.CorepresentedGenerators
-import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
-public import HigherToposTheory.Chapter5.FreeCocompletionExistence
+
+public import HigherAlgebra.Stable.ConnectiveResolutions
 public import HigherToposTheory.Chapter5.CompactProjectiveObjects
+public import HigherToposTheory.Chapter5.FreeCocompletionExistence
+import HigherAlgebra.Stable.ConnectiveColimits
+import HigherAlgebra.Stable.ExactFunctor
+import HigherAlgebra.Stable.HeartFunctors
+import HigherAlgebra.Stable.HomExactness
+import HigherAlgebra.Stable.RealizationsOfResolutions
+import HigherAlgebra.Stable.SuspensionLoopClass
+import HigherAlgebra.Stable.SuspensionObjects
+import HigherAlgebra.Stable.TStructureUniverseLift
+import HigherAlgebra.Stable.TruncationSequence
+import HigherAlgebra.Stable.UniverseLift
+import HigherToposTheory.Chapter5.AdjointCompactObjects
+import HigherToposTheory.Chapter5.CorepresentedGenerators
+import HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint
+import HigherToposTheory.Chapter6.ConnectivityUniverseLift
+import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
+import HigherToposTheory.Chapter6.LeftExactInfinityCategories
+import HigherToposTheory.Chapter6.LeftFibrationUniqueness
+import HigherToposTheory.Chapter6.OriginalHemisphereUniverseLiftCore
+import HigherToposTheory.Chapter7.YonedaPathComponents
+
+/-!
+# Projective objects of the first class of a t-structure
+
+Let `D` be a stable quasicategory with a t-structure `(P, Q)`, and let `x` be an object of `P` that
+has no nonzero map to an object of `P[1]`. Then the functor `Map(x, -)` preserves geometric
+realizations of simplicial objects of `P` (`IsTStructure.isColimitDiagram_compactTestCone`). If `P`
+has geometric realizations, then `x` is projective in the sense of `HigherToposTheory`
+(`IsTStructure.isProjectiveObject`).
+
+A colimit cone on a simplicial object of `P` is a resolution in `P`. The functor `Map(x, -)` is left
+exact, and it lifts points along maps whose fiber lies in `P`, because `x` has no nonzero map to the
+suspension of this fiber. So the image of the resolution is a resolution of spaces.
+
+The functor `Map(x, -)` takes values in the spaces of the next universe. So we prove the statement
+for the lift of `D` to the next universe. This also gives that `x` stays projective after this lift
+(`IsTStructure.corepresentedPreservesColimits_ulift`).
+-/
+
 public section
+
 open CategoryTheory Limits MonoidalCategory Opposite HigherToposTheory
-open HigherToposTheory.RelativeHomotopyBoundary (PointSurjective)
-open LeanFormalizations.Quasicategories (quasicategory_ulift_iff exists_edge_of_homotopyCategory_hom)
+open LeanFormalizations.Quasicategories (quasicategory_ulift_iff uliftJoinStdIso)
 open HigherToposTheory.LeftExactInfinityCategories
 open HigherAlgebra.Limits HigherAlgebra.Pointed
-open SSet (Edge)
-open SSet.HomotopyCategory (homMk mk)
-open LeanFormalizations.Quasicategories (uliftJoinStdIso)
+open SSet.HomotopyCategory (mk)
 open scoped Simplicial
+
 universe u
+
 namespace HigherAlgebra.Stable
+
 variable {D : SSet.{u}} [D.Quasicategory] {P Q : ObjectProperty D.HomotopyCategory}
 
 private theorem liftsPoints_printedCovariantYonedaRestriction (hD : IsStable D)
@@ -72,8 +94,9 @@ t-structure `(P, Q)`, and let `x` be an object with no nonzero map to an object 
 `Map(x, -)` preserves every geometric realization of objects of `P`. -/
 theorem IsTStructure.isColimitDiagram_compactTestCone (hD : IsStable D) (h : IsTStructure P Q)
     {x : D _⦋0⦌} (hx : ∀ X, shift P 1 X → Subsingleton (mk x ⟶ X))
-    {K : SSet.{u}} (e : (simplexCategoryNerve.{u}).op ≅ K) {c : simplicialRightCone K ⟶ D} (hc : IsColimitDiagram c)
-    (hcP : ∀ v, P (mk (c.app (op ⦋0⦌) v))) : IsColimitDiagram (compactTestCone x c) := by
+    {K : SSet.{u}} (e : (simplexCategoryNerve.{u}).op ≅ K) {c : simplicialRightCone K ⟶ D}
+    (hc : IsColimitDiagram c) (hcP : ∀ v, P (mk (c.app (op ⦋0⦌) v))) :
+    IsColimitDiagram (compactTestCone x c) := by
   have : (SSet.uliftFunctor.{u + 1, u}.obj D).Quasicategory :=
     (quasicategory_ulift_iff D).2 inferInstance
   let ρ := RelativeHomotopyBoundary.uliftSimplexIndexIso.{u, u + 1}.symm ≪≫
@@ -87,12 +110,15 @@ theorem IsTStructure.isColimitDiagram_compactTestCone (hD : IsStable D) (h : IsT
     refine ⟨?_, fun v ↦ ?_⟩
     · rw [Equiv.symm_apply_apply]
       refine (congrArg IsColimitDiagram (Equiv.apply_symm_apply _ c')).mpr ?_
-      exact (hρ.isColimitDiagram_reindex_iff _).2 ((IndAmbient.isColimitDiagram_liftCone_iff c).2 hc)
+      exact (hρ.isColimitDiagram_reindex_iff _).2
+        ((IndAmbient.isColimitDiagram_liftCone_iff c).2 hc)
     · have hv := (evalAtVertex_app_functionSpaceVertexEquiv Y v).trans
         (ConcreteCategory.congr_hom (NatTrans.congr_app
           ((Iso.eq_inv_comp simplicialObjectAugmentationIso).2 hc') (op ⦋0⦌)) v)
       exact (congrArg (fun y ↦ uliftClass P (mk y)) hv).mpr (hcP
-        ((uliftJoinStdIso.{u, u + 1} _ ⦋0⦌).inv.app (op ⦋0⦌) ((simplicialRightConeFunctor.map ρ.hom).app (op ⦋0⦌) (simplicialObjectAugmentationIso.inv.app (op ⦋0⦌) v))).down)
+        ((uliftJoinStdIso.{u, u + 1} _ ⦋0⦌).inv.app (op ⦋0⦌)
+          ((simplicialRightConeFunctor.map ρ.hom).app (op ⦋0⦌)
+            (simplicialObjectAugmentationIso.inv.app (op ⦋0⦌) v))).down)
   have h' := hY.isSimplicialResolution_comp (isStable_ulift_iff.2 hD) (h.ulift hD)
     (isLeftExact_printedCovariantYonedaRestriction hD x)
     (liftsPoints_printedCovariantYonedaRestriction hD h.1 hx)
@@ -109,28 +135,34 @@ variable {x : (fullSubcategory D P : SSet.{u}) _⦋0⦌}
 /-- The functor that `x` corepresents on the first class preserves geometric realizations, also
 after a lift to the next universe. -/
 theorem IsTStructure.corepresentedPreservesColimits_ulift (hD : IsStable D) (h : IsTStructure P Q)
-    (hx : ∀ X, shift P 1 X → Subsingleton (mk x.val ⟶ X)) :
-    CorepresentedPreservesColimits (universeLiftShapes.{u, u + 1} realizationShape.{u})
+    (hx : ∀ X, shift P 1 X → Subsingleton (mk x.val ⟶ X)) {𝒦 : ObjectProperty SSet.{u}}
+    (h𝒦 : ∀ K, 𝒦 K → Nonempty ((simplexCategoryNerve.{u}).op ≅ K)) :
+    CorepresentedPreservesColimits (universeLiftShapes.{u, u + 1} 𝒦)
       (C := SSet.uliftFunctor.{u + 1, u}.obj (fullSubcategory D P)) (ULift.up x) := by
-  rintro K ⟨_, rfl, ⟨e⟩⟩ q hq
+  rintro K ⟨K₀, hK, ⟨e⟩⟩ q hq
+  obtain ⟨e₀⟩ := h𝒦 K₀ hK
   have : (SSet.uliftFunctor.{u + 1, u}.obj D).Quasicategory :=
     (quasicategory_ulift_iff D).2 inferInstance
   have : (fullSubcategory D P : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   have : (SSet.uliftFunctor.{u + 1, u}.obj (fullSubcategory D P : SSet.{u})).Quasicategory :=
     (quasicategory_ulift_iff _).2 inferInstance
   let F := SSet.uliftFunctor.{u + 1, u}.map (fullSubcategory D P).ι
-  have hι : PreservesColimitsIndexedBy realizationShape.{u} (fullSubcategory D P).ι :=
+  have hι : PreservesColimitsIndexedBy 𝒦 (fullSubcategory D P).ι :=
     fun _ _ c hc ↦ (h.isTruncationPair_left hD).preservesColimitsOfShape_left_ι hD c hc
   have hF : IsColimitDiagram (q ≫ F) :=
-    (preservesColimitsIndexedBy_universeLift_iff _).2 hι ⟨_, rfl, ⟨e⟩⟩ q hq
+    (preservesColimitsIndexedBy_universeLift_iff _).2 hι ⟨K₀, hK, ⟨e⟩⟩ q hq
   refine (isColimitDiagram_compactTestCone_comp_iff
     (LargeUniverseToposSheaves.isFullyFaithful_uliftFunctor_map
       (isFullyFaithful_fullSubcategory_ι P)) (ULift.up x) q).1 ?_
   exact (h.ulift hD).isColimitDiagram_compactTestCone (isStable_ulift_iff.2 hD)
     (fun X hX ↦ subsingleton_hom_ulift (hx _ ((shift_uliftClass_iff hD h.1 1 _).1 hX)))
-    (e ≪≫ RelativeHomotopyBoundary.uliftSimplexIndexIso.{u, u + 1}).symm hF
+    (e ≪≫ SSet.uliftFunctor.{u + 1, u}.mapIso e₀.symm ≪≫
+      RelativeHomotopyBoundary.uliftSimplexIndexIso.{u, u + 1}).symm hF
     fun v ↦ (mem_fullSubcategory_obj_zero _ _).1 (q.app (op ⦋0⦌) v).down.2
 
+/-- **Projective objects of a stable quasicategory with a t-structure.** Suppose that the first
+class of the t-structure has geometric realizations. An object of this class with no nonzero map to
+an object of its shift by one is projective. -/
 theorem IsTStructure.isProjectiveObject (hD : IsStable D) (h : IsTStructure P Q)
     (hP : AdmitsColimitsIndexedBy realizationShape (fullSubcategory D P : SSet.{u}))
     (hx : ∀ X, shift P 1 X → Subsingleton (mk x.val ⟶ X)) :
