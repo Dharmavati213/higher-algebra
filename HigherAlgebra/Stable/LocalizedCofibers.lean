@@ -219,10 +219,10 @@ private theorem isPushoutSquare_fullSubcategory (hC : IsStable C)
     · rwa [h 0 1 (by decide)]
     · rwa [h 1 0 (by decide)]
 
-/-- Let `w` be a map between two squares, in either direction. Suppose that one of them is a pushout
-square, that the other one lies in the full subcategory on `P`, and that the maps to the objects of
-`P` invert the four components of `w`. Then the second square is a pushout square in the full
-subcategory. -/
+/-- Let `C` have pushouts, and let `w` be a map between two squares, in either direction. Suppose
+that one of them is a pushout square, that the other one lies in the full subcategory on `P`, and
+that the maps to the objects of `P` invert the four components of `w`. Then the second square is a
+pushout square in the full subcategory. -/
 theorem isPushoutSquare_fullSubcategory_of_arrowsInvertedBy
     (hC : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ C, ∃ c : simplicialRightCone (Λ[2, 0] : SSet.{u}) ⟶ C,
       simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c)
@@ -404,7 +404,7 @@ theorem isWeaklyContractible_leftMappingSpace_op_iff [C.op.Quasicategory] (x y :
 
 /-- If a map between squares is constant at the vertices 00 and 10, then the top edges of the two
 squares are homotopic. -/
-private theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
+theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
     {x y : C _⦋0⦌} (h₀ : lift (𝟙 _) (SSet.const (squareShapeVertex 0 0)) ≫ w = SSet.const x)
     (h₁ : lift (𝟙 _) (SSet.const (squareShapeVertex 1 0)) ≫ w = SSet.const y) :
     AreHomotopic
@@ -439,7 +439,7 @@ private theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] �
 `n ⟶ w ⟶ w'` be a fiber sequence such that `w'` is in `P` and the mapping spaces from `n` to the
 objects of `P` are contractible. Replacing `w` by `w'` in `σ` gives a pushout square in the full
 subcategory. -/
-private theorem exists_cube_isPushoutSquare (hC : IsStable C)
+theorem exists_cube_isPushoutSquare (hC : IsStable C)
     {P : ObjectProperty C.HomotopyCategory}
     (hz : ∀ z, IsZero C z → P (mk z)) {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
     (hσ : IsCofiberSequence σ) {n w' : C _⦋0⦌}

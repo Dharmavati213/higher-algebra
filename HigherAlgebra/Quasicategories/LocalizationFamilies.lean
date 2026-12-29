@@ -117,9 +117,10 @@ private theorem isLocalizationMorphism_lift (hi : ∀ k, (B k).IsClosedUnderIsom
     exact (isEquivalenceEdge_representedEdge_iff_of_iso φ w f).2 (hf.2 w ((key w).1 hz))
 
 /-- **Localizations in families.** Let `B k` be a class of objects of `C` for each object `k` of a
-quasicategory `K`. Suppose that the full subcategories on these classes are reflective and that
-`B l ≤ B k` for each map `k ⟶ l`. Then there is a functor `L` of `k` and `x` with a natural
-transformation whose components `x ⟶ L (k, x)` are localizations with respect to `B k`. -/
+quasicategory `K`. Suppose that these classes are closed under isomorphisms, that the full
+subcategories on them are reflective and that `B l ≤ B k` for each map `k ⟶ l`. Then there is a
+functor `L` of `k` and `x` with a natural transformation whose components `x ⟶ L (k, x)` are
+localizations with respect to `B k`. -/
 theorem exists_homotopy_isLocalizationMorphism (hi : ∀ k, (B k).IsClosedUnderIsomorphisms)
     (hB : ∀ {k l : K _⦋0⦌}, Edge k l → B l ≤ B k) (hr : ∀ k, IsReflectiveSubcategory (B k)) :
     ∃ (L : K ⊗ C ⟶ C) (η : SSet.Homotopy (snd K C) L), ∀ (k : K _⦋0⦌) (x : C _⦋0⦌),
@@ -129,7 +130,7 @@ theorem exists_homotopy_isLocalizationMorphism (hi : ∀ k, (B k).IsClosedUnderI
       simpa only [Category.id_comp] using (isBifibration_id C K).isCartesianFibration_snd
     have := this.innerFibration
     exact SSet.quasicategory_of_innerFibration (snd C K)
-  have hloc (k : K _⦋0⦌) (x : C _⦋0⦌) := 
+  have hloc (k : K _⦋0⦌) (x : C _⦋0⦌) :=
     forall_exists_isLocalizationMorphism_of_isReflectiveSubcategory _ (hr k) x
   have href : IsReflectiveSubcategory (totalClass B) := by
     refine isReflectiveSubcategory_of_forall_exists_isLocalizationMorphism _ fun ⟨x, k⟩ ↦ ?_
