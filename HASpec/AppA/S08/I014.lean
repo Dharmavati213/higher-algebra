@@ -13,14 +13,12 @@ open scoped Simplicial
 
 universe u
 
-/-- Higher Algebra, Proposition A.8.14 (pp. 1450–1451). Let `F : C ⟶ C'` be a functor with the following
-properties.
-(1) `C` is a recollement of `C₀` and `C₁`, and `C'` is a recollement of `C₀'` and `C₁'`.
-(2) `F` restricts to equivalences `F₀ : C₀ ⟶ C₀'` and `F₁ : C₁ ⟶ C₁'`.
-(3) `F` is left exact.
-(4) If an edge `α : x ⟶ y` with `x` in `C₁` exhibits `y` as a `C₀`-localization of `x`, then `F α`
-exhibits `F y` as a `C₀'`-localization of `F x`.
-Then `F` is an equivalence. The edges in (4) are those of HTT, Definition 5.2.7.6.
+/-- Higher Algebra, Proposition A.8.14 (pp. 1450–1451). Let `F : C ⟶ C'` be a functor with the
+following properties. (1) `C` is a recollement of `C₀` and `C₁`, and `C'` is a recollement of
+`C₀'` and `C₁'`. (2) `F` restricts to equivalences `F₀ : C₀ ⟶ C₀'` and `F₁ : C₁ ⟶ C₁'`. (3)
+`F` is left exact. (4) If an edge `α : x ⟶ y` with `x` in `C₁` exhibits `y` as a
+`C₀`-localization of `x`, then `F α` exhibits `F y` as a `C₀'`-localization of `F x`. Then `F`
+is an equivalence. The edges in (4) are those of HTT, Definition 5.2.7.6.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the
 classes `P₀`, `P₁` of objects of `C`. It contains the assumptions of the source on finite limits and

@@ -1,12 +1,12 @@
 module
 
+public import HigherToposTheory.Chapter1.WeakContractibility
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import LeanFormalizations.Quasicategories.InitialObjects
-public import LeanFormalizations.Quasicategories.WeakContractibility
 public import LeanFormalizations.Quasicategories.ZeroEdges
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
@@ -19,14 +19,14 @@ open scoped Simplicial
 
 universe u
 
-/-- Higher Algebra, Proposition A.8.20 (p. 1455). Let `C` be a stable quasicategory, and let `C₀` be a full
-subcategory which is closed under equivalence. The following are equivalent:
-(1) the inclusion of `C₀` in `C` has a left adjoint and a right adjoint;
-(2) there is a full subcategory `C₁` such that `C` is a recollement of `C₀` and `C₁`.
+/-- Higher Algebra, Proposition A.8.20 (p. 1455). Let `C` be a stable quasicategory, and let `C₀`
+be a full subcategory which is closed under equivalence. The following are equivalent: (1) the
+inclusion of `C₀` in `C` has a left adjoint and a right adjoint; (2) there is a full
+subcategory `C₁` such that `C` is a recollement of `C₀` and `C₁`.
 
 If they hold, then `C₁` is the full subcategory on the objects `y` such that `Map(x, y)` is
-contractible for all `x` in `C₀`. The statement says this for every `C₁` as in (2). It is an equality
-of classes of objects, since both classes are closed under equivalence.
+contractible for all `x` in `C₀`. The statement says this for every `C₁` as in (2). It is an
+equality of classes of objects, since both classes are closed under equivalence.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the
 classes `P₀`, `P₁` of objects of `C`. `Stable` lists the conditions of 1.1.1.9. -/
@@ -62,7 +62,7 @@ classes `P₀`, `P₁` of objects of `C`. `Stable` lists the conditions of 1.1.1
     let i₀ := (fullSubcategory C P₀).ι
     let orthogonal : ObjectProperty C.HomotopyCategory := fun Y ↦
       ∀ x : C _⦋0⦌, P₀ (mk x) →
-        LeanFormalizations.Quasicategories.IsWeaklyContractible
+        IsWeaklyContractible
           (LeanFormalizations.Quasicategories.rightMappingSpace x (objEquiv Y))
     ((∃ L, IsQuasicategoryLeftAdjoint L i₀) ∧ (∃ R, IsQuasicategoryLeftAdjoint i₀ R) ↔
       ∃ P₁, Recollement C P₀ P₁) ∧

@@ -17,18 +17,16 @@ open scoped Simplicial
 
 universe u
 
-/-- Higher Algebra, Proposition A.8.7 (p. 1445), with Definition A.8.6. Let `p : M ⟶ Δ[1]` be a left exact
-correspondence, and let `C` be the quasicategory of sections of `p`. Let `C₀` consist of the sections
-`s` such that `s 1` is a final object of `M₁`. Let `C₁` consist of the sections which are
+/-- Higher Algebra, Proposition A.8.7 (p. 1445), with Definition A.8.6. Let `p : M ⟶ Δ[1]` be a left
+exact correspondence, and let `C` be the quasicategory of sections of `p`. Let `C₀` consist of the
+sections `s` such that `s 1` is a final object of `M₁`. Let `C₁` consist of the sections which are
 `p`-Cartesian edges of `M`. Then `C` is a recollement of `C₀` and `C₁`.
 
-`LeftExactCorrespondence p` lists the conditions of Definition A.8.6 for a map `p : M ⟶ Δ[1]` from a
-quasicategory with fibers `M₀` and `M₁`.
-(i) `M₀` and `M₁` have finite limits.
-(ii) `p` is a Cartesian fibration.
-(iii) The functor `g : M₁ ⟶ M₀` determined by `p` is left exact.
-`Associated p g` says that `p` determines `g`. There is a map `M₁ × Δ[1] ⟶ M` over `Δ[1]` which is `g`
-over 0 and the inclusion over 1, and whose edges `g y ⟶ y` are `p`-Cartesian. This is HTT, Definition
+`LeftExactCorrespondence p` lists the conditions of Definition A.8.6 for a map `p : M ⟶ Δ[1]` from
+a quasicategory with fibers `M₀` and `M₁`. (i) `M₀` and `M₁` have finite limits. (ii) `p` is a
+Cartesian fibration. (iii) The functor `g : M₁ ⟶ M₀` determined by `p` is left exact. `Associated
+p g` says that `p` determines `g`. There is a map `M₁ × Δ[1] ⟶ M` over `Δ[1]` which is `g` over 0
+and the inclusion over 1, and whose edges `g y ⟶ y` are `p`-Cartesian. This is HTT, Definition
 5.2.1.1. Such a `g` exists and is unique up to equivalence, so (iii) asks for one left exact `g`.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the

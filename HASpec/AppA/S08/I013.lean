@@ -14,9 +14,10 @@ open scoped Simplicial
 universe u
 
 /-- Higher Algebra, Corollary A.8.13 (p. 1450). Let `C` be a recollement of `C₀` and `C₁`, and let
-`L₁ : C ⟶ C₁` be a left adjoint of the inclusion, written `j^*` in the source. Suppose that `C₀` has
-an initial object. Then `L₁` has a left adjoint `j : C₁ ⟶ C`, written `j_!`, and it is fully faithful.
-A left adjoint is unique up to equivalence, and the statement says that every choice is fully faithful.
+`L₁ : C ⟶ C₁` be a left adjoint of the inclusion, written `j^*` in the source. Suppose that
+`C₀` has an initial object. Then `L₁` has a left adjoint `j : C₁ ⟶ C`, written `j_!`, and it
+is fully faithful. A left adjoint is unique up to equivalence, and the statement says that
+every choice is fully faithful.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the
 classes `P₀`, `P₁` of objects of `C`. -/

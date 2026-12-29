@@ -18,28 +18,27 @@ open scoped Simplicial
 
 universe u
 
-/-- Higher Algebra, Proposition A.8.11 (p. 1447). Let `C` be a recollement of `C₀` and `C₁`. Then there
-are a left exact correspondence `p : M ⟶ Δ[1]` and an equivalence `ψ` from `C` to the quasicategory of
-sections of `p`, such that the following holds for `i = 0, 1`. The composite `C ⟶ Mᵢ` of `ψ` with the
-evaluation at `i` is a localization functor, and `Cᵢ` is the essential image of its adjoint.
+/-- Higher Algebra, Proposition A.8.11 (p. 1447). Let `C` be a recollement of `C₀` and `C₁`. Then
+there are a left exact correspondence `p : M ⟶ Δ[1]` and an equivalence `ψ` from `C` to the
+quasicategory of sections of `p`, such that the following holds for `i = 0, 1`. The composite `C ⟶
+Mᵢ` of `ψ` with the evaluation at `i` is a localization functor, and `Cᵢ` is the essential image
+of its adjoint.
 
-The source says that `C₀` and `C₁` are the essential images of *left* adjoints to `C ⟶ M₀` and
-`C ⟶ M₁`. This is a slip for *right* adjoints. A localization functor is a functor with a fully
+The source says that `C₀` and `C₁` are the essential images of *left* adjoints to `C ⟶ M₀` and `C
+⟶ M₁`. This is a slip for *right* adjoints. A localization functor is a functor with a fully
 faithful right adjoint, and in A.8.7 the subcategories are the images of the right adjoints. The
 printed version fails if `C` has a final object but no initial object, `C₀` consists of the final
-objects and `C₁` is `C`. Then `M₀` would be contractible, and a left adjoint to `C ⟶ M₀` would give an
-initial object of `C`. The statement here uses right adjoints.
+objects and `C₁` is `C`. Then `M₀` would be contractible, and a left adjoint to `C ⟶ M₀` would
+give an initial object of `C`. The statement here uses right adjoints.
 
 The last clause is the form that the source proves. The subcategories `C₀` and `C₁` are the inverse
 images under `ψ` of the two subcategories of sections of A.8.7.
 
-`LeftExactCorrespondence p` lists the conditions of Definition A.8.6 for a map `p : M ⟶ Δ[1]` from a
-quasicategory with fibers `M₀` and `M₁`.
-(i) `M₀` and `M₁` have finite limits.
-(ii) `p` is a Cartesian fibration.
-(iii) The functor `g : M₁ ⟶ M₀` determined by `p` is left exact.
-`Associated p g` says that `p` determines `g`. There is a map `M₁ × Δ[1] ⟶ M` over `Δ[1]` which is `g`
-over 0 and the inclusion over 1, and whose edges `g y ⟶ y` are `p`-Cartesian. This is HTT, Definition
+`LeftExactCorrespondence p` lists the conditions of Definition A.8.6 for a map `p : M ⟶ Δ[1]` from
+a quasicategory with fibers `M₀` and `M₁`. (i) `M₀` and `M₁` have finite limits. (ii) `p` is a
+Cartesian fibration. (iii) The functor `g : M₁ ⟶ M₀` determined by `p` is left exact. `Associated
+p g` says that `p` determines `g`. There is a map `M₁ × Δ[1] ⟶ M` over `Δ[1]` which is `g` over 0
+and the inclusion over 1, and whose edges `g y ⟶ y` are `p`-Cartesian. This is HTT, Definition
 5.2.1.1. Such a `g` exists and is unique up to equivalence, so (iii) asks for one left exact `g`.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the

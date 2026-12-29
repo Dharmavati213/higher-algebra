@@ -15,16 +15,14 @@ open scoped Simplicial
 
 universe u
 
-/-- Higher Algebra, Definition A.8.1 (p. 1444). Let `C` be a quasicategory with finite limits, and let
-`P₀`, `P₁` be classes of objects of `C`, with full subcategories `C₀`, `C₁`. The local predicate
-`Recollement C P₀ P₁` lists the printed conditions.
-(a) The classes `P₀` and `P₁` are closed under equivalence.
-(b) The inclusions of `C₀` and `C₁` have left adjoints `L₀ : C ⟶ C₀` and `L₁ : C ⟶ C₁`.
-(c) `L₀` and `L₁` are left exact, so they carry limit cones over finite simplicial sets to limit
-cones.
-(d) `L₁` carries every object of `C₀` to a final object of `C`.
-(e) An edge of `C` is an equivalence if `L₀` and `L₁` carry it to equivalences.
-The roles of `P₀` and `P₁` are not symmetric in (d).
+/-- Higher Algebra, Definition A.8.1 (p. 1444). Let `C` be a quasicategory with finite limits, and
+let `P₀`, `P₁` be classes of objects of `C`, with full subcategories `C₀`, `C₁`. The local
+predicate `Recollement C P₀ P₁` lists the printed conditions. (a) The classes `P₀` and `P₁`
+are closed under equivalence. (b) The inclusions of `C₀` and `C₁` have left adjoints `L₀ : C ⟶
+C₀` and `L₁ : C ⟶ C₁`. (c) `L₀` and `L₁` are left exact, so they carry limit cones over finite
+simplicial sets to limit cones. (d) `L₁` carries every object of `C₀` to a final object of
+`C`. (e) An edge of `C` is an equivalence if `L₀` and `L₁` carry it to equivalences. The roles
+of `P₀` and `P₁` are not symmetric in (d).
 
 The first two clauses are the other claims of the source.
 1. A class with (a) and (b) is closed under all limits that exist in `C`, and its full subcategory
