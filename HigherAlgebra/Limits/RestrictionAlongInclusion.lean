@@ -175,22 +175,19 @@ include h
 /-- The values of `j` have the property `P`. -/
 theorem property (a : A) : objectsOf P (j.obj a) := (h.property_iff _).2 ⟨a, rfl⟩
 
-private theorem exists_iso : ∃ e : nerve A ≅ (fullSubcategory (nerve D) P : SSet.{u}),
-    e.hom = nerveMap ((objectsOf P).lift j h.property) ≫ nerveToFullSubcategory P := by
+/-- The nerve of `A` is isomorphic to the full subcategory of the nerve of `D` on the objects with
+the property `P`, and the isomorphism is compatible with `j`. -/
+theorem exists_iso_fullSubcategory : ∃ e : nerve A ≅ (fullSubcategory (nerve D) P : SSet.{u}),
+    e.hom = nerveMap ((objectsOf P).lift j h.property) ≫ nerveToFullSubcategory P ∧
+      e.hom ≫ (fullSubcategory (nerve D) P).ι = nerveMap j := by
   have := h.full
   have := h.faithful
   have : IsIso (nerveMap ((objectsOf P).lift j h.property)) := by
     refine isIso_nerveMap _ ⟨fun a b hab ↦ h.injective (congrArg (fun x ↦ x.obj) hab), fun x ↦ ?_⟩
     obtain ⟨a, ha⟩ := (h.property_iff _).1 x.property
     exact ⟨a, ObjectProperty.FullSubcategory.ext ha⟩
-  exact ⟨asIso (nerveMap ((objectsOf P).lift j h.property) ≫ nerveToFullSubcategory P), rfl⟩
-
-omit h in
-private theorem hom_ι {e : nerve A ≅ (fullSubcategory (nerve D) P : SSet.{u})}
-    {hj : ∀ a, objectsOf P (j.obj a)}
-    (he : e.hom = nerveMap ((objectsOf P).lift j hj) ≫ nerveToFullSubcategory P) :
-    e.hom ≫ (fullSubcategory (nerve D) P).ι = nerveMap j := by
-  rw [he, Category.assoc, nerveToFullSubcategory_ι]
+  refine ⟨asIso (nerveMap ((objectsOf P).lift j h.property) ≫ nerveToFullSubcategory P), rfl, ?_⟩
+  rw [asIso_hom, Category.assoc, nerveToFullSubcategory_ι]
   rfl
 
 /-- Let the functors with the property `R` be the left Kan extensions of the functors on `A` with
@@ -200,8 +197,8 @@ theorem trivialKanFibrations_restrictFunctors {R : (nerve D ⟶ C) → Prop} {R'
     (hR : ∀ F, R F ↔ IsPointwiseLeftKan P F ∧ R' (nerveMap j ≫ F))
     (hR' : ∀ F, R' F → ∀ d, ¬ objectsOf P d → HasColimitAt j d P F) :
     trivialKanFibrations (restrictFunctors (nerveMap j) fun F hF ↦ ((hR F).1 hF).2) := by
-  obtain ⟨e, he⟩ := h.exists_iso
-  refine trivialKanFibrations_restriction_of_isPointwiseLeftKan e (hom_ι he) (fun F ↦ ?_)
+  obtain ⟨e, he, he'⟩ := h.exists_iso_fullSubcategory
+  refine trivialKanFibrations_restriction_of_isPointwiseLeftKan e he' (fun F ↦ ?_)
     (fun F hF x ↦ ?_) (restrictFunctors_ι _ _)
   · change R ((functionSpaceVertexEquiv _ C).symm (functionSpaceVertexEquiv _ C F)) ↔
       _ ∧ R' ((functionSpaceVertexEquiv _ C).symm (functionSpaceVertexEquiv _ C _))
@@ -232,8 +229,8 @@ theorem trivialKanFibrations_restrictFunctors_right {R : (nerve D ⟶ C) → Pro
     (hR : ∀ F, R F ↔ IsPointwiseRightKan P F ∧ R' (nerveMap j ≫ F))
     (hR' : ∀ F, R' F → ∀ d, ¬ objectsOf P d → HasLimitAt j d P F) :
     trivialKanFibrations (restrictFunctors (nerveMap j) fun F hF ↦ ((hR F).1 hF).2) := by
-  obtain ⟨e, he⟩ := h.exists_iso
-  refine trivialKanFibrations_restriction_of_isPointwiseRightKan e (hom_ι he) (fun F ↦ ?_)
+  obtain ⟨e, he, he'⟩ := h.exists_iso_fullSubcategory
+  refine trivialKanFibrations_restriction_of_isPointwiseRightKan e he' (fun F ↦ ?_)
     (fun F hF x ↦ ?_) (restrictFunctors_ι _ _)
   · change R ((functionSpaceVertexEquiv _ C).symm (functionSpaceVertexEquiv _ C F)) ↔
       _ ∧ R' ((functionSpaceVertexEquiv _ C).symm (functionSpaceVertexEquiv _ C _))
