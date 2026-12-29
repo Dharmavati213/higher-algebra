@@ -22,6 +22,7 @@ public section
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve
 open HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial
 
 universe u
@@ -47,7 +48,7 @@ private theorem isLimitDiagram_iff_isIso
     {e : simplicialJoin Δ[0] (nerve Pt.{u}) ≅ nerve Arrow.{u}}
     (he : simplicialJoinInl _ _ ≫ e.hom = SSet.const (nerveVertex ⟨0⟩)) (F : nerve Arrow.{u} ⟶ C) :
     IsLimitDiagram (e.hom ≫ F) ↔
-      IsIso ((homotopyDiagram F).map (fromSource (⟨1⟩ : Arrow.{u}))) := by
+      IsIso ((homotopyCategoryFunctor F).map (fromSource (⟨1⟩ : Arrow.{u}))) := by
   have : C.op.Quasicategory := quasicategory_op
   let g : (Δ[1] : SSet.{u}) ≅ (nerve Arrow.{u}).op :=
     (stdSimplex.opIso ⦋1⦌).symm ≪≫ opFunctor.mapIso (stdSimplex.isoNerve 1)
@@ -72,7 +73,7 @@ theorem isLimitDiagram_inducedRightCommaCone_iff_isIso (hj : ∀ a, objectsOf P 
     (hX : ∀ x, objectsOf P x → ∀ f : d ⟶ x, ∃! g : j.obj X.right ⟶ x, X.hom ≫ g = f)
     (F : nerve D ⟶ C) :
     IsLimitDiagram (inducedRightCommaCone P F (nerveVertex d)) ↔
-      IsIso ((homotopyDiagram F).map X.hom) := by
+      IsIso ((homotopyCategoryFunctor F).map X.hom) := by
   let J : Arrow.{u} ⥤ D := arrowDown ⋙ ComposableArrows.mk₁ X.hom
   have : target.{u}.Full := ⟨fun _ ↦ ⟨eqToHom (Subsingleton.elim _ _), Subsingleton.elim _ _⟩⟩
   have : target.{u}.Faithful := ⟨fun _ ↦ Subsingleton.elim _ _⟩
@@ -92,6 +93,6 @@ theorem isLimitDiagram_inducedRightCommaCone_iff_isIso (hj : ∀ a, objectsOf P 
     exact ⟨⟨⟨⟩⟩, g, hg, fun _ g' hg' ↦
       ⟨eqToHom (Subsingleton.elim _ _), (Category.id_comp g).trans (hu g' hg').symm⟩⟩
   · exact (isLimitDiagram_iff_isIso h₂ (nerveMap J ≫ F)).trans
-      (isIso_homotopyDiagram_nerveMap_comp_iff J F _)
+      (isIso_homotopyCategoryFunctor_nerveMap_comp_iff J F _)
 
 end HigherAlgebra.Limits

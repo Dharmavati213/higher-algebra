@@ -25,6 +25,7 @@ public section
 open CategoryTheory Limits MonoidalClosed Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategory HigherAlgebra.SimplexCategory
 open HigherAlgebra.Stable
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors_ι_assoc)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -62,7 +63,7 @@ private noncomputable def isColimitStagesCocone : IsColimit stagesCocone.{u} := 
         map_comp f g := ULift.ext (pairs_hom_ext
           (congrArg (fun f ↦ (ULift.down f).hom.2) (x.map_comp f g))) }, rfl⟩
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 private theorem isSkeletal_iff_forall_stage
     (F : smallNerve.{u} skeletalPairs.FullSubcategory ⟶ C) :
@@ -71,8 +72,6 @@ private theorem isSkeletal_iff_forall_stage
     (h (n + 1)).isPointwiseLeftKan n (hasSlice_stage_succ n)⟩⟩
   exact (isIso_smallHom_smallNerveMap_comp_iff _ F (succArrow _ _)).1 ((h (n + 2)).isIso_succ n a
     ⟨hn, fun _ ↦ Nat.lt_add_of_pos_right two_pos⟩ ⟨hn', fun _ ↦ (n + 1).lt_succ_self⟩ h₀)
-
-variable [C.Quasicategory]
 
 private theorem trivialKanFibrations_restrictSkeletal_stage (hC : IsStable C) (k : ℕ) :
     trivialKanFibrations (restrictSkeletal C (stage_mono k.le_succ)) := by
@@ -118,7 +117,6 @@ private theorem isIso_rowZero : IsIso (smallNerveMap.{u} rowZero) := by
   have := h.faithful
   exact isIso_nerveMap _ ⟨h.injective, fun d ↦ (h.property_iff d).1 trivial⟩
 
-omit [C.Quasicategory] in
 private theorem isSkeletal_stage_zero (F : smallNerve.{u} (stage 0).FullSubcategory ⟶ C) :
     IsSkeletal F :=
   ⟨fun _ _ h _ h₀ ↦ absurd (h.2 h₀) (Nat.not_lt_zero _), fun n h ↦

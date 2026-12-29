@@ -26,7 +26,7 @@ public section
 open CategoryTheory Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Quasicategory
 open HigherAlgebra.SimplexCategory
-open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -106,7 +106,7 @@ abbrev succArrow {n : ℕ} {a : AugmentedSimplexCategoryᵒᵖ} (h : Q (n, a)) (
     (⟨(n, a), h⟩ : Q.FullSubcategory) ⟶ ⟨(n + 1, a), h'⟩ :=
   ObjectProperty.homMk (homOfLE n.le_succ, 𝟙 a)
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- A functor on a full subcategory of the pairs is skeletal if the maps from `(n, [m])` to
 `(n + 1, [m])` with `0 ≤ m` go to isomorphisms in the homotopy category, and if every slice is a
@@ -166,8 +166,6 @@ private theorem exists_eq_succ {k : ℕ} (d : (halfStage k).FullSubcategory)
   obtain ⟨l, rfl⟩ : ∃ l, n = l + 1 := ⟨n - 1, by omega⟩
   exact ⟨l, ⟨h₁, h₂⟩, rfl, ⟨by change augmentedSimplexDegree a.unop ≤ l; omega,
     fun _ ↦ l.lt_succ_self⟩, h₀, rfl⟩
-
-variable [C.Quasicategory]
 
 /-- The arrow `(k, a) ⟶ (k + 1, a)` as an arrow from an object of the stage. -/
 private abbrev succArrowOver {k : ℕ} {a : AugmentedSimplexCategoryᵒᵖ} (h : stage (k + 1) (k, a))
@@ -231,12 +229,12 @@ theorem isSkeletal_halfStage_iff (k : ℕ) (F : smallNerve.{u} (halfStage k).Ful
         (h₁ _)
 
 /-- The skeletal functors on a full subcategory of the pairs. -/
-abbrev skeletalFunctors (Q : ObjectProperty AugmentedPairs) (C : SSet.{u}) :
+abbrev skeletalFunctors (Q : ObjectProperty AugmentedPairs) (C : SSet.{u}) [C.Quasicategory] :
     ((ihom (smallNerve.{u} Q.FullSubcategory)).obj C).Subcomplex :=
   functorSubcategory _ C IsSkeletal
 
 /-- Restriction of skeletal functors. -/
-noncomputable abbrev restrictSkeletal (C : SSet.{u}) (h : Q ≤ Q') :
+noncomputable abbrev restrictSkeletal (C : SSet.{u}) [C.Quasicategory] (h : Q ≤ Q') :
     (skeletalFunctors Q' C : SSet.{u}) ⟶ (skeletalFunctors Q C : SSet.{u}) :=
   restrictFunctors (pairsInclusion h) fun _ hF ↦ hF.restrict h
 
