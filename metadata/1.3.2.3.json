@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.mappingComplexHomology",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5078#issuecomment-8146089337",
     "sha256": "ae0e8c925600d75e3e7f1f72d9214f93145629944a654636785e3d2b2656707a"
+  },
+  "proof": "HABook.mappingComplexHomology",
+  "implementation": "HigherAlgebra.exists_mappingComplex_homology_addEquiv",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5300#issuecomment-8169252622",
+    "sha256": "1ac25b34e00315062eff281a89743daf1d6ec2586afc0a5dd12efaf7becc0607"
   }
 }

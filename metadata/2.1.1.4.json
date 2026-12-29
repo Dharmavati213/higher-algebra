@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.categoryAsColoredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5099#issuecomment-8147336035",
     "sha256": "6709029b9060d1b5fa6f4796a4f0c6a10b5276bb38107ee2527874c7f7cb02b9"
+  },
+  "proof": "HABook.categoryAsColoredOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.IsOfCategory.existsUnique_isHom",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5305#issuecomment-8169493053",
+    "sha256": "84f3792a16c3b94b032630ee19dfac74cc046b79f36ea9e0384b7fadf6229f18"
   }
 }
