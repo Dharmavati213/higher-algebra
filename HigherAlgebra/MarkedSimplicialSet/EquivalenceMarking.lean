@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter5.FactorizationLocalization
 
 /-!
@@ -14,12 +15,15 @@ its marked edges are the invertible edges (`eq_equivalenceMarking`).
 public section
 
 open CategoryTheory SSet
-open HigherToposTheory (IsEquivalenceEdge MarkedSSet isEquivalenceEdge_const)
+open HigherToposTheory (IsEquivalenceEdge MarkedSSet SmallQuasicategory isEquivalenceEdge_const)
 open scoped Simplicial
 
 universe u
 
 namespace HigherAlgebra
+
+/-- A small ∞-category is a quasicategory. -/
+instance quasicategory_smallQuasicategory (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
 
 /-- An edge of an ∞-category is an equivalence if and only if it is invertible. -/
 theorem isEquivalenceEdge_iff_nonempty_invStruct {C : SSet.{u}} [C.Quasicategory]

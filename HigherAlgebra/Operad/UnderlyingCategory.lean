@@ -10,9 +10,9 @@ import HigherAlgebra.Operad.AlgebraCore
 # The underlying ∞-category of an ∞-operad
 
 The underlying ∞-category `P.underlying` of an ∞-operad `P` is the fiber of `P` over `⟨1⟩`. An
-invertible edge of a fiber of `P` is an inert edge of `P` (`isInertEdge_comp_nerveFiberι`). So the
-fiber over `⟨1⟩` of the marked simplicial set of `P` is the ∞-category `P.underlying` in which the
-invertible edges are marked (`SmallInfinityOperad.mem_marked_fiberObj_iff`).
+invertible edge of a fiber of `P` is an inert edge of `P`. So the fiber over `⟨1⟩` of the marked
+simplicial set of `P` is the ∞-category `P.underlying` in which the invertible edges are marked
+(`SmallInfinityOperad.mem_marked_fiberObj_iff`).
 -/
 
 public section
@@ -26,7 +26,7 @@ universe u
 namespace HigherAlgebra.Operad
 
 /-- An invertible edge of a fiber is an inert edge of the total space. -/
-theorem isInertEdge_comp_nerveFiberι {X : SSet.{u}} [X.Quasicategory]
+private theorem isInertEdge_comp_nerveFiberι {X : SSet.{u}} [X.Quasicategory]
     {p : X ⟶ FinitePointed.nerve.{u}} {N : FinitePointed.{u}}
     {t : (Δ[1] : SSet.{u}) ⟶ nerveFiber p N}
     (ht : Nonempty (Edge.mk' (SSet.yonedaEquiv t)).InvStruct) :

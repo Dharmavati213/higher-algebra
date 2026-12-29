@@ -3,7 +3,9 @@ module
 public import HigherAlgebra.MarkedSimplicialSet.ConstantMappingSpace
 public import HigherAlgebra.MarkedSimplicialSet.EquivalenceMarking
 import HigherToposTheory.Chapter3.FlatMarkingQuillenEquivalence
+import HigherToposTheory.Chapter3.OppositeDiagramNotation
 import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
+import HigherToposTheory.Chapter6.FiniteLimitCompletionSelectedFibers
 
 /-!
 # Mapping spaces of marked simplicial sets into ∞-categories
@@ -14,9 +16,7 @@ equivalences (`absoluteCartesianEquivalences_iff`). These mapping spaces are Kan
 (`kanComplex_sharpMap_equivalenceMarking`).
 
 As an application, marking the equivalences of an ∞-category is a weak equivalence
-(`absoluteCartesianEquivalences_flatToEquivalenceMarking`), and a categorical equivalence of
-∞-categories is a weak equivalence for the markings by equivalences
-(`absoluteCartesianEquivalences_equivalenceMarkingMap`).
+(`absoluteCartesianEquivalences_flatToEquivalenceMarking`).
 
 By definition the weak equivalences are described by mapping spaces of marked simplicial sets over
 the point. We compare them with the mapping spaces of marked simplicial sets by the results on
@@ -28,6 +28,7 @@ public section
 open CategoryTheory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory MonoidalClosed SSet
 open HigherToposTheory (IsCartesianFibration MarkedSSet MarkedSSetOver
   simplicialGeometricWeakEquivalences)
+open HigherToposTheory.FiniteLimitColimit (homotopyInverse_iff_geometricWeakEquivalence)
 open HigherToposTheory.MarkedSSet
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse)
 open scoped Simplicial
@@ -35,15 +36,6 @@ open scoped Simplicial
 universe u
 
 namespace HigherAlgebra
-
-/-- A map between Kan complexes is a homotopy equivalence if and only if it is a weak homotopy
-equivalence. -/
-private theorem hasSimplicialHomotopyInverse_iff_of_kanComplex {A B : SSet.{u}} [A.KanComplex]
-    [B.KanComplex] (f : A ⟶ B) :
-    HasSimplicialHomotopyInverse f ↔ simplicialGeometricWeakEquivalences f :=
-  (LeanFormalizations.Quasicategories.isIso_toKanHomotopyCategory_map_iff_of_kan f).symm.trans
-    (HigherToposTheory.simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map
-      f).symm
 
 private abbrev vertex : (Δ[0] : SSet.{u}) _⦋0⦌ := stdSimplex.objEquiv.symm (𝟙 _)
 
@@ -68,14 +60,9 @@ private theorem precomp_eq {X X' Y : MarkedOver (Set.univ : Set ((Δ[1] : SSet.{
 /-- Over the point, the Cartesian edges are the equivalences. -/
 private theorem natural_eq (C : SSet.{u}) [C.Quasicategory] (p : C ⟶ Δ[0])
     (hp : IsCartesianFibration p) : natural p hp = equivalenceMarking C := by
-  have : (natural p hp).obj.Quasicategory := ‹_›
-  refine eq_equivalenceMarking (natural p hp) fun e ↦ ?_
-  refine Iff.trans ?_ (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct
-    (Edge.mk' (SSet.yonedaEquiv e)))
-  refine Iff.trans (iff_of_eq (congrArg (HigherToposTheory.IsCartesianEdge p)
-    (SSet.yonedaEquiv.symm_apply_apply e).symm)) ?_
-  exact HigherToposTheory.isCartesianEdge_iff_isIso_homMk_of_isTerminal p
-    stdSimplex.isTerminalObj₀ (Edge.mk' (SSet.yonedaEquiv e))
+  obtain rfl := stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from C) p
+  have : (naturalQuasicategory C).obj.Quasicategory := ‹_›
+  exact eq_equivalenceMarking (naturalQuasicategory C) mem_naturalQuasicategory_marked_iff
 
 private theorem kanComplex_hom (X : MarkedSSet.{u}) (C : SSet.{u}) [C.Quasicategory] :
     ((const hv).obj X ⟶[SSet.{u}] (const hv).obj (equivalenceMarking C)).KanComplex := by
@@ -124,7 +111,7 @@ theorem absoluteCartesianEquivalences_iff {X X' : MarkedSSet.{u}} (α : X ⟶ X'
           ((const hv).obj (equivalenceMarking C))) := by
     have := kanComplex_hom X C
     have := kanComplex_hom X' C
-    rw [hasSimplicialHomotopyInverse_iff_of_kanComplex]
+    rw [homotopyInverse_iff_geometricWeakEquivalence]
     obtain ⟨e⟩ := nonempty_precomp_const_map_iso hv α (fiberConstIso hv (equivalenceMarking C))
     exact (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff e).symm
   rw [h₁, isCartesianEquivalence_iff_sharpMapOverPrecomp]
@@ -164,20 +151,6 @@ theorem absoluteCartesianEquivalences_flatToEquivalenceMarking (C : SSet.{u}) [C
     exact (MarkedSSet.hom_ext (eq_of_heq ha) : a = flatToEquivalenceMarking C) ▸ h
   exact key (natural_eq C p hp) _ HEq.rfl h
 
-/-- A categorical equivalence of ∞-categories, with the equivalences marked, is a weak equivalence
-of marked simplicial sets. -/
-theorem absoluteCartesianEquivalences_equivalenceMarkingMap {C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] {f : C ⟶ D} (hf : SSet.categoricalEquivalences f) :
-    absoluteCartesianEquivalences (equivalenceMarkingMap f) := by
-  refine absoluteCartesianEquivalences.of_precomp (flatToEquivalenceMarking C) _
-    (absoluteCartesianEquivalences_flatToEquivalenceMarking C) ?_
-  have h : flatToEquivalenceMarking C ≫ equivalenceMarkingMap f =
-      MarkedSSet.flat.map f ≫ flatToEquivalenceMarking D :=
-    MarkedSSet.hom_ext ((Category.id_comp _).trans (Category.comp_id _).symm)
-  rw [h]
-  exact MorphismProperty.comp_mem _ _ _ (absoluteCartesianEquivalences_flat_map f hf)
-    (absoluteCartesianEquivalences_flatToEquivalenceMarking D)
-
 /-- The two descriptions of the weak equivalences by homotopy equivalences and by weak homotopy
 equivalences agree for every marked simplicial set that is isomorphic to an ∞-category with its
 equivalences marked. -/
@@ -194,7 +167,7 @@ theorem hasSimplicialHomotopyInverse_markedCoreMap_pre_iff {X X' Y : MarkedSSet.
     HigherToposTheory.CartesianSectionComparison.kanComplex_of_iso (e X)
   have : (markedCoreFunctor.obj ((ihom X').obj Y)).KanComplex :=
     HigherToposTheory.CartesianSectionComparison.kanComplex_of_iso (e X')
-  refine (hasSimplicialHomotopyInverse_iff_of_kanComplex _).trans
+  refine (homotopyInverse_iff_geometricWeakEquivalence _).trans
     (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff (Arrow.isoMk (e X') (e X) ?_))
   exact (markedCoreFunctor.map_comp _ _).symm.trans ((congrArg markedCoreFunctor.map
     ((pre α).naturality i.hom)).trans (markedCoreFunctor.map_comp _ _))

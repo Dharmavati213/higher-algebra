@@ -39,8 +39,6 @@ universe u
 
 namespace HigherAlgebra.Operad.SmallInfinityOperad
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
-
 /-- Let `P` be an ∞-operad over the trivial ∞-operad, and let `v` be a categorical equivalence from
 an ∞-category `C` to the underlying ∞-category of `P`. The map from the constant object of `C`, with
 its equivalences marked, to `P` induces weak homotopy equivalences on the mapping spaces into all

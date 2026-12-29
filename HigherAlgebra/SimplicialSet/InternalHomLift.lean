@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.PointedMappingFiberComparison
-import HigherAlgebra.Monoidal.InternalHomComposition
+import HigherToposTheory.Chapter5.EnrichedPresheafWeightedRealization
 
 /-!
 # The internal hom of simplicial sets and the change of universe
@@ -17,6 +17,7 @@ public section
 open CategoryTheory MonoidalCategory MonoidalClosed
 open Functor.LaxMonoidal (ε μ)
 open HigherToposTheory (simplicialULiftExpComparison)
+open HigherToposTheory.EnrichedPresheafWeightedRealization (uncurry_tensorHom_eComp)
 
 universe u v
 
@@ -55,7 +56,8 @@ theorem map_comp_simplicialULiftExpComparison {X Y Z M N T : SSet.{u}} (c : M �
           MonoidalClosed.comp _ _ _ := by
   apply uncurry_injective
   rw [Category.assoc, ← Functor.map_comp_assoc, h, uncurry_natural_left,
-    uncurry_map_simplicialULiftExpComparison, uncurry_tensorHom_comp, uncurry_tensorHom_comp,
+    uncurry_map_simplicialULiftExpComparison, ← enrichedCategorySelf_comp,
+    ← enrichedCategorySelf_comp, uncurry_tensorHom_eComp, uncurry_tensorHom_eComp,
     uncurry_map_simplicialULiftExpComparison, uncurry_map_simplicialULiftExpComparison,
     Functor.map_comp, Functor.map_comp, Functor.LaxMonoidal.associativity_inv_assoc,
     ← Functor.LaxMonoidal.μ_natural_left_assoc, comp_whiskerRight_assoc]

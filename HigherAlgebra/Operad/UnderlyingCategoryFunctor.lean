@@ -43,7 +43,7 @@ private theorem homIso_inv_comp_homInclusion (C D : SmallQuasicategory.{u}) :
 
 /-- A map to the largest Kan complex in the ∞-category of functors from `C` to the underlying
 ∞-category of `P`, as a map to the mapping space of the simplicial category of ∞-categories. -/
-theorem map_comp_homIso_inv_comp_homInclusion (C : SmallQuasicategory.{u})
+private theorem map_comp_homIso_inv_comp_homInclusion (C : SmallQuasicategory.{u})
     (P : SmallInfinityOperad.{u}) {M : SSet.{u}}
     (κ : M ⟶ (equivalenceCore ((ihom C.1).obj P.underlying.1) : SSet.{u})) :
     (SSet.uliftFunctor.{u + 1, u}.map κ ≫

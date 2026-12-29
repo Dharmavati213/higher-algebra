@@ -50,8 +50,6 @@ attribute [local instance] absoluteCartesianModelCategory
 noncomputable local instance : EnrichedCategory SSet.{u} MarkedSSet.{u} :=
   inferInstanceAs (EnrichedCategory SSet.{u} SharpEnrichment.{u})
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
-
 /-- The fibrant objects of the marked model structure are the ∞-categories with marked
 equivalences. -/
 theorem isFibrant_iff_marked (X : MarkedSSet.{u}) : IsFibrant X ↔ X.obj.Quasicategory ∧
