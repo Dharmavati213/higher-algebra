@@ -20,7 +20,8 @@ We also give a criterion for a simplicial set to be the colimit of a sequence of
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
-open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors restrictFunctors_ι
+  restrictFunctors_ι_assoc)
 open scoped Simplicial
 
 universe u
@@ -70,12 +71,12 @@ theorem trivialKanFibrations_restrictFunctors_of_isColimit (hc : IsColimit c)
     (hR : ∀ F, R F ↔ ∀ k, R' k (c.ι.app k ≫ F))
     (hR' : ∀ k F, R' (k + 1) F → R' k (K.map (homOfLE k.le_succ) ≫ F))
     (h : ∀ k, trivialKanFibrations (restrictFunctors (K.map (homOfLE k.le_succ)) (hR' k))) :
-    trivialKanFibrations (restrictFunctors (K := c.pt) (c.ι.app 0) fun F hF ↦ (hR F).1 hF 0) := by
+    trivialKanFibrations (restrictFunctors (D := c.pt) (c.ι.app 0) fun F hF ↦ (hR F).1 hF 0) := by
   rw [trivialKanFibrations_eq_rlp_monomorphisms]
   intro A B f hf
   refine ⟨fun {a v} sq ↦ ?_⟩
   let r k := restrictFunctors (K.map (homOfLE k.le_succ)) (hR' k)
-  let π k := restrictFunctors (K := c.pt) (c.ι.app k) fun F hF ↦ (hR F).1 hF k
+  let π k := restrictFunctors (D := c.pt) (c.ι.app k) fun F hF ↦ (hR F).1 hF k
   have hπ k : π (k + 1) ≫ r k = π k := by
     rw [← cancel_mono (functorSubcategory _ C _).ι, Category.assoc, restrictFunctors_ι,
       restrictFunctors_ι_assoc, restrictFunctors_ι, ← NatTrans.comp_app, ← pre_map]
@@ -105,7 +106,7 @@ theorem trivialKanFibrations_restrictFunctors_of_isColimit (hc : IsColimit c)
   rw [← cancel_mono (functorSubcategory _ C _).ι]
   refine restrict_ext hc fun k ↦ ?_
   rw [Category.assoc, Category.assoc, Category.assoc,
-    ← restrictFunctors_ι (K := c.pt) (c.ι.app k) fun F hF ↦ (hR F).1 hF k, ← Category.assoc l', hk,
+    ← restrictFunctors_ι (D := c.pt) (c.ι.app k) fun F hF ↦ (hR F).1 hF k, ← Category.assoc l', hk,
     ← Category.assoc, (g k).2, Category.assoc]
 
 end HigherAlgebra.Quasicategory

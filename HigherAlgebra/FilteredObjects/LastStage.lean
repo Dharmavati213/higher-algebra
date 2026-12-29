@@ -23,8 +23,10 @@ public section
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Quasicategory
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -112,7 +114,7 @@ private abbrev arrow {n n' : WithTop ℕ} {a : SimplexCategoryᵒᵖ} (h : n ≤
 private theorem arrow_refl {n : WithTop ℕ} {a : SimplexCategoryᵒᵖ} (h : n ≤ n) (q) :
     arrow (a := a) h q q = 𝟙 _ := hom_ext rfl
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- A functor `F` on the pairs `(n, [m])` with `n ≤ ∞` is constant in the first direction if all
 maps from `F(n, [m])` to `F(n', [m])` are isomorphisms in the homotopy category. -/
@@ -120,8 +122,6 @@ maps from `F(n, [m])` to `F(n', [m])` are isomorphisms in the homotopy category.
   ∀ (n n' : WithTop ℕ) (a : SimplexCategoryᵒᵖ) (h : n ≤ n') (q) (q'),
     IsIso (smallHom F (ObjectProperty.homMk (homOfLE h, 𝟙 a) :
       (⟨(n, a), q⟩ : nonemptyPairsTop.FullSubcategory) ⟶ ⟨(n', a), q'⟩))
-
-variable [C.Quasicategory]
 
 /-! ### The restriction to the infinite pairs -/
 
@@ -196,10 +196,9 @@ private theorem isWeaklyContractible_ge (a : ℕ) :
     (IsInitial.ofUniqueHom (fun t ↦ ⟨homOfLE (ULift.down t).2⟩) fun _ _ ↦
       ULift.ext (Subsingleton.elim _ _))
 
-omit [C.Quasicategory] in
 private theorem isIso_toTopArrows {F : smallNerve.{u} nonemptyPairs.FullSubcategory ⟶ C}
     (hF : IsConstant F) (a : SimplexCategoryᵒᵖ) {s t : AsSmall.{u} {n : ℕ // a.unop.len ≤ n}}
-    (f : s ⟶ t) : IsIso ((homotopyDiagram F).map ((toTopArrows a).map f).left) := by
+    (f : s ⟶ t) : IsIso ((homotopyCategoryFunctor F).map ((toTopArrows a).map f).left) := by
   obtain ⟨⟨a⟩⟩ := a
   exact hF a (ULift.down s).1 (ULift.down t).1 (ULift.down s).2 (leOfHom (ULift.down f))
 
@@ -216,7 +215,7 @@ theorem isConstantTop_iff_left (F : smallNerve.{u} nonemptyPairsTop.FullSubcateg
     rw [isColimitDiagram_inducedCommaCone_iff isFullInclusion_finitePairs.property
       (hasInitialFactorizations_toTopArrows a), isColimitDiagram_costructuredCone_comp_iff
         (isWeaklyContractible_ge _) _ F fun s t f ↦
-          (isIso_homotopyDiagram_nerveMap_comp_iff _ F _).1 (isIso_toTopArrows h a f)]
+          (isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ F _).1 (isIso_toTopArrows h a f)]
     exact ⟨fun h n hn ↦ h ⟨⟨n, hn⟩⟩, fun h t ↦ h (ULift.down t).1 (ULift.down t).2⟩
   rw [isPointwiseLeftKan_iff_forall]
   refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂⟩ n n' a hn q q' ↦ ?_⟩
@@ -247,7 +246,7 @@ theorem isConstantTop_iff_left (F : smallNerve.{u} nonemptyPairsTop.FullSubcateg
 /-- Restriction from the functors which are constant in the first direction to the pairs `(∞, [m])`
 is a trivial Kan fibration. -/
 theorem trivialKanFibrations_restrict_lastStage :
-    trivialKanFibrations (restrictFunctors (C := C) (R := IsConstantTop) (R' := fun _ ↦ True)
+    trivialKanFibrations (restrictFunctors (E := C) (P := IsConstantTop) (Q := fun _ ↦ True)
       (smallNerveMap.{u} lastStage) fun _ _ ↦ trivial) :=
   isFullInclusion_lastStage.trivialKanFibrations_restrictFunctors_right
     (fun F ↦ (isConstantTop_iff_right F).trans (and_iff_left trivial).symm)
@@ -256,7 +255,7 @@ theorem trivialKanFibrations_restrict_lastStage :
 /-- Restriction from the functors which are constant in the first direction to the pairs with
 finite `n` is a trivial Kan fibration. -/
 theorem trivialKanFibrations_restrict_finitePairs :
-    trivialKanFibrations (restrictFunctors (C := C) (R := IsConstantTop) (R' := IsConstant)
+    trivialKanFibrations (restrictFunctors (E := C) (P := IsConstantTop) (Q := IsConstant)
       (smallNerveMap.{u} finitePairs) fun F hF ↦ ((isConstantTop_iff_left F).1 hF).2) :=
   isFullInclusion_finitePairs.trivialKanFibrations_restrictFunctors isConstantTop_iff_left
     fun F hF d hd ↦ by
@@ -265,7 +264,6 @@ theorem trivialKanFibrations_restrict_finitePairs :
       exact .of_isWeaklyContractible (isWeaklyContractible_ge _)
         (hasInitialFactorizations_toTopArrows a) fun _ _ ↦ isIso_toTopArrows hF a
 
-omit [C.Quasicategory] in
 /-- The composite of a simplicial object with the projection is constant in the first direction. -/
 theorem isConstantTop_toSimplexTop (X : smallNerve.{u} SimplexCategoryᵒᵖ ⟶ C) :
     IsConstantTop (smallNerveMap toSimplexTop ≫ X) := fun _ _ a _ _ _ ↦

@@ -15,6 +15,7 @@ public section
 open CategoryTheory Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits
 open HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial
 
 universe u
@@ -22,7 +23,7 @@ universe u
 namespace HigherAlgebra.Nerve
 
 variable {J J' : Type} [SmallCategory J] [SmallCategory J'] {j : J' ⥤ J} {P : ObjectProperty J}
-  {C : SSet.{u}}
+  {C : SSet.{u}} [C.Quasicategory]
 
 /-- The nerve of `J` in the universe `u`. -/
 abbrev smallNerve (J : Type) [SmallCategory J] : SSet.{u} := nerve (AsSmall.{u} J)
@@ -41,28 +42,28 @@ abbrev smallProperty (P : ObjectProperty J) : ObjectProperty (smallNerve.{u} J).
 
 /-- The map in the homotopy category given by an arrow of `J`. -/
 noncomputable abbrev smallHom (F : smallNerve.{u} J ⟶ C) {a b : J} (f : a ⟶ b) :=
-  (homotopyDiagram F).map (AsSmall.up.map f)
+  (homotopyCategoryFunctor F).map (AsSmall.up.map f)
 
 /-- Identities go to identities. -/
 theorem smallHom_id (F : smallNerve.{u} J ⟶ C) (a : J) : smallHom F (𝟙 a) = 𝟙 _ :=
-  (homotopyDiagram F).map_id (AsSmall.up.obj a)
+  (homotopyCategoryFunctor F).map_id (AsSmall.up.obj a)
 
 /-- Compositions go to compositions. -/
 theorem smallHom_comp (F : smallNerve.{u} J ⟶ C) {a b c : J} (f : a ⟶ b) (g : b ⟶ c) :
     smallHom F (f ≫ g) = smallHom F f ≫ smallHom F g :=
-  (homotopyDiagram F).map_comp (AsSmall.up.map f) (AsSmall.up.map g)
+  (homotopyCategoryFunctor F).map_comp (AsSmall.up.map f) (AsSmall.up.map g)
 
 /-- Isomorphisms go to isomorphisms. -/
 theorem isIso_smallHom (F : smallNerve.{u} J ⟶ C) {a b : J} (f : a ⟶ b) [IsIso f] :
     IsIso (smallHom F f) := by
   have : IsIso (AsSmall.up.map f : (AsSmall.up.obj a : AsSmall.{u} J) ⟶ AsSmall.up.obj b) :=
     inferInstance
-  exact inferInstanceAs (IsIso ((homotopyDiagram F).map _))
+  exact inferInstanceAs (IsIso ((homotopyCategoryFunctor F).map _))
 
 /-- Restriction along a functor `j` and the maps in the homotopy category. -/
 theorem isIso_smallHom_smallNerveMap_comp_iff (j : J' ⥤ J) (F : smallNerve.{u} J ⟶ C) {a b : J'}
     (f : a ⟶ b) : IsIso (smallHom (smallNerveMap j ≫ F) f) ↔ IsIso (smallHom F (j.map f)) :=
-  isIso_homotopyDiagram_nerveMap_comp_iff _ _ _
+  isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ _ _
 
 /-- An inclusion of a full subcategory gives such an inclusion in the universe `u`. -/
 theorem isFullInclusion_smallFunctor [j.Full] [j.Faithful] (hj : Function.Injective j.obj)

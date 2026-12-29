@@ -33,6 +33,7 @@ public section
 open CategoryTheory CategoryTheory.Limits Opposite HigherToposTheory
 open HigherToposTheory.PointwiseKanExtension
 open LeanFormalizations.Quasicategories (nerveJoinIso_inl nerveJoinIso_inr nerveJoinIso_naturality)
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -420,33 +421,22 @@ of `L` to isomorphisms. The image of the cone is a colimit cone exactly when `F`
 the cone point to isomorphisms. -/
 theorem isColimitDiagram_costructuredCone_comp_iff (hT : IsWeaklyContractible (nerve T))
     (L : T ⥤ CostructuredArrow j d) (F : nerve D ⟶ C)
-    (h : ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyDiagram F).map (j.map (L.map f).left))) :
+    (h : ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyCategoryFunctor F).map (j.map (L.map f).left))) :
     IsColimitDiagram (costructuredCone L ≫ F) ↔
-      ∀ t, IsIso ((homotopyDiagram F).map (L.obj t).hom) := by
+      ∀ t, IsIso ((homotopyCategoryFunctor F).map (L.obj t).hom) := by
   rw [isColimitDiagram_iff_forall_isIso_edge_of_isWeaklyContractible_of_inl hT]
   · rw [costructuredCone, Category.assoc, forall_isIso_homMk_app_iff]
-    refine ⟨fun h t ↦ (isIso_homotopyDiagram_nerveMap_comp_iff _ F _).1
+    refine ⟨fun h t ↦ (isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ F _).1
       (h _ _ (Join.edge t pt)), fun h' a b f ↦
-        (isIso_homotopyDiagram_nerveMap_comp_iff (joinFunctor L) F f).2 ?_⟩
+        (isIso_homotopyCategoryFunctor_nerveMap_comp_iff (joinFunctor L) F f).2 ?_⟩
     rcases a with a | ⟨⟨⟩⟩ <;> rcases b with b | ⟨⟨⟩⟩
     · exact h a b f.down
     · exact h' a
     · exact PEmpty.elim f
-    · exact inferInstanceAs (IsIso ((homotopyDiagram F).map (𝟙 d)))
+    · exact inferInstanceAs (IsIso ((homotopyCategoryFunctor F).map (𝟙 d)))
   · rw [← Category.assoc, inl_costructuredCone, ← Category.id_comp (nerveMap _ ≫ F),
       forall_isIso_homMk_app_iff]
-    exact fun a b f ↦ (isIso_homotopyDiagram_nerveMap_comp_iff _ F f).2 (h a b f)
-
-/-- A diagram on the nerve of `T` which sends all arrows to isomorphisms has a colimit if the nerve
-of `T` is weakly contractible. -/
-theorem exists_isColimitDiagram_of_forall_isIso (hT : IsWeaklyContractible (nerve T))
-    (F : nerve T ⟶ C) (h : ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyDiagram F).map f)) :
-    ∃ q : simplicialJoin (nerve T) Δ[0] ⟶ C, simplicialJoinInl _ _ ≫ q = F ∧
-      IsColimitDiagram q := by
-  obtain ⟨c, hc⟩ := exists_isInfinityColimit_of_isWeaklyContractible hT F
-    ((forall_isIso_homMk_app_iff (𝟙 _) F).2 h)
-  exact ⟨_, (simplicialUndercategoryVertexEquiv F c).property,
-    (isInfinityColimit_iff_isColimitDiagram F c).1 hc⟩
+    exact fun a b f ↦ (isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ F f).2 (h a b f)
 
 end Contractible
 

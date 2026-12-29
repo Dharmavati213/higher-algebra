@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
-public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
+public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 
 /-!
 # The functor to the homotopy category given by a diagram
@@ -16,6 +15,7 @@ public section
 
 open CategoryTheory Opposite SSet
 open SSet.HomotopyCategory (mk homMk)
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial
 
 universe u
@@ -23,15 +23,6 @@ universe u
 namespace HigherAlgebra.Nerve
 
 variable {T D : Type u} [SmallCategory T] [SmallCategory D] {C : SSet.{u}}
-
-/-- The functor from `D` to the homotopy category of `C` given by a map from the nerve of `D`. -/
-@[expose] noncomputable def homotopyDiagram (F : nerve D ⟶ C) : D ⥤ C.HomotopyCategory where
-  obj a := mk (F.app _ (nerveEquiv.symm a))
-  map f := homMk ((nerve.edgeMk f).map F)
-  map_id _ := (congrArg (fun e ↦ homMk (Edge.map e F)) (nerve.edgeMk_id _)).trans
-    ((congrArg homMk (Edge.map_id _ F)).trans (HomotopyCategory.homMk_id _))
-  map_comp _ _ := (HomotopyCategory.homMk_comp_homMk
-    ((nerve.nonempty_compStruct_iff _ _ _).2 rfl |>.some.map F)).symm
 
 /-- An edge and the same edge with its own faces as end points give isomorphisms at the same
 time. -/
@@ -43,11 +34,13 @@ theorem isIso_homMk_mk'_iff {x y : C _⦋0⦌} (e : Edge x y) :
   subst h h'
   exact Iff.rfl
 
+variable [C.Quasicategory]
+
 /-- The image of an edge of the nerve gives an isomorphism exactly when the functor to the homotopy
 category sends the arrow of the edge to an isomorphism. -/
 theorem isIso_homMk_app_iff (F : nerve D ⟶ C) (e : (nerve D) _⦋1⦌) :
     IsIso (homMk (Edge.mk' (F.app (op ⦋1⦌) e))) ↔
-      IsIso ((homotopyDiagram F).map (ComposableArrows.hom e)) := by
+      IsIso ((homotopyCategoryFunctor F).map (ComposableArrows.hom e)) := by
   have h : F.app (op ⦋1⦌) e = ((nerve.edgeMk (ComposableArrows.hom e)).map F).edge :=
     congrArg (F.app (op ⦋1⦌))
       (ComposableArrows.ext₁ rfl rfl ((Category.id_comp _).trans (Category.comp_id _)).symm)
@@ -55,9 +48,9 @@ theorem isIso_homMk_app_iff (F : nerve D ⟶ C) (e : (nerve D) _⦋1⦌) :
   exact isIso_homMk_mk'_iff ((nerve.edgeMk (ComposableArrows.hom e)).map F)
 
 /-- Restriction along a functor and the functor to the homotopy category. -/
-theorem isIso_homotopyDiagram_nerveMap_comp_iff (Φ : T ⥤ D) (F : nerve D ⟶ C) {a b : T}
-    (f : a ⟶ b) : IsIso ((homotopyDiagram (nerveMap Φ ≫ F)).map f) ↔
-      IsIso ((homotopyDiagram F).map (Φ.map f)) := by
+theorem isIso_homotopyCategoryFunctor_nerveMap_comp_iff (Φ : T ⥤ D) (F : nerve D ⟶ C) {a b : T}
+    (f : a ⟶ b) : IsIso ((homotopyCategoryFunctor (nerveMap Φ ≫ F)).map f) ↔
+      IsIso ((homotopyCategoryFunctor F).map (Φ.map f)) := by
   change IsIso (homMk ((nerve.edgeMk f).map (nerveMap Φ ≫ F))) ↔
     IsIso (homMk ((nerve.edgeMk (Φ.map f)).map F))
   rw [← isIso_homMk_mk'_iff, ← isIso_homMk_mk'_iff ((nerve.edgeMk (Φ.map f)).map F)]
@@ -71,7 +64,7 @@ theorem isIso_homotopyDiagram_nerveMap_comp_iff (Φ : T ⥤ D) (F : nerve D ⟶ 
 functor to the homotopy category sends all arrows of `T` to isomorphisms. -/
 theorem forall_isIso_homMk_app_iff {K : SSet.{u}} (m : K ⟶ nerve T) [IsIso m] (F : nerve T ⟶ C) :
     (∀ e, IsIso (homMk (Edge.mk' ((m ≫ F).app (op ⦋1⦌) e)))) ↔
-      ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyDiagram F).map f) := by
+      ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyCategoryFunctor F).map f) := by
   refine ⟨fun h a b f ↦ ?_, fun h e ↦ (isIso_homMk_app_iff F (m.app _ e)).2 (h _ _ _)⟩
   have h₁ : m.app (op ⦋1⦌) ((inv m).app _ (ComposableArrows.mk₁ f)) = ComposableArrows.mk₁ f :=
     ConcreteCategory.congr_hom (congr_app (IsIso.inv_hom_id m) (op ⦋1⦌)) _
