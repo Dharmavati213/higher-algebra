@@ -7,6 +7,6 @@
     "sha256": "2722675f5886e4660da3aae3627b3b4801f3eb7d31bfbfe18197393b6c9ea87d"
   },
   "proof": "HABook.leftDerivedFunctor",
-  "implementation": "HigherAlgebra.DGCategory.NerveModel.nonempty_iso_leftDerived",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.IsDeterminedByTruncation.existsUnique_iso",
   "mode": "derived"
 }
