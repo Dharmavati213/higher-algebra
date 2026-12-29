@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.dgEnriched",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5085#issuecomment-8146589448",
     "sha256": "ad42c227e93cae891d3afbacee43e7d16886e060759c4dbf07beffd42f535c9f"
+  },
+  "proof": "HABook.dgEnriched",
+  "implementation": "HigherAlgebra.DGCategory.bijective_ofEnriched",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5304#issuecomment-8169502202",
+    "sha256": "7e030f545f753d27c13b7b98343d725c6b68269f829ffa654355638a72096383"
   }
 }

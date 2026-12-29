@@ -1,9 +1,16 @@
 {
   "ref": "1.3.2.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.enoughProjectives",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5078#issuecomment-8146089337",
     "sha256": "d98e9b930556657f594ee2b2e8a4f7a24facf0141fee60f54a675a9cb16a212e"
+  },
+  "proof": "HABook.enoughProjectives",
+  "implementation": "CategoryTheory.Projective.projective_iff_preservesEpimorphisms_coyoneda_obj",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5300#issuecomment-8169252622",
+    "sha256": "d2abe102baf64bdfc5a3935c71351a410431b305a2f31c4c47f417d17d2cbf32"
   }
 }

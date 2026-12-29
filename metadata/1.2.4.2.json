@@ -1,0 +1,9 @@
+{
+  "ref": "1.2.4.2",
+  "state": "reviewed",
+  "spec": "HASpec.doldKanSkeleta",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5211#issuecomment-8157988142",
+    "sha256": "61c240f43db68dc715dcf5f699291148408939f91e08e3e64555ad413b5ccdb6"
+  }
+}
