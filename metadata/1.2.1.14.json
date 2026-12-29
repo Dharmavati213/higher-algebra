@@ -7,6 +7,6 @@
     "sha256": "16c2f530be9c33d505f3835e9b957b5b380c06d586828715806297c0d410f0e1"
   },
   "proof": "HABook.quasisaturated",
-  "implementation": "HigherAlgebra.Localization.isStronglySaturatedClass_iff_isQuasisaturated",
+  "implementation": "HigherAlgebra.Localization.isLeast_quasisaturation",
   "mode": "derived"
 }
