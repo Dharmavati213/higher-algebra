@@ -1,5 +1,6 @@
 module
 
+public import HigherAlgebra.Limits.ColimitConeAt
 public import HigherAlgebra.Stable.SuspensionObjects
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
 public import HigherToposTheory.Chapter5.FactorizationHelpers
@@ -20,7 +21,8 @@ cofiber of `X [n] ⟶ Y [n]` (`nonempty_iso_cofiber_truncatedColimit`).
 
 The cofibers of the maps `X [k] ⟶ Y [k]` form a functor of `[k]`, and its colimit is the cofiber of
 the map between the colimits. This functor is zero at `[k]` for `k < n`. So its colimit is the
-`n`-fold suspension of its value at `[n]`.
+`n`-fold suspension of its value at `[n]`. The first step is true for all colimit cones, not only
+for simplicial objects (`IsStable.exists_isColimitConeAt_cofiber`).
 -/
 
 public section
@@ -59,6 +61,23 @@ theorem isZero_cofiber_of_isEquivalenceEdge
   exact isZero_of_nonempty_iso (e₀ ▸ hσ.1)
     ⟨asIso (homMk (Edge.mk' (yonedaEquiv (SSet.ι₁ ≫ σ))))⟩
 
+/-- Let `v` be a right cone point of `X`. The cofibers of the components of a transformation between
+two colimit cones on `X` are the values of a colimit cone. -/
+theorem IsStable.exists_isColimitConeAt_cofiber (hC : IsStable C) {X : SSet.{u}}
+    {v : (Δ[0] : SSet.{u}) ⟶ X} (hv : IsRightConePoint v) {h : X ⊗ (Δ[1] : SSet.{u}) ⟶ C}
+    (h₀ : IsColimitConeAt v (SSet.ι₀ ≫ h)) (h₁ : IsColimitConeAt v (SSet.ι₁ ≫ h)) :
+    ∃ c : X ⟶ C, IsColimitConeAt v c ∧ ∀ x : X _⦋0⦌, ∃ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C,
+      IsCofiberSequence τ ∧ squareTopEdge τ = sliceRight h x ∧
+        τ.app (op ⦋0⦌) (squareShapeVertex 1 1) = c.app (op ⦋0⦌) x := by
+  obtain ⟨R, hR, hR'⟩ := hC.exists_family_isCofiberSequence h
+  have e (i : Fin 2) : sliceLeft R (squareShapeVertex i 0) =
+      sliceLeft h (stdSimplex.obj₀Equiv.symm i) :=
+    congrArg (sliceLeft · (stdSimplex.obj₀Equiv.symm i)) hR
+  exact ⟨sliceLeft R (squareShapeVertex 1 1),
+    (isColimitConeAt_middle_iff hC hv R hR' ((e 0).symm ▸ h₀)).1 ((e 1).symm ▸ h₁),
+    fun x ↦ ⟨sliceRight R x, hR' x, congrArg (sliceRight · x) hR,
+      (sliceRight_app_zero _ _ _).trans (sliceLeft_app_zero _ _ _).symm⟩⟩
+
 private theorem nonempty_iso_gridVertex (hC : IsStable C) {n : ℕ}
     {H : (Δ[n] : SSet.{u}) ⊗ Δ[n] ⟶ C} (hH : IsSuspensionGrid H) {s : ℤ → C _⦋0⦌}
     (hs : IsSuspensionFamily s) (h : Nonempty (mk (H.app _ (gridVertex 0 0)) ≅ mk (s 0)))
@@ -93,41 +112,28 @@ theorem nonempty_iso_cofiber_truncatedColimit (hC : IsStable C) {n : ℕ}
     {s : ℤ → C _⦋0⦌} (hs : IsSuspensionFamily s)
     (hs₀ : Nonempty (mk (σ.app _ (squareShapeVertex 1 1)) ≅ mk (s 0))) :
     Nonempty (mk (τ.app _ (squareShapeVertex 1 1)) ≅ mk (s n)) := by
-  obtain ⟨R, hR, hR'⟩ := hC.exists_family_isCofiberSequence h
-  have ht (v) : squareTopEdge (sliceRight R v) = sliceRight h v := congrArg (sliceRight · v) hR
-  -- The cofibers form a colimit cone.
-  have hc : IsColimitDiagram (sliceLeft R (squareShapeVertex 1 1)) := by
-    rw [← isColimitConeAt_simplicialJoinInr_iff]
-    have e (i : Fin 2) : sliceLeft R (squareShapeVertex i 0) =
-        sliceLeft h (stdSimplex.obj₀Equiv.symm i) :=
-      congrArg (sliceLeft · (stdSimplex.obj₀Equiv.symm i)) hR
-    refine (isColimitConeAt_middle_iff hC (isRightConePoint_simplicialJoinInr _) R hR' ?_).1 ?_
-    · rw [e]
-      exact (isColimitConeAt_simplicialJoinInr_iff _).2 h₀
-    · rw [e]
-      exact (isColimitConeAt_simplicialJoinInr_iff _).2 h₁
-  have hv (v) : (sliceLeft R (squareShapeVertex 1 1)).app _ v =
-      (sliceRight R v).app _ (squareShapeVertex 1 1) := by
-    rw [sliceLeft_app_zero, ← sliceRight_app_zero]
+  rw [← isColimitConeAt_simplicialJoinInr_iff] at h₀ h₁
+  obtain ⟨c, hc, ht⟩ :=
+    hC.exists_isColimitConeAt_cofiber (isRightConePoint_simplicialJoinInr _) h₀ h₁
+  rw [isColimitConeAt_simplicialJoinInr_iff] at hc
   have hz (a : SimplexCategory.Truncated n) (ha : a.obj.len < n) : IsZero C
-      ((sliceLeft R (squareShapeVertex 1 1)).app _
-        ((simplicialJoinInl _ _).app _ (nerveVertex (op ⟨a⟩)))) := by
-    rw [hv]
-    exact isZero_cofiber_of_isEquivalenceEdge (hR' _) (by rw [ht]; exact hh a ha)
+      (c.app _ ((simplicialJoinInl _ _).app _ (nerveVertex (op ⟨a⟩)))) := by
+    obtain ⟨τ, hτ, hτ', e⟩ := ht ((simplicialJoinInl _ _).app _ (nerveVertex (op ⟨a⟩)))
+    exact e ▸ isZero_cofiber_of_isEquivalenceEdge hτ (hτ' ▸ hh a ha)
   -- Compare with a suspension grid.
   obtain ⟨t, htt⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
-  obtain ⟨H, hH, -, hH₀, -⟩ := htt.exists_isSuspensionGrid
-    ((sliceLeft R (squareShapeVertex 1 1)).app _ ((simplicialJoinInl _ _).app _
-      (nerveVertex (op ⟨⟨⦋n⦌, le_rfl⟩⟩)))) n
+  obtain ⟨H, hH, -, hH₀, -⟩ := htt.exists_isSuspensionGrid (c.app _ ((simplicialJoinInl _ _).app _
+    (nerveVertex (op ⟨⟨⦋n⦌, le_rfl⟩⟩)))) n
   obtain ⟨ψ, hψ, -⟩ := existsUnique_isFaceMap.{u} n
   obtain ⟨-, θ, -, hθ⟩ := exists_homotopy_truncatedColimit hH hψ hc hz hH₀.symm (𝟙 _)
   have := hθ inferInstance
-  obtain ⟨i⟩ := (hR' _).nonempty_iso hσ ((ht _).trans hσ'.symm)
-  obtain ⟨j⟩ := hτ.nonempty_iso (hR' _) (hτ'.trans (ht _).symm)
+  obtain ⟨σ', h₂, h₃, e₂⟩ := ht ((simplicialJoinInl _ _).app _ (nerveVertex (op ⟨⟨⦋n⦌, le_rfl⟩⟩)))
+  obtain ⟨τ', h₄, h₅, e₄⟩ := ht (yonedaEquiv (simplicialJoinInr _ Δ[0]))
+  obtain ⟨i⟩ := h₂.nonempty_iso hσ (h₃.trans hσ'.symm)
+  obtain ⟨j⟩ := hτ.nonempty_iso h₄ (hτ'.trans h₅.symm)
   obtain ⟨k⟩ := hs₀
-  have h₂ := nonempty_iso_gridVertex hC hH hs
-    ⟨eqToIso (congrArg mk (hH₀.trans (hv _))) ≪≫ i ≪≫ k⟩ (Fin.last n)
-  obtain ⟨l⟩ := h₂
-  exact ⟨j ≪≫ eqToIso (congrArg mk (hv _).symm) ≪≫ asIso θ ≪≫ l⟩
+  obtain ⟨l⟩ := nonempty_iso_gridVertex hC hH hs
+    ⟨eqToIso (congrArg mk (hH₀.trans e₂.symm)) ≪≫ i ≪≫ k⟩ (Fin.last n)
+  exact ⟨j ≪≫ eqToIso (congrArg mk e₄) ≪≫ asIso θ ≪≫ l⟩
 
 end HigherAlgebra.Stable

@@ -27,6 +27,7 @@ public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Pointed HigherAlgebra.Stable
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceRight)
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge)
 open HigherToposTheory.PointwiseKanExtension
@@ -135,12 +136,11 @@ omit [C.Quasicategory] in
 private theorem ι₁_whiskerRight_comp {A B D : SSet.{u}} (c : A ⟶ B) (R : B ⊗ Δ[1] ⟶ D)
     (F : D ⟶ C) : SSet.ι₁ ≫ c ▷ Δ[1] ≫ R ≫ F = c ≫ (SSet.ι₁ ≫ R) ≫ F := rfl
 
-omit [C.Quasicategory] in
 /-- The image of an arrow is an equivalence if and only if it goes to an isomorphism in the homotopy
 category. -/
 private theorem isEquivalenceEdge_nerveEdge_comp_iff {D : Type u} [SmallCategory D] {a b : D}
     (f : a ⟶ b) (F : nerve D ⟶ C) :
-    IsEquivalenceEdge (nerveEdge f ≫ F) ↔ IsIso ((homotopyDiagram F).map f) := by
+    IsEquivalenceEdge (nerveEdge f ≫ F) ↔ IsIso ((homotopyCategoryFunctor F).map f) := by
   refine Iff.trans (iff_of_eq (congrArg (fun e ↦ IsIso (homMk (Edge.mk' e))) ?_))
     (isIso_homMk_app_iff F (ComposableArrows.mk₁ f))
   rw [yonedaEquiv_comp]

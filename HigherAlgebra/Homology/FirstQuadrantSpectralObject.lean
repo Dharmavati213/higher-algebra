@@ -145,7 +145,7 @@ theorem _root_.CategoryTheory.Abelian.SpectralObject.imageSubobject_column_le {m
   exact imageSubobject_comp_le _ _
 
 /-- The image of a step `m ≥ n` is everything. -/
-theorem imageSubobject_eq_top [IsIso t] {m : ℤ} (hm : n ≤ m) (h : m ≤ N) :
+theorem imageSubobject_eq_top (ht : IsIso t) {m : ℤ} (hm : n ≤ m) (h : m ≤ N) :
     imageSubobject ((X.column s hb (-n)).map (homOfLE h) ≫ t) = ⊤ := by
   have := hX.epi_column_map hm h
   have h₁ := epi_comp ((X.column s hb (-n)).map (homOfLE h)) t
@@ -200,8 +200,8 @@ theorem existsUnique_cokernel_iso (hS : X.IsAssociated s S u) (hq : 0 ≤ q) {r�
     (hε : ∀ k : ℕ, S.IsNextPageMap (show r₀ + (k : ℤ) + 1 = r₀ + ((k + 1 : ℕ) : ℤ) by lia)
       (by lia) (p, q) (ε k))
     {E : A} (e : ∀ k : ℕ, (S.page (r₀ + k) (by lia)).X (p, q) ⟶ E) (he : ∀ k, ε k ≫ e (k + 1) = e k)
-    [IsIso (e 0)] {N : ℤ} (hN : p + q < N) {T : A} (t : (X.column s hb (-(p + q))).obj N ⟶ T)
-    [IsIso t]
+    (he₀ : IsIso (e 0)) {N : ℤ} (hN : p + q < N) {T : A} (t : (X.column s hb (-(p + q))).obj N ⟶ T)
+    (ht : IsIso t)
     (le : imageSubobject ((X.column s hb (-(p + q))).map (homOfLE (show p - 1 ≤ N by lia)) ≫ t) ≤
       imageSubobject ((X.column s hb (-(p + q))).map (homOfLE (show p ≤ N by lia)) ≫ t)) :
     ∃! Φ : cokernel (Subobject.ofLE _ _ le) ≅ E, ∀ k : ℕ,

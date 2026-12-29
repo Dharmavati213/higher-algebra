@@ -19,6 +19,9 @@ For such an `X` the cofiber of `X i ⟶ X m` is in degrees `≥ i + 1` for all `
 is by induction on `m`: the cofiber of `X i ⟶ X (m + 1)` is an extension of the cofibers of
 `X m ⟶ X (m + 1)` and of `X i ⟶ X m`. It follows that the spectral object of the homotopy objects of
 `X` satisfies the vanishing conditions of a first quadrant spectral sequence.
+
+The file starts with two statements on the homotopy objects `π n`: the object `π n x` is zero if `x`
+is in degrees `> n`, and a map with cofiber in degrees `> n + 1` gives an isomorphism on `π n`.
 -/
 
 public section
@@ -26,7 +29,7 @@ public section
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite HigherToposTheory
 open HigherAlgebra.GappedObjects HigherAlgebra.Limits HigherAlgebra.Pointed
 open HigherAlgebra.Quasicategories
-open HigherToposTheory.StronglySaturatedClasses (squareTopEdge)
+open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareRightEdge)
 open SSet (mapHomotopyCategory Edge)
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial
@@ -64,6 +67,33 @@ theorem IsDoubleTruncation.isZero_heartFunctor (hC : IsStable C) (h : IsTStructu
   exact (heartFunctor π₀ e).mapIso (i.app (mk x)) ≪≫
     ((mapHomotopyCategory e ⋙ nerveHomotopyCategoryFunctor A).mapIso
       (j.app (mk (π₀.app (op ⦋0⦌) y)))).symm
+
+/-- Let `f` be the first arrow of a cofiber sequence, and let the cofiber be in degrees `≥ m`. Then
+`π n f` is an isomorphism for `n + 1 < m`. -/
+theorem IsDoubleTruncation.isIso_heartFunctor_map (hC : IsStable C) (h : IsTStructure P Q)
+    (hπ : IsDoubleTruncation P Q π₀) (hσ : IsSuspensionSection σ)
+    {ι : CategoryTheory.shiftFunctor C.HomotopyCategory (1 : ℤ) ≅
+      mapHomotopyCategory (suspension σ)} (H : IsSuspensionTriangulation σ ι)
+    {n m : ℤ} (hn : n + 1 < m) {x y : C _⦋0⦌} {f : mk x ⟶ mk y}
+    {τ : (Δ[1] : SSet.{max w v}) ⊗ Δ[1] ⟶ C} (hτ : IsCofiberSequence τ)
+    (hf : Represents (squareTopEdge τ) f)
+    (hz : shift P m (mk (τ.app (op ⦋0⦌) (squareShapeVertex 1 1)))) :
+    IsIso ((heartFunctor π₀ e).map (f⟦-n⟧')) := by
+  obtain ⟨g, hg⟩ := exists_represents (squareRightEdge τ) hf.app_one rfl
+  have hfg : RepresentsCofiberSequence τ f g := ⟨hτ, hf, hg⟩
+  obtain ⟨δ, hδ, -⟩ := hfg.existsUnique_isBoundaryMap
+    (hσ.isSuspensionSquare x).toIsZeroSquare
+  have hT := (H _ _ _ f g δ).1 ⟨τ, hfg, hδ⟩
+  have hz' {k : ℤ} (hk : k < m) : IsZero ((heartFunctor π₀ e).obj
+      ((mk (τ.app (op ⦋0⦌) (squareShapeVertex 1 1)))⟦-k⟧)) := hπ.isZero_heartFunctor hC h hσ ι hk hz
+  let : (heartFunctor π₀ e).ShiftSequence ℤ := .tautological _ _
+  have h₁ : Epi (((heartFunctor π₀ e).shift (-n)).map f) :=
+    ((heartFunctor π₀ e).homologySequence_epi_shift_map_mor₁_iff _ hT (-n)).2
+      ((hz' (show n < m by lia)).eq_of_tgt _ _)
+  have h₂ : Mono (((heartFunctor π₀ e).shift (-n)).map f) :=
+    ((heartFunctor π₀ e).homologySequence_mono_shift_map_mor₁_iff _ hT (-(n + 1)) (-n)
+      (by lia)).2 ((hz' hn).eq_of_src _ _)
+  exact isIso_of_mono_of_epi (((heartFunctor π₀ e).shift (-n)).map f)
 
 end HeartFunctor
 
