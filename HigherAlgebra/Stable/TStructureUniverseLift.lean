@@ -53,6 +53,19 @@ theorem IsSuspension.ulift (hC : IsStable C) {x y : C _⦋0⦌} (h : IsSuspensio
     ((isFiberSequence_ulift_iff σ).2 ((hC.isFiberSequence_iff_isCofiberSequence σ).2 hσ)),
       ⟨isInitial_ulift_iff.2 hz.1, isFinal_ulift_iff.2 hz.2⟩, rfl, rfl⟩
 
+/-- If there is at most one map between two objects of `C`, up to homotopy, then the same holds in
+the lift of `C`. -/
+theorem subsingleton_hom_ulift {x y : C _⦋0⦌} (h : Subsingleton (mk x ⟶ mk y)) :
+    Subsingleton ((mk (ULift.up x) : (SSet.uliftFunctor.{u + 1, u}.obj C).HomotopyCategory) ⟶
+      mk (ULift.up y)) := by
+  have : (SSet.uliftFunctor.{u + 1, u}.obj C).Quasicategory :=
+    (quasicategory_ulift_iff C).2 inferInstance
+  refine ⟨fun φ ψ ↦ ?_⟩
+  obtain ⟨φ, rfl⟩ := exists_edge_of_homotopyCategory_hom φ
+  obtain ⟨ψ, rfl⟩ := exists_edge_of_homotopyCategory_hom ψ
+  exact congrArg (uliftHomotopyFunctor C).map (h.elim
+    ((uliftHomotopyFunctorInv C).map (homMk φ)) ((uliftHomotopyFunctorInv C).map (homMk ψ)))
+
 variable {P Q : ObjectProperty C.HomotopyCategory}
 
 omit [C.Quasicategory] in
@@ -62,7 +75,8 @@ omit [C.Quasicategory] in
   fun X ↦ P (mk (SSet.HomotopyCategory.objEquiv X).down)
 
 omit [C.Quasicategory] in
-private theorem isClosedUnderIsomorphisms_uliftClass (hP : P.IsClosedUnderIsomorphisms) :
+/-- If `P` is closed under isomorphisms, then so is the corresponding class in the lift of `C`. -/
+theorem isClosedUnderIsomorphisms_uliftClass (hP : P.IsClosedUnderIsomorphisms) :
     (uliftClass P).IsClosedUnderIsomorphisms where
   of_iso {_ _} i hX := P.prop_of_iso ((uliftHomotopyFunctorInv C).mapIso i) hX
 
@@ -89,13 +103,7 @@ theorem IsTStructure.ulift (hC : IsStable C) (h : IsTStructure P Q) :
   refine ⟨isClosedUnderIsomorphisms_uliftClass hP, isClosedUnderIsomorphisms_uliftClass hQ,
     fun X Y hX hY ↦ ?_, ⟨fun X hX ↦ hP₁ _ ((shift_uliftClass_iff hC hP 1 _).1 hX),
       fun X hX ↦ hQ₁ _ ((shift_uliftClass_iff hC hQ (-1) _).1 hX)⟩, fun x ↦ ?_⟩
-  · have : Subsingleton ((uliftHomotopyFunctorInv C).obj X ⟶ (uliftHomotopyFunctorInv C).obj Y) :=
-      hPQ _ _ hX ((shift_uliftClass_iff hC hQ (-1) _).1 hY)
-    refine ⟨fun φ ψ ↦ ?_⟩
-    obtain ⟨φ, rfl⟩ := exists_edge_of_homotopyCategory_hom φ
-    obtain ⟨ψ, rfl⟩ := exists_edge_of_homotopyCategory_hom ψ
-    exact congrArg (uliftHomotopyFunctor C).map (this.elim
-      ((uliftHomotopyFunctorInv C).map (homMk φ)) ((uliftHomotopyFunctorInv C).map (homMk ψ)))
+  · exact subsingleton_hom_ulift (hPQ _ _ hX ((shift_uliftClass_iff hC hQ (-1) _).1 hY))
   · obtain ⟨σ, hσ, hx, ha, hb⟩ := hx x.down
     exact ⟨_, (isFiberSequence_ulift_iff σ).2 hσ, congrArg ULift.up hx, ha,
       (shift_uliftClass_iff hC hQ (-1) _).2 hb⟩
