@@ -35,11 +35,15 @@ idempotent commutative algebra objects.
 The statement verifies:
 1. `CAlg^idem(C)` is a quasicategory and its defining predicate is closed under isomorphisms in
    `h(CAlg(C))`.
-2. For any `A ∈ CAlg(C)`, unit `1 ∈ C`, binary tensor product `T : C ⊗ C ⟶ C`, unit map
-   `e : 1 ⟶ A₁`, and multiplication map `m : A₁ ⊗ A₁ ⟶ A₁` induced by `A`:
+2. For any `A ∈ CAlg(C)`, unit `1 ∈ C`, binary tensor product `T : C ⊗ C ⟶ C` witnessed by
+   coCartesian pushforwards `(F₀, F₁, H)` (with `H_β : X_⟨2⟩ ⊗ Δ[1] ⟶ X` `p`-coCartesian over
+   `β ⟨2⟩`), unit map `e : 1 ⟶ A₁`, multiplication map `m : H(a₂) ⟶ A₁` induced by `A(β ⟨2⟩)`
+   through `H_β(a₂)`, and `A(ι₁)` factored through a `p`-coCartesian lift `d₁₂ : A₁ ⟶ x₁₂` over
+   `ι₁ : ⟨1⟩ ⟶ ⟨2⟩` via `d_id : x₁₂ ⟶ a₂` in `X_⟨2⟩` (so `H(d_id) : H(x₁₂) ⟶ H(a₂)` represents
+   `id_{A₁} ⊗ e` compatibly with `H_β`):
    - `m` is an equivalence in `C` if and only if `map A` carries `β ⟨2⟩` to a `p`-coCartesian edge;
-   - the composite `A₁ ⊗ 1 ⟶^{id ⊗ e} A₁ ⊗ A₁ ⟶^m A₁` is an equivalence in `C` (so up to the right
-     unitor `A₁ ≃ A₁ ⊗ 1`, `id ⊗ e` is a right inverse to `m`);
+   - the composite `H(x₁₂) ⟶^{H(d_id)} H(a₂) ⟶^m A₁` is an equivalence in `C` (so up to the right
+     unitor `A₁ ≃ H(x₁₂)`, `id ⊗ e` is a right inverse to `m`);
    - `A` is an idempotent commutative algebra object if and only if `e` exhibits `A₁` as an
      idempotent object of `C`. -/
 def idempotentCommutativeAlgebra : Prop :=
@@ -48,6 +52,8 @@ def idempotentCommutativeAlgebra : Prop :=
   let ρ (N : FinitePointed.{u}) (i : ULift.{u} (Fin N.arity)) : N ⟶ FinitePointed.obj 1 :=
     ⟨fun x ↦ if x = some i then some ⟨0⟩ else none, by simp⟩
   let β (N : FinitePointed.{u}) : N ⟶ FinitePointed.obj 1 := ⟨Option.map fun _ ↦ ⟨0⟩, rfl⟩
+  let ι₁₂ : FinitePointed.obj 1 ⟶ FinitePointed.obj 2 :=
+    ⟨Option.map fun _ ↦ ⟨0⟩, rfl⟩
   let one : FinitePointed.nerve.{u} _⦋0⦌ := ComposableArrows.mk₀ (FinitePointed.obj 1)
   let isInfinityOperad (X : SSet.{u}) [X.Quasicategory] (p : X ⟶ FinitePointed.nerve.{u}) : Prop :=
     let over (x : X _⦋0⦌) (M : FinitePointed.{u}) : Prop :=
@@ -110,13 +116,6 @@ def idempotentCommutativeAlgebra : Prop :=
       (d : Edge ((inc p _).app (op ⦋0⦌) x₀) ((inc p one).app (op ⦋0⦌) u)),
       p.app (op ⦋1⦌) d.edge = ComposableArrows.mk₁ (β (FinitePointed.obj 0)) ∧
       IsCocartesianEdge p (SSet.yonedaEquiv.symm d.edge)
-  let isTensor2 {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
-      (T : fiber p one ⊗ fiber p one ⟶ fiber p one) : Prop :=
-    ∃ (F₀ F₁ H : fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2)) ⟶ fiber p one),
-      induced p (ρ (FinitePointed.obj 2) ⟨0⟩) F₀ ∧
-      induced p (ρ (FinitePointed.obj 2) ⟨1⟩) F₁ ∧
-      induced p (β (FinitePointed.obj 2)) H ∧
-      AreHomotopic (lift F₀ F₁ ≫ T) H
   ∀ (X : SSet.{u}) [X.Quasicategory] (p : X ⟶ FinitePointed.nerve.{u}),
     isOperadCocartesianFibration (𝟙 FinitePointed.nerve.{u}) p →
     let C : SSet.{u} := fiber p one
@@ -126,35 +125,51 @@ def idempotentCommutativeAlgebra : Prop :=
     let CAlgIdem : (CAlg p : SSet.{u}).Subcomplex := fullSubcategory (CAlg p : SSet.{u}) isIdemProp
     isIdemProp.IsClosedUnderIsomorphisms ∧
     (CAlgIdem : SSet.{u}).Quasicategory ∧
-    ∀ (A : (CAlg p : SSet.{u}) _⦋0⦌) (unit A₁ : C _⦋0⦌) (T : C ⊗ C ⟶ C),
+    ∀ (A : (CAlg p : SSet.{u}) _⦋0⦌) (unit A₁ : C _⦋0⦌)
+      (a₂ : (fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2))) _⦋0⦌) (T : C ⊗ C ⟶ C),
       (inc p one).app (op ⦋0⦌) A₁ = (map A.1).app (op ⦋0⦌) one →
-      isUnit p unit → isTensor2 p T →
-      let A₀ : X _⦋0⦌ := (map A.1).app (op ⦋0⦌) (ComposableArrows.mk₀ (FinitePointed.obj 0))
-      let A₂ : X _⦋0⦌ := (map A.1).app (op ⦋0⦌) (ComposableArrows.mk₀ (FinitePointed.obj 2))
-      let lA₁ : C ⟶ C := lift (SSet.const A₁) (𝟙 C) ≫ T
-      ∀ (e : Edge unit A₁) (m : Edge (lA₁.app (op ⦋0⦌) A₁) A₁),
-        -- `e` is the unit map of `A` in `C`
-        (∃ (c₀ : Edge A₀ ((inc p one).app (op ⦋0⦌) unit))
-          (u₀ : Edge A₀ ((inc p one).app (op ⦋0⦌) A₁)),
-          IsCocartesianEdge p (SSet.yonedaEquiv.symm c₀.edge) ∧
-          p.app (op ⦋1⦌) c₀.edge = ComposableArrows.mk₁ (β (FinitePointed.obj 0)) ∧
-          SSet.yonedaEquiv.symm u₀.edge = nerveEdge (β (FinitePointed.obj 0)) ≫ map A.1 ∧
-          Nonempty (Edge.CompStruct c₀ (e.map (inc p one)) u₀)) →
-        -- `m` is the multiplication map of `A` in `C`
-        (∃ (c₂ : Edge A₂ ((inc p one).app (op ⦋0⦌) (lA₁.app (op ⦋0⦌) A₁)))
-          (μ₂ : Edge A₂ ((inc p one).app (op ⦋0⦌) A₁)),
-          IsCocartesianEdge p (SSet.yonedaEquiv.symm c₂.edge) ∧
-          p.app (op ⦋1⦌) c₂.edge = ComposableArrows.mk₁ (β (FinitePointed.obj 2)) ∧
-          SSet.yonedaEquiv.symm μ₂.edge = nerveEdge (β (FinitePointed.obj 2)) ≫ map A.1 ∧
-          Nonempty (Edge.CompStruct c₂ (m.map (inc p one)) μ₂)) →
-        let eMap : (Δ[1] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm e.edge
-        let idTensorE : Edge (lA₁.app (op ⦋0⦌) unit) (lA₁.app (op ⦋0⦌) A₁) :=
-          e.map lA₁
-        (IsEquivalenceEdge (SSet.yonedaEquiv.symm m.edge) ↔
-          isIdemProp (HomotopyCategory.mk A)) ∧
-        IsIso (HomotopyCategory.homMk idTensorE ≫ HomotopyCategory.homMk m) ∧
-        (isIdemProp (HomotopyCategory.mk A) ↔
-          IsEquivalenceEdge (lift (SSet.const A₁) eMap ≫ T) ∧
-          IsEquivalenceEdge (lift eMap (SSet.const A₁) ≫ T))
+      (inc p _).app (op ⦋0⦌) a₂ = (map A.1).app (op ⦋0⦌) (ComposableArrows.mk₀ (FinitePointed.obj 2)) →
+      isUnit p unit →
+      ∀ (F₀ F₁ H : fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2)) ⟶ C)
+        (Hβ : fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2)) ⊗ Δ[1] ⟶ X),
+        induced p (ρ (FinitePointed.obj 2) ⟨0⟩) F₀ →
+        induced p (ρ (FinitePointed.obj 2) ⟨1⟩) F₁ →
+        ι₀ ≫ Hβ = inc p _ →
+        ι₁ ≫ Hβ = H ≫ inc p one →
+        Hβ ≫ p = snd _ _ ≫ nerveEdge (β (FinitePointed.obj 2)) →
+        (∀ c : (fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2))) _⦋0⦌,
+          IsCocartesianEdge p (lift (SSet.const c) (𝟙 _) ≫ Hβ)) →
+        AreHomotopic (lift F₀ F₁ ≫ T) H →
+        let A₀ : X _⦋0⦌ := (map A.1).app (op ⦋0⦌) (ComposableArrows.mk₀ (FinitePointed.obj 0))
+        ∀ (e : Edge unit A₁) (m : Edge (H.app (op ⦋0⦌) a₂) A₁)
+          (x₁₂ : (fiber p (ComposableArrows.mk₀ (FinitePointed.obj 2))) _⦋0⦌)
+          (d_id : Edge x₁₂ a₂),
+          -- `e` is the unit map of `A` in `C`
+          (∃ (c₀ : Edge A₀ ((inc p one).app (op ⦋0⦌) unit))
+            (u₀ : Edge A₀ ((inc p one).app (op ⦋0⦌) A₁)),
+            IsCocartesianEdge p (SSet.yonedaEquiv.symm c₀.edge) ∧
+            p.app (op ⦋1⦌) c₀.edge = ComposableArrows.mk₁ (β (FinitePointed.obj 0)) ∧
+            SSet.yonedaEquiv.symm u₀.edge = nerveEdge (β (FinitePointed.obj 0)) ≫ map A.1 ∧
+            Nonempty (Edge.CompStruct c₀ (e.map (inc p one)) u₀)) →
+          -- `m` is the multiplication map of `A` in `C`, tied to `Hβ` at `a₂`
+          (∃ (c₂ : Edge ((inc p _).app (op ⦋0⦌) a₂) ((inc p one).app (op ⦋0⦌) (H.app (op ⦋0⦌) a₂)))
+            (μ₂ : Edge ((inc p _).app (op ⦋0⦌) a₂) ((inc p one).app (op ⦋0⦌) A₁)),
+            SSet.yonedaEquiv.symm c₂.edge = lift (SSet.const a₂) (𝟙 Δ[1]) ≫ Hβ ∧
+            SSet.yonedaEquiv.symm μ₂.edge = nerveEdge (β (FinitePointed.obj 2)) ≫ map A.1 ∧
+            Nonempty (Edge.CompStruct c₂ (m.map (inc p one)) μ₂)) →
+          -- `d_id` represents `(id_{A₁}, e)` in `X_⟨2⟩` via `A(ι₁₂)`
+          (∃ (d₁₂ : Edge ((inc p one).app (op ⦋0⦌) A₁) ((inc p _).app (op ⦋0⦌) x₁₂))
+            (a₁₂ : Edge ((inc p one).app (op ⦋0⦌) A₁) ((inc p _).app (op ⦋0⦌) a₂)),
+            IsCocartesianEdge p (SSet.yonedaEquiv.symm d₁₂.edge) ∧
+            p.app (op ⦋1⦌) d₁₂.edge = ComposableArrows.mk₁ ι₁₂ ∧
+            SSet.yonedaEquiv.symm a₁₂.edge = nerveEdge ι₁₂ ≫ map A.1 ∧
+            Nonempty (Edge.CompStruct d₁₂ (d_id.map (inc p _)) a₁₂)) →
+          let eMap : (Δ[1] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm e.edge
+          (IsEquivalenceEdge (SSet.yonedaEquiv.symm m.edge) ↔
+            isIdemProp (HomotopyCategory.mk A)) ∧
+          IsIso (HomotopyCategory.homMk (d_id.map H) ≫ HomotopyCategory.homMk m) ∧
+          (isIdemProp (HomotopyCategory.mk A) ↔
+            IsEquivalenceEdge (lift (SSet.const A₁) eMap ≫ T) ∧
+            IsEquivalenceEdge (lift eMap (SSet.const A₁) ≫ T))
 
 end HASpec
