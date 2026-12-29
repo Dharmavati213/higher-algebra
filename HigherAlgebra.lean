@@ -214,6 +214,7 @@ import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
+import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
 import HigherAlgebra.MarkedSimplicialSet.CotensorLifting
