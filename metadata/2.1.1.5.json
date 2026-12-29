@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.symmetricMonoidalColoredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5176#issuecomment-8151044564",
     "sha256": "1b74c98184bf3674db7147c7773282195310cd553f21d999f9fdfd25dd887742"
-  }
+  },
+  "proof": "HABook.symmetricMonoidalColoredOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.IsOfSymmetricMonoidal.IsHomOver.existsUnique_isInducedBy",
+  "mode": "derived"
 }
