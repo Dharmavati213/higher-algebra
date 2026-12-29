@@ -1,9 +1,12 @@
 {
   "ref": "1.1.4.4",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.stableCategoriesLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5115#issuecomment-8148084940",
     "sha256": "ae35d57e91cabd34c1d80f2568867a4abb0f14eb250b269e19a916e85341002b"
-  }
+  },
+  "proof": "HABook.stableCategoriesLimits",
+  "implementation": "HigherAlgebra.Stable.exists_isLimitDiagram_stableQuasicategories",
+  "mode": "derived"
 }
