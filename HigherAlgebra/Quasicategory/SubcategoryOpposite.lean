@@ -2,10 +2,9 @@ module
 
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
 public import HigherToposTheory.Chapter5.ColimitPreservingSubcategoryCriteria
+import HigherToposTheory.Chapter5.HomotopicCones
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
--- This gives the invariance of homotopy under passage to opposite functors in every universe. The
--- lemma is private there, and the public version treats only successor universes.
-import all HigherToposTheory.Chapter5.ColimitPreservingSubcategoryCriteria
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 
 /-!
 # Subcategories of quasicategories and opposites
@@ -133,7 +132,7 @@ theorem range_le_subcomplex_of_areHomotopic (D : CatInfinitySubcategory.{u}) {A 
   hom_of_areHomotopic {A B} _ _ _ _ h1 h2 h := by
     have : A.op.Quasicategory := quasicategory_op
     have : B.op.Quasicategory := quasicategory_op
-    exact D.hom_of_areHomotopic h1 h2 (areHomotopic_opFunctor_map h)
+    exact D.hom_of_areHomotopic h1 h2 h.opFunctor_map
   hom_of_categoricalEquivalence {A B} _ _ _ h1 h2 h := by
     have : A.op.Quasicategory := quasicategory_op
     have : B.op.Quasicategory := quasicategory_op

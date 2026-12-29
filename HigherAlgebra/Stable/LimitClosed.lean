@@ -24,6 +24,9 @@ Since the exact functors between stable quasicategories are those that preserve 
 conditions on functors come from the known subcategory of quasicategories with finite colimits. It
 remains to see that the limits are stable. In the limit of a tower, pullback squares and pushout
 squares are detected by the projections, and so are initial objects.
+
+The subcategory in `HigherAlgebra.Stable.StableSubcategory` has the same objects and morphisms, but
+it is given in the form that the criterion for small limits uses.
 -/
 
 public section

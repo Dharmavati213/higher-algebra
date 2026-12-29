@@ -4,8 +4,9 @@ public import HASpec.Ch01.S01.S04.I005
 import HigherAlgebra.Fibrations.AssociatedFunctor
 import HigherAlgebra.Stable.Sections
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
--- The statement uses `overMappingSpaceVertexEquiv`. Its definition is not exposed, and no public
--- lemma says which section of `p` belongs to a vertex of `overMappingSpace`.
+-- The statement uses `overMappingSpaceVertexEquiv`. The public lemma about it describes the section
+-- of `p` that belongs to a vertex through `overMappingSpaceHomEquiv`. The definition of the latter
+-- is not exposed.
 import all HigherToposTheory.Chapter1.MappingSpaces
 
 public section
