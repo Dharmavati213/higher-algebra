@@ -117,6 +117,7 @@ import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.FiniteSpaces.Colimits
 import HigherAlgebra.FiniteSpaces.Defs
 import HigherAlgebra.Gap.Complex
+import HigherAlgebra.GrothendieckAbelian.BoundedInjectiveNerve
 import HigherAlgebra.GrothendieckAbelian.FibrantComplex
 import HigherAlgebra.GrothendieckAbelian.FilteredColimitQuasiIso
 import HigherAlgebra.GrothendieckAbelian.InjectiveModelStructure
