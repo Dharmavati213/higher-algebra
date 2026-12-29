@@ -3,6 +3,8 @@ module
 public import HigherAlgebra.FilteredObjects.LayerComparison
 public import HigherAlgebra.FilteredObjects.SkeletalGaps
 public import HigherAlgebra.Pointed.DistinguishedTriangles
+import HigherAlgebra.DoldKan.LastFace
+import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.Pointed.SuspensionCubeBoundary
 
 /-!
@@ -250,5 +252,31 @@ theorem comp_map_eq_of_isLayerComparison [Preadditive C.HomotopyCategory]
       congrArg (fun z ↦ gapSquare z n.le_succ (n + 1).le_succ) hM.empty.symm
     exact e ▸ hδ
   · exact comp_eq_of_face hc₁ ht'' hc
+
+/-- The boundary map between the layers of `n + 1` and `n` is the `(n + 1)`-fold suspension of the
+differential of the complex of nondegenerate summands, up to the sign `(-1) ^ (n + 1)`. -/
+theorem comp_map_eq_nondegComplex_d_of_isLayerComparison [Preadditive C.HomotopyCategory]
+    [HasFiniteProducts C.HomotopyCategory] {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
+    (hC : IsStable C) (hs : IsSuspensionSection s) (hF : IsStrictlyAssociated X F)
+    (hG : IsGappedSequence G) (h : smallNerveMap firstRow ≫ G = smallNerveMap strictRow ≫ F)
+    (S : SimplicialObject.Splitting (homotopySimplicialObject X)) {n : ℕ} {y y' : C _⦋0⦌}
+    {κ : mk y ⟶ (functorPower (mapHomotopyCategory (suspension s)) n).obj (S.N n)}
+    {κ' : mk y' ⟶ (functorPower (mapHomotopyCategory (suspension s)) (n + 1)).obj (S.N (n + 1))}
+    (hκ : IsLayerComparison s F n (gapSquare G n.zero_le n.le_succ)
+      (S.πSummand (SimplicialObject.Splitting.IndexSet.id (op ⦋n⦌))) κ)
+    (hκ' : IsLayerComparison s F (n + 1) (gapSquare G (n + 1).zero_le (n + 1).le_succ)
+      (S.πSummand (SimplicialObject.Splitting.IndexSet.id (op ⦋n + 1⦌))) κ')
+    {δ : mk y' ⟶ (mapHomotopyCategory (suspension s)).obj (mk y)}
+    (hδ : IsBoundaryMap y (gapSquare G n.le_succ (n + 1).le_succ) (s.app _ y)
+      (S := (suspension s).app _ y) δ) :
+    δ ≫ (mapHomotopyCategory (suspension s)).map κ =
+      κ' ≫ (functorPower (mapHomotopyCategory (suspension s)) (n + 1)).map
+        ((-1 : ℤ) ^ (n + 1) • S.nondegComplex.d (n + 1) n) := by
+  obtain ⟨t, h₁, h₂, h₃⟩ := (Normalization.ofSplitting S).exists_lastFace n
+  have hr (n : ℕ) : (Normalization.ofSplitting S).r.f n =
+      S.πSummand (SimplicialObject.Splitting.IndexSet.id (op ⦋n⦌)) :=
+    (S.toNondegComplex_f n).trans (S.PInfty_comp_πSummand_id n)
+  rw [hr] at h₁ h₃
+  exact comp_map_eq_of_isLayerComparison hC hs hF hG h S hκ hκ' hδ h₁ h₂ h₃
 
 end HigherAlgebra.FilteredObjects
