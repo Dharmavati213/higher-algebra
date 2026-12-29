@@ -205,6 +205,7 @@ import HigherAlgebra.Nerve.ProjectiveObjects
 import HigherAlgebra.Operad.AlgebraCategory
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
+import HigherAlgebra.Operad.CoproductDiagrams
 import HigherAlgebra.Operad.DirectSum
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.FiberProducts
