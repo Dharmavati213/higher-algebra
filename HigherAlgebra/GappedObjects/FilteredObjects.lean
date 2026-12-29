@@ -6,8 +6,11 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 import HigherAlgebra.GappedObjects.Restriction
 import HigherAlgebra.Stable.FiniteLimits
-import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 import HigherToposTheory.Chapter5.WellOrderedDiagrams
+-- The definition of `natTransWhiskerLeft` is not exposed. The public lemmas compute it only on
+-- classes of transformations, and no public lemma describes when two such classes are equal. We use
+-- the definition only in `natTransWhiskerLeft_eq` below.
+import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
 /-!
 # Gapped objects that extend a functor
@@ -135,6 +138,14 @@ theorem exists_isExtension (hC : IsStable C) (X : nerve I ⟶ C) : ∃ Y, IsExte
 
 variable {X : nerve I ⟶ C} {Y Y' Y'' : nerve (OrderedPairs (WithBot I)) ⟶ C}
 
+omit [PartialOrder I] [C.Quasicategory] in
+/-- Restriction along `k` is the action of the functor given by restriction of functors, up to the
+identifications of the end points. -/
+private theorem natTransWhiskerLeft_eq {K L : SSet.{u}} (k : L ⟶ K) {f g : K ⟶ C} {f' g' : L ⟶ C}
+    (hf : k ≫ f = f') (hg : k ≫ g = g') : ∃ p q, natTransWhiskerLeft k hf hg =
+      fun φ ↦ eqToHom p ≫ (mapHomotopyCategory ((pre k).app C)).map φ ≫ eqToHom q :=
+  ⟨_, _, rfl⟩
+
 /-- For two extensions of functors, restriction to the pairs `(⊥, i)` is a bijection on morphisms in
 the homotopy categories of functors. -/
 theorem IsExtension.bijective_natTransWhiskerLeft (hC : IsStable C) {X' : nerve I ⟶ C}
@@ -171,7 +182,9 @@ theorem IsExtension.bijective_natTransWhiskerLeft (hC : IsStable C) {X' : nerve 
     subst p q
     simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
     exact Function.bijective_id
-  exact (sandwich _ _).comp key
+  obtain ⟨p, q, h⟩ := natTransWhiskerLeft_eq (pairsFromBot I) hY.2 hY'.2
+  rw [h]
+  exact (sandwich p q).comp key
 
 /-- A morphism between two extensions of `X` in the homotopy category of functors is a comparison if
 it restricts to the identity of `X`. -/
