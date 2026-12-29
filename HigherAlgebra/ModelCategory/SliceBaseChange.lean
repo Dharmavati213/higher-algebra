@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 public import Mathlib.AlgebraicTopology.ModelCategory.Over
-public import Mathlib.CategoryTheory.Comma.Over.Pullback
 
 /-!
 # Quillen adjunctions between slices of a model category

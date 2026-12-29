@@ -119,6 +119,7 @@ instance mono_homInclusion_comp_map (C : SmallQuasicategory.{u}) (P : SmallInfin
     exact NatTrans.mono_of_mono_app _
   exact mono_comp _ _
 
+/-- The maps `underlyingMap` preserve identities. -/
 theorem eId_comp_underlyingMap (P : simplicialCategory.{u}) :
     eId SSet.{u + 1} P ≫ underlyingMap P P =
       eId SSet.{u + 1} (underlying P : catInfinitySimplicial.{u}) := by
@@ -136,6 +137,7 @@ theorem eId_comp_underlyingMap (P : simplicialCategory.{u}) :
   refine Eq.trans ?_ (congrArg (· ≫ (pre (L.map (fiberι vertexOne (preoperad P)))).app _) h₃)
   exact (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm
 
+/-- The maps `underlyingMap` are compatible with composition. -/
 theorem eComp_comp_underlyingMap (P Q R : simplicialCategory.{u}) :
     eComp SSet.{u + 1} P Q R ≫ underlyingMap P R = (underlyingMap P Q ⊗ₘ underlyingMap Q R) ≫
       eComp SSet.{u + 1} (underlying P : catInfinitySimplicial.{u}) (underlying Q)

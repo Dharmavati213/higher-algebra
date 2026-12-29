@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.MarkedSimplicialSet.RestrictedMarking
 public import HigherToposTheory.Chapter3.MarkedLimits
-public import Mathlib.CategoryTheory.Adjunction.Comma
 
 /-!
 # Marked simplicial sets over a vertex of the base
@@ -148,6 +147,7 @@ def constFiberAdjunction : const hs ⊣ fiber s :=
           ← Category.assoc, constHomEquiv_comp_fiberι]
         rfl) }
 
+/-- The bijection on morphisms of the adjunction is `constHomEquiv`. -/
 theorem constFiberAdjunction_homEquiv (X : MarkedSSet.{u}) (Y : MarkedOver T) :
     (constFiberAdjunction hs).homEquiv X Y = constHomEquiv hs X Y := by
   rw [constFiberAdjunction, Adjunction.mkOfHomEquiv_homEquiv]

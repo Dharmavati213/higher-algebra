@@ -1,7 +1,6 @@
 module
 
 public import HigherAlgebra.Quasicategory.EdgeTransport
-public import HigherToposTheory.Chapter3.RelativeNerve
 import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 
 /-!

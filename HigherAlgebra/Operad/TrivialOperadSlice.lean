@@ -1,7 +1,6 @@
 module
 
 public import HigherAlgebra.ModelCategory.SliceBaseChange
-public import HigherAlgebra.Operad.Examples
 public import HigherAlgebra.Operad.NaturalPreoperad
 public import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadFiber

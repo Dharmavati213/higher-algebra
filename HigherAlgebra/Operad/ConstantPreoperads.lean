@@ -1,6 +1,5 @@
 module
 
-public import HigherAlgebra.Operad.PreoperadModel
 public import HigherAlgebra.Operad.UnderlyingCategory
 public import HigherToposTheory.Chapter3.MarkedCartesianExcellentModel
 import HigherAlgebra.Operad.UnderlyingMarked

@@ -2,9 +2,6 @@ module
 
 public import HigherAlgebra.MarkedSimplicialSet.ConstantObject
 public import HigherAlgebra.MarkedSimplicialSet.MappingSpaceInclusion
-public import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
-import HigherToposTheory.Chapter3.CartesianExponentials
-import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
 
 /-!
 # Restriction of maps to a fiber

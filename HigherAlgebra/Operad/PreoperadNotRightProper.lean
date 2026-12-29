@@ -1,10 +1,8 @@
 module
 
 public import HigherAlgebra.Operad.ConstantPreoperads
-public import HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherAlgebra.MarkedSimplicialSet.ConstantModel
 import HigherAlgebra.MarkedSimplicialSet.EquivalenceMarkingFibrations
-import HigherAlgebra.MarkedSimplicialSet.FlatObject
 import HigherToposTheory.Chapter2.JoyalNotRightProper
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 
@@ -15,8 +13,8 @@ The model structure for ∞-operads is not right proper (`not_isRightProper`). T
 comes from the Joyal model structure. The inclusion of the inner horn into the triangle `Δ[2]` is a
 categorical equivalence, the edge `{0, 2}` of `Δ[2]` is a categorical fibration, and the base change
 is the inclusion of the two vertices into `Δ[1]`, which is not a categorical equivalence. We mark
-the degenerate edges and use the constant maps to `⟨1⟩`. By the comparison with marked simplicial sets
-this square has the same properties in the model structure for ∞-operads.
+the degenerate edges and use the constant maps to `⟨1⟩`. By the comparison with marked simplicial
+sets this square has the same properties in the model structure for ∞-operads.
 
 The point `⟨1⟩` is not an ∞-operad (`not_isMarkedOperad_point`).
 -/

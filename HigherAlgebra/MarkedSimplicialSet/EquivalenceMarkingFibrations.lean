@@ -4,7 +4,6 @@ public import HigherAlgebra.MarkedSimplicialSet.EquivalenceMarking
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
 public import HigherToposTheory.Chapter3.AbsoluteMarkedEquivalences
 import HigherAlgebra.MarkedSimplicialSet.AbsoluteEquivalences
-import HigherAlgebra.MarkedSimplicialSet.Cofibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.Quasicategory.CocartesianLifts

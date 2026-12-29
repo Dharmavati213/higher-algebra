@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter5.CocompletionInclusionAdjoint
 import HigherAlgebra.Quasicategory.FullyFaithfulLeftAdjoint
-import HigherToposTheory.Chapter2.OrdinalStraightening
 import HigherToposTheory.Chapter4.NerveFunctorInvariance
 
 /-!

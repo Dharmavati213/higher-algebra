@@ -1,6 +1,5 @@
 module
 
-public import HigherAlgebra.MarkedSimplicialSet.MappingSpaceInclusion
 public import HigherAlgebra.Operad.NaturalPreoperad
 public import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 import HigherAlgebra.Operad.AlgebraCore

@@ -4,7 +4,6 @@ public import HigherAlgebra.Operad.TrivialOperad
 public import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Quasicategory.RelativeNerveCylinder
-import HigherToposTheory.Chapter3.RelativeNerveCocartesian
 import HigherToposTheory.Chapter3.RelativeNerveFibrations
 import HigherToposTheory.Chapter5.AccessibleProducts
 
