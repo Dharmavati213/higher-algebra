@@ -28,6 +28,7 @@ public section
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory HomotopicalAlgebra
 open SSet.modelCategoryQuillen
 open LeanFormalizations.Quasicategories
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open scoped Simplicial
 
 universe u
@@ -338,10 +339,10 @@ private theorem map_evalAtVertex_eq (i : (Δ[1] : SSet.{u}) _⦋0⦌) (x : M _�
         (evalAtVertex_app_constVertex _ x) b := by
   have w (i : (Δ[1] : SSet.{u}) _⦋0⦌) (a : SimplicialHomotopyGroup M (n + 1) x) :
       map (evalAtVertex i M) x (evalAtVertex_app_constVertex i x)
-        (map (constDiagram Δ[1] M) _ (constDiagram_app _ x) a) = a := by
+        (map (constantDiagrams Δ[1] M) _ (constantDiagrams_app _ x) a) = a := by
     rw [← map_comp]
-    simp only [constDiagram_comp_evalAtVertex, map_id]
-  obtain ⟨a, rfl⟩ : ∃ a, map (constDiagram Δ[1] M) _ (constDiagram_app _ x) a = b :=
+    simp only [constantDiagrams_comp_evalAtVertex, map_id]
+  obtain ⟨a, rfl⟩ : ∃ a, map (constantDiagrams Δ[1] M) _ (constantDiagrams_app _ x) a = b :=
     ⟨_, (map_bijective_of_trivialKanFibrations (trivialKanFibrations_eval M) x
       (evalAtVertex_app_constVertex _ x)).1 (w _ _)⟩
   rw [w, w]

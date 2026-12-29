@@ -9,6 +9,7 @@ import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Stable.ShiftFunctors
 import HigherToposTheory.Chapter1.HomotopyGroupoids
 import HigherToposTheory.Chapter5.CylinderCompositionSquares
+import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.FiniteMatchingComparison.NormalizedUnitCylinder
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import LeanFormalizations.Quasicategories.CylinderMappingFiberKan
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -35,6 +36,8 @@ open LeanFormalizations.Quasicategories (IsZero cylinderMappingFiber cylinderMap
   cylinderMappingFiberHomEquiv_uncurry homMk_eq_iff_nonempty_cylinderMappingFiberEdge
   exists_edge_of_homotopyCategory_hom)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
+open HigherToposTheory.CoskeletalHypercoverEffectivity.FiniteMatchingComparison
+  (uncurry_const_functionSpaceVertexEquiv)
 open scoped Simplicial
 
 universe u
@@ -145,7 +148,7 @@ theorem isNullMap_of_compStruct {z : C _⦋0⦌} (hz : IsZero C z) {a : SSet.Edg
   have h : (SSet.const (SSet.functionSpaceVertexEquiv _ C (SSet.yonedaEquiv.symm c.edge)) :
       (Δ[0] : SSet.{u}) ⟶ _) = edgeFamily Δ[0] c ≫ cylinderMappingFiberInclusion X Y := by
     apply MonoidalClosed.uncurry_injective
-    rw [uncurry_const, ← edgeFamily_val]
+    rw [uncurry_const_functionSpaceVertexEquiv, ← edgeFamily_val]
     exact cylinderMappingFiberHomEquiv_uncurry X Y _
   rw [edgeFamily, SSet.const_comp] at h
   simpa [SSet.const_app] using

@@ -27,6 +27,7 @@ open HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (IsZero)
 open HigherToposTheory.CoefficientSheafIntersection (functorSwapIso functorSwapIso_hom_evalAtVertex
   functorSwapIso_inv_evalAtVertex)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open scoped Simplicial
 
 universe u
@@ -82,7 +83,7 @@ theorem isSuspensionSquare_of_forall_evalAtVertex (hC : IsStable C) {X S : ((iho
 @[expose] noncomputable def constSquare (K : SSet.{u})
     (s : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) _⦋0⦌) :
     ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj ((ihom K).obj C)) _⦋0⦌ :=
-  ((ihom _).map (constDiagram K C)).app _ s
+  ((ihom _).map (constantDiagrams K C)).app _ s
 
 /-- The functor of constant diagrams preserves suspension squares. -/
 theorem isSuspensionSquare_constSquare (hC : IsStable C) {X S : C _⦋0⦌} {s}
@@ -91,13 +92,13 @@ theorem isSuspensionSquare_constSquare (hC : IsStable C) {X S : C _⦋0⦌} {s}
   have w (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) : (evalAtVertex v _).app _ (constSquare K s) =
       constVertex K ((evalAtVertex v C).app _ s) :=
     (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (ihom_map_comp_evalAtVertex v (constDiagram K C)) (op ⦋0⦌)) s).trans
-        (constDiagram_app K _)
+      (NatTrans.congr_app (ihom_map_comp_evalAtVertex v (constantDiagrams K C)) (op ⦋0⦌)) s).trans
+        (constantDiagrams_app K _)
   refine isSuspensionSquare_of_forall_evalAtVertex hC (by rw [w, h.zero_zero])
     (by rw [w, h.one_one]) fun k => ?_
   rw [evalAtVertex_app_constVertex, evalAtVertex_app_constVertex, constSquare,
     ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, ← Functor.map_comp,
-    constDiagram_comp_evalAtVertex, (ihom _).map_id]
+    constantDiagrams_comp_evalAtVertex, (ihom _).map_id]
   exact h
 
 /-- The values of a zero object of the quasicategory of diagrams are zero objects. -/
