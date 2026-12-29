@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.Stable.FiberSequences
+public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherAlgebra.Limits.LocalColimits
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.PushoutLocality
@@ -14,6 +15,7 @@ import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter5.CompactArrowObjects
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
@@ -216,6 +218,49 @@ private theorem isPushoutSquare_fullSubcategory (hC : IsStable C)
       exact ⟨a, b, m, e, g, he, hg, hm z hz⟩
     · rwa [h 0 1 (by decide)]
     · rwa [h 1 0 (by decide)]
+
+/-- Let `w` be a map between two squares, in either direction. Suppose that one of them is a pushout
+square, that the other one lies in the full subcategory on `P`, and that the maps to the objects of
+`P` invert the four components of `w`. Then the second square is a pushout square in the full
+subcategory. -/
+theorem isPushoutSquare_fullSubcategory_of_arrowsInvertedBy
+    (hC : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ C, ∃ c : simplicialRightCone (Λ[2, 0] : SSet.{u}) ⟶ C,
+      simplicialRightConeDiagram.app _ ≫ c = d ∧ IsColimitDiagram c)
+    {P : ObjectProperty C.HomotopyCategory} {i j : Fin 2} (hij : i ≠ j)
+    (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
+    {r : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C P : SSet.{u})}
+    (hr : lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) (𝟙 _) ≫ w =
+      r ≫ (fullSubcategory C P).ι)
+    (hw : IsPushoutSquare (lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)) (𝟙 _) ≫ w))
+    (h : ∀ x, lift (𝟙 _) (SSet.const x) ≫ w ∈ arrowsInvertedBy P) : IsPushoutSquare r := by
+  have hv (x) : edgeOfArrowVertex ((curry w).app (op ⦋0⦌) x) ∈ arrowsInvertedBy P := by
+    rw [edgeOfArrowVertex_curry]
+    exact h x
+  refine isColimitDiagram_fullSubcategory_of_arrowsInvertedBy hij
+    (horn20RightConeIsoSquare.hom ≫ curry w) hC ?_ ?_ (hv _) fun c hc hc' z hz ↦ ?_
+  · exact congrArg (horn20RightConeIsoSquare.hom ≫ ·)
+      ((LeanFormalizations.Quasicategories.curry_arrowEndpoint i w).trans hr)
+  · refine (congrArg IsColimitDiagram (congrArg (horn20RightConeIsoSquare.hom ≫ ·)
+      (LeanFormalizations.Quasicategories.curry_arrowEndpoint j w))).mpr hw
+  · refine representedEquivalences_apex_of_endpointLimits z c (fun i ↦
+      isLimitDiagram_representedCocone z ?_) fun x ↦ ?_
+    · rw [arrowEndpoint_eq_evalAtVertex]
+      exact (isColimitDiagram_functorSimplicialSet_iff c fun _ ↦ hC _).1 hc' _
+    · rw [hc]
+      exact hv _ z hz
+
+/-- If the mapping spaces from the first term of a fiber sequence to the objects of `P` are
+contractible, then the maps to these objects invert the second edge of the sequence. -/
+theorem HasFiberSequence.mem_arrowsInvertedBy (hC : IsStable C)
+    {P : ObjectProperty C.HomotopyCategory} {a x b : C _⦋0⦌} {f : Edge a x} {g : Edge x b}
+    (h : HasFiberSequence f g)
+    (ha : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace a z)) :
+    SSet.yonedaEquiv.symm g.edge ∈ arrowsInvertedBy P := by
+  intro z hz
+  obtain ⟨σ, o, p, q, hσ, hs⟩ := h
+  have := isEquivalenceEdge_representedEdge_squareRightEdge hC hσ (z := z)
+    (hs.corners.1 ▸ ⟨Iso.refl _⟩) (ha z hz)
+  exact hs.bottom ▸ this
 
 /-- Let `σ` be a square and `g` an edge out of its last vertex. There is a map from `σ` to a square
 with the same other vertices, which is constant at these vertices and is `g` at the last one. -/
@@ -463,11 +508,7 @@ private theorem exists_cube_isPushoutSquare (hC : IsStable C)
     · rw [hw 1 0 (by decide)]
       exact cofiberHas_const hC _
     · rw [hw₁]
-      intro z hz
-      obtain ⟨ν, o, p, q, hν, hs⟩ := hkg
-      have := isEquivalenceEdge_representedEdge_squareRightEdge hC hν (z := z)
-        (hs.corners.1 ▸ ⟨Iso.refl _⟩) (hn z hz)
-      exact hs.bottom ▸ this
+      exact hkg.mem_arrowsInvertedBy hC hn
 
 /-- Let `w` be a suspension of `x` in a stable quasicategory and let `n ⟶ w ⟶ y` be a fiber
 sequence. If `x` and `y` are in the class `P` and the mapping spaces from `n` to the objects of `P`
