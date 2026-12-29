@@ -304,6 +304,7 @@ structure ComputesRightKanExtensions (T : ObjectProperty B.HomotopyCategory) (p 
   isLeftAnodyneFamily (x : OutsideVertex T) : IsLeftAnodyneFamily T x.val (e x)
   isRelativeLimitDiagram (x : OutsideVertex T)
     (c : simplicialLeftCone (nerve (Discrete (I x))) ⟶ D)
+    (hx : (simplicialLeftConePoint.app _ ≫ c) ≫ p = SSet.const (G.app (op ⦋0⦌) x.val))
     (hc : ∀ i, (discreteConeLeg i ≫ c) ≫ p = e x i ≫ G)
     (hq : ∀ i, IsCocartesianEdge q (discreteConeLeg i ≫ c)) : IsRelativeLimitDiagram p c
   exists_edges (x : OutsideVertex T) (z : I x → D _⦋0⦌)
@@ -346,7 +347,7 @@ private theorem exists_isRelativeCommaLimit [D.Quasicategory] [E.Quasicategory] 
         ← point_comp_map_rightCommaCone j, Category.assoc, Category.assoc]
     · rw [reassoc_of% (hc i), (hf i).2.2.1, ← hl i, Category.assoc, Category.assoc]
   have hlim : IsRelativeLimitDiagram p c := h.isRelativeLimitDiagram x c
-    (fun i ↦ by rw [hc, (hf i).2.2.1]) fun i ↦ by
+    (by rw [hc₀, SSet.const_comp, hw]) (fun i ↦ by rw [hc, (hf i).2.2.1]) fun i ↦ by
       rw [hc]
       exact (hf i).2.2.2
   obtain ⟨c', h₁, h₂, h₃⟩ := exists_leftCone_extension p hj c (rightCommaTarget T x.val ≫ F₀)
@@ -389,7 +390,8 @@ private theorem isPointwise_of_isCocartesianEdge [B.Quasicategory] [D.Quasicateg
     have hl' (i) : discreteConeLeg i ≫ simplicialLeftConeFunctor.map j ≫ rightCommaCone T x ≫ F =
         e ⟨x, hx⟩ i ≫ F := by
       rw [← hl i, Category.assoc, Category.assoc]
-    refine h.isRelativeLimitDiagram ⟨x, hx⟩ _ (fun i ↦ ?_) fun i ↦ ?_
+    refine h.isRelativeLimitDiagram ⟨x, hx⟩ _ ?_ (fun i ↦ ?_) fun i ↦ ?_
+    · rw [reassoc_of% (point_comp_map_rightCommaCone j), Category.assoc, hF, SSet.const_comp]
     · rw [hl', Category.assoc, hF]
     · rw [hl']
       exact hq _ i

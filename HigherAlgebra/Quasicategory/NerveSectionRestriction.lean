@@ -240,7 +240,7 @@ theorem categoricalEquivalences_restriction_nerveMap {S X : SSet.{u}} [X.Quasica
     · exact (x.property (hb ▸ (nerveImage_vertexAt_iff G _).2 ⟨d, rfl⟩)).elim
   choose y hy using hout
   have h : ComputesRightKanExtensions T p r (p ≫ v) fun x ↦ a (y x) := by
-    refine ⟨fun x ↦ ?_, fun x k hk hq ↦ ?_, fun x z hz ↦ ?_⟩
+    refine ⟨fun x ↦ ?_, fun x k _ hk hq ↦ ?_, fun x z hz ↦ ?_⟩
     · rw [hy x]
       exact isLeftAnodyneFamily_nerveEdge (collageRight_injective G) _ fun d g ↦ by
         refine (existsUnique_congr fun k ↦ ?_).2 (hf (y x) d g)
