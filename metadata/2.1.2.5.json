@@ -1,6 +1,6 @@
 {
   "ref": "2.1.2.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.liftedFactorizationSystem",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5082#issuecomment-8146243972",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.liftedFactorizationSystem",
   "implementation": "HigherAlgebra.FactorizationSystems.isFactorizationSystem_of_exists_isCocartesianEdge",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5306#issuecomment-8169541083",
+    "sha256": "e56f24520dd35e318604c01396580386255669264353acd7ee88760bcab97389"
+  }
 }
