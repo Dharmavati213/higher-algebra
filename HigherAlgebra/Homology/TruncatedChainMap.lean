@@ -11,7 +11,7 @@ Let `M` be a chain complex of modules indexed by the integers. This file describ
 `M` to the degrees `≥ 0` as a chain complex of abelian groups indexed by the natural numbers. It
 consists of a complex `T` with homomorphisms `i n : T.X n →+ M.X n` that commute with the
 differentials, are bijective in positive degrees, and identify `T.X 0` with the cycles of `M` of
-degree `0`.
+degree `0`. Every complex `M` has a truncation, see `exists_isTruncation`.
 
 A chain complex `K` indexed by the natural numbers can be extended by zero in negative degrees. The
 predicate `IsChainMap M φ` says that the homomorphisms `φ n : K.X n →+ M.X n` form a chain map from
@@ -105,5 +105,53 @@ theorem homEquiv_apply (f : K ⟶ T) (n : ℕ) (z : K.X n) :
   rfl
 
 end IsTruncation
+
+section Existence
+
+/-- The groups of the truncation, the cycles in degree `0` and all chains in positive degrees. -/
+private def truncX : ℕ → AddCommGrpCat.{v}
+  | 0 => AddCommGrpCat.of (LinearMap.ker (M.d (0 : ℕ) (-1)).hom)
+  | n + 1 => AddCommGrpCat.of (M.X (n + 1 : ℕ))
+
+private def truncι : ∀ n : ℕ, truncX M n →+ M.X (n : ℤ)
+  | 0 => (LinearMap.ker (M.d (0 : ℕ) (-1)).hom).subtype.toAddMonoidHom
+  | _ + 1 => AddMonoidHom.id _
+
+private theorem truncι_injective : ∀ n, Function.Injective (truncι M n)
+  | 0 => Subtype.val_injective
+  | _ + 1 => fun _ _ h => h
+
+private theorem d_d_apply (a b c : ℤ) (z : M.X a) : M.d b c (M.d a b z) = 0 :=
+  ConcreteCategory.congr_hom (M.d_comp_d a b c) z
+
+private def truncD : ∀ n : ℕ, truncX M (n + 1) ⟶ truncX M n
+  | 0 => AddCommGrpCat.ofHom ((M.d (0 + 1 : ℕ) (0 : ℕ)).hom.codRestrict _
+      fun z => LinearMap.mem_ker.2 (d_d_apply M _ _ _ z)).toAddMonoidHom
+  | n + 1 => AddCommGrpCat.ofHom (M.d (n + 1 + 1 : ℕ) (n + 1 : ℕ)).hom.toAddMonoidHom
+
+private theorem truncι_truncD : ∀ (n : ℕ) (z : truncX M (n + 1)),
+    truncι M n (truncD M n z) = M.d (n + 1 : ℕ) n (truncι M (n + 1) z)
+  | 0, _ => rfl
+  | _ + 1, _ => rfl
+
+private theorem truncD_comp (n : ℕ) : truncD M (n + 1) ≫ truncD M n = 0 := by
+  ext z
+  apply truncι_injective M
+  change truncι M n (truncD M n (truncD M (n + 1) z)) = truncι M n 0
+  rw [truncι_truncD, truncι_truncD, d_d_apply, map_zero]
+
+/-- Every chain complex of modules has a truncation to degrees `≥ 0`. -/
+theorem exists_isTruncation :
+    ∃ (T : ChainComplex AddCommGrpCat.{v} ℕ) (i : ∀ n : ℕ, T.X n →+ M.X (n : ℤ)),
+      IsTruncation M T i := by
+  refine ⟨ChainComplex.of (truncX M) (truncD M) (truncD_comp M), truncι M, fun n t => ?_, ?_,
+    Subtype.val_injective, fun f => ⟨fun ⟨t, ht⟩ => ht ▸ t.2, fun h => ⟨⟨f, h⟩, rfl⟩⟩⟩
+  · refine (congrArg (truncι M n) (ConcreteCategory.congr_hom ?_ t)).trans (truncι_truncD M n t)
+    exact ChainComplex.of_d _ _ _
+  · rintro (_ | n) h
+    · exact absurd h (lt_irrefl _)
+    · exact Function.bijective_id
+
+end Existence
 
 end HigherAlgebra.Homology

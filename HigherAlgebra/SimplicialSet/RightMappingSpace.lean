@@ -11,6 +11,10 @@ map from the join of `Δ[n]` and a point to `D`. This join is `Δ[n + 1]`, so th
 `(n + 1)`-simplex of `D`. This file shows that `n`-simplices of `rightMappingSpace x y` are the same
 as `(n + 1)`-simplices of `D` whose face opposite to the last vertex is constant at `x` and whose
 last vertex is `y`. A monotone map `α` acts by its extension that preserves the last vertex.
+
+There is another model of the right mapping space, as a fiber of an overcategory. The module
+`HigherToposTheory.Chapter2.RightMappingSpaces` describes maps from `Δ[n]` to this model in a
+similar way, see `HigherToposTheory.rightMappingSpaceStdSimplexEquiv`.
 -/
 
 @[expose] public section

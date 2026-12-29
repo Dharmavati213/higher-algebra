@@ -14,7 +14,7 @@ so they form a cone family of this complex.
 
 This file shows that cones from `x` to `y` are the same as cone families of `D.Map X Y`, and that
 the family is coherent if and only if the cone family is coherent. In the condition of coherence at
-a subset `I` with least element `a`, only one composite with the constant part is not zero. It
+a subset `I` with least element `a`, at most one composite with the constant part is not zero. It
 belongs to the second element of `I` and gives the term for `I.erase a`.
 -/
 

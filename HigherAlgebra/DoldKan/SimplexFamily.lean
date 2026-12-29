@@ -19,6 +19,10 @@ they form a simplicial set `normalizedFamilies M`. Let `T` be the truncation of 
 `≥ 0`. Then `normalizedFamilies M` is isomorphic to the simplicial set that underlies the Dold–Kan
 construction `Γ₀.obj T`, see `gammaIso`. The value at `α` of the family of a simplex `y` is the
 projection of `α^* y` to the summand `T.X m` that belongs to the identity of `⦋m⦌`.
+
+The module `HigherToposTheory.Chapter4.ChainComplexMappingComposition` has similar descriptions,
+`simplexNormalizedHomEquiv` and `simplexUnnormalizedChainMapEquiv`. They treat the case in which `M`
+is the complex of maps between two chain complexes in a preadditive category.
 -/
 
 @[expose] public section
@@ -131,8 +135,8 @@ theorem PInfty_comp_extend
     exact (Fin.castSucc_lt_succ (i := i)).ne (h' (congrArg α.toOrderHom
       (show i.predAbove i.castSucc = i.predAbove i.succ by simp)))
 
-/-- The extension of the family commutes with the differential on a simplex exactly when the
-differential of the value is the alternating sum over the faces. -/
+/-- The value of the extension at the boundary of a simplex is the alternating sum of the values of
+the family at the faces. -/
 theorem extend_d_simplexGen {m : ℕ} (α : ⦋m + 1⦌ ⟶ ⦋n⦌) :
     c.extend m (K[freeStdSimplex.{v} n].d (m + 1) m (simplexGen α)) =
       ∑ i : Fin (m + 2), (-1 : ℤ) ^ (i : ℕ) • c m (SimplexCategory.δ i ≫ α) := by
