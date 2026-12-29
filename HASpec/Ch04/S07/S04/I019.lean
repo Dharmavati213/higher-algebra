@@ -34,7 +34,8 @@ from the colimit over `S` of the limits over `T` to the limit over `T` of the co
 an equivalence in `Pr^L`. For this, let `ψ` be an extension of `χ` that is a limit diagram for the
 vertices of `S` and a colimit diagram for all vertices of `T^◁`. Its value at the pair of cone
 points is the colimit of the limits. The canonical map is an equivalence if and only if `ψ` is also
-a limit diagram at the cone point of `S^▷`. -/
+a limit diagram at the cone point of `S^▷`. The squares of `ψ` need not be assumed to be right
+adjointable, since `ψ` is determined up to equivalence by `χ`. -/
 @[expose] public def HASpec.adjointableDiagramsInPresentable : Prop :=
   haveI (C : SmallQuasicategory.{u + 1}) : C.1.Quasicategory := C.2
   let rightMate {C D C' D' : SSet.{u + 1}} [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory]

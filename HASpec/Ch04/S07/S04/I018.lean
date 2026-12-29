@@ -42,8 +42,14 @@ simplices;
 equivalence in the square of its image is the inverse of the mate of the original one with respect
 to these units;
 (d) `Φ` is natural in `S`: it commutes with restriction along every map `S ⟶ T`.
-In (b) and (d) the equations are strict. This is possible because the restriction maps are
-isofibrations. By (d) the maps `Φ S` are determined by their values for simplices. -/
+In (b) and (d) the equations are strict. This is a strengthening of the printed text, which only
+speaks of a canonical equivalence. It can be arranged as follows. Both sides turn colimits in `S`
+into limits, so it is enough to construct `Φ` for the simplices, naturally in the simplex. There the
+right side is Reedy fibrant over the values at the vertices, since the restriction to the boundary
+of a simplex is an isofibration, and every simplicial object in simplicial sets is Reedy cofibrant.
+So the natural equivalence that comes from the fibrations has a strict representative.
+
+Nothing is said about `Φ S` if `S` is not small, and `Φ` is not claimed to be unique. -/
 @[expose] public def HASpec.adjointableDiagramsPresentable : Prop :=
   haveI (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
   let leftMate {C D C' D' : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory]
