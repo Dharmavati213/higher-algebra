@@ -6,7 +6,6 @@ import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherToposTheory.Chapter6.PresheafToposCotensors
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
-import LeanFormalizations.Quasicategories.InnerFibrationEdgeRepresentative
 
 /-!
 # Transformations out of a left Kan extension
