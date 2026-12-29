@@ -1,9 +1,8 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
-public import HigherAlgebra.DGCategory.Nerve.OrdinaryNerve
 public import HigherAlgebra.Quasicategories.NerveHomotopyCategory
-public import Mathlib.Algebra.Homology.SingleHomology
+import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
 # The inclusion of the projective objects in degree zero
@@ -41,6 +40,15 @@ as a bounded below complex of projective objects. -/
   (boundedBelow _).lift (HomologicalComplex.single _ (.down ℤ) 0) fun _ ↦
     Filter.eventually_atBot.2 ⟨-1, fun _ h ↦
       HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)⟩
+
+/-- A projective object is the homology in degree zero of its complex in degree zero. -/
+noncomputable def degreeZeroComplexHomologyIso : degreeZeroComplex A ⋙ (boundedBelow _).ι ⋙
+    (isProjective A).ι.mapHomologicalComplex (.down ℤ) ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
+      (isProjective A).ι :=
+  Functor.isoWhiskerRight (HomologicalComplex.singleMapHomologicalComplex (isProjective A).ι
+    (.down ℤ) 0) (HomologicalComplex.homologyFunctor _ _ 0) ≪≫
+      Functor.isoWhiskerLeft (isProjective A).ι
+        (HomologicalComplex.homologyFunctorSingleIso A (.down ℤ) 0)
 
 variable {A}
 
@@ -92,6 +100,33 @@ theorem IsDegreeZeroInclusion.vertex_eq (hj : M.IsDegreeZeroInclusion j)
     M.vertex (j.app (.op ⦋0⦌) x) = (degreeZeroComplex A).obj (x.obj 0) :=
   congrArg (fun y : (fullChainComplexDGCategory _).Family 0 ↦ y.1 0) (hj 0 x)
 
+/-- The chain map of the image of an edge is the morphism of the edge, as a map of complexes that
+are concentrated in degree zero. -/
+theorem IsDegreeZeroInclusion.mk₁_edgeEquivFullChainMap (hj : M.IsDegreeZeroInclusion j)
+    {x y : CategoryTheory.nerve (isProjective A).FullSubcategory _⦋0⦌} (t : Edge x y) :
+    ComposableArrows.mk₁ (M.edgeEquivFullChainMap _ _ (t.map j)) =
+      ComposableArrows.mk₁ (nerve.homEquiv t) ⋙ degreeZeroComplex A :=
+  ofComposableArrows_injective (D := fullChainComplexDGCategory _) fullChainMapEquivZeroCycles
+    ((equiv_edge_eq_ofComposableArrows_fullChainMap _).symm.trans ((hj 1 t.edge).trans
+      (congrArg (fun F : ComposableArrows _ 1 ↦ ofComposableArrows fullChainMapEquivZeroCycles
+        (F ⋙ degreeZeroComplex A))
+          ((nerve.mk₁_homEquiv_apply t).trans (ComposableArrows.mk₁_hom t.edge)).symm)))
+
+/-- Let `H` be a functor on the homotopy category of `M` that sends each edge to the value of `E` on
+its chain map. Then the inclusion in degree zero followed by `H` sends a projective object to the
+value of `E` on the complex that is concentrated in degree zero. -/
+theorem IsDegreeZeroInclusion.mapHomotopyCategory_comp_eq (hj : M.IsDegreeZeroInclusion j)
+    {B : Type*} [Category* B] {H : M.toSSet.HomotopyCategory ⥤ B}
+    {E : (boundedBelow (isProjective A).FullSubcategory).FullSubcategory ⥤ B}
+    (hH : ∀ (x y : M.toSSet _⦋0⦌) (t : Edge x y),
+      Arrow.mk (H.map (homMk t)) = Arrow.mk (E.map (M.edgeEquivFullChainMap x y t))) :
+    mapHomotopyCategory j ⋙ H = nerveHomotopyCategoryFunctor _ ⋙ degreeZeroComplex A ⋙ E :=
+  functor_ext fun _ _ t ↦ (hH _ _ (t.map j)).trans
+    ((congrArg (fun F : ComposableArrows _ 1 ↦ E.mapArrow.obj (ComposableArrows.arrowEquiv F))
+      (hj.mk₁_edgeEquivFullChainMap t)).trans
+        (congrArg (fun f ↦ Arrow.mk (E.map ((degreeZeroComplex A).map f)))
+          (nerveHomotopyCategoryFunctor_map _ t).symm))
+
 /-- The values of the inclusion in degree zero are in the heart. -/
 theorem IsDegreeZeroInclusion.mem_heart (hj : M.IsDegreeZeroInclusion j)
     (X : (CategoryTheory.nerve (isProjective A).FullSubcategory).HomotopyCategory) :
@@ -112,31 +147,11 @@ theorem IsDegreeZeroInclusion.nonempty_homology_iso (hj : M.IsDegreeZeroInclusio
       ComposableArrows.mk₁ (H.map (homMk t)) =
         ComposableArrows.mk₁ (homologyMap (complexMap t) 0)) :
     Nonempty (mapHomotopyCategory j ⋙ H ≅ nerveHomotopyCategoryFunctor _ ⋙ (isProjective A).ι) := by
-  let I := degreeZeroComplex A ⋙ (boundedBelow _).ι ⋙
+  let E := (boundedBelow (isProjective A).FullSubcategory).ι ⋙
     (isProjective A).ι.mapHomologicalComplex (.down ℤ) ⋙ HomologicalComplex.homologyFunctor _ _ 0
-  let i : I ≅ (isProjective A).ι :=
-    Functor.isoWhiskerRight (HomologicalComplex.singleMapHomologicalComplex (isProjective A).ι
-      (.down ℤ) 0) (HomologicalComplex.homologyFunctor _ _ 0) ≪≫
-        Functor.isoWhiskerLeft (isProjective A).ι
-          (HomologicalComplex.homologyFunctorSingleIso A (.down ℤ) 0)
-  have key {x y : CategoryTheory.nerve (isProjective A).FullSubcategory _⦋0⦌} (t : Edge x y) :
-      Arrow.mk ((mapHomotopyCategory j ⋙ H).map (homMk t)) =
-        Arrow.mk ((nerveHomotopyCategoryFunctor _ ⋙ I).map (homMk t)) := by
-    have h₁ : ComposableArrows.mk₁ (M.edgeEquivFullChainMap _ _ (t.map j)) =
-        ComposableArrows.mk₁ (nerve.homEquiv t) ⋙ degreeZeroComplex A :=
-      ofComposableArrows_injective (D := fullChainComplexDGCategory _) fullChainMapEquivZeroCycles
-        ((equiv_edge_eq_ofComposableArrows_fullChainMap _).symm.trans ((hj 1 t.edge).trans
-          (congrArg (fun F : ComposableArrows _ 1 ↦ ofComposableArrows fullChainMapEquivZeroCycles
-            (F ⋙ degreeZeroComplex A))
-              ((nerve.mk₁_homEquiv_apply t).trans (ComposableArrows.mk₁_hom t.edge)).symm)))
-    have h₂ : Arrow.mk (homologyMap (complexMap (t.map j)) 0) =
-        Arrow.mk (I.map (nerve.homEquiv t)) :=
-      congrArg (fun F : ComposableArrows _ 1 ↦ ((boundedBelow _).ι ⋙
-        (isProjective A).ι.mapHomologicalComplex (.down ℤ) ⋙
-          HomologicalComplex.homologyFunctor _ _ 0).mapArrow.obj (ComposableArrows.arrowEquiv F)) h₁
-    exact (congrArg ComposableArrows.arrowEquiv (hH _ _ (t.map j))).trans (h₂.trans
-      (congrArg (fun f ↦ Arrow.mk (I.map f)) (nerveHomotopyCategoryFunctor_map _ t).symm))
-  exact ⟨eqToIso (functor_ext fun x y t ↦ key t) ≪≫ Functor.isoWhiskerLeft _ i⟩
+  exact ⟨eqToIso (hj.mapHomotopyCategory_comp_eq (E := E) fun x y t ↦
+    congrArg ComposableArrows.arrowEquiv (hH x y t)) ≪≫
+      Functor.isoWhiskerLeft _ (degreeZeroComplexHomologyIso A)⟩
 
 end NerveModel
 
