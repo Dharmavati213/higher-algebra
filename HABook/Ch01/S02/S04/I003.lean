@@ -1,7 +1,6 @@
 module
 
 public import HASpec.Ch01.S02.S04.I003
-import HigherAlgebra.DoldKan.LatchingSummand
 import HigherAlgebra.DoldKan.SplitMonomorphisms
 import HigherAlgebra.FilteredObjects.DoldKanComplex
 import HigherAlgebra.FilteredObjects.LayerBoundary

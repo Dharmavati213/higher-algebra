@@ -1,5 +1,6 @@
 module
 
+public import HigherAlgebra.Nerve.ArrowValues
 public import HigherAlgebra.Nerve.FacePositions
 public import HigherAlgebra.Pointed.SuspensionGridMaps
 import HigherAlgebra.Limits.KanExtensionTransformations
@@ -75,13 +76,6 @@ private theorem eq_whole {f : Faces n} (r : f ⟶ Faces.whole n) : f = Faces.who
   vertices_injective (((Finset.univ_subset_iff.1 (vertices_whole.symm.trans_subset
     (vertices_subset r)))).trans vertices_whole.symm)
 
-omit [C.Quasicategory] in
-private theorem app_position (H : smallNerve.{u} (Fin (n + 1) × Fin (n + 1)) ⟶ C) {f : Faces n}
-    {p : Fin (n + 1) × Fin (n + 1)} (h : (position n).obj f = p) :
-    (smallNerveMap (position n) ≫ H).app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj f)) =
-      H.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj p)) :=
-  h ▸ congrArg (H.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-
 /-- A suspension grid gives a suspension cube. -/
 theorem of_isSectionGrid (hs : IsSuspensionSection s)
     {H : smallNerve.{u} (Fin (n + 1) × Fin (n + 1)) ⟶ C} (hH : IsSectionGrid s H) :
@@ -90,7 +84,7 @@ theorem of_isSectionGrid (hs : IsSuspensionSection s)
   isZero f h h' := by
     have e := hH.isZero _ _ (inf_ne_sup_compl (isNonempty_iff.1 h) fun e ↦
       h' (vertices_injective (e.trans vertices_whole.symm)))
-    exact (congrArg (IsZero C) (app_position H rfl)).mpr e
+    exact (congrArg (IsZero C) (app_smallNerveMap_comp (position n) H rfl)).mpr e
 
 private theorem isFullInclusion : IsFullInclusion (smallFunctor.{u} (IsNonempty n).ι)
     (smallProperty (IsNonempty n)) :=
@@ -153,28 +147,32 @@ theorem comp_eq_comp (hs : IsSuspensionSection s) (hE : IsSuspensionCube E)
   simp [← CategoryTheory.Functor.map_comp]
 
 /-- The comparison and transformations out of a grid. Let `β` be a transformation from the diagram
-given by a suspension grid `H` to `E'` with the component `u` at the whole simplex and the component
-`l` at the empty face. Then the composite of `l` and the comparison for `c'` is the `n`-fold
-suspension of `u ≫ c'`. -/
+`E` given by a suspension grid `H` to `E'` with the component `u` at the whole simplex and the
+component `l` at the empty face. Then the composite of `l` and the comparison for `c'` is the
+`n`-fold suspension of `u ≫ c'`. -/
 theorem comp_eq_of_isSectionGrid (hs : IsSuspensionSection s)
     {H : smallNerve.{u} (Fin (n + 1) × Fin (n + 1)) ⟶ C} (hH : IsSectionGrid s H)
-    {z z' x' y' : C _⦋0⦌} {A' : C.HomotopyCategory} {c' : mk x' ⟶ A'}
+    (hE : E = smallNerveMap (position n) ≫ H) {z z' x' y' : C _⦋0⦌} {A' : C.HomotopyCategory}
+    {c' : mk x' ⟶ A'}
     {κ' : mk y' ⟶ (functorPower (mapHomotopyCategory (suspension s)) n).obj A'}
     (hκ' : IsCubeComparison s E' c' κ')
-    (β : SSet.Homotopy (smallNerveMap (position n) ≫ H) E') {u : mk z ⟶ mk x'}
-    {l : mk z' ⟶ mk y'} (hu : IsComponent β (AsSmall.up.obj (Faces.whole n)) u)
+    (β : SSet.Homotopy E E') {u : mk z ⟶ mk x'} {l : mk z' ⟶ mk y'}
+    (hu : IsComponent β (AsSmall.up.obj (Faces.whole n)) u)
     (hl : IsComponent β (AsSmall.up.obj (Faces.empty n)) l) :
     ∃ h : mk z' = (functorPower (mapHomotopyCategory (suspension s)) n).obj (mk z),
       l ≫ κ' = eqToHom h ≫ (functorPower (mapHomotopyCategory (suspension s)) n).map (u ≫ c') := by
-  obtain rfl := (app_position H position_whole).symm.trans hu.ends_eq.1
-  obtain rfl := (app_position H position_empty).symm.trans hl.ends_eq.1
+  subst hE
+  obtain rfl := (app_smallNerveMap_comp (position n) H position_whole).symm.trans hu.ends_eq.1
+  obtain rfl := (app_smallNerveMap_comp (position n) H position_empty).symm.trans hl.ends_eq.1
   have h := hH.mk_app_diagonal n n.lt_succ_self
   have h₁ := isComponent_refl (smallNerveMap (position n) ≫ H)
   have hκ : IsCubeComparison s (smallNerveMap (position n) ≫ H)
       (𝟙 (mk (H.app _ (nerveEquiv.symm (AsSmall.up.obj (0, 0)))))) (eqToHom h) := by
     refine ⟨H, .refl _, 𝟙 _, Iso.refl _, 𝟙 _, h, hH, ?_, Category.comp_id _, ?_, by simp⟩
-    · exact app_position H position_whole ▸ h₁ (AsSmall.up.obj (Faces.whole n))
-    · exact app_position H position_empty ▸ h₁ (AsSmall.up.obj (Faces.empty n))
+    · exact app_smallNerveMap_comp (position n) H position_whole ▸
+        h₁ (AsSmall.up.obj (Faces.whole n))
+    · exact app_smallNerveMap_comp (position n) H position_empty ▸
+        h₁ (AsSmall.up.obj (Faces.empty n))
   exact ⟨h, (of_isSectionGrid hs hH).comp_eq_comp hs hκ hκ' β hu hl (Category.id_comp _).symm⟩
 
 /-- Every morphism `c` from the value at the whole simplex has a comparison. -/
@@ -187,14 +185,14 @@ theorem exists_isCubeComparison (hs : IsSuspensionSection s) (hE : IsSuspensionC
   obtain ⟨H, hH, rfl⟩ := hs.exists_isSectionGrid z n
   have hH' := of_isSectionGrid hs hH
   obtain ⟨α, hα⟩ := exists_homotopy_isComponent isFullInclusion hE.isPointwiseLeftKan eq_wholeFace
-    subsingleton hH'.isFinal rfl (app_position H position_whole) c
+    subsingleton hH'.isFinal rfl (app_smallNerveMap_comp (position n) H position_whole) c
   have key {w : C _⦋0⦌} (hw : (smallNerveMap (position n) ≫ H).app (op ⦋0⦌)
       (nerveEquiv.symm (AsSmall.up.obj (Faces.empty n))) = w) :
       ∃ f : mk (E.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (Faces.empty n)))) ⟶ mk w,
         IsComponent α (AsSmall.up.obj (Faces.empty n)) f := by
     subst hw
     exact ⟨_, isComponent_app α _⟩
-  obtain ⟨f, hf⟩ := key (app_position H position_empty)
+  obtain ⟨f, hf⟩ := key (app_smallNerveMap_comp (position n) H position_empty)
   exact ⟨_, H, α, c, Iso.refl _, f, hH.mk_app_diagonal n n.lt_succ_self, hH, hα,
     Category.comp_id c, hf, rfl⟩
 

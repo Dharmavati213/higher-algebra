@@ -7,7 +7,6 @@ public import HigherAlgebra.GappedObjects.Families
 public import HigherAlgebra.Pointed.DistinguishedTriangles
 public import Mathlib.AlgebraicTopology.DoldKan.FunctorGamma
 import HigherAlgebra.DoldKan.LastFace
-import HigherAlgebra.DoldKan.LatchingSummand
 import HigherAlgebra.DoldKan.QuasiInverse
 import HigherAlgebra.FilteredObjects.LayerBoundary
 

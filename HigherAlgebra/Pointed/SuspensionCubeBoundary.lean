@@ -55,19 +55,6 @@ private theorem isValue_boundaryPosition {x y : BoundaryIndex n} (r : x ⟶ y)
   obtain rfl : r' = 𝟙 p := _root_.Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
   exact isValue_id H rfl
 
-private theorem comp_eq_of_isSectionGrid {m : ℕ} (hs : IsSuspensionSection s)
-    {H : smallNerve.{u} (Fin (m + 1) × Fin (m + 1)) ⟶ C} (hH : IsSectionGrid s H)
-    {D E : smallNerve.{u} (Faces m) ⟶ C} (hD : D = smallNerveMap (position m) ≫ H)
-    {z z' x y : C _⦋0⦌} {A : C.HomotopyCategory} {c : mk x ⟶ A}
-    {κ : mk y ⟶ (functorPower (mapHomotopyCategory (suspension s)) m).obj A}
-    (hκ : IsCubeComparison s E c κ) (β : SSet.Homotopy D E) {u : mk z ⟶ mk x} {l : mk z' ⟶ mk y}
-    (hu : IsComponent β (AsSmall.up.obj (whole m)) u)
-    (hl : IsComponent β (AsSmall.up.obj (empty m)) l) :
-    ∃ h : mk z' = (functorPower (mapHomotopyCategory (suspension s)) m).obj (mk z),
-      l ≫ κ = eqToHom h ≫ (functorPower (mapHomotopyCategory (suspension s)) m).map (u ≫ c) := by
-  subst hD
-  exact IsSuspensionCube.comp_eq_of_isSectionGrid hs hH hκ β hu hl
-
 omit [C.Quasicategory] in
 private theorem app_empty {m : ℕ} {E : smallNerve.{u} (Faces m) ⟶ C} {x y : C _⦋0⦌}
     {A : C.HomotopyCategory} {c : mk x ⟶ A}
@@ -204,12 +191,12 @@ theorem comp_map_eq_of_isCubeComparison [HasZeroMorphisms C.HomotopyCategory]
     (Functor.congr_obj emptySquare_comp_boundaryPosition (1, 1))).trans
       (hH.app_succ (Fin.last n))) hy'
   have e₄ := comp_eq_map hs hH α ha ha' hδ
-  obtain ⟨h₁, e₅⟩ := comp_eq_of_isSectionGrid hs hH.castSucc
+  obtain ⟨h₁, e₅⟩ := IsSuspensionCube.comp_eq_of_isSectionGrid hs hH.castSucc
     (congrArg (smallNerveMap · ≫ H) lowerFaces_comp_boundaryPosition) hκ
     (homotopyPrecomp (smallNerveMap (lowerFaces n 0)) α)
     ((isComponent_homotopyPrecomp_iff _ _ (AsSmall.up.obj (whole n)) _).2 hβ)
     ((isComponent_homotopyPrecomp_iff _ _ (AsSmall.up.obj (empty n)) _).2 (hempty ▸ ha))
-  obtain ⟨h₂, e₆⟩ := comp_eq_of_isSectionGrid hs hH
+  obtain ⟨h₂, e₆⟩ := IsSuspensionCube.comp_eq_of_isSectionGrid hs hH
     (congrArg (smallNerveMap · ≫ H) upperFaces_comp_boundaryPosition) hκ'
     (homotopyPrecomp (smallNerveMap (upperFaces n 1)) α)
     ((isComponent_homotopyPrecomp_iff _ _ (AsSmall.up.obj (whole (n + 1))) _).2 hβ')

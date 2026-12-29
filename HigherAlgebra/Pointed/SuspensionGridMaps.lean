@@ -37,7 +37,9 @@ universe u
 
 namespace HigherAlgebra.Pointed
 
-/-- The powers of an endofunctor. -/
+/-- The powers of an endofunctor, where `T ^ (n + 1)` is `T ^ n` followed by `T`. The functor
+`Homology.endofunctorPow` has `T` as the first factor instead. The two are isomorphic, but not equal
+by definition. -/
 @[expose] def functorPower {E : Type*} [Category* E] (T : E ⥤ E) (n : ℕ) : E ⥤ E :=
   Nat.rec (motive := fun _ ↦ E ⥤ E) (𝟭 E) (fun _ H ↦ H ⋙ T) n
 
