@@ -20,9 +20,10 @@ For a model structure whose cofibrations are the monomorphisms and whose weak eq
 quasi-isomorphisms this means that `M` is fibrant. The second is that `M` consists of injective
 objects.
 
-* The first condition implies the second. To extend a map `X ⟶ M.X i` along a monomorphism
-  `X ⟶ Y`, extend the corresponding map of complexes along the monomorphism between the complexes
-  `X = X` and `Y = Y`. Both of these are acyclic.
+* The first condition implies the second if every index has a differential to a different index, as
+  for complexes indexed by the integers. To extend a map `X ⟶ M.X i` along a monomorphism `X ⟶ Y`,
+  extend the corresponding map of complexes along the monomorphism between the complexes `X = X` and
+  `Y = Y`. Both of these are acyclic.
 * The second condition implies the first if `M` is a K-injective cochain complex. Extend the map
   in each degree. The failure of these extensions to commute with the differentials defines a
   cocycle of degree one on the cokernel of the monomorphism. The cokernel is acyclic, so the
