@@ -79,7 +79,11 @@ import HABook.Ch01.S03.S01.I012
 import HABook.Ch01.S03.S01.I013
 import HABook.Ch01.S03.S01.I014
 import HABook.Ch01.S03.S01.I015
+import HABook.Ch01.S03.S01.I016
+import HABook.Ch01.S03.S01.I017
 import HABook.Ch01.S03.S01.I018
+import HABook.Ch01.S03.S01.I019
+import HABook.Ch01.S03.S01.I020
 import HABook.Ch01.S03.S02.I001
 import HABook.Ch01.S03.S02.I002
 import HABook.Ch01.S03.S02.I003
