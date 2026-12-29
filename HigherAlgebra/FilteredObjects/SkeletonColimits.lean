@@ -55,6 +55,14 @@ abbrev simplexInclusion : SimplexCategoryᵒᵖ ⥤ AugmentedSimplexCategoryᵒ�
 abbrev nonemptyOrdinals : ObjectProperty AugmentedSimplexCategoryᵒᵖ := fun a ↦
   0 ≤ augmentedSimplexDegree a.unop
 
+/-- The nonempty ordinals come from the simplex category. -/
+theorem exists_simplexInclusion_obj_eq {a : AugmentedSimplexCategoryᵒᵖ}
+    (h : 0 ≤ augmentedSimplexDegree a.unop) : ∃ b, simplexInclusion.obj b = a := by
+  obtain ⟨a⟩ := a
+  cases a with
+  | star => exact absurd (show (0 : ℤ) ≤ -1 from h) (by decide)
+  | of a => exact ⟨op a, rfl⟩
+
 /-- The ordinals `[m]` with `0 ≤ m ≤ k`. -/
 abbrev simplicesLE (k : ℕ) : ObjectProperty SimplexCategoryᵒᵖ := fun a ↦ a.unop.len ≤ k
 
@@ -111,21 +119,9 @@ private theorem exists_filtration (hC : AdmitsFiniteColimits C) (hF : IsAssociat
 
 /-! ### Inclusions -/
 
-private theorem isFullInclusion_ι {J : Type} [SmallCategory J] (P : ObjectProperty J) :
-    IsFullInclusion (smallFunctor.{u} P.ι) (smallProperty P) :=
-  isFullInclusion_smallFunctor (fun _ _ h ↦ ObjectProperty.FullSubcategory.ext h)
-    fun d ↦ ⟨fun hd ↦ ⟨⟨d, hd⟩, rfl⟩, fun ⟨a, ha⟩ ↦ ha ▸ a.property⟩
-
 /-- The ordinals `[m]` with `0 ≤ m ≤ k`. -/
 private abbrev midOrdinals (k : ℕ) : ObjectProperty AugmentedSimplexCategoryᵒᵖ := fun a ↦
   0 ≤ augmentedSimplexDegree a.unop ∧ augmentedSimplexDegree a.unop ≤ k
-
-private theorem exists_of_nonempty {a : AugmentedSimplexCategoryᵒᵖ}
-    (h : 0 ≤ augmentedSimplexDegree a.unop) : ∃ b, simplexInclusion.obj b = a := by
-  obtain ⟨a⟩ := a
-  cases a with
-  | star => exact absurd (show (0 : ℤ) ≤ -1 from h) (by decide)
-  | of a => exact ⟨op a, rfl⟩
 
 private theorem simplexInclusion_injective : Function.Injective simplexInclusion.obj :=
   fun _ _ h ↦ Opposite.unop_injective (WithInitial.of.inj (congrArg Opposite.unop h))
@@ -133,7 +129,7 @@ private theorem simplexInclusion_injective : Function.Injective simplexInclusion
 private theorem isFullInclusion_simplexInclusion :
     IsFullInclusion (smallFunctor.{u} simplexInclusion) (smallProperty nonemptyOrdinals) :=
   isFullInclusion_smallFunctor simplexInclusion_injective fun _ ↦
-    ⟨exists_of_nonempty, fun ⟨_, ha⟩ ↦ ha ▸ Int.natCast_nonneg _⟩
+    ⟨exists_simplexInclusion_obj_eq, fun ⟨_, ha⟩ ↦ ha ▸ Int.natCast_nonneg _⟩
 
 /-- The inclusion of the ordinals `[m]` with `0 ≤ m ≤ k` into the ordinals with `-1 ≤ m ≤ k`. -/
 private abbrev truncatedInclusion (k : ℕ) :
@@ -152,7 +148,7 @@ private theorem isFullInclusion_truncatedInclusion (k : ℕ) :
   isFullInclusion_smallFunctor (fun _ _ h ↦ ObjectProperty.FullSubcategory.ext
       (simplexInclusion_injective (congrArg (fun x ↦ x.obj) h)))
     fun d ↦ ⟨fun hd ↦ by
-      obtain ⟨a, ha⟩ := exists_of_nonempty hd
+      obtain ⟨a, ha⟩ := exists_simplexInclusion_obj_eq hd
       exact ⟨⟨a, Int.ofNat_le.1 ((congrArg (fun x ↦ augmentedSimplexDegree x.unop) ha).trans_le
         d.property)⟩, ObjectProperty.FullSubcategory.ext ha⟩,
       fun ⟨_, ha⟩ ↦ ha ▸ Int.natCast_nonneg _⟩
@@ -163,7 +159,7 @@ private theorem isFullInclusion_mid (k : ℕ) :
   isFullInclusion_smallFunctor (fun _ _ h ↦ ObjectProperty.FullSubcategory.ext
       (simplexInclusion_injective h))
     fun d ↦ ⟨fun hd ↦ by
-      obtain ⟨a, rfl⟩ := exists_of_nonempty hd.1
+      obtain ⟨a, rfl⟩ := exists_simplexInclusion_obj_eq hd.1
       exact ⟨⟨a, Int.ofNat_le.1 hd.2⟩, rfl⟩,
       fun ⟨a, ha⟩ ↦ ha ▸ ⟨Int.natCast_nonneg _, Int.ofNat_le.2 a.property⟩⟩
 
@@ -202,17 +198,17 @@ theorem exists_isSkeletonOf (hC : AdmitsFiniteColimits C) (k : ℕ)
     refine (isLeftKanAt_comp_iff_of_full (P := midOrdinals k)
       (fun z hz ↦ ⟨Int.natCast_nonneg _, Int.ofNat_le.2 hz⟩) (fun y hy _ ↦ ?_) _).2
         (hG.isPointwiseLeftKan_row k (fun _ h h' ↦ ⟨h, h'⟩) _)
-    obtain ⟨y, rfl⟩ := exists_of_nonempty hy.1
+    obtain ⟨y, rfl⟩ := exists_simplexInclusion_obj_eq hy.1
     exact ⟨y, Int.ofNat_le.1 hy.2, rfl⟩
 
 private theorem isLeftKanAt_mid {k : ℕ} {V : smallNerve.{u} AugmentedSimplexCategoryᵒᵖ ⟶ C}
     (hY : IsPointwiseLeftKan (smallProperty (simplicesLE k)) (smallNerveMap simplexInclusion ≫ V))
     {d : AugmentedSimplexCategoryᵒᵖ} (hd : nonemptyOrdinals d) :
     IsLeftKanAt (midOrdinals k) V d := by
-  obtain ⟨d, rfl⟩ := exists_of_nonempty hd
+  obtain ⟨d, rfl⟩ := exists_simplexInclusion_obj_eq hd
   refine (isLeftKanAt_comp_iff_of_full (r := simplexInclusion) (P' := simplicesLE k)
     (fun z hz ↦ ⟨Int.natCast_nonneg _, Int.ofNat_le.2 hz⟩) (fun y hy _ ↦ ?_) V).1 (hY _)
-  obtain ⟨y, rfl⟩ := exists_of_nonempty hy.1
+  obtain ⟨y, rfl⟩ := exists_simplexInclusion_obj_eq hy.1
   exact ⟨y, Int.ofNat_le.1 hy.2, rfl⟩
 
 /-- A cone on the `k`-skeleton is a colimit cone if and only if it is a left Kan extension from the

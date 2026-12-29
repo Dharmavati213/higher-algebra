@@ -26,6 +26,12 @@ namespace HigherAlgebra.Nerve
 
 variable {E J : Type} [SmallCategory E] [SmallCategory J] {C : SSet.{u}} [C.Quasicategory]
 
+/-- The full subcategory given by a property is an inclusion of a full subcategory. -/
+theorem isFullInclusion_ι (P : ObjectProperty J) :
+    IsFullInclusion (smallFunctor.{u} P.ι) (smallProperty P) :=
+  isFullInclusion_smallFunctor (fun _ _ h ↦ ObjectProperty.FullSubcategory.ext h)
+    fun d ↦ ⟨fun hd ↦ ⟨⟨d, hd⟩, rfl⟩, fun ⟨a, ha⟩ ↦ ha ▸ a.property⟩
+
 /-- The value of `F` at `d` is the colimit of the values of `F` over the arrows to `d` from objects
 with the property `P`. -/
 abbrev IsLeftKanAt (P : ObjectProperty J) (F : smallNerve.{u} J ⟶ C) (d : J) : Prop :=
@@ -82,5 +88,13 @@ theorem isLeftKanAt_comp_iff_of_full {r : E ⥤ J} [r.Full] [r.Faithful] {P' : O
   refine ⟨z, hz, 𝟙 _, r.preimage f, by simp, fun z' _ g' k' h' ↦ ⟨r.preimage g', ?_, ?_⟩⟩
   · exact ⟨by simp, r.map_injective (by simp [h'])⟩
   · exact fun l hl ↦ r.map_injective (by simpa using hl.1)
+
+/-- Every functor satisfies the condition at the objects with the property `P`. -/
+theorem isLeftKanAt_of_property {P : ObjectProperty J} (F : smallNerve.{u} J ⟶ C) {d : J}
+    (hd : P d) : IsLeftKanAt P F d :=
+  (isLeftKanAt_comp_iff_of_full (r := P.ι) (P' := fun _ ↦ True) (e := ⟨d, hd⟩)
+    (fun z _ ↦ z.property) (fun y hy _ ↦ ⟨⟨y, hy⟩, trivial, rfl⟩) F).1
+      (isPointwiseLeftKan_iff_isLeftKanAt.1
+        (isPointwiseLeftKan_iff_isLeftKanAt_of_not.2 fun _ h ↦ absurd trivial h) _)
 
 end HigherAlgebra.Nerve
