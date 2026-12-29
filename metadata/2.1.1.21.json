@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.21",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.coloredOperadInfinityOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5116#issuecomment-8147824564",
     "sha256": "bb33262e39a14efb8dfd00b0e49d4f7aaab19e8e3276b5cc8feb9b8c3ad115e7"
-  }
+  },
+  "proof": "HABook.coloredOperadInfinityOperad",
+  "implementation": "HigherAlgebra.ColoredOperad.isInfinityOperad_nerveMap_projection",
+  "mode": "derived"
 }
