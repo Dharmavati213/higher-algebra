@@ -5,9 +5,9 @@ public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.Data.List.TFAE
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
+import HigherAlgebra.Quasicategory.EssentiallySmall
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
 import HigherAlgebra.Quasicategory.NerveFiber
-import HigherAlgebra.Quasicategory.ProductEquivalences
 import HigherAlgebra.Quasicategory.TransportNaturality
 import HigherToposTheory.Chapter5.ProductColimits
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
@@ -79,7 +79,7 @@ theorem IsInfinityOperad.categoricalEquivalences_baseChangeMap (hr : IsInfinityO
     ((HigherToposTheory.categoricalEquivalences_iff_of_areHomotopic key).1 ?_)
   exact categoricalEquivalences.comp_mem _ _
     (hr.categoricalEquivalences_lift hp hpr hT fun i ↦ ⟨_, hG i⟩)
-    (categoricalEquivalences_piMap fun i ↦ h _ (hT' i))
+    (categoricalEquivalences_piMap inferInstance inferInstance _ fun i ↦ h _ (hT' i))
 
 omit [O.Quasicategory] [X.Quasicategory] in
 /-- The part of `X` over `M` is a base change of `p` to the part of `O` over `M`. -/

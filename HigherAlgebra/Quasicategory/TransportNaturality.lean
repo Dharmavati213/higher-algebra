@@ -4,6 +4,8 @@ public import HigherAlgebra.Quasicategory.EdgeTransport
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 import HigherAlgebra.Quasicategory.CocartesianLifts
+-- Reuse the private lemmas that describe a homotopy as an edge of the function space.
+import all HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.InitialRowPrism
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 
@@ -24,7 +26,7 @@ Then transport along an edge commutes up to homotopy with the maps of fibers giv
 public section
 
 open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
-open CartesianMonoidalCategory (fst lift snd)
+open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory (AreHomotopic IsCocartesianEdge IsCocartesianFibration baseChangeMap
   baseChangeMap_fst)
 open HigherToposTheory.PresentableFibrations (strictFiber)
@@ -37,42 +39,6 @@ namespace HigherAlgebra.Quasicategory
 variable {X Y S : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ S} {s t : S _⦋0⦌}
 
 /-! ### Uniqueness -/
-
-/-- The object of the function space given by a map. -/
-private noncomputable def vertex {A Z : SSet.{u}} (f : A ⟶ Z) : ((ihom A).obj Z) _⦋0⦌ :=
-  SSet.yonedaEquiv (curry (fst A (Δ[0] : SSet.{u}) ≫ f))
-
-private theorem vertex_comp {A Y Z : SSet.{u}} (f : A ⟶ Y) (g : Y ⟶ Z) :
-    ((ihom A).map g).app (op ⦋0⦌) (vertex f) = vertex (f ≫ g) := by
-  rw [vertex, vertex, ← SSet.yonedaEquiv_comp, ← curry_natural_right, Category.assoc]
-
-private theorem vertex_eq {A Z : SSet.{u}} (f : A ⟶ Z) :
-    vertex f = functionSpaceVertexEquiv A Z f := by
-  apply SSet.yonedaEquiv.symm.injective
-  rw [vertex, Equiv.symm_apply_apply]
-  apply uncurry_injective
-  rw [uncurry_curry]
-  have h : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[0]) = 𝟙 _ :=
-    stdSimplex.isTerminalObj₀.hom_ext _ _
-  simpa only [h, Category.id_comp] using
-    (LeanFormalizations.Quasicategories.uncurry_functionSpaceDiagramPoint f Δ[0]).symm
-
-/-- A homotopy is an edge of the function space. -/
-private theorem exists_edge_vertex {A Z : SSet.{u}} (H : A ⊗ Δ[1] ⟶ Z) {f g : A ⟶ Z}
-    (h₀ : ι₀ ≫ H = f) (h₁ : ι₁ ≫ H = g) :
-    ∃ e : Edge (vertex f) (vertex g), e.edge = SSet.yonedaEquiv (curry H) := by
-  have key (i : Fin 2) : SSet.const (stdSimplex.obj₀Equiv.symm i) ≫ curry H =
-      curry (fst A (Δ[0] : SSet.{u}) ≫ lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫
-        H) := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc]
-    refine congrArg (· ≫ H) ?_
-    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-  refine ⟨Edge.mk (SSet.yonedaEquiv (curry H)) ?_ ?_, rfl⟩
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, key, ← h₀]
-    rfl
-  · rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, key, ← h₁]
-    rfl
 
 /-- Homotopic maps to a fiber: let `k` be an edge of the function space `Fun(A, Y)` between maps to
 the fiber over `t`. If `k` is coCartesian over `Fun(A, S)` and lies over a degenerate edge, then the
