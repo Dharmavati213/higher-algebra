@@ -6,7 +6,7 @@ public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianFamilies
-import HigherAlgebra.Quasicategory.CocartesianPrecomposition
+import HigherAlgebra.Quasicategory.CocartesianEdgePrecomposition
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
