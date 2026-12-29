@@ -115,7 +115,8 @@ theorem isCocartesianEdge_iff_of_compStruct {x y z : X _⦋0⦌} {e : Edge x y} 
   rwa [stdSimplex.δ_comp_yonedaEquiv_symm, stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₀, τ.d₁] at h
 
 omit [S.Quasicategory] [InnerFibration p] in
-private lemma opEdgeMap_yonedaEquiv_symm (f : X _⦋1⦌) :
+/-- The opposite of the edge classified by a simplex `f` is classified by the opposite of `f`. -/
+theorem opEdgeMap_yonedaEquiv_symm (f : X _⦋1⦌) :
     LeanFormalizations.Quasicategories.opEdgeMap (SSet.yonedaEquiv.symm f) =
       SSet.yonedaEquiv.symm (opObjEquiv.symm f) := by
   apply SSet.yonedaEquiv.injective
