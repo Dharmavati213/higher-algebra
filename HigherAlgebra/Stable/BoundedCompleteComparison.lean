@@ -165,11 +165,8 @@ theorem quasicategory_tExactFunctors [D.Quasicategory] (P Q : ObjectProperty C.H
 /-- The inclusion of a full subcategory that contains all objects is an isomorphism. -/
 private theorem isIso_ι_of_forall [C.Quasicategory] {R : ObjectProperty C.HomotopyCategory}
     (hR : ∀ X, R X) : IsIso (fullSubcategory C R).ι := by
-  let s : C ⟶ (fullSubcategory C R : SSet.{u}) :=
-    SSet.Subcomplex.lift (𝟙 C) (range_le_fullSubcategory_of_vertices _ _ fun _ ↦ hR _)
-  have hs : s ≫ (fullSubcategory C R).ι = 𝟙 C := SSet.Subcomplex.lift_ι _ _
-  exact ⟨s, (cancel_mono (fullSubcategory C R).ι).1 (by
-    rw [Category.assoc, hs, Category.id_comp, Category.comp_id]), hs⟩
+  obtain rfl : R = ⊤ := top_unique fun X _ ↦ hR X
+  exact isIso_fullSubcategory_top_inclusion C
 
 end Quasicategories
 

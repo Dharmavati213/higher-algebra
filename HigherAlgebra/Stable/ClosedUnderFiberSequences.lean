@@ -3,7 +3,8 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.FullSubcategory
 public import HigherAlgebra.Stable.TStructure
-import HigherAlgebra.Pointed.FiberUniqueness
+-- For the private lemma `exists_lift` on squares in a full subcategory.
+import all HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.TStructureInvariance
 
@@ -59,18 +60,6 @@ theorem isClosedUnderFiberSequences_iff_mem {A : C.Subcomplex}
 abbrev restrictClass (R S : ObjectProperty C.HomotopyCategory) :
     ObjectProperty (fullSubcategory C R : SSet.{u}).HomotopyCategory :=
   S.inverseImage (SSet.mapHomotopyCategory (fullSubcategory C R).ι)
-
-/-- A square whose four corners are in `R` factors through the full subcategory on `R`. -/
-private theorem exists_lift (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C)
-    (h : ∀ i j, R (mk (σ.app (op ⦋0⦌) (squareShapeVertex i j)))) :
-    ∃ τ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C R : SSet.{u}),
-      τ ≫ (fullSubcategory C R).ι = σ := by
-  refine ⟨SSet.Subcomplex.lift σ (range_le_fullSubcategory_of_vertices R σ ?_),
-    SSet.Subcomplex.lift_ι _ _⟩
-  rintro ⟨u, v⟩
-  obtain ⟨i, rfl⟩ := SSet.stdSimplex.obj₀Equiv.symm.surjective u
-  obtain ⟨j, rfl⟩ := SSet.stdSimplex.obj₀Equiv.symm.surjective v
-  exact h i j
 
 namespace IsClosedUnderFiberSequences
 
