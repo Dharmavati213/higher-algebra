@@ -192,6 +192,24 @@ theorem eq_of_isLayerComparison {x : C _⦋0⦌} {A : C.HomotopyCategory} {p : m
     refine (congrArg (Represents · (𝟙 _)) ?_).mpr (represents_const _)
     exact (CartesianMonoidalCategory.lift_fst_assoc _ _ _).trans (SSet.const_comp _ _)
 
+/-- The layer comparison can be computed with every cell. -/
+theorem IsLayerComparison.exists_isCubeComparison (hB : IsSkeletalCell F n σ B)
+    {κ : mk y ⟶ (functorPower (mapHomotopyCategory (suspension s)) n).obj (S.N n)}
+    (hκ : IsLayerComparison s F n σ
+      (S.πSummand (SimplicialObject.Splitting.IndexSet.id (op ⦋n⦌))) κ) :
+    ∃ (q : mk (X.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (op ⦋n⦌)))) ⟶
+        mk (B.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (topOrdinal n, (1, 1))))))
+      (c : mk (B.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (topOrdinal n, (1, 1))))) ⟶ S.N n),
+      Represents (SSet.yonedaEquiv.symm
+        (nerve.edgeMk (AsSmall.up.map (rightArrow (topOrdinal n)))).edge ≫ B) q ∧
+      q ≫ c = S.πSummand (SimplicialObject.Splitting.IndexSet.id (op ⦋n⦌)) ∧
+        IsCubeComparison s (layerCube B) c κ := by
+  obtain ⟨q, hq, -, c, hc, -⟩ := hB.existsUnique_iso hC hF S
+  obtain rfl := hB.layerCube_empty.trans hκ.ends_eq.2
+  obtain ⟨κ', hκ'⟩ := (hB.isSuspensionCube hC hF).exists_isCubeComparison hs c.hom
+  have h : IsLayerComparison s F n σ _ κ' := ⟨B, q, c.hom, hB, hq, hc, hκ'⟩
+  exact ⟨q, c.hom, hq, hc, eq_of_isLayerComparison hC hs hF S hσ hκ h ▸ hκ'⟩
+
 /-- There is exactly one layer comparison. -/
 theorem existsUnique_isLayerComparison (hσ' : IsCofiberSequence σ)
     (hy : σ.app (op ⦋0⦌) (squareShapeVertex 1 1) = y) :

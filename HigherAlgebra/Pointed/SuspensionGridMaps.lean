@@ -71,7 +71,8 @@ private theorem app_squareIso (k : Fin n) (e : Fin 2) :
 variable [C.Quasicategory]
 
 omit [C.Quasicategory] in
-private theorem app_succ (hH : IsSectionGrid s H) (k : Fin n) :
+/-- The value of a grid at `(k + 1, k + 1)` is the suspension of its value at `(k, k)`. -/
+theorem app_succ (hH : IsSectionGrid s H) (k : Fin n) :
     H.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (k.succ, k.succ))) = (suspension s).app _
       (H.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (k.castSucc, k.castSucc)))) := by
   have h := ConcreteCategory.congr_hom (NatTrans.congr_app (hH.square_eq k) (op ⦋0⦌))
