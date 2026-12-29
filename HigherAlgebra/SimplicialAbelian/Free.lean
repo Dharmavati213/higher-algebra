@@ -11,9 +11,7 @@ The free simplicial abelian group on a simplicial set `K` is `K` followed by the
 functor. This gives a left adjoint of the forgetful functor from simplicial abelian groups to
 simplicial sets.
 
-Maps out of a free simplicial abelian group are determined on simplices. Maps out of the free
-simplicial abelian group on `Δ[n]` are determined on the simplex that belongs to the identity
-of `⦋n⦌`.
+Maps out of a free simplicial abelian group are determined on simplices.
 -/
 
 @[expose] public section
@@ -74,36 +72,5 @@ theorem free_map_app_ofSimplex (f : K ⟶ L) {Δ : SimplexCategoryᵒᵖ} (x : K
 theorem free_obj_map_ofSimplex {Δ Δ' : SimplexCategoryᵒᵖ} (θ : Δ ⟶ Δ') (x : K.obj Δ) :
     (free.obj K).map θ (ofSimplex x) = ofSimplex (K.map θ x) :=
   FreeAbelianGroup.map_of_apply x
-
-/-- The basis element of the free simplicial abelian group on `Δ[n]` that belongs to a map
-`⦋m⦌ ⟶ ⦋n⦌`. -/
-abbrev ofHom {m n : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) : free.obj (Δ[n] : SSet.{u}) _⦋m⦌ :=
-  ofSimplex (SSet.stdSimplex.objEquiv.symm β)
-
-/-- A map out of the free simplicial abelian group on `Δ[n]` is determined by its value on the
-identity of `⦋n⦌`. -/
-theorem app_ofHom {m n : ℕ} (f : free.obj (Δ[n] : SSet.{u}) ⟶ A) (β : ⦋m⦌ ⟶ ⦋n⦌) :
-    f.app (op ⦋m⦌) (ofHom β) = A.map β.op (f.app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌))) := by
-  have h : (free.obj (Δ[n] : SSet.{u})).map β.op (ofHom (𝟙 ⦋n⦌)) = ofHom β :=
-    (free_obj_map_ofSimplex _ _).trans
-      (congrArg (fun γ => ofHom γ) (Category.comp_id β : β ≫ 𝟙 _ = β))
-  rw [← h]
-  exact ConcreteCategory.congr_hom (f.naturality β.op) _
-
-/-- Maps out of the free simplicial abelian group on `Δ[n]` correspond to elements of degree `n`. -/
-def freeStdSimplexHomEquiv (A : SimplicialObject AddCommGrpCat.{u}) (n : ℕ) :
-    (free.obj (Δ[n] : SSet.{u}) ⟶ A) ≃ A _⦋n⦌ :=
-  (freeAdjunction.homEquiv _ A).trans SSet.yonedaEquiv
-
-/-- The equivalence `freeStdSimplexHomEquiv` is evaluation at the identity of `⦋n⦌`. -/
-theorem freeStdSimplexHomEquiv_apply {n : ℕ} (f : free.obj (Δ[n] : SSet.{u}) ⟶ A) :
-    freeStdSimplexHomEquiv A n f = f.app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌)) :=
-  rfl
-
-/-- Two maps out of the free simplicial abelian group on `Δ[n]` are equal if they agree on the
-identity of `⦋n⦌`. -/
-theorem free_stdSimplex_hom_ext {n : ℕ} {f g : free.obj (Δ[n] : SSet.{u}) ⟶ A}
-    (h : f.app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌)) = g.app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌))) : f = g :=
-  (freeStdSimplexHomEquiv A n).injective h
 
 end HigherAlgebra.SimplicialAbelian

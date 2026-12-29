@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.SimplicialAbelian.Free
+public import HigherToposTheory.Chapter4.ChainComplexMappingComposition
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.AlgebraicTopology.DoldKan.FunctorGamma
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
@@ -22,6 +23,7 @@ public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicTopology.DoldKan
 open CategoryTheory.SimplicialObject HigherAlgebra.SimplicialAbelian
+open HigherToposTheory.ChainComplexMappingComposition
 open scoped Simplicial
 
 universe u
@@ -30,7 +32,7 @@ namespace HigherAlgebra.DoldKan
 
 /-- The map from the free simplicial abelian group on `∂Δ[n]` to the one on `Δ[n]`. -/
 abbrev freeBoundaryMap (n : ℕ) :
-    free.{u}.obj (∂Δ[n] : SSet.{u}) ⟶ free.obj Δ[n] :=
+    free.{u}.obj (∂Δ[n] : SSet.{u}) ⟶ freeStdSimplex n :=
   free.map (SSet.boundary n).ι
 
 /-- The free simplicial abelian group on `∂Δ[n]` is a subobject of the one on `Δ[n]`. -/
@@ -69,21 +71,21 @@ private noncomputable def generator : (Γ₀.obj S : SimplicialObject AddCommGrp
   summandι S (𝟙 ⦋n⦌) (e.symm 1)
 
 /-- The map that sends the identity of `⦋n⦌` to the generator. -/
-private noncomputable def toGamma : free.obj (Δ[n] : SSet.{u}) ⟶ Γ₀.obj S :=
-  (freeStdSimplexHomEquiv _ n).symm (generator e)
+private noncomputable def toGamma : freeStdSimplex.{u} n ⟶ Γ₀.obj S :=
+  freeStdSimplexLift (generator e)
 
-private lemma toGamma_id : (toGamma e).app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌)) = generator e :=
-  (freeStdSimplexHomEquiv _ n).apply_symm_apply _
+private lemma toGamma_id : (toGamma e).app (op ⦋n⦌) (simplexGen (𝟙 ⦋n⦌)) = generator e :=
+  (freeStdSimplexHomEquiv (Γ₀.obj S) n).right_inv (generator e)
 
 private lemma toGamma_of_epi {m : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) [Epi β] :
-    (toGamma e).app (op ⦋m⦌) (ofHom β) = summandι S β (e.symm 1) := by
-  rw [app_ofHom, toGamma_id]
+    (toGamma e).app (op ⦋m⦌) (simplexGen β) = summandι S β (e.symm 1) := by
+  refine (freeStdSimplexLift_app_simplexGen (generator e) β).trans ?_
   exact ConcreteCategory.congr_hom (Γ₀.Obj.map_epi_on_summand_id S β) (e.symm 1)
 
 include hS in
 private lemma toGamma_of_not_epi {m : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) (hβ : ¬ Epi β) :
-    (toGamma e).app (op ⦋m⦌) (ofHom β) = 0 := by
-  rw [app_ofHom, toGamma_id]
+    (toGamma e).app (op ⦋m⦌) (simplexGen β) = 0 := by
+  refine (freeStdSimplexLift_app_simplexGen (generator e) β).trans ?_
   exact ConcreteCategory.congr_hom (summandι_id_map_eq_zero hS β hβ) (e.symm 1)
 
 private lemma mem_boundary_iff_not_epi {m : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) :
@@ -104,16 +106,16 @@ private noncomputable def fromCokernel : cokernel (freeBoundaryMap.{u} n) ⟶ Γ
 
 /-- The projection to the quotient in degree `m`. -/
 private noncomputable abbrev proj (n m : ℕ) :
-    free.obj (Δ[n] : SSet.{u}) _⦋m⦌ ⟶ cokernel (freeBoundaryMap.{u} n) _⦋m⦌ :=
+    (freeStdSimplex.{u} n) _⦋m⦌ ⟶ cokernel (freeBoundaryMap.{u} n) _⦋m⦌ :=
   (cokernel.π (freeBoundaryMap.{u} n)).app (op ⦋m⦌)
 
-private lemma fromCokernel_proj {m : ℕ} (x : free.obj (Δ[n] : SSet.{u}) _⦋m⦌) :
+private lemma fromCokernel_proj {m : ℕ} (x : (freeStdSimplex.{u} n) _⦋m⦌) :
     (fromCokernel e hS).app (op ⦋m⦌) (proj n m x) = (toGamma e).app (op ⦋m⦌) x :=
   ConcreteCategory.congr_hom (congr_app
     (cokernel.π_desc _ (toGamma e) (freeBoundaryMap_toGamma e hS)) (op ⦋m⦌)) x
 
 private lemma proj_of_not_epi {m : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) (hβ : ¬ Epi β) :
-    proj n m (ofHom.{u} β) = 0 :=
+    proj n m (simplexGen.{u} β) = 0 :=
   (congrArg (proj n m) (free_map_app_ofSimplex (SSet.boundary n).ι
     ⟨_, (mem_boundary_iff_not_epi β).2 hβ⟩)).symm.trans
     (ConcreteCategory.congr_hom (congr_app (cokernel.condition (freeBoundaryMap.{u} n)) (op ⦋m⦌)) _)
@@ -122,12 +124,12 @@ private lemma proj_of_not_epi {m : ℕ} (β : ⦋m⦌ ⟶ ⦋n⦌) (hβ : ¬ Epi
 private noncomputable def toCokernelSummand {m k : ℕ} (α : ⦋m⦌ ⟶ ⦋k⦌) :
     S.X k ⟶ cokernel (freeBoundaryMap.{u} n) _⦋m⦌ :=
   if h : k = n then
-    AddCommGrpCat.ofHom ((zmultiplesHom _ (proj n m (ofHom (h ▸ α)))).comp
+    AddCommGrpCat.ofHom ((zmultiplesHom _ (proj n m (simplexGen (h ▸ α)))).comp
       (h ▸ e : S.X k ≃+ ℤ).toAddMonoidHom)
   else 0
 
 private lemma toCokernelSummand_apply {m : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (x : S.X n) :
-    toCokernelSummand e α x = e x • proj n m (ofHom α) := by
+    toCokernelSummand e α x = e x • proj n m (simplexGen α) := by
   rw [toCokernelSummand, dite_eq_left rfl]
   rfl
 
@@ -138,7 +140,7 @@ private noncomputable def toCokernel (m : ℕ) :
   (Γ₀.splitting S).desc (op ⦋m⦌) fun B => toCokernelSummand e (m := m) (k := B.1.unop.len) B.e
 
 private lemma toCokernel_summandι {m : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) [Epi α] (x : S.X n) :
-    toCokernel e m (summandι S α x) = e x • proj n m (ofHom α) :=
+    toCokernel e m (summandι S α x) = e x • proj n m (simplexGen α) :=
   (ConcreteCategory.congr_hom ((Γ₀.splitting S).ι_desc (op ⦋m⦌)
     (fun B => toCokernelSummand e (m := m) (k := B.1.unop.len) B.e) (Splitting.IndexSet.mk α))
     x).trans (toCokernelSummand_apply e α x)
@@ -146,10 +148,9 @@ private lemma toCokernel_summandι {m : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) [Epi α]
 private lemma fromCokernel_toCokernel (m : ℕ) :
     (fromCokernel e hS).app (op ⦋m⦌) ≫ toCokernel e m = 𝟙 _ := by
   rw [← cancel_epi (proj.{u} n m)]
-  refine free_obj_hom_ext fun s => ?_
-  obtain ⟨β, rfl⟩ := SSet.stdSimplex.objEquiv.symm.surjective s
-  change toCokernel e m ((fromCokernel e hS).app (op ⦋m⦌) (proj n m (ofHom β))) =
-    proj n m (ofHom β)
+  refine freeStdSimplex_obj_hom_ext fun β => ?_
+  change toCokernel e m ((fromCokernel e hS).app (op ⦋m⦌) (proj n m (simplexGen β))) =
+    proj n m (simplexGen β)
   rw [fromCokernel_proj]
   by_cases hβ : Epi β
   · rw [toGamma_of_epi, toCokernel_summandι, AddEquiv.apply_symm_apply, one_zsmul]
@@ -182,7 +183,7 @@ class of the identity. -/
 theorem gammaIsoCokernel_hom_app_generator (e : S.X n ≃+ ℤ) (hS : ∀ k, k ≠ n → IsZero (S.X k)) :
     (gammaIsoCokernel e hS).hom.app (op ⦋n⦌)
         (((Γ₀.splitting S).cofan (op ⦋n⦌)).inj (Splitting.IndexSet.id (op ⦋n⦌)) (e.symm 1)) =
-      (cokernel.π (freeBoundaryMap.{u} n)).app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌)) := by
+      (cokernel.π (freeBoundaryMap.{u} n)).app (op ⦋n⦌) (simplexGen (𝟙 ⦋n⦌)) := by
   refine (toCokernel_summandι e (𝟙 ⦋n⦌) (e.symm 1)).trans ?_
   rw [AddEquiv.apply_symm_apply, one_zsmul]
 
@@ -192,13 +193,13 @@ theorem existsUnique_gammaIsoCokernel (e : S.X n ≃+ ℤ) (hS : ∀ k, k ≠ n 
     ∃! φ : Γ₀.obj S ≅ cokernel (freeBoundaryMap.{u} n),
       φ.hom.app (op ⦋n⦌)
           (((Γ₀.splitting S).cofan (op ⦋n⦌)).inj (Splitting.IndexSet.id (op ⦋n⦌)) (e.symm 1)) =
-        (cokernel.π (freeBoundaryMap.{u} n)).app (op ⦋n⦌) (ofHom (𝟙 ⦋n⦌)) := by
+        (cokernel.π (freeBoundaryMap.{u} n)).app (op ⦋n⦌) (simplexGen (𝟙 ⦋n⦌)) := by
   refine ⟨gammaIsoCokernel e hS, gammaIsoCokernel_hom_app_generator e hS, fun φ hφ => ?_⟩
   have key {ψ : Γ₀.obj S ≅ cokernel (freeBoundaryMap.{u} n)}
-      (hψ : ψ.hom.app (op ⦋n⦌) (generator e) = proj n n (ofHom (𝟙 ⦋n⦌))) :
+      (hψ : ψ.hom.app (op ⦋n⦌) (generator e) = proj n n (simplexGen (𝟙 ⦋n⦌))) :
       cokernel.π (freeBoundaryMap.{u} n) ≫ ψ.inv = toGamma e := by
-    refine free_stdSimplex_hom_ext (Eq.trans ?_ (toGamma_id e).symm)
-    change ψ.inv.app (op ⦋n⦌) (proj n n (ofHom (𝟙 ⦋n⦌))) = generator e
+    refine (freeStdSimplexHomEquiv _ n).injective (Eq.trans ?_ (toGamma_id e).symm)
+    change ψ.inv.app (op ⦋n⦌) (proj n n (simplexGen (𝟙 ⦋n⦌))) = generator e
     rw [← hψ]
     exact ConcreteCategory.congr_hom (congr_app ψ.hom_inv_id (op ⦋n⦌)) _
   refine Iso.symm_eq_iff.1 (Iso.ext ((cancel_epi (cokernel.π (freeBoundaryMap.{u} n))).1 ?_))

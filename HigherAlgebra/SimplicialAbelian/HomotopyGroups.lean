@@ -5,15 +5,17 @@ public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 -- The comparison of homotopy groups with explicit cycles modulo boundaries is proved in this
--- module, but its definitions are not exposed. The full import makes them unfold in proofs.
+-- module, but its definitions are not exposed. The full import makes them unfold in proofs. It also
+-- gives access to the private lemmas `ptSimplexEquivMooreCycle_val` and
+-- `ptSimplexEquivMooreCycle_symm_map`, which describe the comparison on simplices.
 import all HigherToposTheory.Chapter7.ClassicalSheafCohomologyComplete
 
 /-!
 # Homotopy groups of simplicial abelian groups
 
-Let `A` be a simplicial abelian group. Its underlying simplicial set is a Kan complex. The elements
-of its homotopy set of degree `n` at the base point `0` are classes of elements `a` of `A _⦋n⦌`. For
-`n = 0` every element occurs, and for `n > 0` the elements on which all faces vanish.
+Let `A` be a simplicial abelian group. The elements of the homotopy set of degree `n` of its
+underlying simplicial set at the base point `0` are classes of elements `a` of `A _⦋n⦌`. For `n = 0`
+every element occurs, and for `n > 0` the elements on which all faces vanish.
 
 The homotopy set has exactly one abelian group structure for which the class of a sum of
 representatives is the sum of their classes. In positive degrees its addition is the usual product
@@ -47,10 +49,6 @@ variable {A} in
 /-- The element of `A _⦋n⦌` that belongs to a pointed simplex. -/
 abbrev PointedSimplex.val (p : PointedSimplex A n) : A _⦋n⦌ :=
   SSet.yonedaEquiv p.map
-
-/-- The underlying simplicial set of a simplicial abelian group is a Kan complex. -/
-theorem kanComplex : SSet.KanComplex (A ⋙ forget AddCommGrpCat : SSet.{u}) :=
-  kanComplex_forgetSSet A
 
 /-- A pointed simplex is determined by its element. -/
 theorem injective_val (n : ℕ) :
@@ -126,9 +124,8 @@ theorem eq_homotopyAddCommGroup_iff (G : AddCommGroup (HomotopyGroup A n)) :
     exact mk_eq_mk_add_mk A
 
 /-- In positive degrees the addition is the product of the homotopy group. -/
-theorem homotopyGroup_add_eq_mul (a b : HomotopyGroup A (n + 1)) :
-    have := kanComplex A
-    a + b = a * b := by
+theorem homotopyGroup_add_eq_mul [SSet.KanComplex (A ⋙ forget AddCommGrpCat : SSet.{u})]
+    (a b : HomotopyGroup A (n + 1)) : a + b = a * b := by
   obtain ⟨p, rfl⟩ := SimplicialHomotopyGroup.mk_surjective a
   obtain ⟨q, rfl⟩ := SimplicialHomotopyGroup.mk_surjective b
   refine Eq.trans ?_ (simplicialHomotopyGroup_mul_eq_add A n p q).symm

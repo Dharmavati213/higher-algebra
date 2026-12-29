@@ -2,13 +2,14 @@ module
 
 public import HASpec.Ch01.S02.S03.I010
 import HigherAlgebra.SimplicialAbelian.Chains
+import HigherToposTheory.Chapter4.DoldKanMappingFibers
 import Mathlib.Algebra.Homology.QuasiIso
 import Mathlib.AlgebraicTopology.DoldKan.HomotopyEquivalence
 
 public section
 
 open CategoryTheory AlgebraicTopology
-open HigherAlgebra.SimplicialAbelian
+open HigherAlgebra.SimplicialAbelian HigherToposTheory.DoldKanMappingFibers
 
 universe u
 
@@ -22,7 +23,8 @@ theorem simplicialChains : HASpec.simplicialChains.{u} := by
   have key := existsUnique_chainComplexIso.{u}
   refine ⟨fun K n => ⟨rfl, fun x => ?_⟩, fun K => ⟨inferInstanceAs
     (Mono (inclusionOfMooreComplexMap (F.obj K))),
-    surjective_inclusionOfMooreComplexMap_f_zero _, mem_range_inclusionOfMooreComplexMap_f_iff _⟩,
+    objX_zero_arrow_surjective (F.obj K), fun n c =>
+      (Set.ext_iff.1 (range_objX_arrow (A := F.obj K) n) c).trans mem_positiveFaceKernel⟩,
     key, fun K n => ⟨(HomologicalComplex.homologyFunctor _ _ n).mapIso (key.choose.app K)⟩,
     fun K n => ?_⟩
   · refine (alternatingFaceMapComplex_d_apply (F.obj K) n _).trans ?_
