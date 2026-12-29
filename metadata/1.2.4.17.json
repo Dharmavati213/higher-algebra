@@ -1,9 +1,12 @@
 {
   "ref": "1.2.4.17",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.injectiveSimplicesCofinal",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5195#issuecomment-8153129456",
     "sha256": "ca5ff04a9e8307efdc977a119602e17f5ba477793ca0f5105c0af450ba4b2151"
-  }
+  },
+  "proof": "HABook.injectiveSimplicesCofinal",
+  "implementation": "HigherAlgebra.SimplexCategory.isCofinal_opFunctor_map_nerveMap_injectiveSource",
+  "mode": "derived"
 }
