@@ -1,6 +1,6 @@
 {
   "ref": "1.1.2.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.directSum",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5046#issuecomment-8143526649",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.directSum",
   "implementation": "HigherAlgebra.Additive.hasBinaryBiproducts_of_isIso_identityMatrix",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5293#issuecomment-8169029396",
+    "sha256": "55abf7e85c03be3728779d5353a6d994e4cbcf28c435b235063f9991953ff1ee"
+  }
 }
