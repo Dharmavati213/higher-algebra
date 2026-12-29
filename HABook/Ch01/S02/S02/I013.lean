@@ -3,6 +3,7 @@ module
 public import HASpec.Ch01.S02.S02.I013
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.SequentialDiagrams
+import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.HeartColimits
 import HigherAlgebra.Stable.TruncationColimits
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction

@@ -7,6 +7,7 @@ import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
+import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.PointwiseSquares
 import HigherAlgebra.Stable.Rotation
@@ -244,15 +245,6 @@ private theorem areHomotopic_rightAdjoint {F R : C ⟶ (fullSubcategory C A : SS
 
 /-! ### Colimits -/
 
-/-- The first class of a truncation pair is closed under all colimits. -/
-theorem stableUnderColimitsOfShape_left (hC : IsStable C) (h : IsTruncationPair A B) :
-    StableUnderColimitsOfShape A K := by
-  rw [stableUnderColimitsOfShape_iff]
-  intro c hc hk
-  have := h.range_le_of_isColimitDiagram hC hc (range_le_fullSubcategory_of_vertices _ _ hk)
-  exact (mem_fullSubcategory_obj_zero A _).1
-    (this (op ⦋0⦌) ⟨SSet.yonedaEquiv (simplicialJoinInr K Δ[0]), (SSet.yonedaEquiv_comp _ _).symm⟩)
-
 /-- If `B` is closed under colimits of shape `K`, then the reflection to `B`, as a functor to `C`,
 preserves them. -/
 theorem preservesColimitsOfShape_leftAdjoint_comp_ι (hC : IsStable C) (h : IsTruncationPair A B)
@@ -346,33 +338,11 @@ namespace IsTStructure
 
 variable {P Q : ObjectProperty C.HomotopyCategory}
 
-/-- For a t-structure the full subcategory of the objects in degrees `≥ n` has the colimits of shape
-`K` of the stable quasicategory. -/
-theorem hasColimitsOfShape_fullSubcategory_shift_left (hC : IsStable C) (h : IsTStructure P Q)
-    (hK : HasColimitsOfShape K C) (n : ℤ) :
-    HasColimitsOfShape K (fullSubcategory C (shift P n) : SSet.{u}) := fun p ↦ by
-  obtain ⟨c, hc, hc'⟩ := hK (p ≫ (fullSubcategory C (shift P n)).ι)
-  have hr := (h.isTruncationPair hC n).range_le_of_isColimitDiagram hC hc' (by
-    change SSet.Subcomplex.range (simplicialJoinInl K Δ[0] ≫ c) ≤ _
-    rw [hc]
-    exact range_le_fullSubcategory_of_vertices _ _ fun k ↦
-      (mem_fullSubcategory_obj_zero _ _).1 (p.app _ k).2)
-  exact ⟨SSet.Subcomplex.lift c hr, (cancel_mono (fullSubcategory C (shift P n)).ι).1 hc,
-    isColimitDiagram_of_fullSubcategory _ _ hc'⟩
-
-/-- For a t-structure the inclusion of the full subcategory of the objects in degrees `≥ n`
-preserves colimits. -/
-theorem preservesColimitsOfShape_shift_left_ι (hC : IsStable C) (h : IsTStructure P Q) (n : ℤ) :
-    PreservesColimitsOfShape K (fullSubcategory C (shift P n)).ι := by
-  obtain ⟨R, hR⟩ := (h.isTruncationPair hC n).exists_isQuasicategoryLeftAdjoint_ι hC
-  exact .of_isQuasicategoryLeftAdjoint hR
-
 /-- The heart of a t-structure has the colimits of shape `K` of the stable quasicategory. -/
 theorem hasColimitsOfShape_heart (hC : IsStable C) (h : IsTStructure P Q)
     (hK : HasColimitsOfShape K C) :
     HasColimitsOfShape K (fullSubcategory C (P ⊓ Q) : SSet.{u}) := by
-  have hP : HasColimitsOfShape K (fullSubcategory C P : SSet.{u}) := by
-    simpa only [shift_zero hC h.1] using h.hasColimitsOfShape_fullSubcategory_shift_left hC hK 0
+  have hP := (h.isTruncationPair_left hC).hasColimitsOfShape_fullSubcategory_left hC hK
   obtain ⟨π, hπ⟩ := (h.isTruncationPair_left hC).exists_isDoubleTruncation hC
     (h.isTruncationPair_right hC) (.inl h.2.2.2.1.2)
   let i : (fullSubcategory C (P ⊓ Q) : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}) :=
