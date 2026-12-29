@@ -10,6 +10,7 @@ import HigherAlgebra.Stable.MappingSpaceHomotopyGroups
 import HigherAlgebra.Stable.TruncatedMappingSpaces
 import HigherAlgebra.Stable.TruncationExchange
 import HigherAlgebra.Stable.TruncationSequence
+import HigherToposTheory.Chapter2.PathSpaceTruncation
 import HigherToposTheory.Chapter5.PresheafColimitAdjunction
 
 /-!
@@ -92,7 +93,7 @@ theorem isTruncatedObject_fullSubcategory_iff {P : ObjectProperty C.HomotopyCate
       ∀ y : C _⦋0⦌, P (mk y) → IsHomotopyTruncated k (cylinderMappingFiber y x.1) := by
   have := fullSubcategory_quasicategory P
   refine (forall_congr' fun y => (isHomotopyTruncated_rightMappingSpace_iff_cylinderMappingFiber
-    y x k).trans (isHomotopyTruncated_fullSubcategory_iff y x k)).trans ?_
+    k y x).trans (isHomotopyTruncated_fullSubcategory_iff y x k)).trans ?_
   exact ⟨fun h y hy => h ⟨y, (mem_fullSubcategory_obj_zero P y).2 hy⟩,
     fun h y => h y.1 ((mem_fullSubcategory_obj_zero P y.1).1 y.2)⟩
 
