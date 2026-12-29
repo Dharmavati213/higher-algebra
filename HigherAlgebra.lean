@@ -123,6 +123,7 @@ import HigherAlgebra.GrothendieckAbelian.FilteredColimitQuasiIso
 import HigherAlgebra.GrothendieckAbelian.InjectiveModelStructure
 import HigherAlgebra.GrothendieckAbelian.LocallyPresentable
 import HigherAlgebra.GrothendieckAbelian.QuasiIsoPushout
+import HigherAlgebra.GrothendieckAbelian.StrictTruncationNerve
 import HigherAlgebra.GrothendieckAbelian.TruncatedFibrantComplex
 import HigherAlgebra.Homology.AbelianGroupComplex
 import HigherAlgebra.Homology.BifunctorTotal
