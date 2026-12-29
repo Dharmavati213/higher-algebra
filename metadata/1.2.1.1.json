@@ -1,9 +1,16 @@
 {
   "ref": "1.2.1.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.tStructure",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5064#issuecomment-8145309230",
     "sha256": "223dfe781b960199274d882101fc771edf7ffdd94867bc229721ed2682d566c6"
+  },
+  "proof": "HABook.tStructure",
+  "implementation": "HigherAlgebra.Triangulated.exists_tStructure_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5295#issuecomment-8169059587",
+    "sha256": "063f7e00b80334a5c8ea2e93c09c996f2143a6cf506c88200e0b7356b9414c84"
   }
 }

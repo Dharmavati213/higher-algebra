@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanCorrespondence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5065#issuecomment-8145335579",
     "sha256": "94f537b050d23765cebeae75a774bb84ea68c92c1ae772962530f7212f98716d"
+  },
+  "proof": "HABook.doldKanCorrespondence",
+  "implementation": "HigherAlgebra.DoldKan.full_and_faithful_gamma",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5299#issuecomment-8169247215",
+    "sha256": "9f9b0895a8b4156cac2f1a47ea19ee0315ef17d6b19805515ad9a3598823da54"
   }
 }

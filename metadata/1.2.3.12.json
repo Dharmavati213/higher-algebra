@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.12",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.normalizedAdjunction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5069#issuecomment-8145494968",
     "sha256": "d968ab57bbd0f1c00b0749cc8a3778dc852fa32b0a1bb7f74fdc8696b43a5932"
+  },
+  "proof": "HABook.normalizedAdjunction",
+  "implementation": "HigherAlgebra.DoldKan.Γ₀NormalizedMooreComplexAdjunction_unit",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5297#issuecomment-8169248268",
+    "sha256": "9648db8a280a51e2728053dfb736e4805586c4b249b364ac82796c1a1e182ea6"
   }
 }
