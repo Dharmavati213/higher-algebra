@@ -23,6 +23,8 @@ universe u
 
 The source writes `C₀, C₁ ⊆ X` for the two subcategories, a slip for `C₀, C₁ ⊆ C`. It also names a
 left adjoint `L₁ : C ⟶ C₁`, which does not occur in the two conditions. It exists by A.8.1.
+The exactness in (2) follows from the stability of `C₀` and `C₁`, because `L₀` and the inclusion of
+`C₁` are left exact. It is stated here because the source states it.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the
 classes `P₀`, `P₁` of objects of `C`. `Stable` lists the conditions of 1.1.1.9.

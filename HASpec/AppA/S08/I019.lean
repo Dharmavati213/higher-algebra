@@ -24,7 +24,9 @@ universe u
 recollement of `C₀` and `C₁`. The inclusions `i₀ = i_*` and `i₁ = j_*` have left adjoints `L₀
 = i^*` and `L₁ = j^*`. 1. `i₀` has a right adjoint `R = i^!`. 2. `L₁` has a left adjoint `J =
 j_!`, and every left adjoint of `L₁` is fully faithful. These are the six functors of the
-printed diagram.
+printed diagram. The diagram has two misprints. The arrow `j_!` is drawn from `C` to `C₁`, but the
+functor goes from `C₁` to `C`. The lowest arrow from `C` to `C₁` has the label `j_*` instead of
+`j^*`. The text before the diagram is correct, and the statement follows it.
 
 The other clauses are additions. They determine the two new functors by their counits. Let
 `u : x ⟶ i₀ (L₀ x)` and `v : x ⟶ i₁ (L₁ x)` be the units of the first two adjunctions.

@@ -28,8 +28,10 @@ The source says that `C₀` and `C₁` are the essential images of *left* adjoin
 ⟶ M₁`. This is a slip for *right* adjoints. A localization functor is a functor with a fully
 faithful right adjoint, and in A.8.7 the subcategories are the images of the right adjoints. The
 printed version fails if `C` has a final object but no initial object, `C₀` consists of the final
-objects and `C₁` is `C`. Then `M₀` would be contractible, and a left adjoint to `C ⟶ M₀` would
-give an initial object of `C`. The statement here uses right adjoints.
+objects and `C₁` is `C`. An example is the ordered set of the integers `n ≤ 0`. Then `M₀` would be
+contractible, because `C ⟶ M₀` has a fully faithful right adjoint and `M₀` is equivalent to its
+image `C₀`. A left adjoint to `C ⟶ M₀` would give an initial object of `C`. The statement here uses
+right adjoints.
 
 The last clause is the form that the source proves. The subcategories `C₀` and `C₁` are the inverse
 images under `ψ` of the two subcategories of sections of A.8.7.
