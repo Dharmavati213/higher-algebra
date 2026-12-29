@@ -1,9 +1,12 @@
 {
   "ref": "1.1.1.8",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.cofiberLeftAdjoint",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5175#issuecomment-8151008690",
     "sha256": "d9457a208148baddf09fa382c5c8dc99e7ad799c94eaf5f880848c8216513c9e"
-  }
+  },
+  "proof": "HABook.cofiberLeftAdjoint",
+  "implementation": "HigherAlgebra.Pointed.isQuasicategoryLeftAdjoint_cofiberFunctor",
+  "mode": "derived"
 }
