@@ -2,7 +2,7 @@ module
 
 public import HigherAlgebra.Stable.StableQuasicategory
 public import Mathlib.CategoryTheory.Abelian.Basic
-import HigherAlgebra.Pointed.SuspensionAdditive
+import HigherAlgebra.Stable.SuspensionLoopClass
 import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.Triangulated
 import HigherAlgebra.Triangulated.SplitMonomorphisms
@@ -33,9 +33,7 @@ variable {C : SSet.{u}} [C.Quasicategory]
 /-- The homotopy category of a stable quasicategory is additive. -/
 theorem exists_preadditive (hC : IsStable C) :
     ∃ _ : Preadditive C.HomotopyCategory, HasFiniteBiproducts C.HomotopyCategory := by
-  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 hC.hasCofiber
-  have := hC.isEquivalence_mapHomotopyCategory_suspension hσ
-  obtain ⟨_, ⟨_⟩⟩ := hσ.hasFiniteProducts_and_nonempty_preadditive hC.1 hC.hasCofiber
+  obtain ⟨_, ⟨_⟩⟩ := hC.hasFiniteProducts_and_nonempty_preadditive
   exact ⟨inferInstance, .of_hasFiniteProducts⟩
 
 private theorem exists_pretriangulated (hC : IsStable C) [Preadditive C.HomotopyCategory]
