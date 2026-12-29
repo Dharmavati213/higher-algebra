@@ -1,9 +1,12 @@
 {
   "ref": "1.2.3.26",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.alexanderWhitneyMonoidal",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5170#issuecomment-8151313709",
     "sha256": "ed400afb4d26dc421ec2477f68c5b54dbc87011856994fe515b98b1a277180fc"
-  }
+  },
+  "proof": "HABook.alexanderWhitneyMonoidal",
+  "implementation": "HigherAlgebra.DoldKan.gammaLaxMonoidal_μ",
+  "mode": "derived"
 }
