@@ -124,7 +124,7 @@ variable {F G : nerve D ⟶ C}
 
 /-- A transformation of diagrams gives a natural transformation of the functors to the homotopy
 category. -/
-noncomputable def homotopyCategoryFunctorMap (α : SSet.Homotopy F G) :
+@[expose] noncomputable def homotopyCategoryFunctorMap (α : SSet.Homotopy F G) :
     homotopyCategoryFunctor F ⟶ homotopyCategoryFunctor G where
   app d := homMk (homEdge α (nerveEquiv.symm d))
   naturality _ _ f := homEdge_naturality α (nerve.edgeMk f)
