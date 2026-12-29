@@ -30,7 +30,7 @@ and the inclusion over 1, and whose edges `g y ⟶ y` are `p`-Cartesian. This is
 5.2.1.1. Such a `g` exists and is unique up to equivalence, so (iii) asks for one left exact `g`.
 
 `Recollement C P₀ P₁` lists the conditions of A.8.1 for the full subcategories `C₀`, `C₁` on the
-classes `P₀`, `P₁` of objects of `C`. 
+classes `P₀`, `P₁` of objects of `C`.
 In particular `C` has finite limits. -/
 @[expose] public def HASpec.recollementOfCorrespondence : Prop :=
   let LeftExact {C D : SSet.{u}} (F : C ⟶ D) : Prop :=
