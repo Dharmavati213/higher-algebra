@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter1.WeakSaturationMinimality
 import HigherToposTheory.Chapter1.BousfieldLocalEquivalences
 import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 import HigherToposTheory.Chapter1.GeometricKanLifting
+import HigherToposTheory.Chapter4.QuillenTheoremA
 import LeanFormalizations.Quasicategories.KanQuillenCriterion
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
@@ -21,10 +22,9 @@ for all local objects `Z`.
 The structure `LocalizationData T cof J` lists conditions on a class `cof` of maps, which will be
 the cofibrations of a model structure, and on `J`. The main condition is that
 `Map(B, Z) ⟶ Map(A, Z)` is a Kan fibration for every map `A ⟶ B` in `cof` and every local object
-`Z`. Under these conditions
-the maps in `cof` that are local equivalences are weakly saturated, that local
-equivalences are stable under pushout along maps in `cof`, and that `cof` and the local equivalences
-are compatible with the tensor.
+`Z`. Under these conditions we prove that the maps in `cof` that are local equivalences are weakly
+saturated, that local equivalences are stable under pushout along maps in `cof`, and that `cof` and
+the local equivalences are compatible with the tensor.
 -/
 
 @[expose] public section
@@ -100,7 +100,9 @@ private theorem comparison_aux {X P Q Z : C} {K L : SSet.{w}} (j : K ⟶ L) (m :
   rw [tensorHom_id, tensorHom_id, ← comp_whiskerRight_assoc, ← h, comp_whiskerRight_assoc,
     EnrichedFunctorCategory.eComp_middle, whisker_exchange_assoc]
 
-/-- The map `Map(X ⊗ K, Z) ⟶ Map(X, Z) ^ K`. -/
+/-- The map `Map(X ⊗ K, Z) ⟶ Map(X, Z) ^ K`. This is
+`HigherToposTheory.SimplicialTensorCotensor.tensorMappingComparison`. We repeat the definition,
+because the body of that definition is not exported and `comparison_naturality` uses it. -/
 private abbrev comparison (X : C) (K : SSet.{w}) (Z : C) :
     ((T.tensor.obj X).obj K ⟶[SSet.{w}] Z) ⟶ (ihom K).obj (X ⟶[SSet.{w}] Z) :=
   curry (((T.tensorHom.adj X).unit.app K ⊗ₘ 𝟙 ((T.tensor.obj X).obj K ⟶[SSet.{w}] Z)) ≫
@@ -201,43 +203,24 @@ section Tensor
 variable [HasFiniteColimits C]
 
 /-- The map `B ⊗ K ⊔ A ⊗ L ⟶ B ⊗ L`, with the pushout over `A ⊗ K`, for `i : A ⟶ B` and `j : K ⟶ L`.
--/
+This is `HigherToposTheory.SimplicialTensorCotensor.pushoutProduct` without a model structure on
+`C`. -/
 abbrev pushoutTensor {A B : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L) :=
   (PushoutObjObj.ofHasPushout T.tensor i j).ι
 
 /-- The pushout-product of `i` and `j` lifts against `p` if and only if `j` lifts against the map
-`Map(B, X) ⟶ Map(A, X) ×_{Map(A, Y)} Map(B, Y)`. -/
+`Map(B, X) ⟶ Map(A, X) ×_{Map(A, Y)} Map(B, Y)`. This is
+`HigherToposTheory.SimplicialTensorCotensor.hasLiftingProperty_mappingComparison` without a model
+structure on `C`. -/
 theorem pushoutTensor_hasLift_iff_mapping {A B X Y : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L)
     (p : X ⟶ Y) :
     HasLiftingProperty (pushoutTensor T i j) p ↔
       HasLiftingProperty j (PullbackObjObj.ofHasPullback (eHomFunctor SSet.{w} C) i p).π :=
   T.tensorHom.hasLiftingProperty_iff _ _
 
-end Tensor
-
-variable [HasFiniteColimits C] [HasFiniteLimits C]
-
-/-- The pushout-product of `i` and `j` lifts against `X ⟶ ⊤` if and only if `j` lifts against
-`Map(B, X) ⟶ Map(A, X)`. -/
-theorem pushoutTensor_hasLift_iff_precomp {A B X : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L) :
-    HasLiftingProperty (pushoutTensor T i j) (terminal.from X) ↔
-      HasLiftingProperty j (precomp i X) := by
-  have : ((eHomFunctor SSet.{w} C).obj (op A)).IsRightAdjoint := (T.tensorHom.adj A).isRightAdjoint
-  have : ((eHomFunctor SSet.{w} C).obj (op B)).IsRightAdjoint := (T.tensorHom.adj B).isRightAdjoint
-  exact T.tensorHom.hasLiftingProperty_iff _
-    (PullbackObjObj.ofIsTerminal (eHomFunctor SSet.{w} C) i (terminal.from X) terminalIsTerminal)
-
-/-- The pushout-product of `i` and `j` lifts against `p : X ⟶ Y` if and only if `i` lifts against
-`X ^ L ⟶ X ^ K ×_{Y ^ K} Y ^ L`. -/
-theorem pushoutTensor_hasLift_iff_cotensor {A B X Y : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L)
-    (p : X ⟶ Y) :
-    HasLiftingProperty (pushoutTensor T i j) p ↔
-      HasLiftingProperty i (PullbackObjObj.ofHasPullback T.cotensor j p).π :=
-  T.tensorCotensor.hasLiftingProperty_iff (PushoutObjObj.ofHasPushout T.tensor i j).flip _
-
 /-- Conditions on `cof` and `J` under which `cof` and the local equivalences are the cofibrations
 and the weak equivalences of a model structure. -/
-structure LocalizationData (cof J : MorphismProperty C) : Prop where
+structure LocalizationData [HasTerminal C] (cof J : MorphismProperty C) : Prop where
   /-- The maps in `J` are local equivalences in `cof`. -/
   le : J ≤ cof ⊓ localEquivalences J
   /-- A map in `cof` induces Kan fibrations on the mapping spaces into local objects. -/
@@ -250,14 +233,33 @@ structure LocalizationData (cof J : MorphismProperty C) : Prop where
   /-- The class `cof` is defined by a left lifting property. -/
   eq_rlp_llp : cof = cof.rlp.llp
 
-variable {T} {cof J : MorphismProperty C}
+end Tensor
 
-/-- A trivial Kan fibration is a weak homotopy equivalence. -/
-theorem simplicialGeometricWeakEquivalences_of_rlp {X Y : SSet.{w}} {p : X ⟶ Y}
-    (h : (monomorphisms SSet.{w}).rlp p) : simplicialGeometricWeakEquivalences p := by
-  have : Fibration p := (fibration_iff _).2
-    (fun _ _ i hi ↦ h i (SSet.modelCategoryQuillen.J_le_monomorphisms _ hi))
-  exact (rlp_monomorphisms_iff_simplicialGeometricWeakEquivalences_of_fibration _).1 h
+variable [HasFiniteColimits C] [HasFiniteLimits C]
+
+/-- The pushout-product of `i` and `j` lifts against `X ⟶ ⊤` if and only if `j` lifts against
+`Map(B, X) ⟶ Map(A, X)`. This is
+`HigherToposTheory.SimplicialTensorCotensor.hasLiftingProperty_pushoutProduct_terminal_iff` without
+a model structure on `C`. -/
+theorem pushoutTensor_hasLift_iff_precomp {A B X : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L) :
+    HasLiftingProperty (pushoutTensor T i j) (terminal.from X) ↔
+      HasLiftingProperty j (precomp i X) := by
+  have : ((eHomFunctor SSet.{w} C).obj (op A)).IsRightAdjoint := (T.tensorHom.adj A).isRightAdjoint
+  have : ((eHomFunctor SSet.{w} C).obj (op B)).IsRightAdjoint := (T.tensorHom.adj B).isRightAdjoint
+  exact T.tensorHom.hasLiftingProperty_iff _
+    (PullbackObjObj.ofIsTerminal (eHomFunctor SSet.{w} C) i (terminal.from X) terminalIsTerminal)
+
+/-- The pushout-product of `i` and `j` lifts against `p : X ⟶ Y` if and only if `i` lifts against
+`X ^ L ⟶ X ^ K ×_{Y ^ K} Y ^ L`. This is
+`HigherToposTheory.SimplicialTensorCotensor.hasLiftingProperty_cotensorComparison` without a model
+structure on `C`. -/
+theorem pushoutTensor_hasLift_iff_cotensor {A B X Y : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L)
+    (p : X ⟶ Y) :
+    HasLiftingProperty (pushoutTensor T i j) p ↔
+      HasLiftingProperty i (PullbackObjObj.ofHasPullback T.cotensor j p).π :=
+  T.tensorCotensor.hasLiftingProperty_iff (PushoutObjObj.ofHasPushout T.tensor i j).flip _
+
+variable {T} {cof J : MorphismProperty C}
 
 namespace LocalizationData
 variable (H : LocalizationData T cof J)
@@ -326,7 +328,8 @@ theorem localEquivalences_tensor_map (X : C) {K L : SSet.{w}} (j : K ⟶ L)
   have := H.kanComplex_mapping X Z hZ
   have h : (monomorphisms SSet.{w}).rlp ((MonoidalClosed.pre j).app (X ⟶[SSet.{w}] Z)) :=
     hj.rlp_pre
-  have h' := simplicialGeometricWeakEquivalences_of_rlp h
+  have h' := simplicialGeometricWeakEquivalences_of_trivialKanFibrations
+    (by rwa [trivialKanFibrations, ← SSet.rlp_monomorphisms])
   have i1 := comparison_isIso T X K Z
   have i2 := comparison_isIso T X L Z
   refine (simplicialGeometricWeakEquivalences.arrow_mk_iso_iff (Arrow.isoMk (f := Arrow.mk _)

@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter1.ProperModelCategories
 import HigherAlgebra.SimplicialCategory.LocalEquivalencesAccessible
 import HigherToposTheory.Chapter1.PerfectModelRecognition
 import HigherToposTheory.Chapter1.LocalEquivalenceMappingFibrations
+import HigherToposTheory.Chapter4.QuillenTheoremA
 
 /-!
 # A recognition theorem for simplicial model structures
@@ -27,8 +28,8 @@ from a left proper combinatorial simplicial model structure on `C`. Its local eq
 defined with the derived mapping spaces of that structure, and its fibrant objects are the local
 objects that were already fibrant. Here `C` carries no model structure in advance, and the
 conditions in `LocalizationData` refer to lifting properties and enriched mapping spaces only. This
-applies to simplicial sets over a base with a prescribed set of marked edges, for which no such
-model structure is given beforehand.
+applies to simplicial sets over a base with a prescribed set of marked edges, for which the pinned
+library provides no such model structure.
 -/
 
 public section
@@ -44,7 +45,8 @@ namespace HigherAlgebra.SimplicialCategory
 attribute [local instance] KanModelStructure.originalKanModel
 
 /-- Two model structures with the same cofibrations and the same weak equivalences are equal. -/
-theorem modelCategory_ext {C : Type u} [Category.{w} C] {M M' : ModelCategory C}
+theorem modelCategory_eq_of_cofibrations_weakEquivalences {C : Type u} [Category.{w} C]
+    {M M' : ModelCategory C}
     (hC : @cofibrations C _ M.categoryWithCofibrations =
       @cofibrations C _ M'.categoryWithCofibrations)
     (hW : @weakEquivalences C _ M.categoryWithWeakEquivalences =
@@ -65,21 +67,24 @@ noncomputable section
 variable {C : Type u} [Category.{w} C] [EnrichedOrdinaryCategory SSet.{w} C]
   {T : SimplicialTensorCotensor (C := C)} {cof J : MorphismProperty C}
 
-variable [HasFiniteColimits C] [HasFiniteLimits C]
+variable [HasFiniteColimits C]
 
 namespace LocalizationData
-variable (H : LocalizationData T cof J)
-include H
 
 /-- The recognition theorem: the class `cof` and the local equivalences are the cofibrations and the
-weak equivalences of a left proper combinatorial simplicial model structure, and the fibrant objects
-are the local objects. -/
-theorem exists_modelCategory (I : MorphismProperty C) [IsSmall.{w} I] [IsSmall.{w} J]
+weak equivalences of a left proper combinatorial model structure. The fibrations are the maps with
+the right lifting property for the maps in `cof` that are local equivalences, and the fibrant
+objects are the local objects. The model structure is compatible with the given tensor and cotensor
+`T`, so it is a simplicial model structure for the given enrichment of `C`. -/
+theorem exists_modelCategory [HasTerminal C] (H : LocalizationData T cof J)
+    (I : MorphismProperty C) [IsSmall.{w} I] [IsSmall.{w} J]
     (hI : cof = weakSaturation.{w} I) [IsLocallyPresentable.{w} C] :
     ∃ M : ModelCategory C, letI := M
       IsLeftProper C ∧ cofibrations C = cof ∧ weakEquivalences C = localEquivalences J ∧
         fibrations C = (cof ⊓ localEquivalences J).rlp ∧ IsCombinatorialModelCategory.{w} C ∧
         T.IsModelCompatible ∧ ∀ Z : C, IsFibrant Z ↔ IsLocal J Z := by
+  have := hasLimitsOfSize_of_isLocallyPresentable.{w} (C := C)
+  have : HasFiniteLimits C := hasFiniteLimits_of_hasLimitsOfSize.{w, w} C
   have := H.isWeaklySaturated_inf
   obtain ⟨M, h2, h3, h4, J', hJ', h5⟩ := exists_combinatorialModelCategory_of_accessible
     cof (localEquivalences J) I hI (H.isAccessibleSubcategory_localEquivalences I hI)
@@ -117,7 +122,8 @@ theorem exists_modelCategory (I : MorphismProperty C) [IsSmall.{w} I] [IsSmall.{
 
 /-- A map between local objects that lifts against the pushout-products of maps in `cof` with
 anodyne extensions is a fibration of the model structure. -/
-theorem rlp_of_isLocal {X Y : C} (hX : IsLocal J X) (hY : IsLocal J Y) (p : X ⟶ Y)
+theorem rlp_of_isLocal [HasFiniteLimits C] (H : LocalizationData T cof J) {X Y : C}
+    (hX : IsLocal J X) (hY : IsLocal J Y) (p : X ⟶ Y)
     (hp : ∀ {A B : C} {K L : SSet.{w}} (i : A ⟶ B) (j : K ⟶ L), cof i → anodyneExtensions j →
       HasLiftingProperty (pushoutTensor T i j) p) : (cof ⊓ localEquivalences J).rlp p := by
   intro A B i hi
@@ -138,8 +144,9 @@ theorem rlp_of_isLocal {X Y : C} (hX : IsLocal J X) (hY : IsLocal J Y) (p : X �
     exact (pushoutTensor_hasLift_iff_mapping T i j p).1 (hp i j hi.1 (by
       rw [anodyneExtensions_eq_llp_rlp]; exact le_llp_rlp _ _ hj))
   have hqw : simplicialGeometricWeakEquivalences q := by
-    have h1 := simplicialGeometricWeakEquivalences_of_rlp ha
-    have h2 := simplicialGeometricWeakEquivalences_of_rlp hiX
+    rw [SSet.rlp_monomorphisms] at ha hiX
+    have h1 := simplicialGeometricWeakEquivalences_of_trivialKanFibrations ha
+    have h2 := simplicialGeometricWeakEquivalences_of_trivialKanFibrations hiX
     rw [← hq1] at h2
     rw [simplicialGeometricWeakEquivalences_iff_isIso_toKanHomotopyCategory_map] at *
     rw [Functor.map_comp] at h2

@@ -1,7 +1,7 @@
 module
 
+public import HigherToposTheory.Chapter1.EnrichedModelCategories
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
-public import Mathlib.CategoryTheory.Adjunction.Mates
 import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 
 /-!
@@ -9,9 +9,10 @@ import HigherToposTheory.Chapter1.EnrichedDiagramLimits
 
 Let `C` be a simplicial category with a tensor `X ⊗ K`, so that maps `X ⊗ K ⟶ Y` correspond to maps
 `K ⟶ Map(X, Y)`, and assume that the maps `Map(X ⊗ K, Y) ⟶ Map(X, Y) ^ K` are isomorphisms. If every
-functor `X ↦ X ⊗ K` has a right adjoint `R K`, then `R` is a cotensor: the maps between the functors
-`R K` are the mates of the maps `X ⊗ K ⟶ X ⊗ L`, and `Map(X, R K Y) ⟶ Map(X, Y) ^ K` is an
-isomorphism. The construction `SimplicialTensorCotensor.ofAdjunctions` gives the resulting data.
+functor `X ↦ X ⊗ K` has a right adjoint `R K`, then `R` is a cotensor. The functors `R K` form the
+bifunctor `HigherToposTheory.rightAdjointBifunctor`, and we prove that the maps
+`Map(X, R K Y) ⟶ Map(X, Y) ^ K` are isomorphisms. The construction
+`SimplicialTensorCotensor.ofAdjunctions` gives the resulting data.
 -/
 
 @[expose] public section
@@ -27,23 +28,6 @@ noncomputable section
 
 variable {C : Type u} [Category.{w} C] {tensor : C ⥤ SSet.{w} ⥤ C} {R : SSet.{w} → C ⥤ C}
   (adj : ∀ K, tensor.flip.obj K ⊣ R K)
-
-/-- The right adjoints of the functors `X ↦ X ⊗ K`, as a functor in `K`. -/
-def cotensorOfAdjunctions : SSet.{w}ᵒᵖ ⥤ C ⥤ C where
-  obj K := R K.unop
-  map {K L} j := conjugateEquiv (adj K.unop) (adj L.unop) (tensor.flip.map j.unop)
-  map_id K := by simp
-  map_comp j k := by simp
-
-/-- The functors `X ↦ X ⊗ K` and `cotensorOfAdjunctions` are adjoint in two variables. -/
-def cotensorAdjunction : tensor.flip ⊣₂ cotensorOfAdjunctions adj :=
-  ParametrizedAdjunction.mk' adj fun {K L} j {X Y} g ↦ by
-    have h : ((adj K).homEquiv X Y).symm ((adj L).homEquiv X Y g ≫
-        (conjugateEquiv (adj L) (adj K) (tensor.flip.map j)).app Y) =
-          (tensor.flip.map j).app X ≫ g := by
-      rw [Adjunction.homEquiv_counit, Functor.map_comp, Category.assoc, conjugateEquiv_counit,
-        NatTrans.naturality_assoc, ← Adjunction.homEquiv_counit, Equiv.symm_apply_apply]
-    exact ((Equiv.symm_apply_eq _).1 h).symm
 
 variable [EnrichedOrdinaryCategory SSet.{w} C]
 
@@ -100,9 +84,9 @@ theorem isIso_cotensorComparison (X Y : C) (K : SSet.{w}) :
 def _root_.HigherToposTheory.SimplicialTensorCotensor.ofAdjunctions :
     SimplicialTensorCotensor (C := C) where
   tensor := tensor
-  cotensor := cotensorOfAdjunctions adj
+  cotensor := rightAdjointBifunctor R adj
   tensorHom := tensorHom
-  tensorCotensor := cotensorAdjunction adj
+  tensorCotensor := rightAdjointBifunctorAdjunction R adj
   isIso_tensor := isIso_tensor
   isIso_cotensor X Y K := isIso_cotensorComparison adj tensorHom isIso_tensor X Y K
 
