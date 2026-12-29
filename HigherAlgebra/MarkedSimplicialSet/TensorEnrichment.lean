@@ -23,8 +23,12 @@ enriched sense.
   set of maps from `K` to the mapping space of `X` and `Y`.
 
 For the last statement we compare maps from a simplicial set `L` to both sides. By `tensorHomEquiv`
-they are the morphisms `(X ⊗ K) ⊗ L ⟶ Y` and `X ⊗ (K × L) ⟶ Y`, and composition with the family is
-the rebracketing isomorphism.
+they are the morphisms `(X ⊗ K) ⊗ L ⟶ Y` and `X ⊗ (K × L) ⟶ Y`, and composition with the family
+corresponds to composition with the rebracketing isomorphism.
+
+For all marked simplicial sets over `S`, the library definitions `MarkedSSet.sharpTensorMappingIso`
+and `MarkedSSet.sharpSliceTensorCotensor` treat the same tensor, with the simplicial set as the left
+factor.
 -/
 
 @[expose] public section
