@@ -8,10 +8,10 @@ import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.TruncationSequence
+import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
 import HigherToposTheory.Chapter5.SequentialDiagramComparison
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import HigherToposTheory.Chapter6.SaturatedPushoutSquares
-import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 
 /-!
 # Colimits of sequences in a stable quasicategory with a t-structure
@@ -140,25 +140,6 @@ private theorem countable_of_hasCardinalLT {I : Type u}
   rw [← Cardinal.mk_le_aleph0_iff, ← Cardinal.lift_le.{0}]
   simpa using h
 
-private theorem isColimitDiagram_of_reindex {K L : SSet.{u}} {i : K ⟶ L} (hi : IsCofinal i)
-    (F : L ⟶ D) (h : ∃ d : simplicialRightCone K ⟶ D,
-      simplicialRightConeDiagram.app K ≫ d = i ≫ F ∧ IsColimitDiagram d) :
-    ∃ c : simplicialRightCone L ⟶ D,
-      simplicialRightConeDiagram.app L ≫ c = F ∧ IsColimitDiagram c := by
-  obtain ⟨d, h₁, h₂⟩ := h
-  let e := (simplicialUndercategoryVertexEquiv (i ≫ F)).symm ⟨d, h₁⟩
-  have he : IsInfinityColimit (i ≫ F) e := by
-    rw [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]
-    exact h₂
-  have := quasicategory_simplicialUndercategory F
-  have := quasicategory_simplicialUndercategory (i ≫ F)
-  obtain ⟨s, a, b⟩ := (SSet.categoricalEquivalences_iff_exists_inverse _).1
-    (hi.categoricalEquivalences_simplicialUndercategoryRestrict F)
-  have hs := (SSet.categoricalEquivalences_iff_exists_inverse s).2 ⟨_, b, a⟩
-  exact ⟨_, (simplicialUndercategoryVertexEquiv F _).property,
-    (isInfinityColimit_iff_isColimitDiagram F _).1
-      ((ZeroToposDisjointCoproducts.isInitial_iff_of_categoricalEquivalences hs e).1 he)⟩
-
 /-- Let `(P, Q)` be a t-structure on a stable quasicategory `D`. Assume that each countable family
 of objects has a coproduct, and that it is in `Q` if the objects are in `Q`. Then each diagram
 `F : ℤ ⟶ D` has a colimit cone, and its cone point is in `Q[1]` if there is an `N` such that `F m`
@@ -183,7 +164,8 @@ theorem IsTStructure.exists_isColimitDiagram_intNerve (hD : IsStable D) (h : IsT
     (fun s _ ↦ by
       obtain ⟨c, h₁, h₂⟩ := exists_isColimitDiagram_span hD s
       exact ⟨c, h₁, h₂, trivial⟩) hN (tail 0 ≫ F) fun _ ↦ trivial
-  obtain ⟨c, hcF, hcol⟩ := isColimitDiagram_of_reindex (isCofinal_tail 0) F ⟨d, h₁, h₂⟩
+  obtain ⟨c, hcF, hcol⟩ :=
+    exists_colimitDiagram_of_cofinal_restriction (isCofinal_tail 0) F h₁ h₂
   refine ⟨c, hcF, hcol, fun N hF ↦ ?_⟩
   obtain ⟨d, h₁, h₂, h₃⟩ := Limits.exists_isColimitDiagram_of_hasDimensionLT_two (Order.le_succ _)
     (B := Q) (B' := shift Q 1) (fun I hI X hX ↦ by

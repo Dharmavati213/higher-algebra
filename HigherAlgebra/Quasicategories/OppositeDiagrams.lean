@@ -45,7 +45,10 @@ private instance (priority := low) : MonoidalClosedFunctor opFunctor.{u} :=
     SSet.opEquivalence.{u}.toAdjunction
 
 /-- The opposite of `Fun(K, C)` is isomorphic to `Fun(K', C.op)` for an isomorphism `i` from `K'` to
-the opposite of `K`. A diagram `F` goes to its opposite, composed with `i`. -/
+the opposite of `K`. A diagram `F` goes to its opposite, composed with `i`. If `i` is the identity,
+this is `HigherToposTheory.FiniteLimitCompletion.functionSpaceOpIso`. That isomorphism is not used
+here, because its definition is not visible in other files and it is only described on single
+diagrams, but we also need families of diagrams (`uncurry_oppositeDiagramIso`). -/
 def oppositeDiagramIso (i : K' ≅ K.op) (C : SSet.{u}) :
     ((ihom K).obj C).op ≅ (ihom K').obj C.op :=
   asIso ((expComparison opFunctor K).app C) ≪≫ (internalHom.mapIso i.op).app C.op

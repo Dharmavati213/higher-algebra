@@ -1,10 +1,7 @@
 module
 
 public import HigherAlgebra.Stable.TStructure
-public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
-import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.OppositeHoms
-import HigherAlgebra.Stable.TStructureInvariance
 import HigherAlgebra.Stable.TruncationPair
 
 /-!
@@ -13,9 +10,8 @@ import HigherAlgebra.Stable.TruncationPair
 A class `R` of objects of a quasicategory `C` is also a class of objects of the opposite
 quasicategory. If `C` is stable, then the shift `R[n]`, formed in the opposite of `C`, is the shift
 `R[-n]`, formed in `C` (`shift_oppositeObjectProperty`). So the two halves of a t-structure change
-places: `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C` exactly when `Q` and `P`
-are the classes `≥0` and `≤0` of a t-structure on the opposite of `C`
-(`isTStructure_oppositeObjectProperty_iff`).
+places: if `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on `C`, then `Q` and `P` are
+the classes `≥0` and `≤0` of a t-structure on the opposite of `C` (`IsTStructure.op`).
 -/
 
 public section
@@ -103,26 +99,5 @@ theorem IsTStructure.op (hC : IsStable C) {P Q : ObjectProperty C.HomotopyCatego
   · obtain ⟨a, b, f, g, ⟨σ, z, p, q, hσ, hs⟩, ha, hb⟩ := hp.exists_hasFiberSequence x
     obtain ⟨rfl, rfl, -, rfl⟩ := hs.corners
     exact ⟨σ, hσ, rfl, ha, hb⟩
-
-/-- The classes `P` and `Q` are the classes `C≥0` and `C≤0` of a t-structure on a stable
-quasicategory `C` exactly when `Q` and `P` are the classes `≥0` and `≤0` of a t-structure on the
-opposite of `C`. -/
-theorem isTStructure_oppositeObjectProperty_iff (hC : IsStable C)
-    {P Q : ObjectProperty C.HomotopyCategory} :
-    IsTStructure (oppositeObjectProperty Q) (oppositeObjectProperty P) ↔ IsTStructure P Q := by
-  refine ⟨fun h ↦ ?_, .op hC⟩
-  have : C.op.Quasicategory := quasicategory_op
-  have : C.op.op.Quasicategory := quasicategory_op
-  have hC' := isStable_op_iff.2 hC
-  let F : C ⟶ C.op.op := (SSet.opFunctorCompOpFunctorIso.app C).inv
-  have e (R : ObjectProperty C.HomotopyCategory) :
-      (oppositeObjectProperty (oppositeObjectProperty R)).inverseImage
-        (SSet.mapHomotopyCategory F) = R := by
-    ext X
-    induction X using SSet.HomotopyCategory.rec with | mk x => ?_
-    exact (oppositeObjectProperty_mk _ _).trans (oppositeObjectProperty_mk R x)
-  have := (h.op hC').inverseImage (isStable_op_iff.2 hC')
-    (SSet.categoricalEquivalences.of_isIso F)
-  rwa [e, e] at this
 
 end HigherAlgebra.Stable

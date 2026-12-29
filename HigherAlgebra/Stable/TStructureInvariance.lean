@@ -2,8 +2,6 @@ module
 
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.TStructure
-import HigherAlgebra.Pointed.FiberSequences
-import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.HomotopyExtension
 import HigherToposTheory.Chapter6.EssentialImageClosure
 
@@ -30,13 +28,6 @@ namespace HigherAlgebra.Stable
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {F : C ⟶ D}
 
-omit [C.Quasicategory] [D.Quasicategory] in
-/-- The preimage of a class closed under isomorphism is closed under isomorphism. -/
-private theorem isClosedUnderIsomorphisms_inverseImage {R : ObjectProperty D.HomotopyCategory}
-    (hR : R.IsClosedUnderIsomorphisms) :
-    (R.inverseImage (SSet.mapHomotopyCategory F)).IsClosedUnderIsomorphisms :=
-  ⟨fun i h ↦ hR.of_iso ((SSet.mapHomotopyCategory F).mapIso i) h⟩
-
 /-- For an exact functor between stable quasicategories, the preimage of the shift `R[n]` is the
 shift by `n` of the preimage of `R`. -/
 theorem shift_inverseImage (hC : IsStable C) (hD : IsStable D) (hF : IsExact F)
@@ -50,8 +41,7 @@ theorem shift_inverseImage (hC : IsStable C) (hD : IsStable D) (hF : IsExact F)
     obtain ⟨σ, hσ, h, h₀, h₁⟩ := hs k
     exact ⟨σ ≫ F, hF.isCofiberSequence_comp hC hD hσ, hF.isZero_app h,
       congrArg (F.app (op ⦋0⦌)) h₀, congrArg (F.app (op ⦋0⦌)) h₁⟩
-  exact (hs.shift_iff hC (isClosedUnderIsomorphisms_inverseImage hR) 0 n).trans
-    (hs'.shift_iff hD hR 0 n).symm
+  exact (hs.shift_iff hC inferInstance 0 n).trans (hs'.shift_iff hD hR 0 n).symm
 
 /-- The preimages of the two halves of a t-structure under a categorical equivalence are the two
 halves of a t-structure. For the fiber sequence of an object `x` of `C` take the fiber sequence of
@@ -65,7 +55,7 @@ theorem IsTStructure.inverseImage (hD : IsStable D) (hF : SSet.categoricalEquiva
   have hE := IsExact.of_categoricalEquivalences hF
   obtain ⟨hP, hQ, hPQ, ⟨hP₁, hQ₁⟩, hx⟩ := h
   rw [IsTStructure, shift_inverseImage hC hD hE hP, shift_inverseImage hC hD hE hQ]
-  refine ⟨isClosedUnderIsomorphisms_inverseImage hP, isClosedUnderIsomorphisms_inverseImage hQ,
+  refine ⟨inferInstance, inferInstance,
     fun X Y hX hY ↦ ?_, ⟨fun X hX ↦ hP₁ _ hX, fun X hX ↦ hQ₁ _ hX⟩, fun x ↦ ?_⟩
   · have := SimplicialMap.IsCategoricalEquivalence.isEquivalence_mapHomotopyCategory
       (.of_categoricalEquivalences _ hF)

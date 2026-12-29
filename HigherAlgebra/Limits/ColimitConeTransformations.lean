@@ -1,14 +1,14 @@
 module
 
-public import HigherToposTheory.Chapter3.CartesianExponentials
-public import HigherToposTheory.Chapter6.AdjunctionCounits
-import HigherAlgebra.Limits.ColimitCones
+public import HigherToposTheory.Chapter4.WeakExponentialLimit.ParameterizedUnitDiagonals
+import HigherAlgebra.Limits.ConeTransformations
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import LeanFormalizations.Quasicategories.RightConeSeparatedLabels
 import LeanFormalizations.Quasicategories.SimplicialJoinQuasicategory
 
@@ -21,7 +21,8 @@ that, for each object `z` of `C`, composition with `e` is a bijection from the m
 maps from `F` to the constant diagram on `z` (`exists_hom_bijective_of_isColimitDiagram`).
 
 There are two steps. A colimit cone is a left Kan extension of its base, so restriction to the base
-is a bijection on the maps from the cone `c` to a constant cone. The cone point is a final object of
+is a bijection on the maps from the cone `c` to a constant cone
+(`bijective_mapHomotopyCategory_pre_simplicialJoinInl`). The cone point is a final object of
 the shape of the cone. For a shape `A` with a final object `v`, evaluation at `v` is a bijection
 from the maps in the homotopy category of functors from `F` to a constant functor `z` to the maps
 `F v ⟶ z` (`bijective_mapHomotopyCategory_evalAtVertex_const`).
@@ -37,6 +38,7 @@ open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda homEdge_natur
 open LeanFormalizations.Quasicategories (IsFinal isFinal_constFunctor_quasicategory
   exists_edge_of_homotopyCategory_hom isFinal_rightConeApex rightConeApex
   quasicategory_simplicialJoin)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams curry_constantDiagrams)
 open HigherAlgebra.Quasicategories
 open SSet (Edge functionSpaceVertexEquiv functionSpaceVertexEquiv_pre
   mapHomotopyCategory)
@@ -48,17 +50,6 @@ universe u
 namespace HigherAlgebra.Limits
 
 variable {A K C : SSet.{u}}
-
-private theorem const_app (y : C _⦋0⦌) (a : A _⦋0⦌) :
-    (SSet.const y : A ⟶ C).app (op ⦋0⦌) a = y :=
-  (congrArg (fun f : ⦋0⦌ ⟶ ⦋0⦌ ↦ C.map f.op y) (Subsingleton.elim _ (𝟙 _))).trans
-    (ConcreteCategory.congr_hom (C.map_id _) y)
-
-/-- The value of the functor `C ⟶ Fun(A, C)` at `z` is the constant functor. -/
-private theorem curry_snd_app (z : C _⦋0⦌) :
-    (curry (snd A C)).app (op ⦋0⦌) z = functionSpaceVertexEquiv A C (SSet.const z) := by
-  rw [← Equiv.symm_apply_eq, functionSpaceVertexEquiv_symm_app, uncurry_curry]
-  exact CartesianMonoidalCategory.lift_snd _ _
 
 /-- The cylinder of the transformation between restriction functors that is given by a homotopy. -/
 private noncomputable def restriction (h : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
@@ -88,21 +79,17 @@ private theorem lift_restriction (h : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (F : A ⟶
     exact h.symm
   rw [restriction, ← curry_natural_left, reassoc_of% h₁, h₂]
 
-private theorem nonempty_isTerminal [A.Quasicategory] {v : A _⦋0⦌} (hv : IsFinal A v) :
-    Nonempty (Limits.IsTerminal (mk v)) :=
-  ((isTruncatedObject_neg_two_iff_isHFinal _).1
-    ((isTruncatedObject_neg_two_iff_isFinal _).2 hv)).isTerminal_homotopyCategory
-
 /-- Restriction along a constant map is evaluation, followed by the inclusion of the constant
 functors. -/
 private theorem pre_const_app (v : A _⦋0⦌) :
-    (pre (SSet.const v : K ⟶ A)).app C = evalAtVertex v C ≫ curry (snd K C) := by
+    (pre (SSet.const v : K ⟶ A)).app C = evalAtVertex v C ≫ constantDiagrams K C := by
   apply uncurry_injective
   refine (uncurry_pre _ _).trans ?_
   have h : evalAtVertex v C = lift (SSet.const v) (𝟙 _) ≫ (ihom.ev A).app C := by
     rw [← Category.id_comp (evalAtVertex v C), comp_evalAtVertex, uncurry_id_eq_ev]
-  rw [uncurry_natural_left, uncurry_curry, CartesianMonoidalCategory.whiskerLeft_snd, h,
-    ← Category.assoc, CartesianMonoidalCategory.comp_lift, SSet.comp_const, Category.comp_id]
+  rw [uncurry_natural_left, constantDiagrams, uncurry_curry,
+    CartesianMonoidalCategory.whiskerLeft_snd, h, ← Category.assoc,
+    CartesianMonoidalCategory.comp_lift, SSet.comp_const, Category.comp_id]
   rfl
 
 /-- If `v` is a final object of `A`, then every functor from `A` has a transformation to the
@@ -110,7 +97,7 @@ constant functor on its value at `v`. It is natural, it is the identity on const
 its component at `v` is the image of a map `v ⟶ v`. -/
 private theorem exists_homotopy (C : SSet.{u}) [A.Quasicategory] {v : A _⦋0⦌}
     (hv : IsFinal A v) :
-    ∃ η : SSet.Homotopy (𝟙 ((ihom A).obj C)) (evalAtVertex v C ≫ curry (snd A C)),
+    ∃ η : SSet.Homotopy (𝟙 ((ihom A).obj C)) (evalAtVertex v C ≫ constantDiagrams A C),
       (∀ z : C _⦋0⦌, SSet.yonedaEquiv.symm
         (homEdge η (functionSpaceVertexEquiv A C (SSet.const z))).edge =
           SSet.const (functionSpaceVertexEquiv A C (SSet.const z))) ∧
@@ -118,7 +105,7 @@ private theorem exists_homotopy (C : SSet.{u}) [A.Quasicategory] {v : A _⦋0⦌
         (functionSpaceVertexEquiv A C F)).edge ≫ evalAtVertex v C =
           SSet.yonedaEquiv.symm e.edge ≫ F := by
   obtain ⟨hq, hc⟩ := isFinal_constFunctor_quasicategory A hv
-  obtain ⟨t⟩ := nonempty_isTerminal hc
+  obtain ⟨t⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hc).isTerminal_homotopyCategory
   obtain ⟨a, -⟩ := exists_edge_of_homotopyCategory_hom
     (t.from (mk (functionSpaceVertexEquiv A A (𝟙 A))))
   let h : SSet.Homotopy (𝟙 A) (SSet.const v) := functorSimplicialSetEdgeEquiv _ _ a
@@ -133,29 +120,27 @@ private theorem exists_homotopy (C : SSet.{u}) [A.Quasicategory] {v : A _⦋0⦌
   · refine (lift_const_restriction H 1).trans ?_
     exact (congrArg (fun f ↦ (pre f).app C) H₁).trans (pre_const_app v)
   · refine (homEdge_yoneda _ _).trans ((hs _).trans ?_)
-    rw [SSet.comp_const, ← curry_snd_app, ← SSet.const_comp]
-    apply uncurry_injective
-    rw [uncurry_curry, uncurry_natural_left, uncurry_curry,
-      CartesianMonoidalCategory.whiskerLeft_snd, SSet.comp_const]
+    rw [← constVertex, ← constantDiagrams_app, ← SSet.const_comp, ← curry_constantDiagrams,
+      SSet.comp_const, SSet.comp_const]
   · have key (i : Fin 2) (f : A ⟶ A)
         (hf : lift (𝟙 A) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) ≫ H = f) :
         (lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ H).app (op ⦋0⦌)
           (SSet.stdSimplex.obj₀Equiv.symm i) = f.app (op ⦋0⦌) v := by
       subst hf
       refine congrArg (H.app (op ⦋0⦌)) (Prod.ext ?_ ?_)
-      · exact const_app (A := (Δ[1] : SSet.{u})) v (SSet.stdSimplex.obj₀Equiv.symm i)
-      · exact (const_app (A := A) (SSet.stdSimplex.obj₀Equiv.symm i) v).symm
+      · exact const_app_zero_vertex (A := (Δ[1] : SSet.{u})) v (SSet.stdSimplex.obj₀Equiv.symm i)
+      · exact (const_app_zero_vertex (A := A) (SSet.stdSimplex.obj₀Equiv.symm i) v).symm
     obtain ⟨e, he⟩ := HigherAlgebra.Quasicategories.exists_edge_yonedaEquiv_symm _
-      (key 0 _ H₀) ((key 1 _ H₁).trans (const_app v v))
+      (key 0 _ H₀) ((key 1 _ H₁).trans (const_app_zero_vertex v v))
     refine ⟨e, fun F ↦ ?_⟩
     rw [he, Category.assoc]
     refine (congrArg (· ≫ evalAtVertex v C) ((homEdge_yoneda _ _).trans (hs F))).trans ?_
     rw [comp_evalAtVertex, uncurry_curry]
 
 private theorem curry_comp_evalAtVertex (v : A _⦋0⦌) :
-    mapHomotopyCategory (curry (snd A C)) ⋙ mapHomotopyCategory (evalAtVertex v C) = 𝟭 _ := by
+    mapHomotopyCategory (constantDiagrams A C) ⋙ mapHomotopyCategory (evalAtVertex v C) = 𝟭 _ := by
   refine (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm.trans ?_
-  rw [comp_evalAtVertex, uncurry_curry, CartesianMonoidalCategory.lift_snd]
+  rw [constantDiagrams_comp_evalAtVertex]
   exact congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_id C)
 
 /-- Let `v` be a final object of `A`. Evaluation at `v` is a bijection from the maps in the homotopy
@@ -169,7 +154,7 @@ theorem bijective_mapHomotopyCategory_evalAtVertex_const [A.Quasicategory] [C.Qu
   obtain ⟨η, hη, e, he⟩ := exists_homotopy C hv
   let c := functionSpaceVertexEquiv A C (SSet.const z)
   let E := mapHomotopyCategory (evalAtVertex v C)
-  let R := mapHomotopyCategory (curry (snd A C))
+  let R := mapHomotopyCategory (constantDiagrams A C)
   have hER : R ⋙ E = 𝟭 _ := curry_comp_evalAtVertex v
   have hE : (R ⋙ E).Faithful := by rw [hER]; infer_instance
   let I : mk c ⟶ R.obj (E.obj (mk c)) := homMk (homEdge η c)
@@ -182,7 +167,7 @@ theorem bijective_mapHomotopyCategory_evalAtVertex_const [A.Quasicategory] [C.Qu
   have hI : IsIso I := isIso_homMk_of_edge_eq (Edge.mk' (SSet.yonedaEquiv (SSet.const c))) _
     ((Equiv.symm_apply_eq _).1 (hη z)).symm (isEquivalenceEdge_const c)
   have hJ : IsIso (E.map J) := by
-    obtain ⟨t⟩ := nonempty_isTerminal hv
+    obtain ⟨t⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hv).isTerminal_homotopyCategory
     have h : IsIso (homMk e) := by rw [t.hom_ext (homMk e) (𝟙 _)]; infer_instance
     refine isIso_homMk_of_edge_eq (e.map F) _ (SSet.yonedaEquiv.symm.injective ?_) ?_
     · exact (yonedaEquiv_symm_edge_map _ _).trans
@@ -196,48 +181,6 @@ theorem bijective_mapHomotopyCategory_evalAtVertex_const [A.Quasicategory] [C.Qu
     rw [Category.assoc, Category.assoc, IsIso.inv_hom_id, Category.comp_id, E.map_comp,
       E.map_comp] at h
     exact ((cancel_epi _).1 h).symm
-
-private theorem bijective_comp {X Y Z : SSet.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z}
-    (e : f ≫ g = h) {a b : X _⦋0⦌}
-    (hf : Function.Bijective ((mapHomotopyCategory f).map (X := mk a) (Y := mk b)))
-    (hg : Function.Bijective
-      ((mapHomotopyCategory g).map (X := mk (f.app _ a)) (Y := mk (f.app _ b)))) :
-    Function.Bijective ((mapHomotopyCategory h).map (X := mk a) (Y := mk b)) := by
-  subst e
-  have key (G : X.HomotopyCategory ⥤ Z.HomotopyCategory)
-      (hG : G = mapHomotopyCategory f ⋙ mapHomotopyCategory g) :
-      Function.Bijective (G.map (X := mk a) (Y := mk b)) := by
-    subst hG
-    exact hg.comp hf
-  exact key _ (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g))
-
-private theorem bijective_of_isIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] (a b : X _⦋0⦌) :
-    Function.Bijective ((mapHomotopyCategory f).map (X := mk a) (Y := mk b)) := by
-  have : (mapHomotopyCategory f).IsEquivalence :=
-    (Cat.equivOfIso (SSet.hoFunctor.mapIso (asIso f))).isEquivalence_functor
-  exact ⟨(mapHomotopyCategory f).map_injective, (mapHomotopyCategory f).map_surjective⟩
-
-private theorem pre_comp_app {X Y Z : SSet.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (pre (f ≫ g)).app C = (pre g).app C ≫ (pre f).app C :=
-  congrArg (fun q ↦ q.app C) (MonoidalClosed.pre_map f g)
-
-private theorem pre_id_app (X : SSet.{u}) : (pre (𝟙 X)).app C = 𝟙 _ :=
-  congrArg (fun q ↦ q.app C) (MonoidalClosed.pre_id X)
-
-/-- Restriction to the base is a bijection on the maps out of a colimit cone. -/
-private theorem bijective_restriction [K.Quasicategory] [C.Quasicategory]
-    {c : simplicialJoin K Δ[0] ⟶ C} (hc : IsColimitDiagram c) (d : simplicialJoin K Δ[0] ⟶ C) :
-    Function.Bijective ((mapHomotopyCategory ((pre (simplicialJoinInl K Δ[0])).app C)).map
-      (X := mk (functionSpaceVertexEquiv _ C c)) (Y := mk (functionSpaceVertexEquiv _ C d))) := by
-  have : (simplicialJoin K Δ[0]).Quasicategory := quasicategory_simplicialJoin K Δ[0]
-  have : IsIso ((pre (rightConeBaseIso K).hom).app C) :=
-    ⟨(pre (rightConeBaseIso K).inv).app C, by rw [← pre_comp_app, Iso.inv_hom_id, pre_id_app],
-      by rw [← pre_comp_app, Iso.hom_inv_id, pre_id_app]⟩
-  refine bijective_comp (f := (pre (fullSubcategory _ (rightConeBaseObjects K)).ι).app C)
-    (g := (pre (rightConeBaseIso K).hom).app C) ?_
-    (CompactGlobalSectionsMate.bijective_mapHomotopyCategory_pre_of_isPointwiseLeftKan _ c d
-      ((isPointwiseLeftKan_iff_isColimitDiagram (K := K) c).2 hc)) (bijective_of_isIso _ _ _)
-  rw [← pre_comp_app, rightConeBaseIso_hom_ι]
 
 private theorem exists_hom_bijective {X Y Z : Type*} [Category X] [Category Y] [Category Z]
     {E : X ⥤ Y} {R : Y ⥤ X} {T : X ⥤ Z} {R' : Y ⥤ Z} (hRE : R ⋙ E = 𝟭 Y) (hRT : R ⋙ T = R')
@@ -279,15 +222,15 @@ functor on `z`. -/
 theorem exists_hom_bijective_of_isColimitDiagram [K.Quasicategory] [C.Quasicategory]
     {c : simplicialJoin K Δ[0] ⟶ C} (hc : IsColimitDiagram c) :
     ∃ e : mk (functionSpaceVertexEquiv K C (simplicialJoinInl K Δ[0] ≫ c)) ⟶
-        (mapHomotopyCategory (curry (snd K C))).obj
+        (mapHomotopyCategory (constantDiagrams K C)).obj
           (mk (SSet.yonedaEquiv (simplicialJoinInr K Δ[0] ≫ c))),
       ∀ z : C.HomotopyCategory, Function.Bijective
         fun g : mk (SSet.yonedaEquiv (simplicialJoinInr K Δ[0] ≫ c)) ⟶ z ↦
-          e ≫ (mapHomotopyCategory (curry (snd K C))).map g := by
+          e ≫ (mapHomotopyCategory (constantDiagrams K C)).map g := by
   have : (simplicialJoin K Δ[0]).Quasicategory := quasicategory_simplicialJoin K Δ[0]
-  have hRT : mapHomotopyCategory (curry (snd (simplicialJoin K (Δ[0] : SSet.{u})) C)) ⋙
+  have hRT : mapHomotopyCategory (constantDiagrams (simplicialJoin K (Δ[0] : SSet.{u})) C) ⋙
       mapHomotopyCategory ((pre (simplicialJoinInl K Δ[0])).app C) =
-        mapHomotopyCategory (curry (snd K C)) := by
+        mapHomotopyCategory (constantDiagrams K C) := by
     refine (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm.trans ?_
     exact congrArg mapHomotopyCategory ((curry_pre_app _ _).trans
       (congrArg curry (CartesianMonoidalCategory.whiskerRight_snd _ _)))
@@ -299,10 +242,11 @@ theorem exists_hom_bijective_of_isColimitDiagram [K.Quasicategory] [C.Quasicateg
   · have := bijective_mapHomotopyCategory_evalAtVertex_const
       (A := simplicialJoin K Δ[0]) (isFinal_rightConeApex K) c
       (SSet.HomotopyCategory.objEquiv z)
-    rw [← curry_snd_app] at this
+    rw [← constVertex, ← constantDiagrams_app] at this
     exact this
-  · have := bijective_restriction hc (SSet.const (SSet.HomotopyCategory.objEquiv z))
-    rw [← curry_snd_app] at this
+  · have := bijective_mapHomotopyCategory_pre_simplicialJoinInl hc
+      (SSet.const (SSet.HomotopyCategory.objEquiv z))
+    rw [← constVertex, ← constantDiagrams_app] at this
     exact this
 
 end HigherAlgebra.Limits

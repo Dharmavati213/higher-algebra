@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter4.KappaSmallColimits
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.PushoutPasting
@@ -119,15 +120,6 @@ private theorem hasColimitIn_sigma
   rw [hd] at e₂
   exact (congrArg (fun y ↦ B (mk y)) (e₁.trans (hE.trans e₂.symm))).mpr h₃
 
-private theorem exists_app_eq_of_trivialKanFibrations {X Y : SSet.{u}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) : ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have : HasLiftingProperty (SSet.boundary 0).ι f := (trivialKanFibrations_iff f).1 hf 0
-  let i : Limits.IsInitial ((SSet.boundary 0 : SSet.Subcomplex (Δ[0] : SSet.{u})) : SSet.{u}) :=
-    SSet.Subcomplex.isInitialBot.ofIso (SSet.Subcomplex.eqToIso SSet.boundary_zero.symm)
-  have sq : CommSq (i.to X) (SSet.boundary 0).ι f (SSet.yonedaEquiv.symm y) := ⟨i.hom_ext _ _⟩
-  refine ⟨SSet.yonedaEquiv sq.lift, ?_⟩
-  rw [← SSet.yonedaEquiv_comp, sq.fac_right, Equiv.apply_symm_apply]
-
 private theorem hasColimitIn_of_isPushout
     (h : ∀ s : (Λ[2, 0] : SSet.{u}) ⟶ D, (∀ v, B (mk (s.app (op ⦋0⦌) v))) → HasColimitIn B' s)
     {L₀ K' L K : SSet.{u}} {u : L₀ ⟶ L} {a : L₀ ⟶ K'} {b : L ⟶ K} {j : K' ⟶ K}
@@ -160,7 +152,7 @@ private theorem hasColimitIn_of_isPushout
   have hcS : IsInfinityColimit (spanHornInclusion hp ≫ q) cS := by
     rw [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]
     exact hcs
-  obtain ⟨c, hc⟩ := exists_app_eq_of_trivialKanFibrations htrivS cS
+  obtain ⟨c, hc⟩ := trivialKanFibrations_surjective_app htrivS _ cS
   have hcP := (isInfinityColimit_iff_isPushout_of_spanDecomposition hp p q hq
     ((congrArg IsColimitDiagram hm).mpr hcMid) ((congrArg IsColimitDiagram hl).mpr hcLeft)
     ((congrArg IsColimitDiagram hr).mpr hcRight) c).2 (by rw [hc]; exact hcS)
