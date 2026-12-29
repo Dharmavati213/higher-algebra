@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.limitsOfExcisiveFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5436#issuecomment-8175295883",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.limitsOfExcisiveFunctors",
   "implementation": "HigherAlgebra.Excision.range_le_excisiveFunctors_of_pointwiseLimit",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5488#issuecomment-8186649829",
+    "sha256": "91d2a7c5ba46650400ce569392ea2cc8b9724f22ae3ac9432a66c3de2a89f400"
+  }
 }
