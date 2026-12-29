@@ -329,6 +329,7 @@ import HigherAlgebra.SimplicialSet.HighCells
 import HigherAlgebra.SimplicialSet.KanSigmaPi
 import HigherAlgebra.SimplicialSet.ProductSimplices
 import HigherAlgebra.SimplicialSet.RightMappingSpace
+import HigherAlgebra.SimplicialSet.Translation
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Stable.ExactFunctor
 import HigherAlgebra.Stable.ExtensionClosure
