@@ -4,9 +4,10 @@ public import HigherAlgebra.Quasicategory.MappingSpaceProduct
 public import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Quasicategory.CocartesianFamilies
 import HigherAlgebra.Quasicategory.CocartesianLifts
-import HigherAlgebra.Quasicategory.MappingSpacePi
 import HigherToposTheory.Chapter1.LocalizedKanMaps
+import HigherToposTheory.Chapter2.RightMappingComparison
 import HigherToposTheory.Chapter5.AccessibleProducts
+import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
 import HigherToposTheory.Chapter6.ProductConnectivity
 import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
@@ -42,6 +43,21 @@ universe u
 namespace HigherAlgebra.Quasicategory
 
 variable {C : Type u} [SmallCategory C] {X : SSet.{u}}
+
+/-- The mapping spaces of a product are the products of the mapping spaces of the factors. This
+carries `rightMappingSpacePiIso` over to the model of mapping spaces used here. -/
+private theorem isIso_lift_rightMappingSpaceMap_π {J : Type u} {Y : J → SSet.{u}}
+    (x y : (∏ᶜ Y) _⦋0⦌) : IsIso (Pi.lift fun j ↦ rightMappingSpaceMap (Pi.π Y j) x y) := by
+  have h : (Pi.lift fun j ↦ rightMappingSpaceMap (Pi.π Y j) x y) =
+      (HigherToposTheory.rightMappingSpaceIso x y).inv ≫
+        (HigherToposTheory.AccessibleProducts.rightMappingSpacePiIso x y).hom ≫
+        Limits.Pi.map fun j ↦ (HigherToposTheory.rightMappingSpaceIso _ _).hom := by
+    rw [Iso.eq_inv_comp]
+    refine Pi.hom_ext _ _ fun j ↦ ?_
+    simp [HigherToposTheory.AccessibleProducts.rightMappingSpacePiIso,
+      HigherToposTheory.rightMappingSpaceIso_naturality]
+  rw [h]
+  infer_instance
 
 /-- The map `F` between the fibers over `M` and `N` is a transport along `f`: there is a homotopy
 over `f` from the inclusion of the first fiber to its composite with `F`, and it is a coCartesian

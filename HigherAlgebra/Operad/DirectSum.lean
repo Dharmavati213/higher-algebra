@@ -16,8 +16,9 @@ edges `e i : s ⟶ z i` over the morphisms `ρ N i` (`IsDirectSum`).
 Every family has a direct sum, and every object over `N` is the direct sum of a family. Two direct
 sums of a family are related by an invertible edge that is compatible with the edges `e i`, and
 this edge is unique up to homotopy. The family of a direct sum is unique up to invertible edges.
-Two objects `x` over `M` and `y` over `N` have a direct sum over `⟨m + n⟩`: it is a direct sum of
-every family of `x` followed by every family of `y`.
+Let `m` and `n` be the numbers of elements of `M` and `N` other than the base point. Two objects `x`
+over `M` and `y` over `N` have a direct sum over `⟨m + n⟩`: it is a direct sum of every family of
+`x` followed by every family of `y`.
 -/
 
 @[expose] public section
@@ -70,6 +71,9 @@ theorem edgeOver_id (h : IsDirectSum p z s e) (h' : IsDirectSum p z s' e') {g : 
 
 variable [X.Quasicategory]
 
+/-- Let `a : s ⟶ s'` and `b : s' ⟶ s` be edges over the identity, where `s` is a direct sum. If the
+composite of `a` and `b` is compatible with the edges `e i` in the homotopy category, then it is the
+identity there. -/
 private theorem homMk_comp_homMk_eq_id (h₂ : HasSegalMappingSpaces p) (h : IsDirectSum p z s e)
     {a : Edge s s'} {b : Edge s' s} (ha : EdgeOver p a (𝟙 N)) (hb : EdgeOver p b (𝟙 N))
     (H : ∀ i, (homMk a ≫ homMk b) ≫ homMk (e i) = homMk (e i)) : homMk a ≫ homMk b = 𝟙 _ := by

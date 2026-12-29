@@ -31,7 +31,9 @@ namespace HigherAlgebra.Quasicategory
 
 variable {C : Type u} [SmallCategory C] {X : SSet.{u}}
 
-/-- The fiber of `p : X ⟶ N(C)` over the object `M`, as a strict pullback. -/
+/-- The fiber of `p : X ⟶ N(C)` over the object `M`, as a strict pullback. It is reducibly equal to
+`HigherToposTheory.vertexFibre p (ComposableArrows.mk₀ M)`, so lemmas for either form apply to both.
+That definition is not imported here because its module has a large public import. -/
 noncomputable abbrev nerveFiber (p : X ⟶ nerve C) (M : C) : SSet.{u} :=
   pullback p (SSet.const (ComposableArrows.mk₀ M) : (Δ[0] : SSet.{u}) ⟶ nerve C)
 

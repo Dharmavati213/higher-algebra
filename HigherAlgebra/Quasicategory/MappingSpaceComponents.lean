@@ -48,7 +48,7 @@ theorem nonempty_compStruct_iff {e : Edge x y} {f : Edge y z} {g : Edge x z} :
   ⟨fun ⟨τ⟩ ↦ homMk_comp_homMk τ,
     LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq⟩
 
-/-- Two edges with common vertex have a composite. -/
+/-- Two consecutive edges have a composite. -/
 theorem exists_compStruct (e : Edge x y) (f : Edge y z) :
     ∃ g : Edge x z, Nonempty (Edge.CompStruct e f g) := by
   obtain ⟨⟨c, hc⟩⟩ := Truncated.Quasicategory₂.fill21 e.toTruncated f.toTruncated

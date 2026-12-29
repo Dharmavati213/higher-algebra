@@ -110,12 +110,11 @@ private theorem categoricalEquivalences_lift_iff (h₂ : HasSegalMappingSpaces p
 
 end
 
-/-- There are transports along all morphisms `ρ N i`. -/
-theorem HasInertLifts.exists_isFiberTransport (h₁ : HasInertLifts p) (N : FinitePointed.{u}) :
-    ∃ F : ULift.{u} (Fin N.arity) → (nerveFiber p N ⟶ nerveFiber p (FinitePointed.obj 1)),
-      ∀ i, IsFiberTransport p (ρ N i) (F i) := by
-  choose F hF using fun i ↦ h₁.exists_fiber_transport (ρ N i) (FinitePointed.isInert_ρ N i)
-  exact ⟨F, hF⟩
+/-- There is a transport between fibers along every inert morphism. -/
+theorem HasInertLifts.exists_isFiberTransport (h₁ : HasInertLifts p) {M N : FinitePointed.{u}}
+    (f : M ⟶ N) (hf : IsInert f) :
+    ∃ F : nerveFiber p M ⟶ nerveFiber p N, IsFiberTransport p f F :=
+  h₁.exists_fiber_transport f hf
 
 /-- Suppose that `p` satisfies the first two conditions of an ∞-operad. The third condition holds if
 and only if, for all transports along the morphisms `ρ N i`, the map from the fiber over `N` to the
@@ -126,7 +125,7 @@ theorem hasSegalObjects_iff_forall_categoricalEquivalences (h₁ : HasInertLifts
       (F : ULift.{u} (Fin N.arity) → (nerveFiber p N ⟶ nerveFiber p (FinitePointed.obj 1))),
       (∀ i, IsFiberTransport p (ρ N i) (F i)) → categoricalEquivalences (Pi.lift F) := by
   refine ⟨fun h₃ N F hF ↦ (categoricalEquivalences_lift_iff h₂ hF).2 (h₃ N), fun h N ↦ ?_⟩
-  obtain ⟨F, hF⟩ := h₁.exists_isFiberTransport N
+  choose F hF using fun i ↦ h₁.exists_isFiberTransport (ρ N i) (FinitePointed.isInert_ρ N i)
   exact (categoricalEquivalences_lift_iff h₂ hF).1 (h N F hF)
 
 /-- Suppose that `p` satisfies the first two conditions of an ∞-operad. The third condition holds if
@@ -138,7 +137,8 @@ theorem hasSegalObjects_iff_exists_categoricalEquivalences (h₁ : HasInertLifts
       ∃ F : ULift.{u} (Fin N.arity) → (nerveFiber p N ⟶ nerveFiber p (FinitePointed.obj 1)),
         (∀ i, IsFiberTransport p (ρ N i) (F i)) ∧ categoricalEquivalences (Pi.lift F) := by
   refine ⟨fun h₃ N ↦ ?_, fun h N ↦ ?_⟩
-  · obtain ⟨F, hF⟩ := h₁.exists_isFiberTransport N
+  · choose F hF using fun i ↦
+      h₁.exists_isFiberTransport (ρ N i) (FinitePointed.isInert_ρ N i)
     exact ⟨F, hF, (categoricalEquivalences_lift_iff h₂ hF).2 (h₃ N)⟩
   · obtain ⟨F, hF, hφ⟩ := h N
     exact (categoricalEquivalences_lift_iff h₂ hF).1 hφ

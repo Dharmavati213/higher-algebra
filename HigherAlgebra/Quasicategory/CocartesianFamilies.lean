@@ -9,6 +9,8 @@ import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
 import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
+-- `import all` unfolds `homotopyHomPrecompose` and `homotopyHomPostcompose`, which are not exposed,
+-- to use `homotopyEnrichment_cylinder_naturality`.
 import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 
