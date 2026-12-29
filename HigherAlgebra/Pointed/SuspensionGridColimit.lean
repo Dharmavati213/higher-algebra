@@ -23,9 +23,9 @@ directions are pushouts. We prove that its restriction along this map is a colim
 * The value of `H` at `(i, i)` is the colimit over the vertices `(a, b) ≤ (i, i)` with `a ≠ b` or
   `a = 0`. This follows by induction on `i` from the pushout squares.
 * The map from the nonempty faces to these vertices of `Δ[n] ⊗ Δ[n]` is cofinal. By Quillen's
-  Theorem A one has to consider, for a vertex `(p, q)`, the faces with all vertices `≥ p` that omit
-  a vertex `≥ q`. For `p < q` the union with the face on `p, ..., q - 1` contracts them to a point.
-  For `p ≥ q` there is a greatest such face, on all vertices `≥ p`.
+  Theorem A one has to consider, for a vertex `(p, q)`, the faces with all vertices `≥ p` that, if
+  `q ≠ 0`, omit a vertex `≥ q`. For `p < q` the union with the face on `p, ..., q - 1` contracts
+  them to a point. For `p ≥ q` there is a greatest such face, on all vertices `≥ p`.
 -/
 
 public section
