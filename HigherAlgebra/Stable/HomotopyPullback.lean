@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
+import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 import HigherToposTheory.Chapter5.InitialObjectsHomotopyPullbacks
@@ -35,8 +36,8 @@ private theorem isInitial_iff (sq : IsJoyalHomotopyCartesian a b F G) (hX : IsSt
     (∀ v : P _⦋0⦌, IsInitial P v ↔
       IsInitial X (a.app (op ⦋0⦌) v) ∧ IsInitial Y (b.app (op ⦋0⦌) v)) ∧ ∃ v, IsInitial P v :=
   sq.initialObjects (hX.1.imp fun _ h => h.1) (hY.1.imp fun _ h => h.1)
-    (fun x hx => (hF.1 x (isZero_of_isInitial hX.1 hx)).1)
-    (fun x hx => (hG.1 x (isZero_of_isInitial hY.1 hx)).1)
+    (fun _ hx => (hF.isZero_app (isZero_of_isInitial hX.1 hx)).1)
+    (fun _ hx => (hG.isZero_app (isZero_of_isInitial hY.1 hx)).1)
 
 private theorem isZero_iff_and_isPointed (sq : IsJoyalHomotopyCartesian a b F G) (hX : IsStable X)
     (hY : IsStable Y) (hZ : IsStable Z) (hF : IsExact F) (hG : IsExact G) :

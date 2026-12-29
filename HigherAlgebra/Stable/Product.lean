@@ -73,12 +73,12 @@ theorem IsStable.pi (h : ∀ i, IsStable (C i)) : IsStable (∏ᶜ C) := by
 exact. -/
 theorem isExact_pi_iff {D : SSet.{u}} (F : D ⟶ ∏ᶜ C) :
     IsExact F ↔ ∀ i, IsExact (F ≫ Pi.π C i) := by
-  refine ⟨fun h i => ⟨fun x hx => (isZero_pi_iff _).1 (h.1 x hx) i, fun σ hσ => ?_⟩,
-    fun h => ⟨fun x hx => (isZero_pi_iff _).2 fun i => (h i).1 x hx,
+  refine ⟨fun h i => ⟨fun x hx => (isZero_pi_iff _).1 (h.isZero_app hx) i, fun σ hσ => ?_⟩,
+    fun h => ⟨fun x hx => (isZero_pi_iff _).2 fun i => (h i).isZero_app hx,
       fun σ hσ => (isFiberSequence_pi_iff _).2 fun i => ?_⟩⟩
   · rw [← Category.assoc]
-    exact (isFiberSequence_pi_iff _).1 (h.2 σ hσ) i
+    exact (isFiberSequence_pi_iff _).1 (h.isFiberSequence_comp hσ) i
   · rw [Category.assoc]
-    exact (h i).2 σ hσ
+    exact (h i).isFiberSequence_comp hσ
 
 end HigherAlgebra.Stable

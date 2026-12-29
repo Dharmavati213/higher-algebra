@@ -6,8 +6,8 @@ public import HigherToposTheory.Chapter6.SmallLimitReduction
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Stable.FiniteLimits
-import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter5.RightExactColimits
+import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.FiniteLimitColimitRelations
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 
@@ -23,12 +23,14 @@ source is a pullback square, which is the second square of a prism whose other t
 fiber sequences. An exact functor preserves these two squares, and they are cofiber sequences in the
 target. By the pasting law the image of the given square is a pushout square. A functor that
 preserves initial objects and pushouts preserves all finite colimits.
+
+Categorical equivalences are exact, and exactness is invariant under homotopy of functors.
 -/
 
 public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
-open LeanFormalizations.Quasicategories (IsPointed IsZero IsInitial)
+open LeanFormalizations.Quasicategories (IsZero)
 open HigherAlgebra.Limits HigherAlgebra.Pointed
 open scoped Simplicial
 
@@ -43,6 +45,16 @@ variable {B C D : SSet.{u}}
   (∀ x : C _⦋0⦌, IsZero C x → IsZero D (F.app (op ⦋0⦌) x)) ∧
     ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsFiberSequence σ → IsFiberSequence (σ ≫ F)
 
+/-- An exact functor preserves zero objects. -/
+theorem IsExact.isZero_app {F : C ⟶ D} (hF : IsExact F) {x : C _⦋0⦌} (hx : IsZero C x) :
+    IsZero D (F.app (op ⦋0⦌) x) :=
+  hF.1 x hx
+
+/-- An exact functor preserves fiber sequences. -/
+theorem IsExact.isFiberSequence_comp {F : C ⟶ D} (hF : IsExact F)
+    {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsFiberSequence σ) : IsFiberSequence (σ ≫ F) :=
+  hF.2 σ hσ
+
 /-- The identity functor is exact. -/
 theorem IsExact.id (C : SSet.{u}) : IsExact (𝟙 C) :=
   ⟨fun _ h => h, fun σ h => by rwa [Category.comp_id]⟩
@@ -50,25 +62,33 @@ theorem IsExact.id (C : SSet.{u}) : IsExact (𝟙 C) :=
 /-- A composite of exact functors is exact. -/
 theorem IsExact.comp {F : B ⟶ C} {G : C ⟶ D} (hF : IsExact F) (hG : IsExact G) :
     IsExact (F ≫ G) :=
-  ⟨fun x h => hG.1 _ (hF.1 x h), fun σ h => by
-    rw [← Category.assoc]; exact hG.2 _ (hF.2 σ h)⟩
+  ⟨fun x h => hG.isZero_app (hF.isZero_app h), fun σ h => by
+    rw [← Category.assoc]; exact hG.isFiberSequence_comp (hF.isFiberSequence_comp h)⟩
 
 variable [C.Quasicategory] [D.Quasicategory] {F : C ⟶ D}
 
-/-- In a pointed quasicategory every initial object is a zero object. -/
-theorem isZero_of_isInitial (hC : IsPointed C) {x : C _⦋0⦌} (hx : IsInitial C x) :
-    IsZero C x := by
-  obtain ⟨z, hz⟩ := hC
-  obtain ⟨s⟩ := ((SimplicialMap.isHInitial_iff_isInitial x).2 hx).isInitial_homotopyCategory
-  obtain ⟨t⟩ := ((SimplicialMap.isHInitial_iff_isInitial z).2 hz.1).isInitial_homotopyCategory
-  exact isZero_of_nonempty_iso hz ⟨t.uniqueUpToIso s⟩
+/-- A categorical equivalence between quasicategories is exact. -/
+theorem IsExact.of_categoricalEquivalences (hF : SSet.categoricalEquivalences F) : IsExact F :=
+  ⟨fun x => (isZero_app_iff_of_categoricalEquivalences hF x).2,
+    fun σ => (isFiberSequence_comp_iff_of_categoricalEquivalences hF σ).2⟩
+
+omit [C.Quasicategory] in
+/-- Exactness is invariant under homotopy, that is, under isomorphism of functors in the homotopy
+category of the functor quasicategory. -/
+theorem isExact_iff_of_areHomotopic {G : C ⟶ D} (h : AreHomotopic F G) :
+    IsExact F ↔ IsExact G := by
+  have key {F G : C ⟶ D} (h : AreHomotopic F G) (hF : IsExact F) : IsExact G :=
+    ⟨fun x hx => isZero_of_nonempty_iso (hF.isZero_app hx) (h.iso_app_zero x),
+      fun σ hσ => (isFiberSequence_iff_of_areHomotopic (h.comp_left σ)).1
+        (hF.isFiberSequence_comp hσ)⟩
+  exact ⟨key h, key h.symm⟩
 
 omit [C.Quasicategory] [D.Quasicategory] in
 /-- An exact functor between stable quasicategories preserves cofiber sequences. -/
 theorem IsExact.isCofiberSequence_comp (hC : IsStable C) (hD : IsStable D) (hF : IsExact F)
     {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsCofiberSequence σ) : IsCofiberSequence (σ ≫ F) :=
   (hD.isFiberSequence_iff_isCofiberSequence _).1
-    (hF.2 σ ((hC.isFiberSequence_iff_isCofiberSequence σ).2 hσ))
+    (hF.isFiberSequence_comp ((hC.isFiberSequence_iff_isCofiberSequence σ).2 hσ))
 
 omit [C.Quasicategory] [D.Quasicategory] in
 private theorem oppositeSquare_comp (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
@@ -79,15 +99,15 @@ private theorem oppositeSquare_comp (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
 theorem isExact_op_iff (hC : IsStable C) (hD : IsStable D) :
     IsExact (SSet.opFunctor.map F) ↔ IsExact F := by
   constructor
-  · refine fun h => ⟨fun x hx => (isZero_op_iff _).1 (h.1 _ ((isZero_op_iff x).2 hx)),
+  · refine fun h => ⟨fun x hx => (isZero_op_iff _).1 (h.isZero_app ((isZero_op_iff x).2 hx)),
       fun σ hσ => ?_⟩
-    have := h.2 (oppositeSquare σ) ((isFiberSequence_oppositeSquare_iff σ).2
+    have := h.isFiberSequence_comp ((isFiberSequence_oppositeSquare_iff σ).2
       ((hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ))
     rw [oppositeSquare_comp, isFiberSequence_oppositeSquare_iff] at this
     exact (hD.isFiberSequence_iff_isCofiberSequence _).2 this
   · refine fun h => ⟨fun x hx => ?_, fun τ hτ => ?_⟩
     · obtain ⟨y, rfl⟩ := SSet.opObjEquiv.symm.surjective x
-      exact (isZero_op_iff _).2 (h.1 y ((isZero_op_iff y).1 hx))
+      exact (isZero_op_iff _).2 (h.isZero_app ((isZero_op_iff y).1 hx))
     · obtain ⟨σ, rfl⟩ := oppositeSquare_surjective τ
       rw [oppositeSquare_comp, isFiberSequence_oppositeSquare_iff]
       exact h.isCofiberSequence_comp hC hD ((isFiberSequence_oppositeSquare_iff σ).1 hτ)
@@ -97,8 +117,8 @@ theorem IsExact.isPushoutSquare_comp (hC : IsStable C) (hD : IsStable D) (hF : I
     {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsPushoutSquare σ) : IsPushoutSquare (σ ≫ F) := by
   obtain ⟨P, rfl, hl, ho⟩ := exists_prism_isFiberSequence
     ((hC.isPushoutSquare_iff_isPullbackSquare σ).1 hσ) (hC.hasFiber _)
-  have hl' := ((hD.isFiberSequence_iff_isCofiberSequence _).1 (hF.2 _ hl)).2
-  have ho' := ((hD.isFiberSequence_iff_isCofiberSequence _).1 (hF.2 _ ho)).2
+  have hl' := ((hD.isFiberSequence_iff_isCofiberSequence _).1 (hF.isFiberSequence_comp hl)).2
+  have ho' := ((hD.isFiberSequence_iff_isCofiberSequence _).1 (hF.isFiberSequence_comp ho)).2
   rw [Category.assoc] at hl' ho' ⊢
   exact (isPushoutSquare_right_iff_outer_of_left (P ≫ F) hl').2 ho'
 
@@ -119,7 +139,7 @@ theorem preservesFiniteColimits_iff_isExact (hC : IsStable C) (hD : IsStable D) 
     refine ⟨hz, fun σ hσ => (hD.isFiberSequence_iff_isCofiberSequence _).2 ⟨hz _ hσ.1, ?_⟩⟩
     have := h _ ((hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ).2
     rwa [Category.assoc] at this
-  · refine fun h => ⟨fun x hx => (h.1 x (isZero_of_isInitial hC.1 hx)).1, fun q hq => ?_⟩
+  · refine fun h => ⟨fun x hx => (h.isZero_app (isZero_of_isInitial hC.1 hx)).1, fun q hq => ?_⟩
     have e : horn20RightConeIsoSquare.hom ≫ horn20RightConeIsoSquare.inv ≫ q = q :=
       Iso.hom_inv_id_assoc _ _
     have k := h.isPushoutSquare_comp hC hD (σ := horn20RightConeIsoSquare.inv ≫ q) (by
