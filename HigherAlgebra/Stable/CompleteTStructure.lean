@@ -36,6 +36,7 @@ public section
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open HigherAlgebra.Nerve HigherAlgebra.Pointed HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (IsZero)
 open SSet (Edge)
@@ -57,8 +58,8 @@ private theorem reindexDiagram_id_app (x : ((ihom intNerve.{u}).obj C) _⦋0⦌)
 omit [C.Quasicategory] in
 private theorem reindexDiagram_const_app (n : ℤ) (x : ((ihom intNerve.{u}).obj C) _⦋0⦌) :
     (reindexDiagram C (fun _ ↦ n) monotone_const).app (op ⦋0⦌) x =
-      (constantDiagram C).app (op ⦋0⦌) (towerValue x n) := by
-  rw [← evalAtVertex_constantDiagram, NatTrans.comp_app, ConcreteCategory.comp_apply,
+      (constantDiagrams intNerve C).app (op ⦋0⦌) (towerValue x n) := by
+  rw [← evalAtVertex_constantDiagrams, NatTrans.comp_app, ConcreteCategory.comp_apply,
     evalAtVertex_app_eq_towerValue]
 
 /-- For monotone functions `v ≤ w` there is a fiber sequence `x (v n) ⟶ x (w n) ⟶ r n`, natural in
@@ -86,7 +87,7 @@ private theorem exists_hasFiberSequence_reindexDiagram (hC : IsStable C) (v w : 
 /-- The existence of limits of sequences, with the bound for the class `P`. -/
 private abbrev HasSequentialLimits (P : ObjectProperty C.HomotopyCategory) : Prop :=
   ∀ F : ((ihom intNerve.{u}).obj C) _⦋0⦌,
-    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagram C).app (op ⦋0⦌) x) F), IsUniversalConstant e ∧
+    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) F), IsUniversalConstant e ∧
       ∀ N : ℤ, (∀ m, m ≤ N → P (mk (towerValue F m))) → shift P (-1) (mk x)
 
 /-- A diagram whose values become arbitrarily connective at small integers has no nonzero maps from
@@ -95,14 +96,14 @@ private theorem subsingleton_hom_of_connective (hC : IsStable C) (hP : P.IsClose
     (H : HasSequentialLimits P) (hz : ∀ x : C _⦋0⦌, (∀ n, shift P n (mk x)) → IsZero C x)
     {F : ((ihom intNerve.{u}).obj C) _⦋0⦌}
     (hF : ∀ k, ∃ N, ∀ m, m ≤ N → shift P k (mk (towerValue F m))) (z : C _⦋0⦌) :
-    Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk F) := by
+    Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk F) := by
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
   obtain ⟨x, e, he, -⟩ := H F
   have hx : IsZero C x := hz x fun n ↦ by
     obtain ⟨N, hN⟩ := hF (n + 1)
     have := he.shift_of_le hC hP H hN
     rwa [add_sub_cancel_right] at this
-  have hx' := (isExact_constantDiagram hC).isZero_app hx
+  have hx' := (isExact_constantDiagrams _ hC).isZero_app hx
   refine ⟨fun φ ψ ↦ ?_⟩
   obtain ⟨φ, rfl⟩ := (he z).2 φ
   obtain ⟨ψ, rfl⟩ := (he z).2 ψ
@@ -114,9 +115,9 @@ diagrams. -/
 private theorem subsingleton_hom_reindexDiagram_min (hC : IsStable C) (h : IsTStructure P Q)
     (H : HasSequentialLimits P) (hz : ∀ x : C _⦋0⦌, (∀ n, shift P n (mk x)) → IsZero C x)
     {w : ((ihom intNerve.{u}).obj C) _⦋0⦌}
-    (hw : ∀ z, Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk w))
+    (hw : ∀ z, Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk w))
     (hw' : cofiberShift hC P 2 (mk w)) (n : ℤ) (hv : Monotone fun m : ℤ ↦ min m n) (z : C _⦋0⦌) :
-    Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶
+    Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶
       mk ((reindexDiagram C (fun m ↦ min m n) hv).app (op ⦋0⦌) w)) := by
   have hE := hC.functorCategory intNerve.{u}
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
@@ -128,7 +129,7 @@ private theorem subsingleton_hom_reindexDiagram_min (hC : IsStable C) (h : IsTSt
       (h.shift_le_shift hC (show k ≤ 2 - m by omega) _ (hw' _ m _))⟩
   obtain ⟨d, k, hk, hs⟩ := hab.exists_rotate_back hE
   obtain ⟨z', hz'⟩ := hC.exists_isSuspension z
-  exact hk.subsingleton_hom ((hz'.map hC hE (isExact_constantDiagram hC)).subsingleton_hom_left hE
+  exact hk.subsingleton_hom ((hz'.map hC hE (isExact_constantDiagrams _ hC)).subsingleton_hom_left hE
     hs (hr' z')) (hw z)
 
 /-- Let `w` be a diagram without nonzero maps from constant diagrams. If the maps `w m ⟶ w n` have
@@ -136,7 +137,7 @@ cofibers in `P[2-n]`, then `w n` lies in `P[1-n]`. -/
 private theorem shift_towerValue (hC : IsStable C) (h : IsTStructure P Q)
     (H : HasSequentialLimits P) (hz : ∀ x : C _⦋0⦌, (∀ n, shift P n (mk x)) → IsZero C x)
     {w : ((ihom intNerve.{u}).obj C) _⦋0⦌}
-    (hw : ∀ z, Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk w))
+    (hw : ∀ z, Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk w))
     (hw' : cofiberShift hC P 2 (mk w)) (n : ℤ) : shift P (1 - n) (mk (towerValue w n)) := by
   have hE := hC.functorCategory intNerve.{u}
   have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
@@ -150,7 +151,7 @@ private theorem shift_towerValue (hC : IsStable C) (h : IsTStructure P Q)
   have hb : IsUniversalConstant b := .of_hasFiberSequence hC
     (fun F ↦ (H F).imp fun _ ↦ Exists.imp fun _ h ↦ h.1) hl fun z ↦ by
       obtain ⟨z', hz'⟩ := hC.exists_isSuspension_left z
-      exact ((hz'.map hC hE (isExact_constantDiagram hC)).subsingleton_hom_iff hE hs).2 (hv' z')
+      exact ((hz'.map hC hE (isExact_constantDiagrams _ hC)).subsingleton_hom_iff hE hs).2 (hv' z')
   have := hb.shift_of_le hC h.1 H (k := 2 - n) (N := 0) fun m _ ↦
     (isClosedUnderIsomorphisms_shift hC h.1 _).of_iso (hr m).some.symm (hw' _ n _)
   rwa [show 2 - n - 1 = 1 - n by ring] at this
@@ -160,7 +161,7 @@ cofibers in `P[2-n]`, then `w n` lies in `P[2-n]`. -/
 private theorem diagonalShift_of_cofiberShift (hC : IsStable C) (h : IsTStructure P Q)
     (H : HasSequentialLimits P) (hz : ∀ x : C _⦋0⦌, (∀ n, shift P n (mk x)) → IsZero C x)
     {w : ((ihom intNerve.{u}).obj C) _⦋0⦌}
-    (hw : ∀ z, Subsingleton (mk ((constantDiagram C).app (op ⦋0⦌) z) ⟶ mk w))
+    (hw : ∀ z, Subsingleton (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) z) ⟶ mk w))
     (hw' : cofiberShift hC P 2 (mk w)) : diagonalShift P 2 (mk w) := by
   refine diagonalShift_iff.2 fun n ↦ ?_
   obtain ⟨g, hg⟩ := hC.exists_hasFiberSequence_stepCofiber (sub_one_lt n).le w
@@ -173,7 +174,7 @@ private theorem diagonalShift_of_cofiberShift (hC : IsStable C) (h : IsTStructur
 private theorem exists_edge_tower (hC : IsStable C) (h : IsTStructure P Q)
     (H : HasSequentialLimits P) (hz : ∀ x : C _⦋0⦌, (∀ n, shift P n (mk x)) → IsZero C x)
     {y : ((ihom intNerve.{u}).obj C) _⦋0⦌} (hy : y ∈ (leftCompletion Q).obj (op ⦋0⦌)) :
-    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagram C).app (op ⦋0⦌) x) y),
+    ∃ (x : C _⦋0⦌) (e : Edge ((constantDiagrams intNerve C).app (op ⦋0⦌) x) y),
       ∀ n : ℤ, IsLocalizationMorphism (shift Q (-n))
         (SSet.yonedaEquiv.symm (e.map (evalAtVertex (intVertex n) C)).edge) := by
   have hE := hC.functorCategory intNerve.{u}
@@ -181,8 +182,8 @@ private theorem exists_edge_tower (hC : IsStable C) (h : IsTStructure P Q)
   obtain ⟨hy, hy'⟩ := (mem_leftCompletion_iff hC h y).1 hy
   obtain ⟨x, e, he, -⟩ := H y
   obtain ⟨w, g, hg⟩ := hE.exists_hasFiberSequence_right e
-  have hx : cofiberShift hC P 1 (mk ((constantDiagram C).app (op ⦋0⦌) x)) := by
-    rw [constantDiagram_app]
+  have hx : cofiberShift hC P 1 (mk ((constantDiagrams intNerve C).app (op ⦋0⦌) x)) := by
+    rw [constantDiagrams_app]
     exact h.cofiberShift_const hC 1 x
   have hw := diagonalShift_iff.1 (diagonalShift_of_cofiberShift hC h H hz (he.subsingleton_hom hC
     (fun F ↦ (H F).imp fun _ ↦ Exists.imp fun _ h ↦ h.1) hg) (h.cofiberShift_last hC hg hx hy'))
@@ -221,7 +222,7 @@ theorem IsTStructure.isLeftComplete_iff (hC : IsStable C) (h : IsTStructure P Q)
       (h.shift_last hC hk (hp.left_of_isLocalizationMorphism hC hk he) (hx _) |>
         h.shift_le_shift hC (Int.le_add_one le_rfl) _) he.prop_target)
   · intro hz
-    have H : HasSequentialLimits P := h.exists_edge_constantDiagram hC hp hP
+    have H : HasSequentialLimits P := h.exists_edge_constantDiagrams hC hp hP
     obtain ⟨θ, hθ⟩ := h.exists_isLeftCompletionFunctor hC
     refine ⟨θ, hθ, hθ.categoricalEquivalences hC h (fun c z r hr ↦ ?_)
       fun y ↦ exists_edge_tower hC h H hz⟩
