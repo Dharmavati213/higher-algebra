@@ -30,11 +30,13 @@ namespace HASpec
 
 /-- Higher Algebra, Corollary 3.2.2.3 (p. 358). Let `r : O ⟶ N(Fin∗)` be an ∞-operad, let
 `u : C ⟶ O` and `v : D ⟶ O` be coCartesian fibrations of ∞-operads, and let `p : C ⟶ D` be a
-fibration of ∞-operads with `p ≫ v = u`. Postcomposition with `p` induces a map
-`q : Alg_{/O}(C) ⟶ Alg_{/O}(D)` between the ∞-categories of `O`-algebra objects over `O`
-(Definition 2.1.3.1), and evaluation at each vertex `X` of `O` induces `evC X : Alg_{/O}(C) ⟶ C_X`
-and `evD X : Alg_{/O}(D) ⟶ D_X` into the strict fibers `C_X` and `D_X`, with `pX X : C_X ⟶ D_X`
-induced by `p`.
+fibration of ∞-operads with `p ≫ v = u` which carries `u`-coCartesian edges to `v`-coCartesian
+edges (i.e., `p` is an `O`-monoidal functor / morphism of coCartesian fibrations over `O`, as
+required by the proof's invocation of HTT Corollary 4.3.1.15 and omitted from the printed display).
+Postcomposition with `p` induces a map `q : Alg_{/O}(C) ⟶ Alg_{/O}(D)` between the ∞-categories of
+`O`-algebra objects over `O` (Definition 2.1.3.1), and evaluation at each vertex `X` of `O` induces
+`evC X : Alg_{/O}(C) ⟶ C_X` and `evD X : Alg_{/O}(D) ⟶ D_X` into the strict fibers `C_X` and `D_X`,
+with `pX X : C_X ⟶ D_X` induced by `p`.
 
 Suppose given a commutative square with `f : K ⟶ Alg_{/O}(C)` and `g : K^◁ ⟶ Alg_{/O}(D)` over
 `q`, such that for every object `X` of `O` over `⟨1⟩`, the evaluated diagram `f ≫ evC X : K ⟶ C_X`
@@ -113,6 +115,7 @@ def relativeAlgebraRelativeLimits : Prop :=
     (r : O ⟶ FinitePointed.nerve.{u}) (u : C ⟶ O) (v : D ⟶ O) (p : C ⟶ D),
     isInfinityOperad O r → isOperadCocartesianFibration r u → isOperadCocartesianFibration r v →
     ∀ (hpv : p ≫ v = u), isOperadFibration (u ≫ r) (v ≫ r) p →
+      (∀ e : (Δ[1] : SSet.{u}) ⟶ C, IsCocartesianEdge u e → IsCocartesianEdge v (e ≫ p)) →
       let pX (X : O _⦋0⦌) : fiber u X ⟶ fiber v X :=
         pullback.lift (pullback.fst u _ ≫ p) (pullback.snd u _)
           (by rw [Category.assoc, hpv, pullback.condition])
