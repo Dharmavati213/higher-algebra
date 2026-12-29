@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedHomology
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 
 /-!
 # The homology functors on the derived quasicategory
@@ -89,11 +90,7 @@ theorem existsUnique_homologyFunctor
         ComposableArrows.mk₁ (homologyMap (complexMap t) n) := by
   obtain ⟨H, -, hH⟩ := M.exists_homologyFunctor n
   refine ⟨H, fun x y t ↦ congrArg ComposableArrows.arrowEquiv.symm (hH x y t), fun H' hH' ↦ ?_⟩
-  have h (x y : M.toSSet _⦋0⦌) (t : Edge x y) :
-      Arrow.mk (H'.map (homMk t)) = Arrow.mk (H.map (homMk t)) :=
+  exact Quasicategories.homotopyCategory_functor_ext fun x y t ↦
     (congrArg ComposableArrows.arrowEquiv (hH' x y t)).trans (hH x y t).symm
-  exact SSet.Truncated.HomotopyCategory.functor_ext (V := (SSet.truncation 2).obj M.toSSet)
-    (fun x ↦ congrArg Comma.left (h x x (.id x)))
-      fun x y t ↦ ((Arrow.mk_eq_mk_iff _ _).1 (h x y (.ofTruncated t))).2.2
 
 end HigherAlgebra.DGCategory.NerveModel
