@@ -4,7 +4,6 @@ public import HigherAlgebra.Limits.RestrictionAlongInclusion
 public import HigherAlgebra.Nerve.DiagramArrows
 import HigherAlgebra.Limits.ConeTransformations
 import HigherToposTheory.Chapter5.AdjunctionUnitExchange
-import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 -- The full subcategory is compared with the nerve of `A`.
 import all HigherAlgebra.Limits.KanExtensionHomotopies
 -- The class `natTransHom` of a transformation is compared with its components.
@@ -186,8 +185,8 @@ theorem isIso_of_isComponent (hG' : IsPointwiseLeftKan P G)
   have hf' := isComponent_app β d
   obtain ⟨γ, hγ⟩ := exists_homotopy_isComponent_comp α β
   obtain ⟨γ', hγ'⟩ := exists_homotopy_isComponent_comp β α
-  obtain ⟨ι, hι⟩ := exists_homotopy_isComponent_id F
-  obtain ⟨ι', hι'⟩ := exists_homotopy_isComponent_id G
+  have hι := isComponent_homotopyRefl F
+  have hι' := isComponent_homotopyRefl G
   subst hX hY
   refine ⟨_, isComponent_unique h hF ha ha' hF' (hγ _ hg hβ) ?_ (hγ _ hf hf') (hι d),
     isComponent_unique h hG' ha ha' hG (hγ' _ hβ hg) ?_ (hγ' _ hf' hf) (hι' d)⟩

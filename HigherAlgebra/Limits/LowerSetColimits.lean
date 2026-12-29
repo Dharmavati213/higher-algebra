@@ -12,7 +12,6 @@ import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.SplitCofibers
 import HigherToposTheory.Chapter1.FinitePosetAttachment
 import HigherToposTheory.Chapter7.PosetColimitTransitivity
-import Mathlib.Order.UpperLower.Closure
 
 /-!
 # Colimits of split diagrams over lower sets

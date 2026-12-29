@@ -13,7 +13,6 @@ import HigherAlgebra.Nerve.KanExtensionRestriction
 import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter1.FinitePosetAttachment
-import HigherToposTheory.Chapter2.InfinityColimits
 
 /-!
 # Latching objects
@@ -25,8 +24,8 @@ to the surjections with `m < n`. It has a map to `X n`.
 
 We describe this map by a functor `Λ` on all surjections. `IsLatchingObject X n Λ a` says that `Λ`
 is a left Kan extension from the surjections with `m < n`, and that `a` is the component at the
-identity of a transformation from `Λ` to the diagram of `X` which is constant on the surjections with
-`m < n`. So the latching object is the value of `Λ` at the identity. It exists if `C` is stable
+identity of a transformation from `Λ` to the diagram of `X` which is constant on the surjections
+with `m < n`. So the latching object is the value of `Λ` at the identity. It exists if `C` is stable
 (`IsStable.exists_isLatchingObject`), because the surjections form a finite partially ordered set
 (`SurjectionPoset`).
 -/

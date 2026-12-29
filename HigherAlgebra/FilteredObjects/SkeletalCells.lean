@@ -488,9 +488,9 @@ theorem exists_isLatchingObject (h : IsSkeletalCell F n σ B) (hF : IsStrictlyAs
           (congrArg (· ≫ B) (yonedaEquiv_symm_edgeMk_comp_smallNerveMap (topInclusion _) _))
     exact h₁.symm ▸ hb
 
-/-- Let the simplicial object that `X` gives in the homotopy category have a splitting. Then the
-cofiber in a cell at `[n]` is isomorphic to the `n`-th summand, by exactly one isomorphism which is
-compatible with the maps from `X_n`. -/
+/-- Let the simplicial object that `X` gives in the homotopy category have a splitting. Then the map
+from `X_n` to the cofiber in a cell at `[n]` is an epimorphism, and the cofiber is isomorphic to the
+`n`-th summand, by exactly one isomorphism which is compatible with the maps from `X_n`. -/
 theorem existsUnique_iso [Preadditive C.HomotopyCategory] [HasFiniteProducts C.HomotopyCategory]
     (hC : IsStable C) (h : IsSkeletalCell F n σ B) (hF : IsStrictlyAssociated X F)
     (s : SimplicialObject.Splitting (homotopySimplicialObject X)) :
@@ -498,15 +498,18 @@ theorem existsUnique_iso [Preadditive C.HomotopyCategory] [HasFiniteProducts C.H
         mk (B.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj (topOrdinal n, (1, 1))))),
       Represents (SSet.yonedaEquiv.symm
         (nerve.edgeMk (AsSmall.up.map (rightArrow (topOrdinal n)))).edge ≫ B) q ∧
-      ∃! c : _ ≅ s.N n, q ≫ c.hom = s.πSummand (SimplicialObject.Splitting.IndexSet.id _) := by
+      Epi q ∧ ∃! c : _ ≅ s.N n,
+        q ≫ c.hom = s.πSummand (SimplicialObject.Splitting.IndexSet.id _) := by
   obtain ⟨b, hb, hb'⟩ := h.exists_isLatchingObject hF
   have hr := represents_symm_mk₁_comp B (AsSmall.up.map (rightArrow (topOrdinal n)))
   obtain ⟨q, hq⟩ := exists_represents _ (hr.app_zero.trans
     (congrArg (fun Z ↦ Z.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj
       (⟨op ⦋n⦌, le_rfl⟩ : (simplicesLE n).FullSubcategory)))) (h.smallNerveMap_target_eq hF)))
     hr.app_one
-  refine ⟨q, hq, (hb'.existsUnique_iso hC s (σ := squareInclusion (topOrdinal n) ≫ B)
-    ⟨h.isCofiberSequence _, ?_, ?_⟩).2⟩
+  suffices h' : RepresentsCofiberSequence (squareInclusion (topOrdinal n) ≫ B) b q by
+    obtain ⟨⟨w, ⟨hw⟩⟩, h''⟩ := hb'.existsUnique_iso hC s h'
+    exact ⟨q, hq, Cofork.IsColimit.epi hw, h''⟩
+  refine ⟨h.isCofiberSequence _, ?_, ?_⟩
   · exact (congrArg (fun z ↦ Represents (z ≫ B) b) (ι₀_squareInclusion _)).mpr hb
   · exact (congrArg (fun z ↦ Represents (z ≫ B) q) (squareRightEdge_squareInclusion _)).mpr hq
 

@@ -219,6 +219,15 @@ theorem isComponent_homotopyPrecomp_iff (Φ : T ⥤ D) (α : SSet.Homotopy F G) 
   rw [← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight]
   exact congrArg (fun x ↦ lift x (𝟙 _) ≫ α.h) ((SSet.const_comp _ _).trans (congrArg _ e))
 
+omit [C.Quasicategory] in
+/-- Two transformations that agree after restriction have the same components. -/
+theorem isComponent_iff_of_whiskerRight_eq {D' : Type u} [SmallCategory D'] {F' G' : nerve D' ⟶ C}
+    {Φ : T ⥤ D} {Φ' : T ⥤ D'} {α : SSet.Homotopy F G} {β : SSet.Homotopy F' G'}
+    (h : nerveMap Φ ▷ Δ[1] ≫ α.h = nerveMap Φ' ▷ Δ[1] ≫ β.h) (a : T) {X Y : C _⦋0⦌}
+    (f : mk X ⟶ mk Y) : IsComponent α (Φ.obj a) f ↔ IsComponent β (Φ'.obj a) f := by
+  rw [← isComponent_homotopyPrecomp_iff, ← isComponent_homotopyPrecomp_iff]
+  exact iff_of_eq (congrArg (fun k ↦ Represents (lift _ (𝟙 _) ≫ k) f) h)
+
 /-- Two transformations have a composite, and its components are the composites of the
 components. -/
 theorem exists_homotopy_isComponent_comp {H : nerve D ⟶ C} (α : SSet.Homotopy F G)
@@ -233,11 +242,15 @@ theorem exists_homotopy_isComponent_comp {H : nerve D ⟶ C} (α : SSet.Homotopy
   obtain rfl := hg.app_eq
   exact ⟨homEdge γ _, homEdge_yoneda γ _, (hγ _).symm⟩
 
+/-- The constant transformation from a diagram to itself. -/
+@[expose, simps! h]
+def homotopyRefl {K C : SSet.{u}} (F : K ⟶ C) : SSet.Homotopy F F :=
+  homotopyOfMap (CartesianMonoidalCategory.fst _ _ ≫ F) rfl rfl
+
 omit [C.Quasicategory] in
-/-- Every diagram has a transformation to itself whose components are the identities. -/
-theorem exists_homotopy_isComponent_id (F : nerve D ⟶ C) : ∃ γ : SSet.Homotopy F F,
-    ∀ d, IsComponent γ d (𝟙 (mk (F.app _ (nerveEquiv.symm d)))) := by
-  refine ⟨homotopyOfMap (CartesianMonoidalCategory.fst _ _ ≫ F) rfl rfl, fun d ↦ ?_⟩
+/-- The components of the constant transformation are the identities. -/
+theorem isComponent_homotopyRefl (F : nerve D ⟶ C) (d : D) :
+    IsComponent (homotopyRefl F) d (𝟙 (mk (F.app _ (nerveEquiv.symm d)))) := by
   obtain ⟨e, he, he'⟩ := represents_const (F.app _ (nerveEquiv.symm d))
   refine ⟨e, he.trans (Eq.trans ?_ (CartesianMonoidalCategory.lift_fst_assoc _ _ F).symm), he'⟩
   exact (SSet.const_comp _ _).symm

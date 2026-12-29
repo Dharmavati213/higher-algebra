@@ -6,7 +6,6 @@ import HigherAlgebra.Limits.KanExtensionGluing
 import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.SmallKanExtensions
 import HigherAlgebra.Pointed.FiberPullbacks
-import HigherToposTheory.Chapter4.FiniteColimits
 
 /-!
 # The filtered object of a simplicial object with an additional stage

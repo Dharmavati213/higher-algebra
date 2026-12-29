@@ -5,9 +5,7 @@ public import HigherAlgebra.Nerve.SmallNerveProducts
 public import HigherAlgebra.Pointed.SuspensionGrid
 public import HigherAlgebra.SimplexCategory.Faces
 import HigherAlgebra.Limits.KanExtensionAtObject
-import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.KanExtensionRestriction
-import HigherAlgebra.SimplexCategory.KanExtensionOnFaces
 -- The proof that a grid is a colimit at its diagonal vertices is not public.
 import all HigherAlgebra.Pointed.SuspensionGridColimit
 
@@ -80,7 +78,8 @@ abbrev IsNonempty (n : ℕ) : ObjectProperty (Faces n) := fun f ↦
   {i | ∃ v : AugmentedSimplexCategory.inclusion.obj ⦋0⦌ ⟶ f.unop.obj.left, v ≫ f.unop.obj.hom =
     AugmentedSimplexCategory.inclusion.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i)}
 
-private theorem mem_vertices {f : Faces n} {i : Fin (n + 1)} : i ∈ vertices f ↔
+/-- A vertex of a face is given by a map from `[0]` to its source. -/
+theorem mem_vertices {f : Faces n} {i : Fin (n + 1)} : i ∈ vertices f ↔
     ∃ v : AugmentedSimplexCategory.inclusion.obj ⦋0⦌ ⟶ f.unop.obj.left, v ≫ f.unop.obj.hom =
       AugmentedSimplexCategory.inclusion.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ i) := by
   classical exact Finset.mem_filter.trans (and_iff_right (Finset.mem_univ i))
