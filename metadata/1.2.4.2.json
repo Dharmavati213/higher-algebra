@@ -7,6 +7,6 @@
     "sha256": "61c240f43db68dc715dcf5f699291148408939f91e08e3e64555ad413b5ccdb6"
   },
   "proof": "HABook.doldKanSkeleta",
-  "implementation": "HigherAlgebra.FilteredObjects.IsCompatible.isRealization_iff",
+  "implementation": "HigherAlgebra.FilteredObjects.IsAssociated.exists_isRealization",
   "mode": "derived"
 }
