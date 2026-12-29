@@ -1,13 +1,13 @@
 module
 
 public import HigherAlgebra.Quasicategories.DecreasingFamilies
-import HigherAlgebra.Quasicategories.Cylinders
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter5.CombinatorialModelPresentability
 import HigherToposTheory.Chapter5.CompactArrowObjects
 import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 import HigherToposTheory.Chapter5.PresheafColimitAdjunction
+import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 import HigherToposTheory.Chapter6.TruncationFiniteProducts
@@ -60,18 +60,22 @@ private theorem yonedaEquiv_inr_comp {K : SSet.{u}} (q : simplicialJoin K (Δ[0]
   exact congrArg (q.app (op ⦋0⦌)) ((congrArg SSet.yonedaEquiv
     (Category.id_comp (simplicialJoinInr K Δ[0])).symm).trans (SSet.yonedaEquiv_comp _ _))
 
-private theorem isIso_arrowVertexEdge_iff (v : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌) :
+private theorem isIso_arrowVertexEdge_iff [C.Quasicategory]
+    (v : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌) :
     IsIso (homMk (arrowVertexEdge v)) ↔ IsEquivalenceEdge (arrowOf v) :=
-  isIso_homMk_iff_of_edge_eq (arrowVertexEdge_edge v)
+  ⟨isIso_homMk_of_edge_eq _ _ (arrowVertexEdge_edge v),
+    isIso_homMk_of_edge_eq _ _ (arrowVertexEdge_edge v).symm⟩
 
-private theorem isEquivalenceEdge_comp_iff_of_isFullyFaithful {D : SSet.{u}}
-    {F : C ⟶ D} (hF : SimplicialMap.IsFullyFaithful F) (f : (Δ[1] : SSet.{u}) ⟶ C) :
+private theorem isEquivalenceEdge_comp_iff_of_isFullyFaithful [C.Quasicategory]
+    {D : SSet.{u}} [D.Quasicategory] {F : C ⟶ D} (hF : SimplicialMap.IsFullyFaithful F)
+    (f : (Δ[1] : SSet.{u}) ⟶ C) :
     IsEquivalenceEdge (f ≫ F) ↔ IsEquivalenceEdge f := by
   obtain ⟨φ⟩ := hF.ordinary
   have h : (Edge.mk' (SSet.yonedaEquiv (f ≫ F))).edge =
       ((Edge.mk' (SSet.yonedaEquiv f)).map F).edge := SSet.yonedaEquiv_comp f F
-  refine (isIso_homMk_iff_of_edge_eq h).trans ⟨fun k ↦ ?_, fun k ↦ ?_⟩
-  · have : IsIso ((SSet.mapHomotopyCategory F).map (homMk (Edge.mk' (SSet.yonedaEquiv f)))) := k
+  refine ⟨fun k ↦ ?_, fun k ↦ isIso_homMk_of_edge_eq _ _ h.symm ?_⟩
+  · have : IsIso ((SSet.mapHomotopyCategory F).map (homMk (Edge.mk' (SSet.yonedaEquiv f)))) :=
+      isIso_homMk_of_edge_eq _ _ h k
     exact φ.isIso_of_isIso_map _
   · have : IsIso (homMk (Edge.mk' (SSet.yonedaEquiv f))) := k
     exact inferInstanceAs
@@ -212,7 +216,7 @@ theorem areHomotopic_leftAdjoint_of_mem_arrowsInvertedBy {R : ObjectProperty C.H
     (hH : ∀ x : C _⦋0⦌, lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ H ∈ arrowsInvertedBy R) :
     AreHomotopic L g := by
   have : (fullSubcategory C R : SSet.{u}).Quasicategory := fullSubcategory_quasicategory R
-  have key := areHomotopic_of_isEquivalenceEdge (H ≫ L) fun x ↦ by
+  have key := areHomotopic_of_pointwise_isIso (H ≫ L) rfl rfl fun x ↦ by
     rw [← Category.assoc]
     exact (isEquivalenceEdge_comp_iff_mem_arrowsInvertedBy hL _).2 (hH x)
   rw [← Category.assoc, h₀, Category.id_comp, ← Category.assoc, h₁, Category.assoc] at key
