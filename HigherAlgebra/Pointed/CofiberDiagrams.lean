@@ -32,7 +32,7 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategory
-open CartesianMonoidalCategory (lift fst snd lift_fst_assoc)
+open CartesianMonoidalCategory (lift fst lift_fst_assoc)
 open HigherAlgebra.Quasicategories (exists_edge_eq)
 open HigherToposTheory.PresheafToposCotensors (curry_app_vertex)
 open HigherToposTheory.CompactGlobalSectionsMate

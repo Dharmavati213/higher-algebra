@@ -31,7 +31,7 @@ open HigherAlgebra.SimplicialSet
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceRight)
 open HigherToposTheory.PointwiseKanExtension
 open HigherToposTheory.FullInclusionKanExtension
-open LeanFormalizations.Quasicategories (IsPointed IsZero)
+open LeanFormalizations.Quasicategories (IsZero)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
