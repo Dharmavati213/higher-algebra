@@ -1,9 +1,16 @@
 {
   "ref": "1.1.1.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.cofiberUniqueness",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5055#issuecomment-8144158086",
     "sha256": "f732e0e0fc1814600778a615daf8115499cdd5d17dfea134c9209c4a00685e1c"
+  },
+  "proof": "HABook.cofiberUniqueness",
+  "implementation": "HigherAlgebra.Pointed.exists_trivialKanFibrations_topEdge",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5291#issuecomment-8169031384",
+    "sha256": "3a83ff5f684972d4efa4d94301c0c6de85e2172b87f39980674de566d7b512a6"
   }
 }
