@@ -7,6 +7,6 @@
     "sha256": "416bfc65ba87de529dc1d0e446deffb1d33228377f7ad5d3055596e56b229262"
   },
   "proof": "HABook.directSum",
-  "implementation": "HigherAlgebra.Additive.identityMatrix_eq_isoCoprod_inv_comp_isoProd_hom",
+  "implementation": "HigherAlgebra.Additive.hasBinaryBiproducts_of_isIso_identityMatrix",
   "mode": "derived"
 }
