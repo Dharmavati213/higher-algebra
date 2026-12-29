@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operatorCategory",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5099#issuecomment-8147336035",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operatorCategory",
   "implementation": "HigherAlgebra.ColoredOperad.Operators.isEquivalence_fiberFunctor",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5305#issuecomment-8169493053",
+    "sha256": "0117997a30139f3de57551d657cc6654cea72bd52b271f14e2a6982733b25a92"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.coloredOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5099#issuecomment-8147336035",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.coloredOperad",
   "implementation": "HigherAlgebra.ColoredOperad.toFiberwise_bijective",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5305#issuecomment-8169493053",
+    "sha256": "5107b9f02511d49c2ea6b4e2b6199e63a3c8f0fed6dcb988e859fd922bc26d98"
+  }
 }
