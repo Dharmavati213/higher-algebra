@@ -4,6 +4,7 @@ public import HigherAlgebra.FilteredObjects.ConstantFunctors
 public import HigherAlgebra.FilteredObjects.SkeletalRow
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter6.EssentialImageClosure
+import HigherToposTheory.Chapter6.RightFibrationLocalizations
 
 /-!
 # Simplicial objects and filtered objects of a stable quasicategory
@@ -27,6 +28,7 @@ public section
 
 open CategoryTheory MonoidalClosed Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategory HigherAlgebra.Stable
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors_ι)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial
@@ -38,15 +40,6 @@ namespace HigherAlgebra.FilteredObjects
 section Homotopic
 
 variable {K A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
-
-private theorem categoricalEquivalences_of_areHomotopic {f g : A ⟶ B} (h : AreHomotopic f g)
-    (hf : categoricalEquivalences f) : categoricalEquivalences g := by
-  obtain ⟨k, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse f).1 hf
-  rw [← areHomotopic_iff_functionSpaceIsoClass_eq] at h₁ h₂
-  refine (categoricalEquivalences_iff_exists_inverse g).2 ⟨k, ?_, ?_⟩ <;>
-    rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
-  · exact (h.symm.comp_right k).trans h₁
-  · exact (h.symm.comp_left k).trans h₂
 
 private theorem areHomotopic_of_comp {p : A ⟶ B} (hp : categoricalEquivalences p) {f g : K ⟶ A}
     (h : AreHomotopic (f ≫ p) (g ≫ p)) : AreHomotopic f g := by
@@ -72,14 +65,14 @@ private theorem exists_iso_of_lift {M J : SSet.{u}} [M.Quasicategory] [J.Quasica
 
 end Homotopic
 
-variable (C : SSet.{u})
+variable (C : SSet.{u}) [C.Quasicategory]
 
 /-- Restriction of skeletal functors to the pairs `(n, [-1])`. -/
 noncomputable abbrev restrictRow :
     (skeletalFunctors skeletalPairs C : SSet.{u}) ⟶ (ihom (smallNerve.{u} ℕ)).obj C :=
   (skeletalFunctors skeletalPairs C).ι ≫ (pre (smallNerveMap.{u} row)).app C
 
-variable {C} [C.Quasicategory]
+variable {C}
 
 /-- A map from the simplicial objects to the filtered objects is a Dold-Kan functor if it is
 homotopic to the composite of `simplicialToConstant`, an inverse of `restrictNonempty`, and
@@ -151,7 +144,6 @@ private theorem restrictNonempty_app (y : (skeletalFunctors skeletalPairs C : SS
         ((skeletalFunctors skeletalPairs C).ι.app (op ⦋0⦌) y) := by
   rw [← NatTrans.comp_app_apply, restrictFunctors_ι, NatTrans.comp_app_apply]
 
-omit [C.Quasicategory] in
 private theorem simplicialToConstant_app
     (x : ((ihom (smallNerve.{u} SimplexCategoryᵒᵖ)).obj C) _⦋0⦌) :
     (constantFunctors C).ι.app (op ⦋0⦌) ((simplicialToConstant C).app (op ⦋0⦌) x) =

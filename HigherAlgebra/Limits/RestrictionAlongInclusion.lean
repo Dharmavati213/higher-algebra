@@ -25,8 +25,10 @@ public section
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategory
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors restrictFunctors_ι)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open scoped Simplicial
 
 universe u
@@ -60,9 +62,8 @@ private theorem hasTerminalFactorizations_const {X : StructuredArrow d j}
   refine ⟨⟨⟨⟩⟩, g, hg, fun _ g' hg' ↦ ⟨𝟙 _, ?_, fun _ _ ↦ rfl⟩⟩
   exact (congrArg (· ≫ g) (j.map_id X.right)).trans ((Category.id_comp g).trans (hu g' hg').symm)
 
-omit [C.Quasicategory] in
-private theorem isIso_homotopyDiagram_of_isIso (F : nerve D ⟶ C) {a b : D} (f : a ⟶ b)
-    (h : IsIso f) : IsIso ((homotopyDiagram F).map f) :=
+private theorem isIso_homotopyCategoryFunctor_of_isIso (F : nerve D ⟶ C) {a b : D} (f : a ⟶ b)
+    (h : IsIso f) : IsIso ((homotopyCategoryFunctor F).map f) :=
   inferInstance
 
 /-- If all arrows to `d` from objects of `P` factor uniquely through the arrow `X`, then the left
@@ -72,10 +73,10 @@ theorem isColimitDiagram_inducedCommaCone_iff_isIso (hj : ∀ a, objectsOf P (j.
     (hX : ∀ x, objectsOf P x → ∀ f : x ⟶ d, ∃! g : x ⟶ j.obj X.left, g ≫ X.hom = f)
     (F : nerve D ⟶ C) :
     IsColimitDiagram (inducedCommaCone P F (nerveVertex d)) ↔
-      IsIso ((homotopyDiagram F).map X.hom) := by
+      IsIso ((homotopyCategoryFunctor F).map X.hom) := by
   rw [isColimitDiagram_inducedCommaCone_iff hj (hasInitialFactorizations_const hX),
     isColimitDiagram_costructuredCone_comp_iff isWeaklyContractible_nerve_pt _ F fun _ _ _ ↦
-      isIso_homotopyDiagram_of_isIso F _ (inferInstanceAs (IsIso (j.map (𝟙 X.left))))]
+      isIso_homotopyCategoryFunctor_of_isIso F _ (inferInstanceAs (IsIso (j.map (𝟙 X.left))))]
   exact ⟨fun h ↦ h ⟨⟨⟩⟩, fun h _ ↦ h⟩
 
 /-- For a left Kan extension it is enough to check the condition at the objects outside `P`. -/
@@ -89,7 +90,7 @@ theorem isPointwiseLeftKan_iff_forall (F : nerve D ⟶ C) :
       (fun a ↦ a.property) (.mk (S := (objectsOf P).ι) (Y := ⟨d, hd⟩) (𝟙 d))
       (fun x _ f ↦ ⟨f, Category.comp_id f,
         fun g (hg : g ≫ 𝟙 d = f) ↦ (Category.comp_id g).symm.trans hg⟩) F).2
-        (isIso_homotopyDiagram_of_isIso F _ (inferInstanceAs (IsIso (𝟙 d))))
+        (isIso_homotopyCategoryFunctor_of_isIso F _ (inferInstanceAs (IsIso (𝟙 d))))
   · exact h d hd
 
 /-- For a right Kan extension it is enough to check the condition at the objects outside `P`. -/
@@ -130,17 +131,19 @@ be taken over any category with a functor that has terminal factorizations. -/
 which come from `T` to isomorphisms. -/
 theorem HasColimitAt.of_isWeaklyContractible (hT : IsWeaklyContractible (nerve T))
     {L : T ⥤ CostructuredArrow j d} (hL : HasInitialFactorizations P L) {F : nerve A ⟶ C}
-    (h : ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyDiagram F).map (L.map f).left)) :
+    (h : ∀ (a b : T) (f : a ⟶ b), IsIso ((homotopyCategoryFunctor F).map (L.map f).left)) :
     HasColimitAt j d P F :=
-  ⟨T, _, L, hL, exists_isColimitDiagram_of_forall_isIso hT _ fun a b f ↦
-    (isIso_homotopyDiagram_nerveMap_comp_iff (L ⋙ CostructuredArrow.proj _ _) F f).2 (h a b f)⟩
+  ⟨T, _, L, hL, exists_isColimitDiagram_of_isWeaklyContractible hT _
+    ((forall_isIso_homMk_app_iff (𝟙 (nerve T))
+      (nerveMap (L ⋙ CostructuredArrow.proj _ _) ≫ F)).2 fun a b f ↦
+        (isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ F f).2 (h a b f))⟩
 
 /-- The colimit at `d` exists if all arrows to `d` factor uniquely through one arrow. -/
 theorem HasColimitAt.of_arrow (X : CostructuredArrow j d)
     (hX : ∀ x, objectsOf P x → ∀ f : x ⟶ d, ∃! g : x ⟶ j.obj X.left, g ≫ X.hom = f)
     (F : nerve A ⟶ C) : HasColimitAt j d P F :=
   .of_isWeaklyContractible isWeaklyContractible_nerve_pt (hasInitialFactorizations_const hX)
-    fun _ _ _ ↦ isIso_homotopyDiagram_of_isIso F _ (inferInstanceAs (IsIso (𝟙 X.left)))
+    fun _ _ _ ↦ isIso_homotopyCategoryFunctor_of_isIso F _ (inferInstanceAs (IsIso (𝟙 X.left)))
 
 /-- The limit at `d` exists if all arrows from `d` factor uniquely through one arrow. -/
 theorem HasLimitAt.of_arrow (X : StructuredArrow d j)
@@ -150,8 +153,8 @@ theorem HasLimitAt.of_arrow (X : StructuredArrow d j)
     exists_isLimitDiagram_of_isWeaklyContractible isWeaklyContractible_nerve_pt _
       ((forall_isIso_homMk_app_iff (𝟙 (nerve Pt.{u}))
         (nerveMap ((Functor.const _).obj X ⋙ StructuredArrow.proj d j) ≫ F)).2 fun a b f ↦ ?_)⟩
-  exact (isIso_homotopyDiagram_nerveMap_comp_iff _ F f).2
-    (isIso_homotopyDiagram_of_isIso F _ (inferInstanceAs (IsIso (𝟙 X.right))))
+  exact (isIso_homotopyCategoryFunctor_nerveMap_comp_iff _ F f).2
+    (isIso_homotopyCategoryFunctor_of_isIso F _ (inferInstanceAs (IsIso (𝟙 X.right))))
 
 /-! ### Restriction -/
 

@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.FiniteLimitColimitRelations
+public import HigherToposTheory.Chapter6.FiniteLimitCompletionRestriction
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 
 /-!
@@ -15,7 +15,8 @@ simplicial subsets when it respects the properties.
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
-open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors restrictFunctors_ι
+  restrictFunctors_ι_assoc)
 open scoped Simplicial
 
 universe u
@@ -50,20 +51,6 @@ theorem liftFunctors_ι (g : B ⟶ (ihom K).obj C)
     (hg : ∀ b : B _⦋0⦌, R ((functionSpaceVertexEquiv _ C).symm (g.app _ b))) :
     liftFunctors g hg ≫ (functorSubcategory K C R).ι = g :=
   Subcomplex.lift_ι _ _
-
-/-- Restriction along `f` as a map between full simplicial subsets. -/
-noncomputable def restrictFunctors (f : K' ⟶ K) (h : ∀ F, R F → R' (f ≫ F)) :
-    (functorSubcategory K C R : SSet.{u}) ⟶ (functorSubcategory K' C R' : SSet.{u}) :=
-  liftFunctors ((functorSubcategory K C R).ι ≫ (pre f).app C) fun x ↦ by
-    have hx := h _ (property_of_hom (𝟙 _) x)
-    rwa [Category.id_comp, ← functionSpaceVertexEquiv_symm_pre] at hx
-
-/-- Restriction along `f` followed by the inclusion. -/
-@[reassoc]
-theorem restrictFunctors_ι (f : K' ⟶ K) (h : ∀ F, R F → R' (f ≫ F)) :
-    restrictFunctors f h ≫ (functorSubcategory K' C R').ι =
-      (functorSubcategory K C R).ι ≫ (pre f).app C :=
-  liftFunctors_ι _ _
 
 /-- Restriction is compatible with composition. -/
 theorem restrictFunctors_comp (f : K' ⟶ K) (g : K'' ⟶ K') (h : ∀ F, R F → R' (f ≫ F))

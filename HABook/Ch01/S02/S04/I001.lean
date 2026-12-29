@@ -12,6 +12,7 @@ import HigherAlgebra.Stable.SuspensionUnit
 
 public section
 
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors_ι)
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite HigherToposTheory
 open AlgebraicTopology.DoldKan (Γ₀)
 open HigherAlgebra HigherAlgebra.FilteredObjects HigherAlgebra.GappedObjects HigherAlgebra.Pointed

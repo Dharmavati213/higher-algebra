@@ -20,7 +20,7 @@ public section
 
 open CategoryTheory MonoidalClosed Opposite HigherToposTheory SSet
 open HigherAlgebra.Nerve HigherAlgebra.Quasicategory
-open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors restrictFunctors_ι)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u
@@ -31,7 +31,7 @@ namespace HigherAlgebra.FilteredObjects
 abbrev toSimplex : nonemptyPairs.FullSubcategory ⥤ SimplexCategoryᵒᵖ :=
   nonemptyPairs.ι ⋙ CategoryTheory.Prod.snd _ _
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- The composite of a simplicial object with the projection is constant in the first direction. -/
 theorem isConstant_toSimplex (X : smallNerve.{u} SimplexCategoryᵒᵖ ⟶ C) :
@@ -53,8 +53,6 @@ theorem simplicialToConstant_ι : simplicialToConstant C ≫ (constantFunctors C
     (pre (smallNerveMap.{u} toSimplex)).app C :=
   liftFunctors_ι _ _
 
-variable [C.Quasicategory]
-
 private theorem categoricalEquivalences_of_trivialKanFibrations {A B : SSet.{u}} {f : A ⟶ B}
     (hf : trivialKanFibrations f) : categoricalEquivalences f := by
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hf
@@ -68,7 +66,7 @@ theorem categoricalEquivalences_simplicialToConstant :
     fun x ↦ by
       rw [functionSpaceVertexEquiv_symm_pre]
       exact isConstantTop_toSimplexTop _
-  let r := restrictFunctors (C := C) (R := IsConstantTop) (R' := fun _ ↦ True)
+  let r := restrictFunctors (E := C) (P := IsConstantTop) (Q := fun _ ↦ True)
     (smallNerveMap.{u} lastStage) (fun _ _ ↦ trivial) ≫ (functorSubcategory _ C _).ι
   have := isIso_functorSubcategory_ι (K := smallNerve.{u} SimplexCategoryᵒᵖ) (C := C)
     (R := fun _ ↦ True) fun _ ↦ trivial
@@ -82,8 +80,8 @@ theorem categoricalEquivalences_simplicialToConstant :
   have hs : categoricalEquivalences s := categoricalEquivalences.of_postcomp s r hr (by
     rw [hsr]
     exact categoricalEquivalences_of_trivialKanFibrations (trivialKanFibrations.of_isIso _))
-  have h : simplicialToConstant C = s ≫ restrictFunctors (C := C) (R := IsConstantTop)
-      (R' := IsConstant) (smallNerveMap.{u} finitePairs)
+  have h : simplicialToConstant C = s ≫ restrictFunctors (E := C) (P := IsConstantTop)
+      (Q := IsConstant) (smallNerveMap.{u} finitePairs)
         fun F hF ↦ ((isConstantTop_iff_left F).1 hF).2 := by
     rw [← cancel_mono (constantFunctors C).ι, simplicialToConstant_ι, Category.assoc,
       restrictFunctors_ι, liftFunctors_ι_assoc, ← NatTrans.comp_app, ← pre_map]
