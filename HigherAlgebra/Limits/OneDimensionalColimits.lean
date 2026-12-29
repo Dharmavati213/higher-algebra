@@ -243,6 +243,16 @@ private theorem hasColimitIn_skel_one
 
 end Decomposition
 
+/-- Let `e` be an isomorphism between two shapes. A diagram has a colimit with a given property if
+its composite with `e` has one. -/
+theorem exists_isColimitDiagram_of_iso [D.Quasicategory] {B : ObjectProperty D.HomotopyCategory}
+    {K K' : SSet.{u}} (e : K ≅ K') (p : K' ⟶ D)
+    (h : ∃ c : simplicialRightCone K ⟶ D, simplicialRightConeDiagram.app K ≫ c = e.hom ≫ p ∧
+      IsColimitDiagram c ∧ B (mk (rightConePoint c))) :
+    ∃ c : simplicialRightCone K' ⟶ D, simplicialRightConeDiagram.app K' ≫ c = p ∧
+      IsColimitDiagram c ∧ B (mk (rightConePoint c)) :=
+  HasColimitIn.of_iso e p h
+
 /-- Assume that each family of fewer than `κ` objects in `B` has a coproduct in `B`, and that each
 span of objects in `B` has a pushout in `B'`. Then each diagram of objects in `B` whose shape has
 dimension at most one and fewer than `κ` nondegenerate simplices has a colimit in `B'`. -/
