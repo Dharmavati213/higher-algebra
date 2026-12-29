@@ -178,15 +178,15 @@ include hC hs hF S hσ
 theorem eq_of_isLayerComparison {x : C _⦋0⦌} {A : C.HomotopyCategory} {p : mk x ⟶ A}
     {κ κ' : mk y ⟶ (functorPower (mapHomotopyCategory (suspension s)) n).obj A}
     (hκ : IsLayerComparison s F n σ p κ) (hκ' : IsLayerComparison s F n σ p κ') : κ = κ' := by
-  have hγ : (ι₀ : (Δ[1] : SSet.{u}) ⟶ _) ▷ Δ[1] ≫ (homotopyRefl σ).h =
+  have hγ : (ι₀ : (Δ[1] : SSet.{u}) ⟶ _) ▷ Δ[1] ≫ CartesianMonoidalCategory.fst _ _ ≫ σ =
       SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map (homOfLE n.le_succ))).edge ▷ Δ[1] ≫
-        smallNerveMap strictRow ▷ Δ[1] ≫ (homotopyRefl F).h := by
-    simp only [homotopyRefl_h, CartesianMonoidalCategory.whiskerRight_fst_assoc, hσ]
-  have h := comp_eq_comp_of_isLayerComparison hC hs hF S (homotopyRefl F) (homotopyRefl σ) hγ
+        smallNerveMap strictRow ▷ Δ[1] ≫ CartesianMonoidalCategory.fst _ _ ≫ F := by
+    simp only [CartesianMonoidalCategory.whiskerRight_fst_assoc, hσ]
+  have h := comp_eq_comp_of_isLayerComparison hC hs hF S (.refl _) (.refl _) hγ
     hκ hκ' (f := 𝟙 _) (l := 𝟙 _) (a := 𝟙 A) ?_ ?_ (by simp)
   · simpa using h.symm
   · obtain ⟨hx, -⟩ := hκ.ends_eq
-    exact hx ▸ isComponent_homotopyRefl F _
+    exact hx ▸ isComponent_refl F _
   · obtain ⟨-, hy⟩ := hκ.ends_eq
     subst hy
     refine (congrArg (Represents · (𝟙 _)) ?_).mpr (represents_const _)
