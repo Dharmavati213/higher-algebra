@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.Pointed.SuspensionCubes
 public import HigherAlgebra.Pointed.SuspensionGridBoundary
 public import HigherAlgebra.Pointed.DistinguishedTriangles
-import HigherAlgebra.Limits.Rectangles
 
 /-!
 # The boundary map between two suspension cubes
@@ -41,13 +40,6 @@ private theorem exists_isComponent {D : Type u} [SmallCategory D] {F G : nerve D
     ∃ f : mk x ⟶ mk y, IsComponent α d f := by
   subst hx hy
   exact ⟨_, isComponent_app α d⟩
-
-omit [C.Quasicategory] in
-private theorem app_boundaryPosition {x : BoundaryIndex n} {p : Fin (n + 2) × Fin (n + 2)}
-    (h : (boundaryPosition n).obj x = p) :
-    (smallNerveMap (boundaryPosition n) ≫ H).app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj x)) =
-      H.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj p)) :=
-  h ▸ congrArg (H.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
 
 /-- The value of the diagram given by a grid at an arrow between indices with the same position. -/
 private theorem isValue_boundaryPosition {x y : BoundaryIndex n} (r : x ⟶ y)
@@ -108,8 +100,8 @@ private theorem comp_eq_map (hs : IsSuspensionSection s) (hH : IsSectionGrid s H
     rw [← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp, h]
   have hz : H.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj
       ((Fin.last n).castSucc, (Fin.last n).castSucc))) = z :=
-    (app_boundaryPosition (Functor.congr_obj emptySquare_comp_boundaryPosition (0, 0))).symm.trans
-      ha.ends_eq.1
+    (app_smallNerveMap_comp (boundaryPosition n) H
+      (Functor.congr_obj emptySquare_comp_boundaryPosition (0, 0))).symm.trans ha.ends_eq.1
   have h₀ : SSet.ι₀ ≫ N = (functionSpaceVertexEquiv _ C).symm (s.app _ z) := by
     refine (ι₀_comp_assoc _ _).trans ((congrArg (_ ≫ ·) α.h₀).trans ?_)
     rw [← hz, ← hH.square_eq (Fin.last n), ← emptySquare_comp_boundaryPosition]
@@ -188,10 +180,12 @@ theorem comp_map_eq_of_isCubeComparison [HasZeroMorphisms C.HomotopyCategory]
   have p₃ : (boundaryPosition n).obj ((lowerFaces n 0).obj (whole n)) = (0, 0) :=
     (Functor.congr_obj lowerFaces_comp_boundaryPosition (whole n)).trans
       (congrArg ((castSuccFunctor n).prod (castSuccFunctor n)).obj position_whole)
+  have hpos {x : BoundaryIndex n} {p : Fin (n + 2) × Fin (n + 2)}
+      (h : (boundaryPosition n).obj x = p) := app_smallNerveMap_comp (boundaryPosition n) H h
   -- The components at these indices.
-  obtain ⟨β, hβ⟩ := exists_isComponent α (app_boundaryPosition p₃) hi.ends_eq.1
-  obtain ⟨γ, hγ⟩ := exists_isComponent α (app_boundaryPosition p₂) hi.ends_eq.2
-  obtain ⟨β', hβ'⟩ := exists_isComponent α (app_boundaryPosition p₁) hk.ends_eq.2
+  obtain ⟨β, hβ⟩ := exists_isComponent α (hpos p₃) hi.ends_eq.1
+  obtain ⟨γ, hγ⟩ := exists_isComponent α (hpos p₂) hi.ends_eq.2
+  obtain ⟨β', hβ'⟩ := exists_isComponent α (hpos p₁) hk.ends_eq.2
   have e₁ := hα.comp_eq_comp _ hγ (isValue_boundaryPosition r p₀ p₂) hg
   have e₂ := hβ.comp_eq_comp _ hγ (isValue_boundaryPosition _ p₃ p₂) hi
   have e₃ := hα.comp_eq_comp _ hβ' (isValue_boundaryPosition _ p₀ p₁) hk
@@ -204,9 +198,9 @@ theorem comp_map_eq_of_isCubeComparison [HasZeroMorphisms C.HomotopyCategory]
     hempty ▸ (congrArg (W.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)).trans (app_empty hκ)
   have hy' : W.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj ((emptySquare n).obj (1, 1)))) = y' :=
     (congrArg (W.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)).trans (app_empty hκ')
-  obtain ⟨a, ha⟩ := exists_isComponent α (app_boundaryPosition
+  obtain ⟨a, ha⟩ := exists_isComponent α (hpos
     (Functor.congr_obj emptySquare_comp_boundaryPosition (0, 0))) hy
-  obtain ⟨a', ha'⟩ := exists_isComponent α ((app_boundaryPosition
+  obtain ⟨a', ha'⟩ := exists_isComponent α ((hpos
     (Functor.congr_obj emptySquare_comp_boundaryPosition (1, 1))).trans
       (hH.app_succ (Fin.last n))) hy'
   have e₄ := comp_eq_map hs hH α ha ha' hδ

@@ -4,7 +4,6 @@ public import HigherAlgebra.Limits.RestrictionAlongInclusion
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.RightKanExtensionLocality
-import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 -- Homotopies are identified with edges of the simplicial set of maps as in the proof there.
 import all HigherAlgebra.Limits.KanExtensionHomotopies
 

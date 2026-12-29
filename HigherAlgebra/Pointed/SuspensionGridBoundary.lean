@@ -379,13 +379,6 @@ variable {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
   {H : smallNerve.{u} (Fin (n + 2) × Fin (n + 2)) ⟶ C}
 
 omit [C.Quasicategory] in
-private theorem app_smallNerveMap_comp {J J' : Type} [SmallCategory J] [SmallCategory J']
-    (r : J ⥤ J') (F : smallNerve.{u} J' ⟶ C) {a : J} {b : J'} (h : r.obj a = b) :
-    (smallNerveMap r ≫ F).app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a)) =
-      F.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj b)) :=
-  h ▸ congrArg (F.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-
-omit [C.Quasicategory] in
 /-- The restriction of a grid to the pairs `(i, j)` with `0 ≤ i, j ≤ n`. -/
 theorem IsSectionGrid.castSucc (hH : IsSectionGrid s H) :
     IsSectionGrid s (smallNerveMap ((castSuccFunctor n).prod (castSuccFunctor n)) ≫ H) where

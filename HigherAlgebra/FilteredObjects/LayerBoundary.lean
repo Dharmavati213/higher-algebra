@@ -81,11 +81,7 @@ private theorem isZero_boundaryInclusion (h : IsSkeletalGap F G M) (hC : IsStabl
     (hF : IsStrictlyAssociated X F) {n : ℕ} (x : BoundaryIndex n) (hx : IsNonemptyIndex n x)
     (hx' : ¬ IsLargeIndex n x) : IsZero C ((smallNerveMap (boundaryInclusion n) ≫ M).app (op ⦋0⦌)
       (nerveEquiv.symm (AsSmall.up.obj x))) := by
-  have h₀ : (smallNerveMap (boundaryInclusion n) ≫ M).app (op ⦋0⦌)
-      (nerveEquiv.symm (AsSmall.up.obj x)) = M.app (op ⦋0⦌)
-        (nerveEquiv.symm (AsSmall.up.obj ((boundaryInclusion n).obj x))) :=
-    congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-  rw [h₀]
+  rw [app_smallNerveMap_comp _ M rfl]
   obtain ⟨⟨f, ⟨i, e⟩⟩, hf⟩ := x
   obtain ⟨a, ha⟩ := exists_simplexInclusion_obj_eq (a := op f.unop.obj.left) hx
   have hm : (a.unop.len : ℤ) + 1 = (vertices f).card := by

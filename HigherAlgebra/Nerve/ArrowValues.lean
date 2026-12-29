@@ -25,6 +25,13 @@ namespace HigherAlgebra.Nerve
 
 variable {J J' : Type} [SmallCategory J] [SmallCategory J'] {C : SSet.{u}}
 
+/-- The value of the restriction of a diagram along a functor `r` at an object. -/
+theorem app_smallNerveMap_comp (r : J' ⥤ J) (F : smallNerve.{u} J ⟶ C) {a : J'} {b : J}
+    (h : r.obj a = b) :
+    (smallNerveMap r ≫ F).app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a)) =
+      F.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj b)) :=
+  h ▸ congrArg (F.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
+
 /-- The morphism `f` of the homotopy category is the value of `F` at the arrow `φ`. -/
 @[expose] def IsValue (F : smallNerve.{u} J ⟶ C) {a b : J} (φ : a ⟶ b) {x y : C _⦋0⦌}
     (f : mk x ⟶ mk y) : Prop :=
