@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherAlgebra.Limits.ColimitCones
-import HigherToposTheory.Chapter5.LocalObjectLimits
+import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.RightKanExtensionLocality
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
@@ -41,8 +41,8 @@ open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory
   quasicategory_simplicialJoin)
 open SSet (functionSpaceVertexEquiv mapHomotopyCategory)
 open SSet.HomotopyCategory (mk homMk)
-open CartesianMonoidalCategory (lift fst snd)
-open MonoidalClosed (curry uncurry uncurry_eq uncurry_curry curry_uncurry uncurry_injective
+open CartesianMonoidalCategory (fst snd)
+open MonoidalClosed (curry uncurry_eq uncurry_curry uncurry_injective
   uncurry_id_eq_ev uncurry_natural_left pre)
 open scoped Simplicial
 
@@ -182,7 +182,8 @@ theorem bijective_mapHomotopyCategory_evalAtVertex_of_isColimitDiagram [C.Quasic
 
 /-! ### Components of transformations -/
 
-/-- The component of a transformation at a vertex, as an edge. -/
+/-- The component of a transformation at a vertex, as a simplex of dimension one. It is the edge of
+`HigherToposTheory.SliceClassification.homEdge`, but not by definition. -/
 @[expose] noncomputable def component {f g : K ⟶ C} (α : SSet.Homotopy f g) (v : K _⦋0⦌) : C _⦋1⦌ :=
   α.h.app (op ⦋1⦌) (K.σ 0 v, SSet.yonedaEquiv (𝟙 Δ[1]))
 
@@ -192,34 +193,17 @@ private theorem component_eq {f g : K ⟶ C} (α : SSet.Homotopy f g) (v : K _�
   refine congrArg (fun x ↦ α.h.app (op ⦋1⦌) (x, SSet.yonedaEquiv (𝟙 Δ[1]))) ?_
   exact congrArg (fun q : ⦋1⦌ ⟶ ⦋0⦌ ↦ K.map q.op v) (Subsingleton.elim _ _)
 
-private theorem app_yonedaEquiv_δ (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (i j : Fin 2)
-    (h : SSet.stdSimplex.{u}.δ i = SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)) :
-    ((ihom K).obj C).δ i (SSet.yonedaEquiv (curry H)) = functionSpaceVertexEquiv K C
-      (lift (𝟙 K) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm j)) ≫ H) := by
-  rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, h, SSet.const_comp, SSet.yonedaEquiv_const,
-    ← Equiv.symm_apply_eq, LocalEquivalences.functionSpaceVertexEquiv_symm_app, uncurry_curry]
-
 /-- A transformation of functors is an edge in the simplicial set of functors. -/
 private theorem exists_edge {f g : K ⟶ C} (α : SSet.Homotopy f g) :
     ∃ e : SSet.Edge (functionSpaceVertexEquiv K C f) (functionSpaceVertexEquiv K C g),
       e.edge = SSet.yonedaEquiv (curry α.h) :=
-  ⟨SSet.Edge.mk _
-    ((app_yonedaEquiv_δ α.h 1 0 SSet.stdSimplex.δ_one_eq_const).trans (congrArg _ α.h₀))
-    ((app_yonedaEquiv_δ α.h 0 1 SSet.stdSimplex.δ_zero_eq_const).trans (congrArg _ α.h₁)), rfl⟩
+  ⟨(functorSimplicialSetEdgeEquiv f g).symm α, rfl⟩
 
 private theorem exists_homotopy {f g : K ⟶ C}
     (e : SSet.Edge (functionSpaceVertexEquiv K C f) (functionSpaceVertexEquiv K C g)) :
-    ∃ α : SSet.Homotopy f g, e.edge = SSet.yonedaEquiv (curry α.h) := by
-  have h : SSet.yonedaEquiv (curry (uncurry (SSet.yonedaEquiv.symm e.edge))) = e.edge := by
-    rw [curry_uncurry, Equiv.apply_symm_apply]
-  refine ⟨{
-    h := uncurry (SSet.yonedaEquiv.symm e.edge)
-    h₀ := (functionSpaceVertexEquiv K C).injective
-      ((app_yonedaEquiv_δ _ 1 0 SSet.stdSimplex.δ_one_eq_const).symm.trans (h ▸ e.src_eq))
-    h₁ := (functionSpaceVertexEquiv K C).injective
-      ((app_yonedaEquiv_δ _ 0 1 SSet.stdSimplex.δ_zero_eq_const).symm.trans (h ▸ e.tgt_eq))
-    rel := ((SSet.Subcomplex.isInitialBot (X := K)).isInitialObj
-      (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }, h.symm⟩
+    ∃ α : SSet.Homotopy f g, e.edge = SSet.yonedaEquiv (curry α.h) :=
+  ⟨functorSimplicialSetEdgeEquiv f g e,
+    ((functorSimplicialSetSimplexEquiv K C ⦋1⦌).symm_apply_apply e.edge).symm⟩
 
 /-- The value of an edge between functors at a vertex. -/
 private noncomputable def value {f g : K ⟶ C}
