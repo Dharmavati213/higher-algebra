@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.4",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.preoperadTensor",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
     "sha256": "1e8dc0084b0ac5db44cc8d9313476ada2cf6d5c61afdc9dabdfb967c2c2a363c"
+  },
+  "proof": "HABook.preoperadTensor",
+  "implementation": "HigherAlgebra.MarkedOver.isIso_curry_tensorFamily",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5320#issuecomment-8170312356",
+    "sha256": "8a1cb88b525eda0c829a61455529d8fec335b5a3e7199403d3842b8984f5f662"
   }
 }
