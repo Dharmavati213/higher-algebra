@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.TruncationPair
 public import HigherToposTheory.Chapter5.Localizations
 import HigherAlgebra.Limits.PushoutLocality
+import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.LocalObjectLimits
@@ -59,7 +60,8 @@ theorem isLocalizationMorphism (hC : IsStable C) (h : IsTruncationPair A B)
     (h.isWeaklyContractible_leftMappingSpace hC hz' hw)
   rw [hs.top] at key
   rw [hs.bottom]
-  exact ((hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ).2.isIso_nativePrecomposition w key
+  exact ((hC.isFiberSequence_iff_isCofiberSequence σ).1 hσ).2.isIso_nativePrecomposition
+    (hC.admitsFiniteColimits (Λ[2, 0] : SSet.{u})) w key
 
 /-- The full subcategory on the second class of a truncation pair is reflective. -/
 theorem isReflectiveSubcategory (hC : IsStable C) (h : IsTruncationPair A B) :
