@@ -8,8 +8,10 @@ import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.TruncationSequence
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 import HigherToposTheory.Chapter6.RepresentedConeLocality
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.LocalizationIntersection
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
@@ -20,23 +22,25 @@ import HigherToposTheory.Chapter7.ProductLeftExactInverse
 Let `C` be a stable quasicategory with a t-structure whose classes `C≥0` and `C≤0` are `P` and `Q`,
 and let `θ` be a canonical functor from `C` to its left completion. It sends `x` to the tower of the
 truncations `τ≤-n x`. We prove that `θ` is exact, that it preserves the two classes of the
-t-structures, and that it restricts to an equivalence from `C≤0` to the towers with values in `C≤0`.
+t-structures, and that it restricts to an equivalence from `C≤c` to the towers with values in `C≤c`
+for each integer `c`.
 
 The natural transformation from `x` to `τ≤-n x` is a map from the constant diagram on `x` to the
 tower `θ x`. Its fiber is in `C≥1-n` at `n`, so that the maps to all towers invert it. The constant
 diagrams on a cofiber sequence of `C` form a pushout square in `Fun(ℤ, C)`. It follows that `θ`
 sends the cofiber sequence to a pushout square in the left completion.
 
-The inverse of `θ` on `C≤0` is the evaluation at `0`. For `x` in `C≤0` the map `x ⟶ τ≤0 x` is an
-equivalence. For a tower `x` with values in `C≤0` the maps from `x 0` to `x (max n 0)` and to
-`τ≤-n (x 0)` are both localizations with respect to `C≤-n`, so that these two diagrams are
-equivalent. The maps `x n ⟶ x (max n 0)` are equivalences.
+The inverse of `θ` on `C≤-k` is the evaluation at `k`. For `x` in `C≤-k` the map `x ⟶ τ≤-k x` is an
+equivalence. For a tower `x` with values in `C≤-k` the maps from `x k` to `x (max n k)` and to
+`τ≤-n (x k)` are both localizations with respect to `C≤-n`, so that these two diagrams are
+equivalent. The maps `x n ⟶ x (max n k)` are equivalences.
 -/
 
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda
   areHomotopic_of_comp_fullSubcategory_ι)
 open LeanFormalizations.Quasicategories (IsZero)
@@ -54,7 +58,7 @@ variable {C : SSet.{u}} [C.Quasicategory] {P Q : ObjectProperty C.HomotopyCatego
 omit [C.Quasicategory] in
 /-- For a canonical functor `θ` the maps `x ⟶ θ x n` form a natural transformation from the
 constant diagram on `x` to `θ x`. -/
-private theorem IsLeftCompletionFunctor.exists_homotopy {θ : C ⟶ leftCompletion Q}
+theorem IsLeftCompletionFunctor.exists_homotopy {θ : C ⟶ leftCompletion Q}
     (hθ : IsLeftCompletionFunctor Q θ) :
     ∃ κ : SSet.Homotopy (curry (snd intNerve.{u} C)) (θ ≫ (leftCompletion Q).ι),
       ∀ (n : ℤ) (x : C _⦋0⦌), IsLocalizationMorphism (shift Q (-n))
@@ -155,20 +159,26 @@ theorem IsLeftCompletionFunctor.exists_edge {θ : C ⟶ leftCompletion Q}
     evalAtVertex_app_eq_towerValue _ n
   exact ⟨Edge.mk e.edge (e.src_eq.trans h₀) (e.tgt_eq.trans h₁), hκ n x⟩
 
-/-- A canonical functor sends the objects of `C≤0` to towers with values in `C≤0`. -/
-theorem IsLeftCompletionFunctor.leftCompletionClass_right (hC : IsStable C) (h : IsTStructure P Q)
-    {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ) {x : C _⦋0⦌} (hx : Q (mk x)) :
-    leftCompletionClass Q Q (mk (θ.app (op ⦋0⦌) x)) := by
+/-- A canonical functor sends the objects of `C≤c` to towers with values in `C≤c`. -/
+theorem IsLeftCompletionFunctor.leftCompletionClass_shift_right (hC : IsStable C)
+    (h : IsTStructure P Q) {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ) {c : ℤ}
+    {x : C _⦋0⦌} (hx : shift Q c (mk x)) :
+    leftCompletionClass Q (shift Q c) (mk (θ.app (op ⦋0⦌) x)) := by
   refine leftCompletionClass_iff.2 fun n ↦ ?_
   obtain ⟨e, he⟩ := hθ.exists_edge x n
   obtain ⟨a, k, hk⟩ := hC.exists_hasFiberSequence_left e
   have hp := h.isTruncationPair_add_one hC (-n)
-  have h₀ := h.isTruncationPair_add_one hC 0
-  rw [← shift_zero hC h.2.1] at hx
-  refine (congrFun (shift_zero hC h.2.1) _).mp ?_
-  exact (hp.right_of_hasFiberSequence_of_le hC h₀ ((le_total (-n) 0).imp
-    (fun H ↦ h.shift_right_mono hC H) fun H ↦ h.shift_right_mono hC H) hk
+  exact (hp.right_of_hasFiberSequence_of_le hC (h.isTruncationPair_add_one hC c)
+    ((le_total (-n) c).imp (fun H ↦ h.shift_right_mono hC H) fun H ↦ h.shift_right_mono hC H) hk
       (hp.left_of_isLocalizationMorphism hC hk he) he.prop_target hx).2
+
+/-- A canonical functor sends the objects of `C≤0` to towers with values in `C≤0`. -/
+theorem IsLeftCompletionFunctor.leftCompletionClass_right (hC : IsStable C) (h : IsTStructure P Q)
+    {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ) {x : C _⦋0⦌} (hx : Q (mk x)) :
+    leftCompletionClass Q Q (mk (θ.app (op ⦋0⦌) x)) := by
+  have := hθ.leftCompletionClass_shift_right hC h (c := 0) (x := x)
+  rw [shift_zero hC h.2.1] at this
+  exact this hx
 
 /-- A canonical functor sends the objects of `C≥0` to towers with values in `C≥0`. -/
 theorem IsLeftCompletionFunctor.leftCompletionClass_left (hC : IsStable C) (h : IsTStructure P Q)
@@ -191,12 +201,6 @@ theorem IsLeftCompletionFunctor.leftCompletionClass_left (hC : IsStable C) (h : 
     exact this hx
 
 section Equivalence
-
-private theorem isEquivalenceEdge_iff_isIso {x y : C _⦋0⦌} (e : Edge x y) :
-    IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge) ↔ IsIso (homMk e) := by
-  have h : (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge))).edge = e.edge :=
-    Equiv.apply_symm_apply _ _
-  exact ⟨isIso_homMk_of_edge_eq _ _ h, isIso_homMk_of_edge_eq _ _ h.symm⟩
 
 /-- Let `H` and `H'` be natural transformations out of the functor `a` to the quasicategory of
 diagrams. If all components are localizations with respect to `C≤-n`, then the targets of `H` and
@@ -229,72 +233,154 @@ private theorem areHomotopic_of_components (hC : IsStable C) (h : IsTStructure P
   have := h.areHomotopic_of_isLocalizationMorphism hC η η' hη hη'
   rwa [← areHomotopic_curry_iff, curry_uncurry, curry_uncurry] at this
 
-/-- A natural transformation between functors to the quasicategory of diagrams is an equivalence if
-all of its components are equivalences. -/
-private theorem areHomotopic_of_isEquivalenceEdge {K : SSet.{u}}
-    {a b : K ⟶ (ihom intNerve.{u}).obj C}
-    (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ (ihom intNerve.{u}).obj C) (h₀ : SSet.ι₀ ≫ H = a)
-    (h₁ : SSet.ι₁ ≫ H = b) (hH : ∀ (x : K _⦋0⦌) (n : ℤ), IsEquivalenceEdge
-      (lift (SSet.const x) (𝟙 _) ≫ H ≫ evalAtVertex (intVertex n) C)) : AreHomotopic a b := by
-  have : AreHomotopic (uncurry a) (uncurry b) := by
-    refine areHomotopic_of_pointwise_isIso ((α_ _ _ _).hom ≫ uncurry H)
-      ((uncurry_natural_left _ _).symm.trans (congrArg uncurry h₀))
-      ((uncurry_natural_left _ _).symm.trans (congrArg uncurry h₁)) fun ⟨k, x⟩ ↦ ?_
-    refine (congrArg IsEquivalenceEdge ?_).mp (hH x (level k))
-    rw [intVertex_level, comp_evalAtVertex, ← Category.assoc, CartesianMonoidalCategory.comp_lift]
-    rfl
-  rwa [← areHomotopic_curry_iff, curry_uncurry, curry_uncurry] at this
-
 omit [C.Quasicategory] in
-/-- The diagram `n ↦ x 0` is constant. -/
-private theorem reindexDiagram_const_zero :
-    reindexDiagram C (fun _ ↦ 0) monotone_const =
-      evalAtVertex (intVertex 0) C ≫ curry (snd intNerve.{u} C) := by
-  have h : intMap.{u} (fun _ ↦ 0) monotone_const = SSet.const (intVertex 0) :=
+/-- The diagram `n ↦ x k` is constant. -/
+private theorem reindexDiagram_const (k : ℤ) :
+    reindexDiagram C (fun _ ↦ k) monotone_const =
+      evalAtVertex (intVertex k) C ≫ curry (snd intNerve.{u} C) := by
+  have h : intMap.{u} (fun _ ↦ k) monotone_const = SSet.const (intVertex k) :=
     intNerve_hom_ext fun x ↦ by rw [level_intMap, const_app_zero_vertex, level_intVertex]
   apply uncurry_injective
   rw [uncurry_natural_left, uncurry_curry, reindexDiagram, h, uncurry_pre]
   rfl
 
-omit [C.Quasicategory] in
-private theorem reindexDiagram_id : reindexDiagram C id monotone_id = 𝟙 _ := by
-  rw [reindexDiagram, intMap_id, pre_id]
-  rfl
-
-/-- The maps `x 0 ⟶ x (max n 0)` and `x n ⟶ x (max n 0)` for the towers `x` with values in `C≤0`.
+/-- The maps `x k ⟶ x (max n k)` and `x n ⟶ x (max n k)` for the towers `x` with values in `C≤-k`.
 The first one is a localization with respect to `C≤-n`, the second one is an equivalence. -/
-private theorem towerEdge_max (hC : IsStable C) (h : IsTStructure P Q)
+private theorem towerEdge_max (hC : IsStable C) (h : IsTStructure P Q) {k : ℤ}
     {x : ((ihom intNerve.{u}).obj C) _⦋0⦌} (hx : x ∈ (leftCompletion Q).obj (op ⦋0⦌))
-    (hx' : ∀ n, Q (mk (towerValue x n))) (n : ℤ) :
+    (hx' : ∀ n, shift Q (-k) (mk (towerValue x n))) (n : ℤ) :
     IsLocalizationMorphism (shift Q (-n))
-      (SSet.yonedaEquiv.symm (towerEdge x (le_max_right n 0)).edge) ∧
-        IsEquivalenceEdge (SSet.yonedaEquiv.symm (towerEdge x (le_max_left n 0)).edge) := by
+      (SSet.yonedaEquiv.symm (towerEdge x (le_max_right n k)).edge) ∧
+        IsEquivalenceEdge (SSet.yonedaEquiv.symm (towerEdge x (le_max_left n k)).edge) := by
   obtain ⟨hQ, hF⟩ := (mem_fullSubcategory_obj_zero _ _).1 hx
   replace hQ (n : ℤ) : shift Q (-n) (mk (towerValue x n)) := hQ n
   replace hF {m n : ℤ} (hmn : m ≤ n) : IsLocalizationMorphism (shift Q (-n))
       (SSet.yonedaEquiv.symm (towerEdge x hmn).edge) := by
     rw [yonedaEquiv_symm_towerEdge]
     exact hF m n hmn
-  have hx₀ (n : ℤ) : shift Q 0 (mk (towerValue x n)) := by
-    rw [shift_zero hC h.2.1]
-    exact hx' n
-  obtain hn | hn := le_total 0 n
-  · have e : max n 0 = n := max_eq_left hn
-    refine ⟨?_, (isEquivalenceEdge_iff_isIso _).2 ((hF _).isIso_homMk_of_mem ?_)⟩
-    · have := hF (le_max_right n 0)
-      rwa [show -(max n 0) = -n by rw [e]] at this
-    · rw [show -(max n 0) = -n by rw [e]]
+  obtain hn | hn := le_total k n
+  · have e : max n k = n := max_eq_left hn
+    refine ⟨?_, (isEquivalenceEdge_edge_iff _).2 ((hF _).isIso_homMk_of_mem ?_)⟩
+    · have := hF (le_max_right n k)
+      rwa [show -(max n k) = -n by rw [e]] at this
+    · rw [show -(max n k) = -n by rw [e]]
       exact hQ n
-  · have e : -(max n 0) = 0 := by rw [max_eq_right hn, neg_zero]
-    refine ⟨?_, (isEquivalenceEdge_iff_isIso _).2 ((hF _).isIso_homMk_of_mem ?_)⟩
+  · have e : -(max n k) = -k := by rw [max_eq_right hn]
+    refine ⟨?_, (isEquivalenceEdge_edge_iff _).2 ((hF _).isIso_homMk_of_mem ?_)⟩
     · refine IsLocalizationMorphism.of_mem_arrowsInvertedBy
-        (h.shift_right_mono hC (neg_nonneg.2 hn) _ (hx₀ _)) fun z _ ↦ ?_
+        (h.shift_right_mono hC (neg_le_neg hn) _ (hx' _)) fun z _ ↦ ?_
       refine HigherToposTheory.LocalEquivalences.representedEdge_of_equivalence z
-        ((isEquivalenceEdge_iff_isIso _).2 ((hF _).isIso_homMk_of_mem ?_))
+        ((isEquivalenceEdge_edge_iff _).2 ((hF _).isIso_homMk_of_mem ?_))
       rw [e]
-      exact hx₀ 0
+      exact hx' k
     · rw [e]
-      exact hx₀ n
+      exact hx' n
+
+private theorem exists_categoricalEquivalences_shift_neg (hC : IsStable C)
+    (h : IsTStructure P Q) {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ) (k : ℤ) :
+    ∃ θ₀ : (fullSubcategory C (shift Q (-k)) : SSet.{u}) ⟶
+        (fullSubcategory (leftCompletion Q : SSet.{u})
+          (leftCompletionClass Q (shift Q (-k))) : SSet.{u}),
+      θ₀ ≫ (fullSubcategory _ (leftCompletionClass Q (shift Q (-k)))).ι =
+        (fullSubcategory C (shift Q (-k))).ι ≫ θ ∧ SSet.categoricalEquivalences θ₀ := by
+  have hE := hC.functorCategory intNerve.{u}
+  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hT : (leftCompletion Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let K := fullSubcategory (leftCompletion Q : SSet.{u}) (leftCompletionClass Q (shift Q (-k)))
+  have : (K : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let D := fullSubcategory C (shift Q (-k))
+  have : (D : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  let j : (D : SSet.{u}) ⟶ C := D.ι
+  let θ₀ : (D : SSet.{u}) ⟶ K := SSet.Subcomplex.lift
+    (j ≫ θ) (range_le_fullSubcategory_of_vertices _ _ fun x ↦
+      hθ.leftCompletionClass_shift_right hC h ((mem_fullSubcategory_obj_zero _ _).1 x.2))
+  let J : (K : SSet.{u}) ⟶ (ihom intNerve.{u}).obj C := K.ι ≫ (leftCompletion Q).ι
+  have hJ (x : (K : SSet.{u}) _⦋0⦌) (n : ℤ) : shift Q (-k) (mk (towerValue x.1.1 n)) :=
+    leftCompletionClass_iff.1 ((mem_fullSubcategory_obj_zero _ _).1 x.2) n
+  let ε : (K : SSet.{u}) ⟶ (D : SSet.{u}) := SSet.Subcomplex.lift
+    (J ≫ evalAtVertex (intVertex k) C) (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
+      refine (congrArg (fun v ↦ shift Q (-k) (mk v)) ?_).mpr (hJ x k)
+      exact evalAtVertex_app_eq_towerValue _ k)
+  have h₀ : θ₀ ≫ K.ι = j ≫ θ := SSet.Subcomplex.lift_ι _ _
+  have h₁ : ε ≫ j = J ≫ evalAtVertex (intVertex k) C :=
+    SSet.Subcomplex.lift_ι _ _
+  obtain ⟨κ, hκ⟩ := hθ.exists_homotopy
+  refine ⟨θ₀, h₀, (SSet.categoricalEquivalences_iff_exists_inverse θ₀).2 ⟨ε, ?_, ?_⟩⟩
+  · -- For `x` in `C≤-k` the map `x ⟶ θ x k` is an equivalence.
+    rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+    refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ (AreHomotopic.symm ?_)
+    rw [Category.id_comp, Category.assoc, h₁, ← Category.assoc, ← Category.assoc, h₀]
+    refine areHomotopic_of_pointwise_isIso
+      ((j ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex k) C) ?_ ?_ fun x ↦ ?_
+    · have : SSet.ι₀ ≫ ((j ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex k) C) =
+        j ≫ (SSet.ι₀ ≫ κ.h) ≫ evalAtVertex (intVertex k) C := rfl
+      exact this.trans ((congrArg (fun a ↦ j ≫ a ≫ _) κ.h₀).trans
+        (congrArg (j ≫ ·) (curry_snd_comp_evalAtVertex _)))
+    · have : SSet.ι₁ ≫ ((j ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex k) C) =
+        j ≫ (SSet.ι₁ ≫ κ.h) ≫ evalAtVertex (intVertex k) C := rfl
+      exact this.trans (congrArg (fun a ↦ j ≫ a ≫ _) κ.h₁)
+    · have hx : lift (SSet.const x) (𝟙 _) ≫ (j ▷ Δ[1]) ≫ κ.h ≫
+          evalAtVertex (intVertex k) C = SSet.yonedaEquiv.symm
+            ((homEdge κ x.1).map (evalAtVertex (intVertex k) C)).edge := by
+        rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc]
+        rfl
+      refine (congrArg IsEquivalenceEdge hx).mpr
+        ((isEquivalenceEdge_edge_iff _).2 ((hκ k x.1).isIso_homMk_of_mem ?_))
+      have h₂ := ConcreteCategory.congr_hom (congr_app
+        (curry_snd_comp_evalAtVertex (C := C) (intVertex k)) (op ⦋0⦌)) x.1
+      exact (congrArg (fun v ↦ shift Q (-k) (mk v)) h₂).mpr
+        ((mem_fullSubcategory_obj_zero _ _).1 x.2)
+  · -- For a tower `x` with values in `C≤-k` we compare the diagrams `θ (x k)` and `x` with the
+    -- diagram `n ↦ x (max n k)`.
+    have hm : Monotone fun n : ℤ ↦ max n k := fun _ _ h ↦ max_le_max_right k h
+    obtain ⟨η, hη⟩ := exists_homotopy_reindexDiagram C (fun _ ↦ k) (fun n ↦ max n k)
+      monotone_const hm fun n ↦ le_max_right n k
+    obtain ⟨η', hη'⟩ := exists_homotopy_reindexDiagram C id (fun n ↦ max n k) monotone_id hm
+      fun n ↦ le_max_left n k
+    rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
+    refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩
+      (areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_)
+    rw [Category.id_comp, Category.assoc, h₀, ← Category.assoc ε, h₁]
+    refine AreHomotopic.trans (g := J ≫ reindexDiagram C (fun n ↦ max n k) hm) ?_
+      (AreHomotopic.symm ?_)
+    · refine areHomotopic_of_components hC h (a := J ≫ reindexDiagram C (fun _ ↦ k) monotone_const)
+        (((J ≫ evalAtVertex (intVertex k) C) ▷ Δ[1]) ≫ κ.h) ((J ▷ Δ[1]) ≫ η.h) ?_ ?_ ?_ ?_
+          (fun x n ↦ ?_) (fun x n ↦ ?_)
+      · rw [reindexDiagram_const, ← Category.assoc]
+        exact congrArg ((J ≫ evalAtVertex (intVertex k) C) ≫ ·) κ.h₀
+      · exact congrArg ((J ≫ evalAtVertex (intVertex k) C) ≫ ·) κ.h₁
+      · exact congrArg (J ≫ ·) η.h₀
+      · exact congrArg (J ≫ ·) η.h₁
+      · refine (congrArg (IsLocalizationMorphism _) ?_).mp
+          (hκ n ((J ≫ evalAtVertex (intVertex k) C).app (op ⦋0⦌) x))
+        rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc, ← SSet.const_comp]
+        rfl
+      · refine (congrArg (IsLocalizationMorphism _) ?_).mp
+          (towerEdge_max hC h x.1.2 (hJ x) n).1
+        rw [← hη]
+        rfl
+    · refine areHomotopic_of_pointwise_isIso ((J ▷ Δ[1]) ≫ η'.h) ?_ ?_ fun x ↦
+        (isEquivalenceEdge_iff_pointwise _).2 fun l ↦ ?_
+      · refine (congrArg (J ≫ ·) η'.h₀).trans ?_
+        rw [reindexDiagram_id, Category.comp_id]
+        rfl
+      · exact congrArg (J ≫ ·) η'.h₁
+      · refine (congrArg IsEquivalenceEdge ?_).mp (towerEdge_max hC h x.1.2 (hJ x) (level l)).2
+        refine (hη' x.1.1 (level l)).symm.trans ?_
+        rw [intVertex_level, ← Category.assoc, comp_evalAtVertex]
+        rfl
+
+/-- **The left completion does not change `C≤c`.** A canonical functor from a stable quasicategory
+with a t-structure to its left completion restricts to an equivalence from the objects of `C≤c` to
+the towers with values in `C≤c`. -/
+theorem IsLeftCompletionFunctor.exists_categoricalEquivalences_shift_right (hC : IsStable C)
+    (h : IsTStructure P Q) {θ : C ⟶ leftCompletion Q} (hθ : IsLeftCompletionFunctor Q θ) (c : ℤ) :
+    ∃ θ₀ : (fullSubcategory C (shift Q c) : SSet.{u}) ⟶ (fullSubcategory
+        (leftCompletion Q : SSet.{u}) (leftCompletionClass Q (shift Q c)) : SSet.{u}),
+      θ₀ ≫ (fullSubcategory _ (leftCompletionClass Q (shift Q c))).ι =
+        (fullSubcategory C (shift Q c)).ι ≫ θ ∧ SSet.categoricalEquivalences θ₀ := by
+  have := exists_categoricalEquivalences_shift_neg hC h hθ (-c)
+  rwa [neg_neg] at this
 
 /-- **The left completion does not change `C≤0`.** A canonical functor from a stable quasicategory
 with a t-structure to its left completion restricts to an equivalence from the objects of `C≤0` to
@@ -305,87 +391,8 @@ theorem IsLeftCompletionFunctor.exists_categoricalEquivalences_right (hC : IsSta
         (fullSubcategory (leftCompletion Q : SSet.{u}) (leftCompletionClass Q Q) : SSet.{u}),
       θ₀ ≫ (fullSubcategory _ (leftCompletionClass Q Q)).ι = (fullSubcategory C Q).ι ≫ θ ∧
         SSet.categoricalEquivalences θ₀ := by
-  have hE := hC.functorCategory intNerve.{u}
-  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have hT : (leftCompletion Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  let K := fullSubcategory (leftCompletion Q : SSet.{u}) (leftCompletionClass Q Q)
-  have : (K : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  have : (fullSubcategory C Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  let θ₀ : (fullSubcategory C Q : SSet.{u}) ⟶ K := SSet.Subcomplex.lift
-    ((fullSubcategory C Q).ι ≫ θ) (range_le_fullSubcategory_of_vertices _ _ fun x ↦
-      hθ.leftCompletionClass_right hC h ((mem_fullSubcategory_obj_zero _ _).1 x.2))
-  let J : (K : SSet.{u}) ⟶ (ihom intNerve.{u}).obj C := K.ι ≫ (leftCompletion Q).ι
-  have hJ (x : (K : SSet.{u}) _⦋0⦌) (n : ℤ) : Q (mk (towerValue x.1.1 n)) :=
-    leftCompletionClass_iff.1 ((mem_fullSubcategory_obj_zero _ _).1 x.2) n
-  let ε : (K : SSet.{u}) ⟶ (fullSubcategory C Q : SSet.{u}) := SSet.Subcomplex.lift
-    (J ≫ evalAtVertex (intVertex 0) C) (range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
-      refine (congrArg (fun v ↦ Q (mk v)) ?_).mpr (hJ x 0)
-      exact evalAtVertex_app_eq_towerValue _ 0)
-  have h₀ : θ₀ ≫ K.ι = (fullSubcategory C Q).ι ≫ θ := SSet.Subcomplex.lift_ι _ _
-  have h₁ : ε ≫ (fullSubcategory C Q).ι = J ≫ evalAtVertex (intVertex 0) C :=
-    SSet.Subcomplex.lift_ι _ _
-  obtain ⟨κ, hκ⟩ := hθ.exists_homotopy
-  refine ⟨θ₀, h₀, (SSet.categoricalEquivalences_iff_exists_inverse θ₀).2 ⟨ε, ?_, ?_⟩⟩
-  · -- For `x` in `C≤0` the map `x ⟶ θ x 0` is an equivalence.
-    rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
-    refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ (AreHomotopic.symm ?_)
-    rw [Category.id_comp, Category.assoc, h₁, ← Category.assoc, ← Category.assoc, h₀]
-    refine areHomotopic_of_pointwise_isIso
-      (((fullSubcategory C Q).ι ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex 0) C) ?_ ?_ fun x ↦ ?_
-    · have : SSet.ι₀ ≫ (((fullSubcategory C Q).ι ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex 0) C) =
-        (fullSubcategory C Q).ι ≫ (SSet.ι₀ ≫ κ.h) ≫ evalAtVertex (intVertex 0) C := rfl
-      exact this.trans ((congrArg (fun a ↦ (fullSubcategory C Q).ι ≫ a ≫ _) κ.h₀).trans
-        (congrArg ((fullSubcategory C Q).ι ≫ ·) (curry_snd_comp_evalAtVertex _)))
-    · have : SSet.ι₁ ≫ (((fullSubcategory C Q).ι ▷ Δ[1]) ≫ κ.h ≫ evalAtVertex (intVertex 0) C) =
-        (fullSubcategory C Q).ι ≫ (SSet.ι₁ ≫ κ.h) ≫ evalAtVertex (intVertex 0) C := rfl
-      exact this.trans (congrArg (fun a ↦ (fullSubcategory C Q).ι ≫ a ≫ _) κ.h₁)
-    · have hx : lift (SSet.const x) (𝟙 _) ≫ ((fullSubcategory C Q).ι ▷ Δ[1]) ≫ κ.h ≫
-          evalAtVertex (intVertex 0) C = SSet.yonedaEquiv.symm
-            ((homEdge κ x.1).map (evalAtVertex (intVertex 0) C)).edge := by
-        rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc]
-        rfl
-      refine (congrArg IsEquivalenceEdge hx).mpr
-        ((isEquivalenceEdge_iff_isIso _).2 ((hκ 0 x.1).isIso_homMk_of_mem ?_))
-      have h₂ := ConcreteCategory.congr_hom (congr_app
-        (curry_snd_comp_evalAtVertex (C := C) (intVertex 0)) (op ⦋0⦌)) x.1
-      rw [neg_zero, shift_zero hC h.2.1]
-      exact (congrArg (fun v ↦ Q (mk v)) h₂).mpr ((mem_fullSubcategory_obj_zero _ _).1 x.2)
-  · -- For a tower `x` with values in `C≤0` we compare the diagrams `θ (x 0)` and `x` with the
-    -- diagram `n ↦ x (max n 0)`.
-    have hm : Monotone fun n : ℤ ↦ max n 0 := fun _ _ h ↦ max_le_max_right 0 h
-    obtain ⟨η, hη⟩ := exists_homotopy_reindexDiagram C (fun _ ↦ 0) (fun n ↦ max n 0)
-      monotone_const hm fun n ↦ le_max_right n 0
-    obtain ⟨η', hη'⟩ := exists_homotopy_reindexDiagram C id (fun n ↦ max n 0) monotone_id hm
-      fun n ↦ le_max_left n 0
-    rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
-    refine areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩
-      (areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_)
-    rw [Category.id_comp, Category.assoc, h₀, ← Category.assoc ε, h₁]
-    refine AreHomotopic.trans (g := J ≫ reindexDiagram C (fun n ↦ max n 0) hm) ?_
-      (AreHomotopic.symm ?_)
-    · refine areHomotopic_of_components hC h (a := J ≫ reindexDiagram C (fun _ ↦ 0) monotone_const)
-        (((J ≫ evalAtVertex (intVertex 0) C) ▷ Δ[1]) ≫ κ.h) ((J ▷ Δ[1]) ≫ η.h) ?_ ?_ ?_ ?_
-          (fun x n ↦ ?_) (fun x n ↦ ?_)
-      · rw [reindexDiagram_const_zero, ← Category.assoc]
-        exact congrArg ((J ≫ evalAtVertex (intVertex 0) C) ≫ ·) κ.h₀
-      · exact congrArg ((J ≫ evalAtVertex (intVertex 0) C) ≫ ·) κ.h₁
-      · exact congrArg (J ≫ ·) η.h₀
-      · exact congrArg (J ≫ ·) η.h₁
-      · refine (congrArg (IsLocalizationMorphism _) ?_).mp
-          (hκ n ((J ≫ evalAtVertex (intVertex 0) C).app (op ⦋0⦌) x))
-        rw [yonedaEquiv_symm_edge_map, homEdge_yoneda, Category.assoc, ← SSet.const_comp]
-        rfl
-      · refine (congrArg (IsLocalizationMorphism _) ?_).mp
-          (towerEdge_max hC h x.1.2 (hJ x) n).1
-        rw [← hη]
-        rfl
-    · refine areHomotopic_of_isEquivalenceEdge ((J ▷ Δ[1]) ≫ η'.h) ?_ ?_ fun x n ↦ ?_
-      · refine (congrArg (J ≫ ·) η'.h₀).trans ?_
-        rw [reindexDiagram_id, Category.comp_id]
-        rfl
-      · exact congrArg (J ≫ ·) η'.h₁
-      · refine (congrArg IsEquivalenceEdge ?_).mp (towerEdge_max hC h x.1.2 (hJ x) n).2
-        exact (hη' x.1.1 n).symm
+  have := hθ.exists_categoricalEquivalences_shift_right hC h 0
+  rwa [shift_zero hC h.2.1] at this
 
 end Equivalence
 
