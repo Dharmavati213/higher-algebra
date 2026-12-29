@@ -149,11 +149,6 @@ end Small
 variable {A : Type w} [Category.{v} A] {J : Type (max w v)} [SmallCategory J]
   {C : SSet.{max w v}} [C.Quasicategory] {Q : ObjectProperty C.HomotopyCategory}
 
-/-- The nerve of a category and the nerve of its copy with morphisms in a larger universe. -/
-private def nerveAsSmallIso (A : Type w) [Category.{v} A] : nerve A ≅ nerve (AsSmall.{0} A) where
-  hom := { app _ := ↾fun x ↦ (x ⋙ AsSmall.up : ComposableArrows _ _) }
-  inv := { app _ := ↾fun x ↦ (x ⋙ AsSmall.down : ComposableArrows _ _) }
-
 omit [C.Quasicategory] in
 /-- The arrows of the two nerves have the same images in `C`. -/
 private theorem nerveEdge_comp_inv {x y : AsSmall.{0} A} (ψ : x ⟶ y) (I : nerve A ⟶ C) :
