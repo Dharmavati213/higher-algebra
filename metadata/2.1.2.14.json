@@ -1,9 +1,12 @@
 {
   "ref": "2.1.2.14",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.operadCocartesianIsFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5129#issuecomment-8148318149",
     "sha256": "622627340f88da327ea6a61888a273f118a21673445bc515176b3ecaafa092b5"
-  }
+  },
+  "proof": "HABook.operadCocartesianIsFibration",
+  "implementation": "HigherAlgebra.Operads.isCocartesianEdge_map_of_exists_lift",
+  "mode": "derived"
 }
