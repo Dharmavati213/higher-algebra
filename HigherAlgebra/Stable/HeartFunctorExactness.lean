@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.HeartFunctors
 public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.HeartExactness
 import HigherAlgebra.Stable.TriangulatedTStructure
 import HigherAlgebra.Triangulated.HomologicalHeart
@@ -83,25 +84,6 @@ private theorem additive_of_fullyFaithful {A B : Type*} [Category* A] [Category*
 end Zero
 
 section Exactness
-
-/-- An exact functor preserves fiber sequences of edges. -/
-private theorem HasFiberSequence.map {C D : SSet.{u}} {F : C ⟶ D} (hF : IsExact F)
-    {a x b : C _⦋0⦌} {f : Edge a x} {g : Edge x b} (h : HasFiberSequence f g) :
-    HasFiberSequence (f.map F) (g.map F) := by
-  obtain ⟨σ, z, p, q, hσ, hs⟩ := h
-  have key {T : (Δ[1] : SSet.{u}) ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]} {y y' : C _⦋0⦌} {e : Edge y y'}
-      (he : SSet.yonedaEquiv.symm e.edge = T ≫ σ) :
-      SSet.yonedaEquiv.symm (e.map F).edge = T ≫ σ ≫ F := by
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, he, Category.assoc]
-  exact ⟨σ ≫ F, _, p.map F, q.map F, hF.isFiberSequence_comp hσ, key hs.left, key hs.top,
-    key hs.bottom, key hs.right⟩
-
-/-- An exact functor between stable quasicategories preserves suspensions. -/
-private theorem IsSuspension.map {C D : SSet.{u}} (hC : IsStable C) (hD : IsStable D) {F : C ⟶ D}
-    (hF : IsExact F) {x y : C _⦋0⦌} (h : IsSuspension x y) :
-    IsSuspension (F.app (op ⦋0⦌) x) (F.app (op ⦋0⦌) y) := by
-  obtain ⟨σ, hσ, hz, rfl, rfl⟩ := h
-  exact ⟨σ ≫ F, hF.isCofiberSequence_comp hC hD hσ, hF.isZero_app hz, rfl, rfl⟩
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
   {P Q : ObjectProperty C.HomotopyCategory} {P' Q' : ObjectProperty D.HomotopyCategory}
