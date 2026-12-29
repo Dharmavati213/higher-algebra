@@ -4,10 +4,10 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherToposTheory.Chapter5.FullSubcategoryCocompletion
 public import HigherToposTheory.Chapter5.Localizations
 import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.AccessibleCompactRestriction
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.LocalizationColimits
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
-import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
 # Transport of colimits of one shape
@@ -15,7 +15,9 @@ import HigherToposTheory.Chapter6.UniversalColimits
 Let `K` be a simplicial set. We collect rules for the two properties `HasColimitsOfShape K C` and
 `PreservesColimitsOfShape K F`.
 
-* If `L ⟶ K` is cofinal and `C` has colimits of shape `L`, then it has colimits of shape `K`.
+* If `L ⟶ K` is cofinal and `C` has colimits of shape `L`, then it has colimits of shape `K`. The
+  same is true for the preservation of colimits.
+* A quasicategory that is categorically equivalent to `C` has the colimits that `C` has.
 * Categorical equivalences and left adjoints preserve all colimits. The functors that preserve
   colimits of shape `K` are closed under composition and under homotopy.
 * A reflective subcategory of `C` has colimits of shape `K` if `C` has them.
@@ -52,6 +54,17 @@ theorem HasColimitsOfShape.of_iso [C.Quasicategory] [D.Quasicategory] (e : C ≅
   exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
     (SSet.categoricalEquivalences.of_isIso e.hom) q).2 hc
 
+/-- A quasicategory that is categorically equivalent to one with colimits of shape `K` has them
+too. -/
+theorem HasColimitsOfShape.of_categoricalEquivalences [C.Quasicategory] [D.Quasicategory]
+    {F : D ⟶ C} (hF : SSet.categoricalEquivalences F) (h : HasColimitsOfShape K C) :
+    HasColimitsOfShape K D := by
+  obtain ⟨G, h₁, h₂⟩ := (SSet.categoricalEquivalences_iff_exists_inverse F).1 hF
+  exact IsLocalizationFunctor.hasColimitsOfShape ⟨F, isQuasicategoryLeftAdjoint_of_areHomotopic_id
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂)
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₁),
+      AccessibleLocalization.isFullyFaithful_of_categoricalEquivalences hF⟩ h
+
 /-! ### Functors that preserve colimits -/
 
 /-- A categorical equivalence preserves colimits of every shape. -/
@@ -70,6 +83,15 @@ theorem PreservesColimitsOfShape.comp {F : C ⟶ D} {G : D ⟶ E}
     PreservesColimitsOfShape K (F ≫ G) := fun c hc ↦ by
   rw [← Category.assoc]
   exact hG _ (hF c hc)
+
+/-- If `i : L ⟶ K` is cofinal, then a functor that preserves colimits of shape `L`
+preserves colimits of shape `K`. -/
+theorem PreservesColimitsOfShape.of_isCofinal [C.Quasicategory] [D.Quasicategory] {i : L ⟶ K}
+    (hi : IsCofinal i) {F : C ⟶ D} (h : PreservesColimitsOfShape L F) :
+    PreservesColimitsOfShape K F := fun c hc ↦ by
+  refine (hi.isColimitDiagram_reindex_iff (c ≫ F)).1 ?_
+  exact Category.assoc (simplicialRightConeFunctor.map i) c F ▸
+    h _ ((hi.isColimitDiagram_reindex_iff c).2 hc)
 
 /-- A functor homotopic to one that preserves colimits of shape `K` preserves them. -/
 theorem PreservesColimitsOfShape.of_areHomotopic [D.Quasicategory] {F G : C ⟶ D}

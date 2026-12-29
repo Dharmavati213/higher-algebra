@@ -2,16 +2,14 @@ module
 
 public import HigherAlgebra.GappedObjects.SpectralObject
 public import HigherAlgebra.Quasicategories.TransformationComponents
-import HigherAlgebra.Limits.Rectangles
-import HigherToposTheory.Chapter6.AdjunctionCounits
 
 /-!
 # Transformations of gapped objects
 
 Let `F` and `F'` be functors on the pairs `i ≤ j` in a partially ordered set, with values in a
 quasicategory, and let `θ` be a morphism from `F` to `F'` in the homotopy category of functors. The
-components of `θ` commute with the morphisms between the values. If `F` is a gapped object, then they
-also commute with the boundary maps of `F` and `F'`, because `θ` gives maps between the cofiber
+components of `θ` commute with the morphisms between the values. If `F` is a gapped object, then
+they also commute with the boundary maps of `F` and `F'`, because `θ` gives maps between the cofiber
 sequences. So `θ` gives a map between the spectral objects of `F` and `F'`, and this map is an
 isomorphism if `θ` is one. We also show that restriction along an order-preserving map does not
 change the boundary maps.
