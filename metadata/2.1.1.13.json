@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.13",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadCategoricalFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5103#issuecomment-8147208617",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadCategoricalFibration",
   "implementation": "HigherAlgebra.Operad.IsInfinityOperad.categoricalFibrations",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5318#issuecomment-8170160813",
+    "sha256": "94d520581c83ffe2025b5e88f95690138809869b9f3878daa2f143b89ddacf9c"
+  }
 }

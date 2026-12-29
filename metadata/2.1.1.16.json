@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadMultimorphismSpace",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5113#issuecomment-8147567834",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadMultimorphismSpace",
   "implementation": "HigherAlgebra.Operad.IsDirectSum.exists_multimorphismSpace_equivalence",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5318#issuecomment-8170160813",
+    "sha256": "1ee742208854cfb3ebae402ba34017da6764e15ea496fb9e99ea8009f186ad4c"
+  }
 }

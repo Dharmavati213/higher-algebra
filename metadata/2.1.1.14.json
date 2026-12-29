@@ -1,6 +1,6 @@
 {
   "ref": "2.1.1.14",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadFiberProducts",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5103#issuecomment-8147208617",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadFiberProducts",
   "implementation": "HigherAlgebra.Operad.hasSegalObjects_iff_forall_categoricalEquivalences",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5318#issuecomment-8170160813",
+    "sha256": "85c807e9e6915d4e6eaf6a49141f14d890077e7052b430793851b2fdf42f4347"
+  }
 }
