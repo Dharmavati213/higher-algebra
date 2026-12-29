@@ -45,6 +45,16 @@ other one is. In a stable quasicategory the full subcategory on such a class is 
         (R (mk (σ.app (op ⦋0⦌) (squareShapeVertex 0 0))) ↔
           R (mk (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))))
 
+/-- The condition of `IsClosedUnderFiberSequences`, for the objects of a simplicial subset. -/
+theorem isClosedUnderFiberSequences_iff_mem {A : C.Subcomplex}
+    (hA : ∀ x : C _⦋0⦌, x ∈ A.obj (op ⦋0⦌) ↔ R (mk x)) :
+    IsClosedUnderFiberSequences R ↔ (∃ z, IsZero C z ∧ z ∈ A.obj (op ⦋0⦌)) ∧
+      ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C, IsFiberSequence σ →
+        σ.app (op ⦋0⦌) (squareShapeVertex 1 0) ∈ A.obj (op ⦋0⦌) →
+          (σ.app (op ⦋0⦌) (squareShapeVertex 0 0) ∈ A.obj (op ⦋0⦌) ↔
+            σ.app (op ⦋0⦌) (squareShapeVertex 1 1) ∈ A.obj (op ⦋0⦌)) := by
+  simp only [hA, IsClosedUnderFiberSequences]
+
 /-- The objects of the full subcategory on `R` that lie in the class `S` of objects of `C`. -/
 abbrev restrictClass (R S : ObjectProperty C.HomotopyCategory) :
     ObjectProperty (fullSubcategory C R : SSet.{u}).HomotopyCategory :=

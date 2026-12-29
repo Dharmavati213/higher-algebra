@@ -81,6 +81,33 @@ theorem prop_of_leftCompletionClass (hθ : IsLeftCompletionFunctor Q θ)
   have := he.isIso_homMk_of_mem hn
   exact hR.of_iso (asIso (homMk e)).symm (leftCompletionClass_iff.1 hx' (-n))
 
+/-- The restriction of a canonical functor to the left bounded objects preserves and detects both
+classes of the t-structure. -/
+theorem restrictClass_iff_of_comp_ι_eq (hC : IsStable C) (h : IsTStructure P Q)
+    (hθ : IsLeftCompletionFunctor Q θ) {θ₁ : (fullSubcategory C (bounded Q) : SSet.{u}) ⟶
+      (fullSubcategory (leftCompletion Q : SSet.{u}) (bounded (leftCompletionClass Q Q)) :
+        SSet.{u})}
+    (e : θ₁ ≫ (fullSubcategory _ (bounded (leftCompletionClass Q Q))).ι =
+      (fullSubcategory C (bounded Q)).ι ≫ θ)
+    (X : (fullSubcategory C (bounded Q) : SSet.{u}).HomotopyCategory) :
+    (restrictClass (bounded Q) P X ↔
+        restrictClass (bounded (leftCompletionClass Q Q)) (leftCompletionClass Q P)
+          ((SSet.mapHomotopyCategory θ₁).obj X)) ∧
+      (restrictClass (bounded Q) Q X ↔
+        restrictClass (bounded (leftCompletionClass Q Q)) (leftCompletionClass Q Q)
+          ((SSet.mapHomotopyCategory θ₁).obj X)) := by
+  induction X using SSet.HomotopyCategory.rec with | mk x => ?_
+  have hx := (mem_fullSubcategory_obj_zero _ _).1 x.2
+  have e₁ : (θ₁.app (op ⦋0⦌) x).1 = θ.app (op ⦋0⦌) x.1 := by
+    have := ConcreteCategory.congr_hom (congr_app e (op ⦋0⦌)) x
+    exact this
+  have key {R : ObjectProperty C.HomotopyCategory} (hR : R.IsClosedUnderIsomorphisms)
+      (hR' : R (mk x.1) → leftCompletionClass Q R (mk (θ.app (op ⦋0⦌) x.1))) :
+      R (mk x.1) ↔ leftCompletionClass Q R (mk (θ₁.app (op ⦋0⦌) x).1) := by
+    rw [e₁]
+    exact ⟨hR', hθ.prop_of_leftCompletionClass hR hx⟩
+  exact ⟨key h.1 (hθ.leftCompletionClass_left hC h), key h.2.1 (hθ.leftCompletionClass_right hC h)⟩
+
 end IsLeftCompletionFunctor
 
 /-- Let `F` be an exact functor, and suppose that the preimages of the classes `P'` and `Q'` form a
