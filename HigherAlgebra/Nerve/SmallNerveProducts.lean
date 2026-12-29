@@ -85,6 +85,14 @@ variable (J) in
 abbrev topInclusion : J × Fin 2 ⥤ J × (Fin 2 × Fin 2) :=
   (𝟭 _).prod (Functor.prod' (𝟭 _) ((Functor.const _).obj 0))
 
+/-- A functor sends the edge of an arrow `f` to the edge of the image of `f`. -/
+@[reassoc]
+theorem yonedaEquiv_symm_edgeMk_comp_smallNerveMap (G : J ⥤ K) {a b : J} (f : a ⟶ b) :
+    SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map f)).edge ≫ smallNerveMap.{u} G =
+      SSet.yonedaEquiv.symm (nerve.edgeMk (AsSmall.up.map (G.map f))).edge :=
+  (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg SSet.yonedaEquiv.symm
+    (ComposableArrows.ext₁ rfl rfl ((Category.id_comp _).trans (Category.comp_id _)).symm))
+
 variable (J) in
 /-- The cylinder on the nerve of `J` is the nerve of `J × Fin 2`. -/
 @[expose] noncomputable def cylinderIso :

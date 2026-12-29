@@ -41,29 +41,6 @@ namespace HigherAlgebra.Limits
 variable {A D : Type u} [SmallCategory A] [SmallCategory D] {C : SSet.{u}} [C.Quasicategory]
   {F G H : nerve D ⟶ C}
 
-/-! ### Composition -/
-
-/-- The composite of two natural transformations that come from transformations of diagrams comes
-from a transformation of diagrams. -/
-theorem exists_homotopyCategoryFunctorMap_comp (α : SSet.Homotopy F G) (β : SSet.Homotopy G H) :
-    ∃ γ : SSet.Homotopy F H,
-      homotopyCategoryFunctorMap γ =
-        homotopyCategoryFunctorMap α ≫ homotopyCategoryFunctorMap β := by
-  obtain ⟨γ, hγ⟩ := exists_homotopy_comp α β
-  exact ⟨γ, NatTrans.ext (funext fun d ↦ (hγ (nerveEquiv.symm d)).symm)⟩
-
-/-- The identity comes from a transformation of diagrams. -/
-theorem exists_homotopyCategoryFunctorMap_id (F : nerve D ⟶ C) :
-    ∃ γ : SSet.Homotopy F F, homotopyCategoryFunctorMap γ = 𝟙 _ := by
-  let γ : SSet.Homotopy F F := homotopyOfMap (fst _ _ ≫ F) rfl rfl
-  refine ⟨γ, NatTrans.ext (funext fun d ↦ ?_)⟩
-  obtain ⟨e, he, he'⟩ := represents_const (F.app _ (nerveEquiv.symm d))
-  refine Eq.trans (congrArg homMk (SSet.Edge.ext (SSet.yonedaEquiv.symm.injective ?_))) he'
-  refine (homEdge_yoneda γ _).trans (Eq.trans ?_ he.symm)
-  change lift _ _ ≫ fst _ _ ≫ F = _
-  rw [CartesianMonoidalCategory.lift_fst_assoc]
-  exact SSet.const_comp _ _
-
 /-! ### Evaluation at one object -/
 
 omit [C.Quasicategory] in
@@ -127,8 +104,7 @@ variable {j : A ⥤ D} {P : ObjectProperty (nerve D).HomotopyCategory} (h : IsFu
 
 include h hF ha ha' hG
 
-/-- Every map `F a ⟶ G a` in the homotopy category is the component of a transformation. -/
-theorem exists_homotopy_app_eq
+private theorem exists_homotopy_app_eq
     (g : (homotopyCategoryFunctor F).obj (j.obj a) ⟶ (homotopyCategoryFunctor G).obj (j.obj a)) :
     ∃ α : SSet.Homotopy F G, (homotopyCategoryFunctorMap α).app (j.obj a) = g := by
   have key (y : (nerve D) _⦋0⦌) (hy : (nerveMap j).app _ (nerveVertex a) = y)
@@ -143,8 +119,7 @@ theorem exists_homotopy_app_eq
     exact homMk_homEdge_eq_of_natTransHom_eq (natTransHom_congr hα) _
   exact key _ (nerveMap_app j a) g
 
-/-- Two transformations with the same component at `a` have the same components everywhere. -/
-theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
+private theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
     (hα : (homotopyCategoryFunctorMap α).app (j.obj a) =
       (homotopyCategoryFunctorMap α').app (j.obj a)) :
     homotopyCategoryFunctorMap α = homotopyCategoryFunctorMap α' := by
@@ -180,23 +155,43 @@ theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
       h₄
   exact NatTrans.ext (funext fun d ↦ homMk_homEdge_eq_of_natTransHom_eq h₅ _)
 
+/-- Every map `F a ⟶ G a` in the homotopy category is the component of a transformation. -/
+theorem exists_homotopy_isComponent {X Y : C _⦋0⦌}
+    (hX : F.app (op ⦋0⦌) (nerveEquiv.symm (j.obj a)) = X)
+    (hY : G.app (op ⦋0⦌) (nerveEquiv.symm (j.obj a)) = Y) (g : mk X ⟶ mk Y) :
+    ∃ α : SSet.Homotopy F G, IsComponent α (j.obj a) g := by
+  subst hX hY
+  obtain ⟨α, hα⟩ := exists_homotopy_app_eq h hF ha ha' hG g
+  exact ⟨α, hα ▸ isComponent_app α _⟩
+
+/-- Two transformations with the same component at `a` have the same components everywhere. -/
+theorem isComponent_unique {α α' : SSet.Homotopy F G} {X Y X' Y' : C _⦋0⦌} {g : mk X ⟶ mk Y}
+    (hα : IsComponent α (j.obj a) g) (hα' : IsComponent α' (j.obj a) g) {d : D}
+    {f f' : mk X' ⟶ mk Y'} (hf : IsComponent α d f) (hf' : IsComponent α' d f') : f = f' := by
+  obtain ⟨rfl, rfl⟩ := hα.ends_eq
+  obtain ⟨rfl, rfl⟩ := hf.ends_eq
+  rw [← hf.app_eq, ← hf'.app_eq, homotopyCategoryFunctorMap_eq h hF ha ha' hG
+    (hα.app_eq.trans hα'.app_eq.symm)]
+
 /-- Suppose that `G` is a left Kan extension too, and that the values of `F` at the objects of `A`
 other than `a` are final. If the component of a transformation at `a` is an isomorphism, then all
 components are isomorphisms. -/
-theorem isIso_homotopyCategoryFunctorMap (hG' : IsPointwiseLeftKan P G)
-    (hF' : ∀ b, b ≠ a → IsFinal C (F.app _ (nerveVertex (j.obj b))))
-    (α : SSet.Homotopy F G) (hα : IsIso ((homotopyCategoryFunctorMap α).app (j.obj a))) :
-    IsIso (homotopyCategoryFunctorMap α) := by
-  obtain ⟨β, hβ⟩ := exists_homotopy_app_eq h hG' ha ha' hF'
-    (inv ((homotopyCategoryFunctorMap α).app (j.obj a)))
-  obtain ⟨γ, hγ⟩ := exists_homotopyCategoryFunctorMap_comp α β
-  obtain ⟨γ', hγ'⟩ := exists_homotopyCategoryFunctorMap_comp β α
-  obtain ⟨ι, hι⟩ := exists_homotopyCategoryFunctorMap_id F
-  obtain ⟨ι', hι'⟩ := exists_homotopyCategoryFunctorMap_id G
-  refine ⟨homotopyCategoryFunctorMap β, ?_, ?_⟩
-  · rw [← hγ, ← hι]
-    exact homotopyCategoryFunctorMap_eq h hF ha ha' hF' (by simp [hγ, hι, hβ])
-  · rw [← hγ', ← hι']
-    exact homotopyCategoryFunctorMap_eq h hG' ha ha' hG (by simp [hγ', hι', hβ])
+theorem isIso_of_isComponent (hG' : IsPointwiseLeftKan P G)
+    (hF' : ∀ b, b ≠ a → IsFinal C (F.app _ (nerveVertex (j.obj b)))) {α : SSet.Homotopy F G}
+    {X Y X' Y' : C _⦋0⦌} {g : mk X ⟶ mk Y} (hg : IsComponent α (j.obj a) g) (hi : IsIso g) {d : D}
+    {f : mk X' ⟶ mk Y'} (hf : IsComponent α d f) : IsIso f := by
+  obtain ⟨hX, hY⟩ := hg.ends_eq
+  obtain ⟨β, hβ⟩ := exists_homotopy_isComponent h hG' ha ha' hF' hY hX (inv g)
+  obtain ⟨rfl, rfl⟩ := hf.ends_eq
+  have hf' := isComponent_app β d
+  obtain ⟨γ, hγ⟩ := exists_homotopy_isComponent_comp α β
+  obtain ⟨γ', hγ'⟩ := exists_homotopy_isComponent_comp β α
+  obtain ⟨ι, hι⟩ := exists_homotopy_isComponent_id F
+  obtain ⟨ι', hι'⟩ := exists_homotopy_isComponent_id G
+  subst hX hY
+  refine ⟨_, isComponent_unique h hF ha ha' hF' (hγ _ hg hβ) ?_ (hγ _ hf hf') (hι d),
+    isComponent_unique h hG' ha ha' hG (hγ' _ hβ hg) ?_ (hγ' _ hf' hf) (hι' d)⟩
+  · exact (IsIso.hom_inv_id g) ▸ hι _
+  · exact (IsIso.inv_hom_id g) ▸ hι' _
 
 end HigherAlgebra.Limits

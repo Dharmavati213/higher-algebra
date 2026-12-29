@@ -7,8 +7,9 @@ public import HigherAlgebra.SimplexCategory.Faces
 import HigherAlgebra.Limits.KanExtensionAtObject
 import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.KanExtensionRestriction
-import HigherAlgebra.Pointed.SuspensionGridColimit
 import HigherAlgebra.SimplexCategory.KanExtensionOnFaces
+-- The proof that a grid is a colimit at its diagonal vertices is not public.
+import all HigherAlgebra.Pointed.SuspensionGridColimit
 
 /-!
 # The positions of the faces of a simplex
@@ -29,6 +30,9 @@ the nonempty faces, so that the value at the empty face is the colimit of the ot
   with `0 ≤ k`, restricted along the source of a face (`Faces.isPointwiseLeftKan_source`).
 * Diagrams on the pairs `(i, j)` for which the squares on the vertices `k, k + 1` in both directions
   are pushouts, restricted along the position of a face (`Faces.isPointwiseLeftKan_position`).
+
+Such a diagram on pairs is itself a left Kan extension of its restriction to the pairs with `i ≠ j`
+or `i = 0` (`isPointwiseLeftKan_isInitialPair`).
 
 These are the statements of `HigherAlgebra.SimplexCategory.KanExtensionOnFaces` and
 `HigherAlgebra.Pointed.SuspensionGridColimit` for this category of faces, which is isomorphic to the
@@ -392,7 +396,7 @@ theorem isPointwiseLeftKan_source {F : smallNerve.{u} (ordinalsLE n).FullSubcate
 
 /-- The vertices of the product `Δ[n] ⊗ Δ[n]` are the pairs of vertices. -/
 theorem _root_.HigherAlgebra.Pointed.gridIso_inv_app (p : Fin (n + 1) × Fin (n + 1)) :
-    (gridIso.{u} n).inv.app _ (nerveVertex (AsSmall.up.obj p)) = gridVertex p.1 p.2 :=
+    (Nerve.gridIso.{u} n).inv.app _ (nerveVertex (AsSmall.up.obj p)) = gridVertex p.1 p.2 :=
   Prod.ext (stdSimplex.obj₀Equiv.injective ((Equiv.apply_symm_apply _ _).trans rfl).symm)
     (stdSimplex.obj₀Equiv.injective ((Equiv.apply_symm_apply _ _).trans rfl).symm)
 
@@ -404,11 +408,11 @@ theorem isPointwiseLeftKan_position {H : smallNerve.{u} (Fin (n + 1) × Fin (n +
       IsPushoutSquare (squareIso.hom ≫ smallNerveMap ((step k).prod (step k)) ≫ H)) :
     IsPointwiseLeftKan (smallProperty (IsNonempty n)) (smallNerveMap (position n) ≫ H) := by
   obtain ⟨e, h₁, h₂⟩ := exists_iso.{u} n
-  have hψ : IsFaceMap (e.hom ≫ smallNerveMap (position n) ≫ (gridIso n).inv) := by
+  have hψ : IsFaceMap (e.hom ≫ smallNerveMap (position n) ≫ (Nerve.gridIso n).inv) := by
     constructor
     · intro f
-      have h : simplicialJoinInl _ _ ≫ e.hom ≫ smallNerveMap (position n) ≫ (gridIso n).inv =
-          nerveMap (ofInjective n) ≫ smallNerveMap (position n) ≫ (gridIso n).inv := by
+      have h : simplicialJoinInl _ _ ≫ e.hom ≫ smallNerveMap (position n) ≫ (Nerve.gridIso n).inv =
+          nerveMap (ofInjective n) ≫ smallNerveMap (position n) ≫ (Nerve.gridIso n).inv := by
         rw [← Category.assoc, h₁]
       refine (ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋0⦌)) _).trans ?_
       have h' := vertices_ofFace (.of f)
@@ -420,22 +424,76 @@ theorem isPointwiseLeftKan_position {H : smallNerve.{u} (Fin (n + 1) × Fin (n +
         exact f.obj.hom.hom.toOrderHom.monotone (Fin.zero_le t)
       refine Eq.trans ?_ (congrArg₂ gridVertex h₀ (congrArg (fun S ↦ Sᶜ.sup id) h'))
       refine Eq.trans ?_ (gridIso_inv_app ((position n).obj (op ((ofFace n).obj (.of f)))))
-      exact congrArg ((gridIso n).inv.app _) (ComposableArrows.ext₀ rfl)
-    · have h : simplicialJoinInr _ _ ≫ e.hom ≫ smallNerveMap (position n) ≫ (gridIso n).inv =
+      exact congrArg ((Nerve.gridIso n).inv.app _) (ComposableArrows.ext₀ rfl)
+    · have h : simplicialJoinInr _ _ ≫ e.hom ≫ smallNerveMap (position n) ≫
+          (Nerve.gridIso n).inv =
           SSet.const (nerveVertex (AsSmall.up.obj (empty n))) ≫ smallNerveMap (position n) ≫
-            (gridIso n).inv := by
+            (Nerve.gridIso n).inv := by
         rw [← Category.assoc, h₂]
       rw [← SSet.yonedaEquiv_comp, h, SSet.const_comp, SSet.yonedaEquiv_const]
       refine Eq.trans ?_ (congrArg (fun p : Fin (n + 1) × Fin (n + 1) ↦ gridVertex p.1 p.2)
         position_empty)
       refine Eq.trans ?_ (gridIso_inv_app ((position n).obj (empty n)))
-      exact congrArg ((gridIso n).inv.app _) (ComposableArrows.ext₀ rfl)
-  have h := hψ.isColimitDiagram_comp (H := (gridIso n).hom ≫ H) fun k ↦ by
+      exact congrArg ((Nerve.gridIso n).inv.app _) (ComposableArrows.ext₀ rfl)
+  have h := hψ.isColimitDiagram_comp (H := (Nerve.gridIso n).hom ≫ H) fun k ↦ by
     rw [gridSquare, ← Category.assoc, map_mkOfSucc_gridIso, Category.assoc]
     exact hH k
   rw [isPointwiseLeftKan_iff _ h₂]
   simpa only [Category.assoc, Iso.inv_hom_id_assoc] using h
 
 end Faces
+
+/-! ### Left Kan extensions on the grid -/
+
+variable {n : ℕ}
+
+/-- The pairs `(i, j)` with `i ≠ j` or `i = 0`. -/
+abbrev IsInitialPair (n : ℕ) : ObjectProperty (Fin (n + 1) × Fin (n + 1)) :=
+  fun p ↦ p.1 ≠ p.2 ∨ p.1 = 0
+
+private def toVertex (n : ℕ) : AsSmall.{u} (Fin (n + 1) × Fin (n + 1)) ⥤ (Vertex.{u} n)ᵒᵖ where
+  obj p := op (OrderDual.toDual ⟨ULift.down p⟩)
+  map h := Quiver.Hom.op (homOfLE ⟨leOfHom (ULift.down h).1, leOfHom (ULift.down h).2⟩)
+
+private instance : (toVertex.{u} n).Full := ⟨fun h ↦
+  ⟨⟨(homOfLE (leOfHom h.unop).1, homOfLE (leOfHom h.unop).2)⟩, Subsingleton.elim _ _⟩⟩
+
+private instance : (toVertex.{u} n).Faithful := ⟨fun _ ↦
+  ULift.ext (_root_.Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _))⟩
+
+private theorem nerveMap_toVertex_gridIso :
+    nerveMap (toVertex.{u} n) ≫ (Pointed.gridIso n).hom = (Nerve.gridIso n).inv := by
+  refine hom_ext_vertices fun x ↦ ?_
+  obtain ⟨⟨p⟩, rfl⟩ := nerveVertex_surjective x
+  refine Eq.trans ?_ (Pointed.gridIso_inv_app p).symm
+  refine Eq.trans ?_ (gridIso_hom_app p.1 p.2)
+  exact congrArg ((Pointed.gridIso n).hom.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
+
+/-- Let `H` be a diagram on pairs `(i, j)` for which the squares on the vertices `k, k + 1` in both
+directions are pushouts. Then `H` is a left Kan extension of its restriction to the pairs with
+`i ≠ j` or `i = 0`. -/
+theorem isPointwiseLeftKan_isInitialPair {C : SSet.{u}} [C.Quasicategory]
+    {H : smallNerve.{u} (Fin (n + 1) × Fin (n + 1)) ⟶ C}
+    (hH : ∀ k : Fin n,
+      IsPushoutSquare (squareIso.hom ≫ smallNerveMap ((step k).prod (step k)) ≫ H)) :
+    IsPointwiseLeftKan (smallProperty (IsInitialPair n)) H := by
+  let F : nerve (Vertex.{u} n)ᵒᵖ ⟶ C := (Pointed.gridIso n).hom ≫ (Nerve.gridIso n).hom ≫ H
+  have hF : nerveMap (toVertex n) ≫ F = H := by
+    rw [← Category.assoc, nerveMap_toVertex_gridIso, Iso.inv_hom_id_assoc]
+  have h : IsPointwiseLeftKan (posetObjProp IsInitialVertex) F := by
+    refine (isPointwiseLeftKan_posetObjProp_iff _ _).2 fun a ha ↦ ?_
+    obtain ⟨h₁, h₂⟩ := not_or.1 ha
+    have h : a = Pointed.mk (fst a) (fst a) :=
+      congrArg OrderDual.toDual (ULift.ext (_root_.Prod.ext rfl (not_not.1 h₁).symm))
+    rw [h]
+    refine isColimitDiagram_diagonal (fun k ↦ ?_) _
+    rw [gridSquare, ← Category.assoc, map_mkOfSucc_gridIso, Category.assoc]
+    exact hH k
+  intro x
+  obtain ⟨x, rfl⟩ := nerveVertex_surjective x
+  rw [← hF]
+  refine (isColimitDiagram_inducedCommaCone_comp_iff_of_full (r := toVertex n) (e := x)
+    (P := posetObjProp IsInitialVertex) (P' := smallProperty (IsInitialPair n)) (fun _ h ↦ h)
+    (fun y hy _ ↦ ⟨⟨(OrderDual.ofDual y.unop).down⟩, hy, rfl⟩) F).2 (h _)
 
 end HigherAlgebra.SimplexCategory

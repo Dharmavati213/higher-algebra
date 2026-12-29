@@ -18,6 +18,7 @@ homotopy category of `C`. This file gives the rules for its values.
 * `represents_comp` : an edge of the nerve goes to an arrow which represents the value of the
   functor at the corresponding arrow of `D`.
 * `homotopyCategoryFunctorMap` : a transformation of diagrams gives a natural transformation.
+* `IsComponent` : a morphism of the homotopy category is a component of a transformation.
 * `represents_nerveSquare` : the edges of the image of a commutative square represent the images of
   its arrows.
 -/
@@ -30,7 +31,8 @@ open HigherToposTheory.StronglySaturatedClasses
   (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge)
 open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
 open HigherToposTheory.AbelianSheafCohomology (homotopyCategoryFunctorNerveMapIso)
-open HigherToposTheory.SliceClassification (homEdge homEdge_naturality homEdge_yoneda)
+open HigherToposTheory.SliceClassification (homEdge homEdge_naturality homEdge_yoneda
+  homotopyPrecomp exists_homotopy_comp)
 open HigherAlgebra.Limits HigherAlgebra.Quasicategories
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
@@ -154,6 +156,91 @@ theorem isIso_homotopyCategoryFunctorMap_app_of_constant (α : SSet.Homotopy F G
   have e : nerveEquiv.symm (Φ.obj a) = (nerveMap Φ).app (op ⦋0⦌) (nerveEquiv.symm a) :=
     ComposableArrows.ext₀ rfl
   exact e ▸ isEquivalenceEdge_component h _
+
+/-! ### Components -/
+
+/-- The morphism `f` of the homotopy category is the component of the transformation `α` at `d`. -/
+@[expose] def IsComponent (α : SSet.Homotopy F G) (d : D) {X Y : C _⦋0⦌} (f : mk X ⟶ mk Y) : Prop :=
+  Represents (lift (SSet.const (nerveEquiv.symm d)) (𝟙 _) ≫ α.h) f
+
+/-- The values of the natural transformation are the components. -/
+theorem isComponent_app (α : SSet.Homotopy F G) (d : D) :
+    IsComponent α d ((homotopyCategoryFunctorMap α).app d) :=
+  represents_homotopyCategoryFunctorMap α d
+
+namespace IsComponent
+
+variable {α : SSet.Homotopy F G} {d : D} {X Y Z : C _⦋0⦌} {f f' : mk X ⟶ mk Y}
+
+omit [C.Quasicategory] in
+/-- The ends of a component are the values of the diagrams. -/
+theorem ends_eq (h : IsComponent α d f) :
+    F.app (op ⦋0⦌) (nerveEquiv.symm d) = X ∧ G.app (op ⦋0⦌) (nerveEquiv.symm d) = Y := by
+  obtain ⟨e, he, -⟩ := h
+  have he' : e.edge = (homEdge α (nerveEquiv.symm d)).edge :=
+    SSet.yonedaEquiv.symm.injective (he.trans (homEdge_yoneda α _).symm)
+  constructor
+  · rw [← e.src_eq, he', SSet.Edge.src_eq]
+  · rw [← e.tgt_eq, he', SSet.Edge.tgt_eq]
+
+omit [C.Quasicategory] in
+/-- A component is unique. -/
+theorem unique (h : IsComponent α d f) (h' : IsComponent α d f') : f = f' :=
+  Represents.unique h h'
+
+/-- A component is the value of the natural transformation. -/
+theorem app_eq {f : mk (F.app _ (nerveEquiv.symm d)) ⟶ mk (G.app _ (nerveEquiv.symm d))}
+    (h : IsComponent α d f) : (homotopyCategoryFunctorMap α).app d = f :=
+  (isComponent_app α d).unique h
+
+/-- The components are natural in the object. -/
+theorem comp_eq_comp {d d' : D} (φ : d ⟶ d') {X' Y' : C _⦋0⦌} {f : mk X ⟶ mk Y}
+    {f' : mk X' ⟶ mk Y'} {a : mk X ⟶ mk X'} {b : mk Y ⟶ mk Y'} (h : IsComponent α d f)
+    (h' : IsComponent α d' f')
+    (ha : Represents (SSet.yonedaEquiv.symm (nerve.edgeMk φ).edge ≫ F) a)
+    (hb : Represents (SSet.yonedaEquiv.symm (nerve.edgeMk φ).edge ≫ G) b) : a ≫ f' = f ≫ b := by
+  obtain ⟨rfl, rfl⟩ := h.ends_eq
+  obtain ⟨rfl, rfl⟩ := h'.ends_eq
+  rw [← h.app_eq, ← h'.app_eq, ← (represents_symm_mk₁_comp F φ).unique ha,
+    ← (represents_symm_mk₁_comp G φ).unique hb]
+  exact (homotopyCategoryFunctorMap α).naturality φ
+
+end IsComponent
+
+omit [C.Quasicategory] in
+/-- The components of the restriction along a functor `Φ`. -/
+theorem isComponent_homotopyPrecomp_iff (Φ : T ⥤ D) (α : SSet.Homotopy F G) (a : T)
+    {X Y : C _⦋0⦌} (f : mk X ⟶ mk Y) :
+    IsComponent (homotopyPrecomp (nerveMap Φ) α) a f ↔ IsComponent α (Φ.obj a) f := by
+  have e : (nerveMap Φ).app (op ⦋0⦌) (nerveEquiv.symm a) = nerveEquiv.symm (Φ.obj a) :=
+    ComposableArrows.ext₀ rfl
+  refine iff_of_eq (congrArg (Represents · f) ?_)
+  change _ ≫ nerveMap Φ ▷ Δ[1] ≫ α.h = _
+  rw [← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight]
+  exact congrArg (fun x ↦ lift x (𝟙 _) ≫ α.h) ((SSet.const_comp _ _).trans (congrArg _ e))
+
+/-- Two transformations have a composite, and its components are the composites of the
+components. -/
+theorem exists_homotopy_isComponent_comp {H : nerve D ⟶ C} (α : SSet.Homotopy F G)
+    (β : SSet.Homotopy G H) : ∃ γ : SSet.Homotopy F H, ∀ (d : D) {X Y Z : C _⦋0⦌}
+      {f : mk X ⟶ mk Y} {g : mk Y ⟶ mk Z}, IsComponent α d f → IsComponent β d g →
+        IsComponent γ d (f ≫ g) := by
+  obtain ⟨γ, hγ⟩ := exists_homotopy_comp α β
+  refine ⟨γ, fun d X Y Z f g hf hg ↦ ?_⟩
+  obtain ⟨rfl, rfl⟩ := hf.ends_eq
+  obtain ⟨-, rfl⟩ := hg.ends_eq
+  obtain rfl := hf.app_eq
+  obtain rfl := hg.app_eq
+  exact ⟨homEdge γ _, homEdge_yoneda γ _, (hγ _).symm⟩
+
+omit [C.Quasicategory] in
+/-- Every diagram has a transformation to itself whose components are the identities. -/
+theorem exists_homotopy_isComponent_id (F : nerve D ⟶ C) : ∃ γ : SSet.Homotopy F F,
+    ∀ d, IsComponent γ d (𝟙 (mk (F.app _ (nerveEquiv.symm d)))) := by
+  refine ⟨homotopyOfMap (CartesianMonoidalCategory.fst _ _ ≫ F) rfl rfl, fun d ↦ ?_⟩
+  obtain ⟨e, he, he'⟩ := represents_const (F.app _ (nerveEquiv.symm d))
+  refine ⟨e, he.trans (Eq.trans ?_ (CartesianMonoidalCategory.lift_fst_assoc _ _ F).symm), he'⟩
+  exact (SSet.const_comp _ _).symm
 
 end Transformation
 
