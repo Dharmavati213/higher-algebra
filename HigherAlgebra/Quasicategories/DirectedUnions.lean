@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
 import HigherToposTheory.Chapter5.StrictDiagramFullyFaithful
-import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.LocalicLeftRestriction
 
 /-!
@@ -65,7 +64,8 @@ theorem exists_categoricalEquivalences_directedUnion {F : C ⟶ D}
     exact ⟨i, (congrArg (fun z ↦ S i (mk z)) (hG₀ i y)).mp
       ((mem_fullSubcategory_obj_zero _ _).1 ((G i).app (op ⦋0⦌) y).2)⟩
   refine ⟨H, hH, categoricalEquivalences_of_fullyFaithful_comp hH
-    (StrictDiagram.isFullyFaithful_of_cover fun x y ↦ ?_) (isFullyFaithful_fullSubcategory_ι _) fun b ↦ ?_⟩
+    (StrictDiagram.isFullyFaithful_of_cover fun x y ↦ ?_)
+    (isFullyFaithful_fullSubcategory_ι _) fun b ↦ ?_⟩
   · obtain ⟨i, hi⟩ := (mem_fullSubcategory_obj_zero _ _).1 x.2
     obtain ⟨j, hj⟩ := (mem_fullSubcategory_obj_zero _ _).1 y.2
     obtain ⟨k, hik, hjk⟩ := hR i j

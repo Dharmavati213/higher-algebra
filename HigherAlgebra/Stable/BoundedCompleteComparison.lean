@@ -31,7 +31,6 @@ The two statements follow from this and the two-out-of-six property.
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
-open CartesianMonoidalCategory (lift)
 open HigherToposTheory.SliceClassification (areHomotopic_of_comp_fullSubcategory_ι)
 open HigherToposTheory.PresheafToposCotensors (categoricalEquivalences_iff_of_areHomotopic')
 open HigherAlgebra.Nerve

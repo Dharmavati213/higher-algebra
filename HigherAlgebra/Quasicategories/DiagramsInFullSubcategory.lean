@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter3.CartesianExponentials
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter6.LocalicTopoi
 
 /-!
@@ -48,7 +47,7 @@ theorem isIso_diagrams_fullSubcategory
     hS _ ((mem_fullSubcategory_obj_zero _ _).1 x.2) k
   obtain ⟨j, hj⟩ : ∃ j : (T : SSet.{u}) ⟶ (fullSubcategory _ S' : SSet.{u}),
       j ≫ (fullSubcategory _ S').ι = V := by
-    refine ⟨SSet.Subcomplex.lift (V) (range_le_fullSubcategory_of_vertices _ _ fun x ↦
+    refine ⟨SSet.Subcomplex.lift V (range_le_fullSubcategory_of_vertices _ _ fun x ↦
       (hS' _).2 ?_), SSet.Subcomplex.lift_ι _ _⟩
     have e := ConcreteCategory.congr_hom (congr_app hV (op ⦋0⦌)) x
     exact (congrArg (fun y ↦ S (mk y)) e).mpr ((mem_fullSubcategory_obj_zero _ _).1 x.2)

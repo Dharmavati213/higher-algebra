@@ -9,9 +9,7 @@ import HigherAlgebra.Stable.LeftCompletionComparison
 import HigherAlgebra.Stable.LeftCompletionMap
 import HigherAlgebra.Stable.TStructureInvariance
 import HigherAlgebra.Stable.TruncationSequence
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.LocalizationIntersection
-import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
 # The left completion and the left bounded objects
