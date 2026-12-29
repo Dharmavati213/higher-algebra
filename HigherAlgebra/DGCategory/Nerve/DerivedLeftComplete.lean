@@ -36,6 +36,7 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed Opposi
 open HigherToposTheory
 open HigherAlgebra.Homology HigherAlgebra.Nerve HigherAlgebra.Pointed
 open HigherAlgebra.Stable
+open HigherToposTheory.WeakExponentialLimit (constantDiagrams)
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge)
 open HomologicalComplex (homologyMap)
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
@@ -187,10 +188,10 @@ private theorem exists_iso_of_isZero_homology_of_lt (x : M.toSSet _⦋0⦌) (a :
 
 /-- Every map from a constant diagram to a diagram `r` with `r n` in degrees at least `c - n` is
 zero. -/
-private theorem subsingleton_constantDiagram_hom_of_diagonalShift (hC : IsStable M.toSSet) (c : ℤ)
+private theorem subsingleton_constantDiagrams_hom_of_diagonalShift (hC : IsStable M.toSSet) (c : ℤ)
     (z : M.toSSet _⦋0⦌) (r : ((ihom intNerve).obj M.toSSet) _⦋0⦌)
     (hr : diagonalShift M.connective c (SSet.HomotopyCategory.mk r)) :
-    Subsingleton (SSet.HomotopyCategory.mk ((constantDiagram M.toSSet).app (op ⦋0⦌) z) ⟶
+    Subsingleton (SSet.HomotopyCategory.mk ((constantDiagrams intNerve M.toSSet).app (op ⦋0⦌) z) ⟶
       SSet.HomotopyCategory.mk r) := by
   have := M.quasicategory
   obtain ⟨F, e, _, _, -⟩ := M.exists_functor_homotopyCategory
@@ -203,7 +204,7 @@ private theorem subsingleton_constantDiagram_hom_of_diagonalShift (hC : IsStable
       (HomotopyCategory.quotient A _).obj (M.complex (p n)) := F.mapIso (i n).some.symm ≪≫ e (p n)
   let s (n : ℤ) := (j n).inv ≫ F.map (homMk (towerEdge r (Int.le_add_one (le_refl n)))) ≫
     (j (n + 1)).hom
-  refine subsingleton_constantDiagram_hom hC (fun w a ha n ↦ ?_) (fun w d ↦ ?_) z
+  refine subsingleton_constantDiagrams_hom hC (fun w a ha n ↦ ?_) (fun w d ↦ ?_) z
   · have := eq_zero_of_comp_eq_of_isZero_X s hp (fun n ↦ (e w).inv ≫ F.map (a n) ≫ (j n).hom)
       (fun n ↦ by simp [s, ← ha n]) n
     rw [Preadditive.IsIso.comp_left_eq_zero, Preadditive.IsIso.comp_right_eq_zero] at this
@@ -229,10 +230,10 @@ private theorem isLocalizationMorphism_shift_coconnective_iff {x y : M.toSSet _�
       (shift_connective_mk_iff.2 fun i hi ↦ h i (by lia)) hy⟩
 
 /-- Every tower of truncations is the tower of the truncations of an object. -/
-private theorem exists_edge_constantDiagram_of_mem_leftCompletion
+private theorem exists_edge_constantDiagrams_of_mem_leftCompletion
     (y : ((ihom intNerve).obj M.toSSet) _⦋0⦌)
     (hy : y ∈ (leftCompletion M.coconnective).obj (op ⦋0⦌)) :
-    ∃ (x : M.toSSet _⦋0⦌) (e : Edge ((constantDiagram M.toSSet).app (op ⦋0⦌) x) y),
+    ∃ (x : M.toSSet _⦋0⦌) (e : Edge ((constantDiagrams intNerve M.toSSet).app (op ⦋0⦌) x) y),
       ∀ n : ℤ, IsLocalizationMorphism (shift M.coconnective (-n))
         (SSet.yonedaEquiv.symm (e.map (evalAtVertex (intVertex n) M.toSSet)).edge) := by
   have := M.quasicategory
@@ -284,7 +285,7 @@ private theorem exists_edge_constantDiagram_of_mem_leftCompletion
   have hp' (n i : ℤ) (hi : i ≤ -n) : IsHomologyIso i (homMk (p n)) := by
     rw [hp]
     exact (hE' _ i (by lia)).comp (isHomologyIso_homMk.2 (h₂ _ n _ i hi))
-  obtain ⟨e, he⟩ := exists_edge_constantDiagram p fun n ↦ by
+  obtain ⟨e, he⟩ := exists_edge_constantDiagrams p fun n ↦ by
     rw [hp, hp]
     dsimp only [q]
     rw [Category.assoc, homMk_towerEdge_comp, ← hE₁ (-(n + 1)).toNat (-n).toNat (by lia),
@@ -305,7 +306,7 @@ theorem isLeftComplete_coconnective : IsLeftComplete M.coconnective := by
   have hT := M.isTStructure_of_projective
   obtain ⟨θ, hθ⟩ := hT.exists_isLeftCompletionFunctor hC
   exact ⟨θ, hθ, hθ.categoricalEquivalences hC hT
-    (subsingleton_constantDiagram_hom_of_diagonalShift hC)
-      exists_edge_constantDiagram_of_mem_leftCompletion⟩
+    (subsingleton_constantDiagrams_hom_of_diagonalShift hC)
+      exists_edge_constantDiagrams_of_mem_leftCompletion⟩
 
 end HigherAlgebra.DGCategory.NerveModel

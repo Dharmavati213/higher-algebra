@@ -97,8 +97,8 @@ private theorem mono_map (hι : ι.essImage = t.heart) {S : ShortComplex A} (hS 
   obtain ⟨δ, hT⟩ := exists_distinguished_of_shortExact hι hS
   exact (K.map_distinguished_exact _ (inv_rot_of_distTriang _ hT)).mono_g (h.eq_of_src _ _)
 
-/-- Let `K` vanish on the objects in degrees at most `-1` and on the shifts by `-1` of the objects
-of the heart. Then its restriction to the heart is left exact. -/
+/-- Let `K` vanish on the shifts by `-1` of the objects of the heart. Then its restriction to the
+heart is left exact. -/
 theorem preservesFiniteLimits_comp_of_isHomological (hι : ι.essImage = t.heart)
     (h : ∀ a, IsZero (K.obj ((ι.obj a)⟦(-1 : ℤ)⟧))) : PreservesFiniteLimits (ι ⋙ K) := by
   refine (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono _).2 fun S hS ↦ ?_
