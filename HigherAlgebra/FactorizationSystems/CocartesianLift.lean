@@ -6,8 +6,8 @@ import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianTriangleCancellation
--- The vertex `edgeToUndercategoryVertex` in the definition of orthogonal edges is not exposed, and
--- no public lemma describes it. The proof below has to unfold it once.
+-- The vertex `edgeToUndercategoryVertex` occurs in the definition of orthogonal edges. Its own
+-- definition is not exposed, and no public lemma gives its value. The proofs below unfold it.
 import all HigherToposTheory.Chapter5.FactorizationSystems
 
 /-!
@@ -19,6 +19,9 @@ over the left class and all edges over the right class form a factorization syst
 
 The main step is that a coCartesian edge `f` is left orthogonal to an edge `g` as soon as the image
 of `f` is left orthogonal to the image of `g`. This holds for every map `p` of quasicategories.
+Both classes are closed under composition with equivalences. Closure under retracts follows from
+this, the orthogonality and the factorizations, by
+`isFactorizationSystem_of_isOrthogonal_of_exists`.
 -/
 
 public section
