@@ -87,7 +87,8 @@ theorem swap_swap (b : ComplexPairing M N P) : b.swap.swap = b := by
   rw [swap_apply _ h (by lia), swap_apply _ _ h, mul_comm q p, smul_smul, Int.units_mul_self,
     one_smul]
 
-/-- The Leibniz rule does not depend on the order. -/
+/-- If a pairing satisfies the Leibniz rule, then so does the pairing in the opposite order with the
+sign `(-1) ^ (p * q)`. -/
 theorem IsLeibniz.swap {b : ComplexPairing M N P} (hb : b.IsLeibniz) : b.swap.IsLeibniz := by
   intro p q n h y x
   have h' : q + p = n := by lia

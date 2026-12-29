@@ -243,7 +243,8 @@ variable (k) in
 theorem subsingleton_unitComplex {n : ℤ} (hn : n ≠ 0) : Subsingleton ((unitComplex.{v} k).X n) :=
   ModuleCat.subsingleton_of_isZero (HomologicalComplex.isZero_single_obj_X _ _ _ _ hn)
 
-/-- An additive statement on the elements of the unit complex can be checked on the generator. -/
+/-- A statement on the elements of the unit complex can be checked on zero and on the multiples of
+the generator. -/
 private theorem unit_cases {C : ∀ p : ℤ, (unitComplex.{v} k).X p → Prop} (zero : ∀ p, C p 0)
     (smul : ∀ c : k, C 0 (c • unitGen k)) (p : ℤ) (a : (unitComplex.{v} k).X p) : C p a := by
   by_cases hp : p = 0

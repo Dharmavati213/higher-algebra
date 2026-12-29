@@ -89,7 +89,8 @@ section ToEnriched
 
 variable (D : DGCategory.{w, max u v} k C)
 
-/-- The composition of a differential graded category, as a map out of the tensor product. -/
+/-- The composition of a differential graded category, as a map out of the tensor product. The
+factors are exchanged with the sign `(-1) ^ (q * p)`. -/
 noncomputable def compHom (X Y Z : C) :
     tensorComplex (D.Map X Y) (D.Map Y Z) ⟶ D.Map X Z :=
   (isTensor_tensorMk _ _).desc
