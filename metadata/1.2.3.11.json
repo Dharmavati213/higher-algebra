@@ -1,9 +1,16 @@
 {
   "ref": "1.2.3.11",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.doldKanUnit",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5072#issuecomment-8145893164",
     "sha256": "9a1d93eac8d0070f9fc75b4112ba9f6e26ea1aead4320ff3f42db0de6c78155e"
+  },
+  "proof": "HABook.doldKanUnit",
+  "implementation": "HigherAlgebra.DoldKan.existsUnique_normalizedMooreComplexΓ₀Iso",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5314#issuecomment-8169714790",
+    "sha256": "4f33e4f1f8408ade932c5775eea24b8b98debbf76cb0f49270076dbad8b94d4e"
   }
 }
