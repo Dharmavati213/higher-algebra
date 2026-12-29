@@ -21,9 +21,9 @@ universe w v
 
 namespace HigherAlgebra.SimplicialAbelian
 
--- This is also `HigherAlgebra.SimplicialAbelian.kanComplex` in `HomotopyGroups.lean`. That file
--- imports the sheaf cohomology of HigherToposTheory. With it the number of modules imported here
--- would more than double, so the short proof is repeated.
+-- This is also `kanComplex_forgetSSet` in
+-- `HigherToposTheory.Chapter7.ClassicalSheafCohomologyComplete`. That module imports much more, so
+-- the short proof is repeated.
 private theorem kanComplex_forget (A : SimplicialObject AddCommGrpCat.{v}) :
     SSet.KanComplex
       (((SimplicialObject.whiskering _ _).obj (forget AddCommGrpCat.{v})).obj A) := by
