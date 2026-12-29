@@ -126,7 +126,8 @@ private abbrev midOrdinals (k : ℕ) : ObjectProperty AugmentedSimplexCategory�
 private theorem simplexInclusion_injective : Function.Injective simplexInclusion.obj :=
   fun _ _ h ↦ Opposite.unop_injective (WithInitial.of.inj (congrArg Opposite.unop h))
 
-private theorem isFullInclusion_simplexInclusion :
+/-- The inclusion of the ordinals `[m]` with `0 ≤ m` into the ordinals with `-1 ≤ m` is full. -/
+theorem isFullInclusion_simplexInclusion :
     IsFullInclusion (smallFunctor.{u} simplexInclusion) (smallProperty nonemptyOrdinals) :=
   isFullInclusion_smallFunctor simplexInclusion_injective fun _ ↦
     ⟨exists_simplexInclusion_obj_eq, fun ⟨_, ha⟩ ↦ ha ▸ Int.natCast_nonneg _⟩

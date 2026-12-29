@@ -122,27 +122,6 @@ private abbrev IsFinite : ObjectProperty skeletalPairsTop.FullSubcategory := fun
 private abbrev IsNonempty : ObjectProperty skeletalPairsTop.FullSubcategory := fun a ↦
   0 ≤ augmentedSimplexDegree a.obj.2.unop
 
-private theorem isFullInclusion_nonemptyInclusion :
-    IsFullInclusion (smallFunctor.{u} nonemptyInclusion)
-      (smallProperty fun a : skeletalPairs.FullSubcategory ↦ 0 ≤ a.obj.degree) := by
-  have : nonemptyInclusion.Full := ⟨fun f ↦
-    ⟨ObjectProperty.homMk (f.hom.1, simplexInclusion.preimage f.hom.2), pairs_hom_ext
-      (simplexInclusion.map_preimage f.hom.2)⟩⟩
-  have : nonemptyInclusion.Faithful := ⟨fun h ↦ ObjectProperty.hom_ext _
-    (Prod.ext (Subsingleton.elim _ _)
-      (simplexInclusion.map_injective (congrArg (fun z ↦ z.hom.2) h)))⟩
-  refine isFullInclusion_smallFunctor (fun x y e ↦ ?_) fun x ↦ ⟨fun hx ↦ ?_, ?_⟩
-  · obtain ⟨⟨n, ⟨a⟩⟩, h⟩ := x
-    obtain ⟨⟨m, ⟨b⟩⟩, h'⟩ := y
-    obtain rfl : n = m := congrArg (fun z ↦ z.obj.1) e
-    obtain rfl : a = b := WithInitial.of.inj (congrArg (fun z ↦ z.obj.2.unop) e)
-    rfl
-  · obtain ⟨⟨n, a⟩, h⟩ := x
-    obtain ⟨a, rfl⟩ := exists_simplexInclusion_obj_eq hx
-    exact ⟨⟨(n, a), Int.ofNat_le.1 h⟩, rfl⟩
-  · rintro ⟨a, rfl⟩
-    exact Int.natCast_nonneg _
-
 private instance : finiteSkeletalPairs.Full := ⟨fun f ↦
   ⟨ObjectProperty.homMk (homOfLE (WithTop.coe_le_coe.1 (leOfHom f.hom.1)), f.hom.2), hom_ext rfl⟩⟩
 
