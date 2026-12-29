@@ -1,9 +1,16 @@
 {
   "ref": "1.1.4.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.stableProduct",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5105#issuecomment-8147173178",
     "sha256": "eaf89ffe826659e2bbf56481b2eedf081bd7f67935dc01ba5d02ac68dd4e469b"
+  },
+  "proof": "HABook.stableProduct",
+  "implementation": "HigherAlgebra.Stable.IsStable.pi",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5330#issuecomment-8171127440",
+    "sha256": "621da3bd9713eb0a6ec8204ff61c2db61ea84d5f4ef37fcebf01c2e170e89b21"
   }
 }

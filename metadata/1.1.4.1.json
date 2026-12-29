@@ -1,9 +1,16 @@
 {
   "ref": "1.1.4.1",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.exactFunctor",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5105#issuecomment-8147173178",
     "sha256": "4f7d3df9bf829fa3e8ac8f02d4b8aa604c5c0fff83915b4286e78572c9371509"
+  },
+  "proof": "HABook.exactFunctor",
+  "implementation": "HigherAlgebra.Stable.isExact_tfae",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5330#issuecomment-8171127440",
+    "sha256": "16f4554b5287f9cbbd2a637d9f7d46c25601c797f11acfc6b23aedb57fb72ed4"
   }
 }
