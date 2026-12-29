@@ -100,13 +100,6 @@ def mapHomotopyCategory :
       obtain ⟨g, rfl⟩ := Submodule.Quotient.mk_surjective _ g
       exact congrArg Submodule.Quotient.mk (Subtype.ext (F.map_comp (add_zero 0) g.1 f.1)) }
 
-/-- The functor of homotopy categories sends the class of a cycle to the class of its image. -/
-theorem mapHomotopyCategory_map_mk {X Y : C₁} (f : D₁.zeroCycles X Y) :
-    @CategoryTheory.Functor.map _ D₁.homotopyCategory _ D₂.homotopyCategory
-        F.mapHomotopyCategory X Y (Submodule.Quotient.mk f) =
-      (Submodule.Quotient.mk (F.mapCycles X Y f) : D₂.HomotopyHom (F.obj X) (F.obj Y)) :=
-  rfl
-
 end DGFunctor
 
 end HigherAlgebra

@@ -47,13 +47,6 @@ noncomputable def homΓ₀Equiv (X : SimplicialObject A) (T : ChainComplex A ℕ
   (Abelian.DoldKan.equivalence (A := A)).fullyFaithfulFunctor.homEquiv.trans
     (((normalizedMooreComplexΓ₀Iso A).app T).homToEquiv (X := _)).symm
 
-/-- The chain map of `f` is `f` on the normalized Moore complex, followed by the isomorphism with
-`T`. -/
-theorem homΓ₀Equiv_apply (f : X ⟶ Γ₀.obj T) :
-    homΓ₀Equiv X T f =
-      (normalizedMooreComplex A).map f ≫ (normalizedMooreComplexΓ₀Iso A).inv.app T :=
-  rfl
-
 /-- The chain map of `f` followed by the inclusion of `T` is the restriction of `f`. -/
 theorem homΓ₀Equiv_comp_i (f : X ⟶ Γ₀.obj T) :
     homΓ₀Equiv X T f ≫ (Normalization.gamma T).i =
@@ -249,14 +242,6 @@ theorem chainMapEquiv_apply (c : {c : SimplexFamily M n // c.IsNormalized}) (m :
     (z : ((normalizedMooreComplex AddCommGrpCat.{v}).obj (freeStdSimplex.{v} n)).X m) :
     (chainMapEquiv M n c).1 m z =
       c.1.extend m ((NormalizedMooreComplex.objX (freeStdSimplex.{v} n) m).arrow z) :=
-  rfl
-
-/-- The normalized family of a chain map. -/
-theorem chainMapEquiv_symm_apply
-    (φ : {φ : ∀ m : ℕ, ((normalizedMooreComplex AddCommGrpCat.{v}).obj
-      (freeStdSimplex.{v} n)).X m →+ M.X (m : ℤ) // IsChainMap M φ}) (m : ℕ) (α : ⦋m⦌ ⟶ ⦋n⦌) :
-    ((chainMapEquiv M n).symm φ).1 m α =
-      φ.1 m ((Normalization.moore (freeStdSimplex.{v} n)).r.f m (simplexGen α)) :=
   rfl
 
 /-- The restriction of a family along `β` corresponds to the composite of its chain map with the map

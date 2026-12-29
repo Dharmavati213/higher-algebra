@@ -16,6 +16,10 @@ If the pairing satisfies the Leibniz rule and both families are normalized, then
 normalized. The product is compatible with the restriction along monotone maps and with chain maps.
 It is associative and unital if the pairings are. The unit is the family `unit n e` of a cycle `e`
 of degree `0`, with value `e` in degree `0` and zero in positive degrees.
+
+For the composition of maps between chain complexes in a preadditive category this product is also
+`mappingSimplicialSetComp` in `HigherToposTheory.Chapter4.ChainComplexMappingComposition`. Here the
+pairing is arbitrary.
 -/
 
 @[expose] public section

@@ -1,5 +1,6 @@
 module
 
+public import HigherAlgebra.DGCategory.Monoidal
 public import HigherAlgebra.DoldKan.NormalizedFamilies
 public import HigherAlgebra.Monoidal.LaxMonoidalOfIso
 
@@ -11,7 +12,7 @@ integers have a monoidal structure. We assume that the tensor product `M ⊗ N` 
 and `N` with the Leibniz rule, that the unit has an element `u` of degree `0` with differential
 zero, and that the maps of the monoidal structure have the usual formulas on products of elements.
 This is the structure `ComplexTensorPairing`. The usual tensor product of chain complexes is an
-example.
+example, see `ModuleComplex.complexTensorPairing`.
 
 Then the functor `M ↦ normalizedFamilies M` to simplicial sets is lax monoidal. The unit map is the
 point of the cycle `u`, and the tensor map is the Alexander–Whitney product. If `τ M` is the
@@ -56,6 +57,20 @@ structure ComplexTensorPairing (k : Type u) [CommRing k]
   /-- The right unitor. -/
   rightUnitor_mul : ∀ (M : ChainComplex (ModuleCat.{v} k) ℤ) ⦃p : ℤ⦄ (x : M.X p),
     (ρ_ M).hom.f p (mul M _ (add_zero p) x unit) = x
+
+open scoped HigherAlgebra.ModuleComplex in
+/-- The usual tensor product of chain complexes of modules is described by the pairings
+`tensorMk M N` and the generator `unitGen k` of the unit. -/
+noncomputable def _root_.HigherAlgebra.ModuleComplex.complexTensorPairing (k : Type u)
+    [CommRing k] : ComplexTensorPairing.{max u v} k where
+  mul := tensorMk
+  unit := unitGen.{v} k
+  isLeibniz M N := (isTensor_tensorMk M N).isLeibniz
+  d_unit := congrArg (fun f => f.hom (unitGen.{v} k)) (unitComplex_d.{v} 0 (-1))
+  tensorHom_mul φ ψ _ _ _ := tensorComplexMap_tensorMk φ ψ
+  associator_mul _ _ _ _ _ _ _ _ _ := tensorComplexAssoc_tensorMk
+  leftUnitor_mul _ _ := tensorComplexLeftUnitor_tensorMk _
+  rightUnitor_mul _ _ := tensorComplexRightUnitor_tensorMk _
 
 variable {k : Type u} [CommRing k]
 

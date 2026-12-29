@@ -14,9 +14,10 @@ Alexander–Whitney product.
 Let `T` be the truncation of `M` to degrees `≥ 0`. We describe these maps by the isomorphism
 `gammaIso` with the simplicial set that underlies the Dold–Kan construction of `T`. The *chain* of
 an `n`-simplex `y` of `Γ₀.obj T` is its projection to the summand `T.X n` of the identity of `⦋n⦌`.
-It is the value at the identity of the family of `y`, see `gammaEquiv_apply_id`. The chain of a
-product of `y` and `z` is the sum over `0 ≤ p ≤ n` of the products of the chain of the front face of
-`y` on `0, …, p` and the chain of the back face of `z` on `p, …, n`, see `prod_gammaEquiv_apply_id`.
+The value at the identity of the family of `y` is the chain of `y`, included in `M` by `i`, see
+`gammaEquiv_apply_id`. The chain of a product of `y` and `z` is the sum over `0 ≤ p ≤ n` of the
+products of the chain of the front face of `y` on `0, …, p` and the chain of the back face of `z` on
+`p, …, n`, see `prod_gammaEquiv_apply_id`.
 
 A simplex of `Γ₀.obj T` is determined by the chains of all its restrictions, see
 `gamma_simplex_ext`.
@@ -48,11 +49,6 @@ def normalizedFamiliesFunctor (k : Type u) [CommRing k] :
   obj M := normalizedFamilies M
   map φ := { app n := ↾fun c => ⟨c.1.map φ, c.2.map φ⟩ }
 
-/-- The family of a simplex of the image under a chain map. -/
-theorem normalizedFamiliesFunctor_map_app (φ : M ⟶ N) {n : ℕ} (c : (normalizedFamilies M) _⦋n⦌) :
-    (((normalizedFamiliesFunctor k).map φ).app (op ⦋n⦌) c).1 = c.1.map φ :=
-  rfl
-
 /-- The point of the simplicial set of normalized families that belongs to a cycle of degree
 `0`. -/
 def normalizedFamiliesUnit (e : M.X 0) (he : M.d 0 (-1) e = 0) :
@@ -73,7 +69,7 @@ section Gamma
 variable {T : ChainComplex AddCommGrpCat.{v} ℕ} {i : ∀ n : ℕ, T.X n →+ M.X (n : ℤ)}
   (hi : IsTruncation M T i)
 
-/-- The value at the identity of the family of `y` is the chain of `y`. -/
+/-- The value at the identity of the family of `y` is the chain of `y`, included in `M` by `i`. -/
 theorem gammaEquiv_apply_id (n : ℕ) (y : (Γ₀.obj T) _⦋n⦌) :
     (gammaEquiv hi n y).1 n (𝟙 _) =
       i n ((Γ₀.splitting T).πSummand (Splitting.IndexSet.id (op ⦋n⦌)) y) := by
@@ -87,15 +83,6 @@ theorem gammaEquiv_map {n l : ℕ} (β : ⦋l⦌ ⟶ ⦋n⦌) (y : (Γ₀.obj T)
   refine (gammaEquiv_apply hi l _ m α).trans (Eq.trans ?_ (gammaEquiv_apply hi n y m _).symm)
   exact congrArg (fun t => i m ((Γ₀.splitting T).πSummand (Splitting.IndexSet.id (op ⦋m⦌)) t))
     (ConcreteCategory.congr_hom ((Γ₀.obj T).map_comp β.op α.op) y).symm
-
-/-- The family of a sum is the sum of the families. -/
-theorem gammaEquiv_add (n : ℕ) (y z : (Γ₀.obj T) _⦋n⦌) :
-    (gammaEquiv hi n (y + z)).1 = (gammaEquiv hi n y).1 + (gammaEquiv hi n z).1 := by
-  funext m α
-  refine (gammaEquiv_apply hi n _ m α).trans (Eq.trans ?_
-    (congrArg₂ (· + ·) (gammaEquiv_apply hi n y m α) (gammaEquiv_apply hi n z m α)).symm)
-  rw [map_add, map_add]
-  exact map_add (i m) _ _
 
 private theorem front_eq {n : ℕ} (p : Fin (n + 1)) :
     front p = SimplexCategory.subinterval 0 p (by lia) := by

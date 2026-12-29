@@ -15,6 +15,10 @@ for the composition of `D`. The identity of `X` is the point of the cycle `D.one
 Let `T X Y` be the truncation of `D.Map X Y` to degrees `≥ 0`. Then the simplicial set of maps from
 `X` to `Y` is isomorphic to the simplicial set underlying the Dold–Kan construction of `T X Y`. The
 theorem `exists_simplicialCategory_gamma` states the result in this form.
+
+The chain complexes in a preadditive category form a similar simplicial category, which is
+`chainComplexSimplicialCategory` in `HigherToposTheory.Chapter4.ChainComplexMappingComposition`.
+Here `D` is an arbitrary differential graded category over a commutative ring.
 -/
 
 @[expose] public section
