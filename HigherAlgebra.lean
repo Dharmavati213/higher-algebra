@@ -110,6 +110,7 @@ import HigherAlgebra.DoldKan.SimplexFamilyProduct
 import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
+import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.PointedTarget
