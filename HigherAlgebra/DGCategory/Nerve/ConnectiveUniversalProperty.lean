@@ -5,7 +5,6 @@ public import HigherAlgebra.Limits.ColimitsOfShape
 import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 import HigherAlgebra.DGCategory.Nerve.ConnectiveRealizations
 import HigherAlgebra.DGCategory.Nerve.DegreeZeroGenerators
-import HigherAlgebra.DGCategory.Nerve.DegreeZeroProjective
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.CoproductsFromGenerators
