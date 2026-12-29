@@ -355,6 +355,18 @@ private theorem exists_tower_of_fiber (hC : IsStable C) (h : IsTStructure P Q)
   exact (diagonalShift_iff_of_isSuspension hC h hd).2
     (diagonalShift_middle hC h hrs hb (diagonalShift_anti hC h (by decide) hc'))
 
+/-- A zero object of the quasicategory of diagrams is a tower. -/
+theorem IsTStructure.mem_leftCompletion_of_isZero (hC : IsStable C) (h : IsTStructure P Q)
+    {z : ((ihom intNerve).obj C) _⦋0⦌} (hz : IsZero ((ihom intNerve).obj C) z) :
+    z ∈ (leftCompletion Q).obj (op ⦋0⦌) := by
+  have hE := hC.functorCategory intNerve.{u}
+  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  refine (mem_leftCompletion_iff hC h z).2
+    ⟨(h.isTruncationPair_diagonalShift hC 0).right_of_isFinal hE hz.2,
+      h.cofiberShift_of_diagonalShift hC ?_⟩
+  exact ((h.isTruncationPair_diagonalShift hC 1).left_iff hE).2 fun b _ ↦
+    ⟨hom_ext_of_isZero_left hz⟩
+
 /-- **The left completion of a stable quasicategory with a t-structure is stable.** -/
 theorem IsTStructure.isStable_leftCompletion (hC : IsStable C) (h : IsTStructure P Q) :
     IsStable (leftCompletion Q : SSet.{u}) := by
@@ -366,11 +378,7 @@ theorem IsTStructure.isStable_leftCompletion (hC : IsStable C) (h : IsTStructure
   refine hE.fullSubcategory_of_localizedCofibers
     (N := fun X ↦ diagonalShift P 1 X ∧ diagonalShift Q 1 X) (fun z hz ↦ (hT z).1 ?_)
     (fun n z hn hz ↦ ?_) (fun n z hn hz ↦ ?_) (fun σ hσ h₀ h₁ ↦ ?_) (fun σ hσ h₀ h₁ ↦ ?_)
-  · refine (mem_leftCompletion_iff hC h z).2
-      ⟨(h.isTruncationPair_diagonalShift hC 0).right_of_isFinal hE hz.2,
-        h.cofiberShift_of_diagonalShift hC ?_⟩
-    exact ((h.isTruncationPair_diagonalShift hC 1).left_iff hE).2 fun b _ ↦
-      ⟨hom_ext_of_isZero_left hz⟩
+  · exact h.mem_leftCompletion_of_isZero hC hz
   · exact (h.isTruncationPair_diagonalShift hC 0).isWeaklyContractible_leftMappingSpace hE hn.1
       ((mem_leftCompletion_iff hC h z).1 ((hT z).2 hz)).1
   · exact isWeaklyContractible_of_cofiberShift hC h

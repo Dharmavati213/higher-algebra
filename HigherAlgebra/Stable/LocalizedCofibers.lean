@@ -390,22 +390,29 @@ private theorem areHomotopic_squareTopEdge (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] �
   rw [hu.top, hu.bottom, reassoc_of% hl' 0, reassoc_of% hl' 1] at h
   exact h
 
-/-- An edge `f` of the full subcategory on `P` is the first edge of a square that is a pushout
-square and a pullback square, if the cofiber `w` of `f` in `C` has a fiber sequence `n ⟶ w ⟶ w'`
-such that `w'` is in `P` and the mapping spaces between `n` and the objects of `P` are contractible.
--/
-private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
-    {P : ObjectProperty C.HomotopyCategory} (hz : ∀ z, IsZero C z → P (mk z))
-    (f : (Δ[1] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}))
-    {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsCofiberSequence σ)
-    (hf : squareTopEdge σ = f ≫ (fullSubcategory C P).ι) {n w' : C _⦋0⦌}
+/-- Let `σ` be a cofiber sequence `x ⟶ y ⟶ w` in which `x` and `y` are in `P`, and let
+`n ⟶ w ⟶ w'` be a fiber sequence such that `w'` is in `P` and the mapping spaces from `n` to the
+objects of `P` are contractible. Replacing `w` by `w'` in `σ` gives a pushout square in the full
+subcategory. -/
+private theorem exists_cube_isPushoutSquare (hC : IsStable C)
+    {P : ObjectProperty C.HomotopyCategory}
+    (hz : ∀ z, IsZero C z → P (mk z)) {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C}
+    (hσ : IsCofiberSequence σ) {n w' : C _⦋0⦌}
     {k : Edge n (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))}
     {g : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 1 1)) w'} (hkg : HasFiberSequence k g)
-    (hw' : P (mk w')) (hn : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace n z))
-    (hn' : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace z n)) :
-    ∃ ρ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C P : SSet.{u}),
-      IsZero _ (ρ.app (op ⦋0⦌) (squareShapeVertex 0 1)) ∧ IsPushoutSquare ρ ∧
-        IsPullbackSquare ρ ∧ AreHomotopic f (squareTopEdge ρ) := by
+    (hP : ∀ i, P (mk (σ.app (op ⦋0⦌) (squareShapeVertex i 0)))) (hw' : P (mk w'))
+    (hn : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace n z)) :
+    ∃ (w : (Δ[1] : SSet.{u}) ⊗ (Δ[1] ⊗ Δ[1]) ⟶ C)
+      (ρ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C P : SSet.{u})),
+      lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ w = σ ∧
+      lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ w =
+        ρ ≫ (fullSubcategory C P).ι ∧
+      lift (𝟙 _) (SSet.const (squareShapeVertex 1 1)) ≫ w = SSet.yonedaEquiv.symm g.edge ∧
+      (∀ a b, (a, b) ≠ (1, 1) → lift (𝟙 _) (SSet.const (squareShapeVertex a b)) ≫ w =
+        SSet.const (σ.app (op ⦋0⦌) (squareShapeVertex a b))) ∧
+      (∀ a b, (a, b) ≠ (1, 1) → (ρ.app (op ⦋0⦌) (squareShapeVertex a b)).1 =
+        σ.app (op ⦋0⦌) (squareShapeVertex a b)) ∧
+      (ρ.app (op ⦋0⦌) (squareShapeVertex 1 1)).1 = w' ∧ IsCofiberSequence ρ := by
   obtain ⟨w, hw₀, hw₁, hw⟩ := exists_cube σ g
   let τ := lift (SSet.const (SSet.stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ w
   have hτ (a b : Fin 2) (hab : (a, b) ≠ (1, 1)) : τ.app (op ⦋0⦌) (squareShapeVertex a b) =
@@ -420,9 +427,6 @@ private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
     have := ConcreteCategory.congr_hom (congr_app this (op ⦋0⦌))
       (SSet.stdSimplex.obj₀Equiv.symm 0)
     rwa [const_app_zero_vertex, const_app_zero_vertex] at this
-  have hP (i : Fin 2) : P (mk (σ.app (op ⦋0⦌) (squareShapeVertex i 0))) := by
-    have := ConcreteCategory.congr_hom (congr_app hf (op ⦋0⦌)) (SSet.stdSimplex.obj₀Equiv.symm i)
-    exact this ▸ (mem_fullSubcategory_obj_zero _ _).1 (Subtype.prop _)
   obtain ⟨ρ, hρ⟩ : ∃ ρ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C P : SSet.{u}),
       ρ ≫ (fullSubcategory C P).ι = τ := by
     refine ⟨SSet.Subcomplex.lift τ (range_le_fullSubcategory_of_vertices P τ ?_),
@@ -439,11 +443,15 @@ private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
   have hzero (z : C _⦋0⦌) (hz : IsZero C z) (y : C _⦋0⦌) :
       IsWeaklyContractible (leftMappingSpace z y) :=
     (isInitial_iff_isWeaklyContractible_leftMappingSpace z).1 hz.1 y
-  refine ⟨ρ, ?_, ?_, ?_, ?_⟩
+  have hρv (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1] : SSet.{u}) _⦋0⦌) :
+      (ρ.app (op ⦋0⦌) v).1 = τ.app (op ⦋0⦌) v := by
+    have : (ρ ≫ (fullSubcategory C P).ι).app (op ⦋0⦌) v = τ.app (op ⦋0⦌) v :=
+      ConcreteCategory.congr_hom (congr_app hρ (op ⦋0⦌)) v
+    exact this
+  refine ⟨w, ρ, hw₀, hρ.symm, hw₁, hw, fun a b hab ↦ (hρv _).trans (hτ a b hab),
+    (hρv _).trans hτ', ?_, ?_⟩
   · refine isZero_of_isZero_fullSubcategory_ι ?_
-    have := (ConcreteCategory.congr_hom (congr_app hρ (op ⦋0⦌)) (squareShapeVertex 0 1)).trans
-      (hτ 0 1 (by decide))
-    exact (congrArg (IsZero C) this).mpr hσ.1
+    exact (congrArg (IsZero C) ((hρv _).trans (hτ 0 1 (by decide)))).mpr hσ.1
   · refine isPushoutSquare_fullSubcategory hC (i := 1) (j := 0) (by decide) w hρ.symm
       (hw₀.symm ▸ hσ.2) ?_ ?_ ?_ ?_
     · rw [hw 0 0 (by decide)]
@@ -460,6 +468,46 @@ private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
       have := isEquivalenceEdge_representedEdge_squareRightEdge hC hν (z := z)
         (hs.corners.1 ▸ ⟨Iso.refl _⟩) (hn z hz)
       exact hs.bottom ▸ this
+
+/-- Let `w` be a suspension of `x` in a stable quasicategory and let `n ⟶ w ⟶ y` be a fiber
+sequence. If `x` and `y` are in the class `P` and the mapping spaces from `n` to the objects of `P`
+are contractible, then `y` is a suspension of `x` in the full subcategory on `P`. -/
+theorem isSuspension_fullSubcategory (hC : IsStable C) {P : ObjectProperty C.HomotopyCategory}
+    (hz : ∀ z, IsZero C z → P (mk z)) {x y : (fullSubcategory C P : SSet.{u}) _⦋0⦌}
+    {n w : C _⦋0⦌} (hw : IsSuspension x.1 w) {k : Edge n w} {g : Edge w y.1}
+    (hkg : HasFiberSequence k g)
+    (hn : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace n z)) : IsSuspension x y := by
+  obtain ⟨σ, hσ, h₁₀, h₀₀, rfl⟩ := hw
+  have hP (i : Fin 2) : P (mk (σ.app (op ⦋0⦌) (squareShapeVertex i 0))) := by
+    fin_cases i
+    · exact (congrArg (fun v ↦ P (mk v)) h₀₀).mpr ((mem_fullSubcategory_obj_zero _ _).1 x.2)
+    · exact hz _ h₁₀
+  obtain ⟨-, ρ, -, -, -, -, hρ, hρ', h⟩ := exists_cube_isPushoutSquare hC hz hσ hkg hP
+    ((mem_fullSubcategory_obj_zero _ _).1 y.2) hn
+  exact ⟨ρ, h, isZero_of_isZero_fullSubcategory_ι ((congrArg (IsZero C)
+    (hρ 1 0 (by decide))).mpr h₁₀), Subtype.ext ((hρ 0 0 (by decide)).trans h₀₀), Subtype.ext hρ'⟩
+
+/-- An edge `f` of the full subcategory on `P` is the first edge of a square that is a pushout
+square and a pullback square, if the cofiber `w` of `f` in `C` has a fiber sequence `n ⟶ w ⟶ w'`
+such that `w'` is in `P` and the mapping spaces between `n` and the objects of `P` are contractible.
+-/
+private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
+    {P : ObjectProperty C.HomotopyCategory} (hz : ∀ z, IsZero C z → P (mk z))
+    (f : (Δ[1] : SSet.{u}) ⟶ (fullSubcategory C P : SSet.{u}))
+    {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsCofiberSequence σ)
+    (hf : squareTopEdge σ = f ≫ (fullSubcategory C P).ι) {n w' : C _⦋0⦌}
+    {k : Edge n (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))}
+    {g : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 1 1)) w'} (hkg : HasFiberSequence k g)
+    (hw' : P (mk w')) (hn : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace n z))
+    (hn' : ∀ z, P (mk z) → IsWeaklyContractible (leftMappingSpace z n)) :
+    ∃ ρ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ (fullSubcategory C P : SSet.{u}),
+      IsZero _ (ρ.app (op ⦋0⦌) (squareShapeVertex 0 1)) ∧ IsPushoutSquare ρ ∧
+        IsPullbackSquare ρ ∧ AreHomotopic f (squareTopEdge ρ) := by
+  have hP (i : Fin 2) : P (mk (σ.app (op ⦋0⦌) (squareShapeVertex i 0))) := by
+    have := ConcreteCategory.congr_hom (congr_app hf (op ⦋0⦌)) (SSet.stdSimplex.obj₀Equiv.symm i)
+    exact this ▸ (mem_fullSubcategory_obj_zero _ _).1 (Subtype.prop _)
+  obtain ⟨w, ρ, hw₀, hρ, hw₁, hw, -, -, h₁⟩ := exists_cube_isPushoutSquare hC hz hσ hkg hP hw' hn
+  refine ⟨ρ, h₁.1, h₁.2, ?_, ?_⟩
   · let : C.op.Quasicategory := HigherToposTheory.quasicategory_op
     let : (fullSubcategory C P : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
     let : (fullSubcategory C P : SSet.{u}).op.Quasicategory := HigherToposTheory.quasicategory_op
@@ -477,7 +525,7 @@ private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
       refine isPushoutSquare_fullSubcategory hC' (i := 0) (j := 1) (by decide) (oppositeCube w)
         ?_ ?_ ?_ ?_ ?_ ?_
       · rw [lift_oppositeCube_left, Category.assoc, he]
-        exact (congrArg oppositeSquare hρ).symm
+        exact congrArg oppositeSquare hρ
       · rw [lift_oppositeCube_left]
         refine (isPushoutSquare_oppositeSquare_iff _).2 ?_
         exact hw₀.symm ▸ ((hC.isFiberSequence_iff_isCofiberSequence σ).2 hσ).2
@@ -499,7 +547,7 @@ private theorem exists_isPushoutSquare_isPullbackSquare (hC : IsStable C)
   · refine areHomotopic_of_comp_fullSubcategory_ι ⟨P, rfl⟩ ?_
     have h := areHomotopic_squareTopEdge w (hw 0 0 (by decide)) (hw 1 0 (by decide))
     rw [hw₀, hf] at h
-    exact (congrArg (AreHomotopic _) (congrArg squareTopEdge hρ)).mpr h
+    exact (congrArg (AreHomotopic _) (congrArg squareTopEdge hρ)).mp h
 
 /-- Each edge of the full subcategory is the top edge of a square that is a pushout square and a
 pullback square. -/
