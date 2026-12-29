@@ -1,9 +1,12 @@
 {
   "ref": "1.3.2.14",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.mappingSpaceFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5091#issuecomment-8146533255",
     "sha256": "d647fe886adac4037e56d4362cc51ebdeed93d6cecffcde9c6fcc2985d3ae245"
-  }
+  },
+  "proof": "HABook.mappingSpaceFibration",
+  "implementation": "HigherToposTheory.DoldKanMappingFibers.fibration_Γ_map",
+  "mode": "derived"
 }

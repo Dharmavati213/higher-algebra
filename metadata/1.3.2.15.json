@@ -1,9 +1,12 @@
 {
   "ref": "1.3.2.15",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.mappingSpaceFibrationCases",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5091#issuecomment-8146533255",
     "sha256": "864d4ac7ea5bd9f69015aeb0244bae68c495543f92a9183a563054e697d2164b"
-  }
+  },
+  "proof": "HABook.mappingSpaceFibrationCases",
+  "implementation": "CategoryTheory.Injective.comp_factorThru",
+  "mode": "derived"
 }
