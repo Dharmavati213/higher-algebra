@@ -74,7 +74,8 @@ theorem face_comp_face (X : SemiSimplexCategoryᵒᵖ ⥤ C) (n : ℕ) {i j : Fi
   congr 2
   exact SemiSimplexCategory.toSimplexCategory.map_injective (SimplexCategory.δ_comp_δ h)
 
-/-- The alternating sum of the faces of a semisimplicial object. -/
+/-- The alternating sum of the faces of a semisimplicial object, from degree `n + 1` to degree
+`n`. -/
 def differential (X : SemiSimplexCategoryᵒᵖ ⥤ C) (n : ℕ) :
     X.obj (op ⦋n + 1⦌ₛ) ⟶ X.obj (op ⦋n⦌ₛ) :=
   ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) • face X n i

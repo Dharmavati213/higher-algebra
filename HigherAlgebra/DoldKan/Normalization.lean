@@ -22,7 +22,8 @@ the Dold–Kan construction. The following facts hold for every normalization.
 * The differential of `L` is the restriction of `d_0`. Conversely, a complex `L` with maps
   `L.X n ⟶ X _⦋n⦌` that have these properties is a normalization.
 * The maps `i` and `r` are inverse homotopy equivalences.
-* Two normalizations of `X` are isomorphic, compatibly with `i`, and the isomorphism is natural.
+* Two normalizations of `X` are isomorphic, compatibly with `i`. The isomorphism is natural if the
+  inclusions `i` are.
 -/
 
 @[expose] public section

@@ -6,7 +6,6 @@ import Mathlib.CategoryTheory.Idempotents.Basic
 
 public section
 
-
 universe u
 
 namespace HABook
