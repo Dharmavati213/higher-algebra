@@ -96,7 +96,7 @@ private theorem δ_one_comp_eq_const_edgeSource (f : (Δ[1] : SSet.{u}) ⟶ C) :
 
 /-- If the first edge of a triangle in `D` has a coCartesian lift, then the triangle lifts with this
 first edge and any given long edge. -/
-theorem exists_triangle_of_isCocartesianEdge (p : C ⟶ D) {e h : (Δ[1] : SSet.{u}) ⟶ C}
+private theorem exists_triangle_of_isCocartesianEdge (p : C ⟶ D) {e h : (Δ[1] : SSet.{u}) ⟶ C}
     (he : IsCocartesianEdge p e) (hs : stdSimplex.δ (1 : Fin 2) ≫ e = stdSimplex.δ (1 : Fin 2) ≫ h)
     (τ : (Δ[2] : SSet.{u}) ⟶ D) (h₂ : stdSimplex.δ (2 : Fin 3) ≫ τ = e ≫ p)
     (h₁ : stdSimplex.δ (1 : Fin 3) ≫ τ = h ≫ p) :
