@@ -10,10 +10,11 @@ import HigherToposTheory.Chapter6.EssentialImageClosure
 /-!
 # Pulling back shifts and t-structures
 
-Let `F : C ⟶ D` be an exact functor between stable quasicategories. The preimage of a shifted class
-`R[n]` of objects of `D` is the shift by `n` of the preimage of `R` (`shift_inverseImage`). If `F` is
-a categorical equivalence, then the preimages of the two halves of a t-structure on `D` are the two
-halves of a t-structure on `C` (`IsTStructure.inverseImage`).
+Let `F : C ⟶ D` be an exact functor between stable quasicategories, and let `R` be a class of
+objects of `D` that is closed under isomorphism. The preimage of the shifted class `R[n]` is the
+shift by `n` of the preimage of `R` (`shift_inverseImage`). If `F` is a categorical equivalence,
+then the preimages of the two halves of a t-structure on `D` are the two halves of a t-structure on
+`C` (`IsTStructure.inverseImage`).
 -/
 
 public section
