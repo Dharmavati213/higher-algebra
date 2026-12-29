@@ -12,8 +12,8 @@ import Mathlib.Topology.Homeomorph.Lemmas
 # Sorting tuples and spaces of monotone tuples
 
 Sorting an `n`-tuple in a linear order with the order topology is continuous. The reason is that
-the `k`-th entry of the sorted tuple is smaller than `a` exactly if more than `k` entries of the
-tuple are smaller than `a`.
+the `k`-th entry of the sorted tuple, counting from 0, is smaller than `a` exactly if more than
+`k` entries of the tuple are smaller than `a`.
 
 As an application, let `S` be a set of at most `n` points of a real interval `[a, b]`. The
 monotone `n`-tuples in `[a, b]` whose set of entries contains `S` form a contractible space. If `S`
@@ -88,8 +88,9 @@ private theorem isCompact_monotoneTuples (k : ℕ) : IsCompact (monotoneTuples a
   exact isClosed_iInter fun i ↦ isClosed_iInter fun j ↦ isClosed_iInter fun _ ↦
     isClosed_le (continuous_apply i) (continuous_apply j)
 
-/-- Let `S` be a set of at most `n` points of a real interval `[a, b]`. The monotone `n`-tuples in
-`[a, b]` whose set of entries contains `S` form a contractible space. -/
+/-- Let `a ≤ b` be real numbers and let `S` be a set of at most `n` points of the interval
+`[a, b]`. The monotone `n`-tuples in `[a, b]` whose set of entries contains `S` form a contractible
+space. -/
 theorem contractibleSpace_monotone_tuples (hab : a ≤ b) {n : ℕ} {S : Set ℝ}
     (hS : S ⊆ Set.Icc a b) (hn : S.encard ≤ n) :
     ContractibleSpace

@@ -265,10 +265,9 @@ private theorem isWeaklyContractible_nerve_comma
     (d : AsSmall.{u} (SimplexCategory.Truncated n)) :
     IsWeaklyContractible (nerve (CostructuredArrow (injectiveSource.{u} n) d)) := by
   have : (toSimplices d).IsEquivalence := {}
-  exact (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-    (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence (toSimplices d))).2
-      (isWeaklyContractible_nerve_nonDegenerate
-        (isWeaklyContractible_nerve_rectangle _ _ (ULift.down d).property))
+  exact (isWeaklyContractible_nerve_iff_of_isEquivalence (toSimplices d)).2
+    (isWeaklyContractible_nerve_nonDegenerate.2
+      (isWeaklyContractible_nerve_rectangle _ _ (ULift.down d).property))
 
 end Comma
 
@@ -277,9 +276,8 @@ truncated simplex category has a cofinal nerve. -/
 theorem isCofinal_nerveMap_op_injectiveSource (n : ℕ) :
     IsCofinal (nerveMap (injectiveSource.{u} n).op) := by
   refine (isCofinal_nerveMap_iff _).2 fun d ↦ ?_
-  refine (isWeaklyContractible_iff_of_simplicialGeometricWeakEquivalences
-    (simplicialGeometricWeakEquivalences_nerveMap_of_isEquivalence
-      (costructuredArrowOpEquivalence (injectiveSource.{u} n) d.unop).functor)).1 ?_
+  refine (isWeaklyContractible_nerve_iff_of_isEquivalence
+    (costructuredArrowOpEquivalence (injectiveSource.{u} n) d.unop).functor).1 ?_
   exact (isWeaklyContractible_nerve_op_iff _).2 (isWeaklyContractible_nerve_comma d.unop)
 
 /-- The opposite of the nerve of the functor that sends an injective map `[k] → [n]` to its source
