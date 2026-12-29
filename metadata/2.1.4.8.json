@@ -1,0 +1,9 @@
+{
+  "ref": "2.1.4.8",
+  "state": "reviewed",
+  "spec": "HASpec.trivialOperadFibrantReplacement",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5244#issuecomment-8159148891",
+    "sha256": "cbf34fba9bb62b5dbed8ee173e9cce7fe6a8ad50a19ede14d2c21c9bdab57710"
+  }
+}

@@ -1,9 +1,16 @@
 {
   "ref": "1.3.1.2",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.dgIdentityCycle",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5085#issuecomment-8146589448",
     "sha256": "90c7c5e7956617923055dce50919c2809ecd1cbfc92e58351489eb8ad4976f36"
+  },
+  "proof": "HABook.dgIdentityCycle",
+  "implementation": "HigherAlgebra.DGCategory.d_one",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5304#issuecomment-8169502202",
+    "sha256": "935cac1c54206480240f8ccc436aee7c5a6673fc7a997f41b5db0976314617d9"
   }
 }
