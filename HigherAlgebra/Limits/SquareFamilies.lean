@@ -42,7 +42,7 @@ namespace HigherAlgebra.Limits
 variable {A C : SSet.{u}}
 
 /-- The homotopy from the top edges to the bottom edges of a family of squares. -/
-@[expose] noncomputable def homotopyOfSquares
+private noncomputable def homotopyOfSquares
     (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) :
     A ⊗ (Δ[1] : SSet.{u}) ⟶ (ihom (Δ[1] : SSet.{u})).obj C :=
   curry ((Δ[1] : SSet.{u}) ◁ (β_ _ _).hom ≫ (α_ _ _ _).inv ≫ uncurry σ)
@@ -55,7 +55,7 @@ the bottom edges. -/
   curry ((α_ _ _ _).hom ≫ (Δ[1] : SSet.{u}) ◁ (β_ _ _).hom ≫ uncurry h)
 
 /-- The homotopy of a family of squares starts at the top edges. -/
-theorem ι₀_homotopyOfSquares (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) :
+private theorem ι₀_homotopyOfSquares (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) :
     ι₀ ≫ homotopyOfSquares σ = σ ≫ (pre ι₀).app C := by
   apply uncurry_injective
   rw [homotopyOfSquares, uncurry_natural_left, uncurry_curry, uncurry_pre_app]
@@ -63,7 +63,7 @@ theorem ι₀_homotopyOfSquares (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])
   congr 1
 
 /-- The homotopy of a family of squares ends at the bottom edges. -/
-theorem ι₁_homotopyOfSquares (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) :
+private theorem ι₁_homotopyOfSquares (σ : A ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) :
     ι₁ ≫ homotopyOfSquares σ = σ ≫ (pre ι₁).app C := by
   apply uncurry_injective
   rw [homotopyOfSquares, uncurry_natural_left, uncurry_curry, uncurry_pre_app]

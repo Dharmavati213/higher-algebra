@@ -56,7 +56,7 @@ variable {X S : SSet.{u}} [X.Quasicategory]
 
 /-- Composition with an edge `e` is an equivalence on maps out of `x` exactly when restriction to
 the target of `e` is an equivalence on the cones over `e` with vertex `x`. -/
-theorem isIso_postcompose_iff_hasSimplicialHomotopyInverse_fiberSquareTop
+private theorem isIso_postcompose_iff_hasSimplicialHomotopyInverse_fiberSquareTop
     (x : X _⦋0⦌) {y z : X _⦋0⦌} (e : Edge y z) :
     IsIso (toKanHomotopyCategory.map (rightMappingSpacePostcompose x e)) ↔
       HasSimplicialHomotopyInverse

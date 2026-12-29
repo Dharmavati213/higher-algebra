@@ -29,6 +29,9 @@ universe u
 
 namespace HigherAlgebra.Quasicategory
 
+-- HigherToposTheory has this statement only as a private lemma.
+/-- The map that classifies the opposite of an edge is the opposite of the map that classifies the
+edge. -/
 private theorem yonedaEquiv_symm_opEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
     SSet.yonedaEquiv.symm (opEdge e).edge = opEdgeMap (SSet.yonedaEquiv.symm e.edge) := by
   apply SSet.yonedaEquiv.injective

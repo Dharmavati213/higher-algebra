@@ -94,7 +94,7 @@ theorem isPointwiseLeftKan_iff_forall_isInitial {B C : SSet.{u}} [B.Quasicategor
       isRelativeColimitDiagram_terminal_iff] at hr
   · exact (h x hx).2 (hF x hx)
 
-/-- The full subcategory of `Δ¹` on the vertex 1. -/
+/-- The property of being the vertex 1 of `Δ¹`. -/
 @[expose] def targetVertex : ObjectProperty (Δ[1] : SSet.{u}).HomotopyCategory :=
   fun x => HomotopyCategory.objEquiv x = stdSimplex.obj₀Equiv.symm 1
 
