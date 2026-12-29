@@ -1,5 +1,6 @@
 module
 
+public import HigherAlgebra.Pointed.LoopFunctor
 public import HigherAlgebra.Pointed.SuspensionFunctor
 public import HigherAlgebra.Stable.SuspensionObjects
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
@@ -70,6 +71,22 @@ section Squares
 
 variable {C D : SSet.{u}}
 
+/-- An object `y` is a suspension of `x` if and only if there is a suspension square from `x` to
+`y`. -/
+theorem isSuspension_iff_exists_isSuspensionSquare {x y : C _⦋0⦌} :
+    IsSuspension x y ↔ ∃ q, IsSuspensionSquare x y q := by
+  rw [(SSet.functionSpaceVertexEquiv _ C).surjective.exists]
+  simp only [isSuspensionSquare_iff, Equiv.symm_apply_apply,
+    evalAtVertex_app_functionSpaceVertexEquiv]
+  rfl
+
+/-- The suspension functor takes each object to a suspension of it. -/
+theorem _root_.HigherAlgebra.Pointed.IsSuspensionSection.isSuspension
+    {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
+    (hs : IsSuspensionSection s) (x : C _⦋0⦌) :
+    IsSuspension x ((suspension s).app (op ⦋0⦌) x) :=
+  isSuspension_iff_exists_isSuspensionSquare.2 ⟨_, hs.isSuspensionSquare x⟩
+
 private theorem exists_isSuspensionSquare_iff {q : ((ihom Sq.{u}).obj C) _⦋0⦌} :
     (∃ X S, IsSuspensionSquare X S q) ↔ Susp ((SSet.functionSpaceVertexEquiv _ C).symm q) := by
   obtain ⟨σ, rfl⟩ := (SSet.functionSpaceVertexEquiv _ C).surjective q
@@ -78,6 +95,14 @@ private theorem exists_isSuspensionSquare_iff {q : ((ihom Sq.{u}).obj C) _⦋0�
   exact ⟨fun ⟨_, _, h, h', _⟩ ↦ ⟨h, h'⟩, fun h ↦ ⟨_, _, h.1, h.2, rfl, rfl⟩⟩
 
 variable [C.Quasicategory] [D.Quasicategory]
+
+omit [C.Quasicategory] in
+/-- Each object of a stable quasicategory is a suspension of its loop object. -/
+theorem _root_.HigherAlgebra.Pointed.IsLoopSection.isSuspension
+    {t : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C} (hC : IsStable C) (ht : IsLoopSection t)
+    (x : C _⦋0⦌) : IsSuspension ((loopFunctor t).app (op ⦋0⦌) x) x :=
+  isSuspension_iff_exists_isSuspensionSquare.2
+    ⟨_, hC.isSuspensionSquare_iff_isLoopSquare.2 (ht.isLoopSquare x)⟩
 
 private theorem Susp.congr {σ τ : Sq.{u} ⟶ C} (hσ : Susp σ) (h : AreHomotopic σ τ) : Susp τ :=
   ⟨⟨isZero_of_nonempty_iso hσ.1.1 (h.iso_app_zero _),
@@ -377,15 +402,6 @@ private theorem square_suspensionSection {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) �
   refine ⟨exists_isSuspensionSquare_iff.1 ⟨_, _, h⟩, ?_⟩
   rw [square, ← hρ, Equiv.symm_apply_apply]
   exact ⟨h₀, h₁⟩
-
-omit [C.Quasicategory] in
-/-- The suspension functor takes each object to a suspension of it. -/
-theorem _root_.HigherAlgebra.Pointed.IsSuspensionSection.isSuspension
-    {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
-    (hs : IsSuspensionSection s) (x : C _⦋0⦌) :
-    IsSuspension x ((suspension s).app (op ⦋0⦌) x) :=
-  have h := square_suspensionSection hs x
-  ⟨_, h.1.1, h.1.2, h.2⟩
 
 private theorem shift_antitone (hC : IsStable C) (hP : P.IsClosedUnderIsomorphisms)
     (h₁ : shift P 1 ≤ P) : Antitone (shift P) := by
