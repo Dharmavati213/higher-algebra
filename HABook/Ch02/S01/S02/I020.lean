@@ -1,7 +1,7 @@
 module
 
 public import HASpec.Ch02.S01.S02.I020
-import HigherAlgebra.Operad.HomotopySymmetricMonoidal
+import HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Operad.SymmetricMonoidal
 
 public section
