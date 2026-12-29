@@ -1,9 +1,12 @@
 {
   "ref": "1.1.2.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.homotopyCategoryAdditive",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5102#issuecomment-8148182069",
     "sha256": "2c6cd787555f21bfd6948e1ad45dc1bf8142491a5e995155a6e5b70bbc7ea744"
-  }
+  },
+  "proof": "HABook.homotopyCategoryAdditive",
+  "implementation": "HigherAlgebra.Pointed.IsSuspensionSection.hasFiniteProducts_and_nonempty_preadditive",
+  "mode": "derived"
 }
