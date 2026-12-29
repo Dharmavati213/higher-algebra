@@ -1,9 +1,12 @@
 {
   "ref": "2.1.4.3",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.preoperadsSlice",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
     "sha256": "b285aa2191349876177edc1fe152e6c02304e59e15c022812177e748484c2d2a"
-  }
+  },
+  "proof": "HABook.preoperadsSlice",
+  "implementation": "HigherAlgebra.MarkedOver.toOver_isEquivalence",
+  "mode": "derived"
 }

@@ -1,9 +1,12 @@
 {
   "ref": "2.1.4.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.infinityPreoperads",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
     "sha256": "0b3d748eb6dc62097483e3b8a2a17e52981d7bbe77cdeda513bc585054fc2ad8"
-  }
+  },
+  "proof": "HABook.infinityPreoperads",
+  "implementation": "HigherAlgebra.SimplexMarkedOver.toMarkedOver_isEquivalence",
+  "mode": "derived"
 }
