@@ -4,8 +4,11 @@ public import HigherAlgebra.Limits.RestrictionAlongInclusion
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.RightKanExtensionLocality
+import HigherToposTheory.Chapter7.AbelianSheafCohomology
 -- Homotopies are identified with edges of the simplicial set of maps as in the proof there.
 import all HigherAlgebra.Limits.KanExtensionHomotopies
+-- The definition of `simplicialHomotopyOfCylinder` is not exposed.
+import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 
 /-!
 # Transformations that are given on a sieve
@@ -24,7 +27,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory S
 open CartesianMonoidalCategory (lift)
 open HigherAlgebra.Nerve
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
-open LeanFormalizations.Quasicategories (IsFinal)
+open LeanFormalizations.Quasicategories (IsFinal simplicialHomotopyOfCylinder)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -79,18 +82,16 @@ private theorem exists_homotopy_of_isFinal {F G : nerve A ⟶ C} {k : T ⥤ A}
       exact hG x hx
   have hi (x : (Δ[1] : SSet.{u}) _⦋0⦌) : lift (𝟙 _) (SSet.const x) ≫ e.inv ▷ Δ[1] ≫ H₀.h =
     e.inv ≫ lift (𝟙 _) (SSet.const x) ≫ H₀.h := rfl
-  obtain ⟨H, hH⟩ := exists_extension_right (F := F) hG'
-    { h := e.inv ▷ Δ[1] ≫ H₀.h
-      h₀ := (hi _).trans ((congrArg (e.inv ≫ ·) H₀.h₀).trans (by
-        exact (Iso.inv_comp_eq e).2 (congrArg (· ≫ _) he).symm))
-      h₁ := (hi _).trans ((congrArg (e.inv ≫ ·) H₀.h₁).trans (by
-        exact (Iso.inv_comp_eq e).2 (congrArg (· ≫ _) he).symm))
-      rel := ((Subcomplex.isInitialBot (X := (fullSubcategory (nerve A) Q : SSet.{u}))).isInitialObj
-        (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
+  obtain ⟨H, hH⟩ := exists_extension_right (F := F) hG' (simplicialHomotopyOfCylinder
+    (e.inv ▷ Δ[1] ≫ H₀.h)
+    ((hi _).trans ((congrArg (e.inv ≫ ·) H₀.h₀).trans
+      ((Iso.inv_comp_eq e).2 (congrArg (· ≫ _) he).symm)))
+    ((hi _).trans ((congrArg (e.inv ≫ ·) H₀.h₁).trans
+      ((Iso.inv_comp_eq e).2 (congrArg (· ≫ _) he).symm))))
   refine ⟨H, ?_⟩
   refine (congrArg (· ▷ (Δ[1] : SSet.{u}) ≫ H.h) he).symm.trans ?_
-  rw [comp_whiskerRight, Category.assoc, hH, ← comp_whiskerRight_assoc, e.hom_inv_id,
-    id_whiskerRight, Category.id_comp]
+  rw [comp_whiskerRight, Category.assoc, hH]
+  exact hom_inv_whiskerRight_assoc e _ _
 
 /-- Let `F` be a left Kan extension of its restriction to the full subcategory `A`, and let `T` be a
 sieve in `A` such that the values of `G` at the objects of `A` outside `T` are final. Then every
@@ -103,7 +104,7 @@ theorem IsFullInclusion.exists_homotopy_of_isFinal {F G : nerve D ⟶ C} {j : A 
     (H₀ : SSet.Homotopy (nerveMap (k ⋙ j) ≫ F) (nerveMap (k ⋙ j) ≫ G)) :
     ∃ H : SSet.Homotopy F G, nerveMap (k ⋙ j) ▷ Δ[1] ≫ H.h = H₀.h := by
   have hj (a : A) : (nerveMap j).app (op ⦋0⦌) (nerveVertex a) = nerveVertex (j.obj a) :=
-    ComposableArrows.ext₀ rfl
+    AbelianSheafCohomology.nerveMap_app_nerveVertex j a
   obtain ⟨H₁, h₁⟩ := Limits.exists_homotopy_of_isFinal (F := nerveMap j ≫ F)
     (G := nerveMap j ≫ G) hk hQ (fun a ha ↦ (congrArg (fun x ↦ IsFinal C (G.app (op ⦋0⦌) x))
       (hj a)).mpr (hG a ha)) H₀
