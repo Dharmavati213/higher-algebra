@@ -113,6 +113,7 @@ import HigherAlgebra.DoldKan.SumFormula
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.PointedTarget
+import HigherAlgebra.Excision.PointwiseLimits
 import HigherAlgebra.FactorizationSystems.Basic
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
