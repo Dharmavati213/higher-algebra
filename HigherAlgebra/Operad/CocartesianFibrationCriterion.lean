@@ -39,6 +39,7 @@ open CategoryTheory HigherAlgebra.Quasicategory HomotopicalAlgebra Limits Monoid
   SSet
 open CartesianMonoidalCategory (lift)
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration)
+open HigherToposTheory.PresentableFibrations (strictFiber)
 open LeanFormalizations.Quasicategories (
   categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse
   HasSimplicialHomotopyInverse rightMappingSpaceMap)
@@ -102,8 +103,8 @@ theorem HasInertLifts.comp (hr : HasInertLifts r) (hp : IsCocartesianFibration p
 /-! ### Mapping spaces -/
 
 variable {N : FinitePointed.{u}} {T : O _⦋0⦌} {T' : ULift.{u} (Fin N.arity) → O _⦋0⦌}
-  {g : ∀ i, Edge T (T' i)} {F : vertexFiber p T ⟶ ∏ᶜ fun i ↦ vertexFiber p (T' i)}
-  {H : ULift.{u} (Fin N.arity) → (vertexFiber p T ⊗ Δ[1] ⟶ X)}
+  {g : ∀ i, Edge T (T' i)} {F : strictFiber p T ⟶ ∏ᶜ fun i ↦ strictFiber p (T' i)}
+  {H : ULift.{u} (Fin N.arity) → (strictFiber p T ⊗ Δ[1] ⟶ X)}
 
 /-- Let `T` be a direct sum of the objects `T' i` and let the components of `F` be transports along
 the edges `g i : T ⟶ T' i`. For an object `y` of the fiber over `T`, mapping spaces of `X` with
@@ -111,7 +112,7 @@ target `y` decompose along the edges of the transports at `y` if and only if `F`
 equivalence on mapping spaces with target `y`. -/
 private theorem forall_isMappingSpaceProduct_iff (hr : HasSegalMappingSpaces r)
     (hp : IsCocartesianFibration p) (hT : IsDirectSum r T' T g)
-    (hH : ∀ i, IsEdgeTransport p (g i) (F ≫ Pi.π _ i) (H i)) (y : (vertexFiber p T) _⦋0⦌)
+    (hH : ∀ i, IsEdgeTransport p (g i) (F ≫ Pi.π _ i) (H i)) (y : (strictFiber p T) _⦋0⦌)
     {z : ULift.{u} (Fin N.arity) → X _⦋0⦌}
     {e : ∀ i, Edge ((pullback.fst p (SSet.const T)).app (op ⦋0⦌) y) (z i)}
     (he : ∀ i, SSet.yonedaEquiv.symm (e i).edge = lift (SSet.const y) (𝟙 _) ≫ H i)
@@ -127,7 +128,7 @@ private theorem forall_isMappingSpaceProduct_iff (hr : HasSegalMappingSpaces r)
     ((pullback.fst p (SSet.const T)).app (op ⦋0⦌) y) (fun i ↦ SSet.yonedaEquiv.symm (e i).edge)
       fun i ↦ (e i).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _)
   have hy : p.app (op ⦋0⦌) ((pullback.fst p (SSet.const T)).app (op ⦋0⦌) y) = T :=
-    vertexFiber_over y
+    strictFiber_over y
   have hO : HigherToposTheory.PointwiseKanExtension.IsRelativeLimitDiagram r (c ≫ p) :=
     (isRelativeLimitDiagram_iff_isMappingSpaceProduct (x := T) (e := g)
       (by rw [← Category.assoc, hc, SSet.const_comp, hy])
@@ -181,8 +182,8 @@ whose components are transports. Then every family of objects of `X` over `⟨1�
 private theorem hasSegalObjects_comp (hr₃ : HasSegalObjects r) (hp : IsCocartesianFibration p)
     (h : ∀ (N : FinitePointed.{u}) (T : O _⦋0⦌), r.app (op ⦋0⦌) T = ComposableArrows.mk₀ N →
       ∃ (T' : ULift.{u} (Fin N.arity) → O _⦋0⦌) (g : ∀ i, Edge T (T' i))
-        (F : vertexFiber p T ⟶ ∏ᶜ fun i ↦ vertexFiber p (T' i))
-        (H : ULift.{u} (Fin N.arity) → (vertexFiber p T ⊗ Δ[1] ⟶ X)), IsDirectSum r T' T g ∧
+        (F : strictFiber p T ⟶ ∏ᶜ fun i ↦ strictFiber p (T' i))
+        (H : ULift.{u} (Fin N.arity) → (strictFiber p T ⊗ Δ[1] ⟶ X)), IsDirectSum r T' T g ∧
           (∀ i, IsEdgeTransport p (g i) (F ≫ Pi.π _ i) (H i)) ∧
             (mapHomotopyCategory F).EssSurj) : HasSegalObjects (p ≫ r) := by
   have : InnerFibration p :=
@@ -207,7 +208,7 @@ private theorem hasSegalObjects_comp (hr₃ : HasSegalObjects r) (hp : IsCocarte
     have hk' : EdgeOver (p ≫ r) (l i) (𝟙 _) := (congrArg (r.app (op ⦋1⦌)) (hl i)).trans (hkN i)
     exact exists_isCocartesianLift_of_invStruct hd' (hl' i).some.invStructInv (hk'.inv _)
   choose e he using key
-  exact ⟨_, e, (congrArg (r.app (op ⦋0⦌)) (vertexFiber_over y)).trans hT, he⟩
+  exact ⟨_, e, (congrArg (r.app (op ⦋0⦌)) (strictFiber_over y)).trans hT, he⟩
 
 /-! ### The criterion -/
 
@@ -217,12 +218,12 @@ fiber over `T` to the product of the fibers over the `T' i` whose components are
 the edges `T ⟶ T' i` is an equivalence. -/
 theorem IsInfinityOperad.categoricalEquivalences_lift (hr : IsInfinityOperad r)
     (hp : IsCocartesianFibration p) (h : IsInfinityOperad (p ≫ r)) (hT : IsDirectSum r T' T g)
-    {F : ∀ i, vertexFiber p T ⟶ vertexFiber p (T' i)}
+    {F : ∀ i, strictFiber p T ⟶ strictFiber p (T' i)}
     (hF : ∀ i, ∃ H, IsEdgeTransport p (g i) (F i) H) : categoricalEquivalences (Pi.lift F) := by
   have : InnerFibration p :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
-  have qf := quasicategory_vertexFiber (p := p)
-  have : (∏ᶜ fun i ↦ vertexFiber p (T' i)).Quasicategory :=
+  have qf := quasicategory_strictFiber (p := p)
+  have : (∏ᶜ fun i ↦ strictFiber p (T' i)).Quasicategory :=
     HigherToposTheory.quasicategory_pi_of_factors fun _ ↦ inferInstance
   choose H hH using hF
   have hH' (i) : IsEdgeTransport p (g i) (Pi.lift F ≫ Pi.π _ i) (H i) := by
@@ -233,7 +234,7 @@ theorem IsInfinityOperad.categoricalEquivalences_lift (hr : IsInfinityOperad r)
       exists_edge_of_isDirectSum hr.1 hr.2.1 hp h.2.2 hT z hz, fun x y ↦ ?_⟩
   choose e he he' hec using fun i ↦ (hH' i).exists_edge y
   exact (forall_isMappingSpaceProduct_iff hr.2.1 hp hT hH' y he he').1 (fun a M f ha ↦
-    h.2.1 M N f a _ ha ((congrArg (r.app (op ⦋0⦌)) (vertexFiber_over y)).trans hT.1) _ e fun i ↦
+    h.2.1 M N f a _ ha ((congrArg (r.app (op ⦋0⦌)) (strictFiber_over y)).trans hT.1) _ e fun i ↦
       isCocartesianLift_comp (hT.2 i) (he' i) (hec i)) x
 
 /-- Let `r : O ⟶ N(Fin∗)` be an ∞-operad and `p : X ⟶ O` a coCartesian fibration. Suppose that every
@@ -244,22 +245,22 @@ theorem IsInfinityOperad.comp_of_categoricalEquivalences (hr : IsInfinityOperad 
     (hp : IsCocartesianFibration p)
     (h : ∀ (N : FinitePointed.{u}) (T : O _⦋0⦌), r.app (op ⦋0⦌) T = ComposableArrows.mk₀ N →
       ∃ (T' : ULift.{u} (Fin N.arity) → O _⦋0⦌) (g : ∀ i, Edge T (T' i))
-        (F : ∀ i, vertexFiber p T ⟶ vertexFiber p (T' i)), IsDirectSum r T' T g ∧
+        (F : ∀ i, strictFiber p T ⟶ strictFiber p (T' i)), IsDirectSum r T' T g ∧
           (∀ i, ∃ H, IsEdgeTransport p (g i) (F i) H) ∧ categoricalEquivalences (Pi.lift F)) :
     IsInfinityOperad (p ≫ r) := by
   have : InnerFibration p :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
-  have qf := quasicategory_vertexFiber (p := p)
+  have qf := quasicategory_strictFiber (p := p)
   have h' : ∀ (N : FinitePointed.{u}) (T : O _⦋0⦌), r.app (op ⦋0⦌) T = ComposableArrows.mk₀ N →
       ∃ (T' : ULift.{u} (Fin N.arity) → O _⦋0⦌) (g : ∀ i, Edge T (T' i))
-        (F : vertexFiber p T ⟶ ∏ᶜ fun i ↦ vertexFiber p (T' i))
-        (H : ULift.{u} (Fin N.arity) → (vertexFiber p T ⊗ Δ[1] ⟶ X)), IsDirectSum r T' T g ∧
+        (F : strictFiber p T ⟶ ∏ᶜ fun i ↦ strictFiber p (T' i))
+        (H : ULift.{u} (Fin N.arity) → (strictFiber p T ⊗ Δ[1] ⟶ X)), IsDirectSum r T' T g ∧
           (∀ i, IsEdgeTransport p (g i) (F ≫ Pi.π _ i) (H i)) ∧
             (mapHomotopyCategory F).EssSurj ∧
               ∀ x y, HasSimplicialHomotopyInverse (rightMappingSpaceMap F x y) := by
     intro N T hT
     obtain ⟨T', g, F, hg, hF, hc⟩ := h N T hT
-    have : (∏ᶜ fun i ↦ vertexFiber p (T' i)).Quasicategory :=
+    have : (∏ᶜ fun i ↦ strictFiber p (T' i)).Quasicategory :=
       HigherToposTheory.quasicategory_pi_of_factors fun _ ↦ inferInstance
     choose H hH using hF
     refine ⟨T', g, Pi.lift F, H, hg, fun i ↦ ?_,
@@ -269,7 +270,7 @@ theorem IsInfinityOperad.comp_of_categoricalEquivalences (hr : IsInfinityOperad 
   refine isInfinityOperad_iff.2 ⟨hr.1.comp hp, fun M N f x y hx hy ↦ ?_,
     hasSegalObjects_comp hr.2.2 hp fun N T hT ↦ ?_⟩
   · obtain ⟨T', g, F, H, hT, hH, -, hF⟩ := h' N (p.app (op ⦋0⦌) y) hy
-    obtain ⟨y', hy'⟩ : ∃ y' : (vertexFiber p (p.app (op ⦋0⦌) y)) _⦋0⦌,
+    obtain ⟨y', hy'⟩ : ∃ y' : (strictFiber p (p.app (op ⦋0⦌) y)) _⦋0⦌,
         (pullback.fst p (SSet.const (p.app (op ⦋0⦌) y))).app (op ⦋0⦌) y' = y :=
       ⟨_, HigherToposTheory.strictFiberVertex_fst p y rfl⟩
     choose e he he' hec using fun i ↦ (hH i).exists_edge y'
@@ -294,11 +295,11 @@ theorem isInfinityOperad_comp_tfae (hr : IsInfinityOperad r) (hp : IsCocartesian
     [IsInfinityOperad (p ≫ r),
       ∀ (N : FinitePointed.{u}) (T : O _⦋0⦌) (T' : ULift.{u} (Fin N.arity) → O _⦋0⦌)
         (g : ∀ i, Edge T (T' i)), IsDirectSum r T' T g →
-        ∀ F : ∀ i, vertexFiber p T ⟶ vertexFiber p (T' i),
+        ∀ F : ∀ i, strictFiber p T ⟶ strictFiber p (T' i),
           (∀ i, ∃ H, IsEdgeTransport p (g i) (F i) H) → categoricalEquivalences (Pi.lift F),
       ∀ (N : FinitePointed.{u}) (T : O _⦋0⦌), r.app (op ⦋0⦌) T = ComposableArrows.mk₀ N →
         ∃ (T' : ULift.{u} (Fin N.arity) → O _⦋0⦌) (g : ∀ i, Edge T (T' i))
-          (F : ∀ i, vertexFiber p T ⟶ vertexFiber p (T' i)), IsDirectSum r T' T g ∧
+          (F : ∀ i, strictFiber p T ⟶ strictFiber p (T' i)), IsDirectSum r T' T g ∧
             (∀ i, ∃ H, IsEdgeTransport p (g i) (F i) H) ∧
               categoricalEquivalences (Pi.lift F)].TFAE := by
   tfae_have 1 → 2 := fun h _ _ _ _ hT _ hF ↦ hr.categoricalEquivalences_lift hp h hT hF

@@ -12,7 +12,6 @@ import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
 import HigherAlgebra.Quasicategory.TransportMappingSpaces
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
-import LeanFormalizations.Quasicategories.NerveJoin
 
 /-!
 # Transport along a family of edges and relative limits
@@ -33,8 +32,8 @@ public section
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open CartesianMonoidalCategory (lift snd)
-open HigherToposTheory (IsCocartesianFibration simplicialLeftCone
-  simplicialLeftConePoint)
+open HigherToposTheory (IsCocartesianFibration simplicialLeftCone simplicialLeftConePoint)
+open HigherToposTheory.PresentableFibrations (strictFiber)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpaceMap)
 open scoped Simplicial
@@ -44,8 +43,8 @@ universe u
 namespace HigherAlgebra.Quasicategory
 
 variable {X S : SSet.{u}} {p : X ⟶ S} {J : Type u} {T : S _⦋0⦌} {T' : J → S _⦋0⦌}
-  {g : ∀ j, Edge T (T' j)} {F : vertexFiber p T ⟶ ∏ᶜ fun j ↦ vertexFiber p (T' j)}
-  {H : J → (vertexFiber p T ⊗ Δ[1] ⟶ X)}
+  {g : ∀ j, Edge T (T' j)} {F : strictFiber p T ⟶ ∏ᶜ fun j ↦ strictFiber p (T' j)}
+  {H : J → (strictFiber p T ⊗ Δ[1] ⟶ X)}
 
 /-- A cone over a discrete diagram in the nerve of a category is a family of morphisms with a common
 source. -/
@@ -80,7 +79,7 @@ and only if all mapping spaces decompose along the edges `e j`. For an object `x
 `T`, viewed over `N`, the mapping space over the identity of `N` decomposes if and only if `F` is a
 homotopy equivalence on the mapping space from `x` to `y`. -/
 private theorem exists_base_change (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ Pi.π _ j) (H j))
-    (y : (vertexFiber p T) _⦋0⦌) {c : simplicialLeftCone (nerve (Discrete J)) ⟶ X}
+    (y : (strictFiber p T) _⦋0⦌) {c : simplicialLeftCone (nerve (Discrete J)) ⟶ X}
     (hc : simplicialLeftConePoint.app _ ≫ c = SSet.const ((pullback.fst _ _ : _ ⟶ X).app _ y))
     (hl : ∀ j, discreteConeLeg j ≫ c = lift (SSet.const y) (𝟙 _) ≫ H j)
     {C : Type u} [SmallCategory C] (b : nerve C ⟶ S)
@@ -88,8 +87,8 @@ private theorem exists_base_change (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ P
     (c' : simplicialLeftCone (nerve (Discrete J)) ⟶ pullback p b)
     (hc' : c' ≫ pullback.fst p b = c) :
     ∃ (N : C) (R : J → C) (r : ∀ j, N ⟶ R j) (y' : (pullback p b) _⦋0⦌)
-      (z : J → (pullback p b) _⦋0⦌) (e : ∀ j, Edge y' (z j)) (k : vertexFiber p T ⟶ pullback p b)
-      (s : vertexFiber p T ⟶ Δ[0]),
+      (z : J → (pullback p b) _⦋0⦌) (e : ∀ j, Edge y' (z j)) (k : strictFiber p T ⟶ pullback p b)
+      (s : strictFiber p T ⟶ Δ[0]),
       IsPullback k s (pullback.snd p b) (SSet.const (ComposableArrows.mk₀ N)) ∧
       (∀ j, EdgeOver (pullback.snd p b) (e j) (r j)) ∧
       (pullback.snd p b).app (op ⦋0⦌) y' = ComposableArrows.mk₀ N ∧
@@ -127,7 +126,7 @@ private theorem exists_base_change (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ P
     rw [← h₂, ← hbr j, ← Category.assoc, hδ₀ j]
   have pb {M : C} {t : S _⦋0⦌}
       (h : (SSet.const (ComposableArrows.mk₀ M) : (Δ[0] : SSet.{u}) ⟶ _) ≫ b = SSet.const t) :
-      ∃ k : vertexFiber p t ⟶ pullback p b, k ≫ pullback.fst p b = pullback.fst _ _ ∧
+      ∃ k : strictFiber p t ⟶ pullback p b, k ≫ pullback.fst p b = pullback.fst _ _ ∧
         IsPullback k (pullback.snd _ _) (pullback.snd p b)
           (SSet.const (ComposableArrows.mk₀ M)) := by
     have w : pullback.fst p (SSet.const t) ≫ p =
@@ -184,7 +183,7 @@ private theorem exists_base_change (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ P
 `y` whose legs are the edges of the transports at `y`. This cone is a limit relative to `p` if and
 only if `F` is a homotopy equivalence on all mapping spaces with target `y`. -/
 theorem isRelativeLimitDiagram_iff_of_isEdgeTransport (hp : IsCocartesianFibration p)
-    (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ Pi.π _ j) (H j)) (y : (vertexFiber p T) _⦋0⦌)
+    (hH : ∀ j, IsEdgeTransport p (g j) (F ≫ Pi.π _ j) (H j)) (y : (strictFiber p T) _⦋0⦌)
     {c : simplicialLeftCone (nerve (Discrete J)) ⟶ X}
     (hc : simplicialLeftConePoint.app _ ≫ c = SSet.const ((pullback.fst _ _ : _ ⟶ X).app _ y))
     (hl : ∀ j, discreteConeLeg j ≫ c = lift (SSet.const y) (𝟙 _) ≫ H j) :
