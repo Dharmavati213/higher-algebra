@@ -355,30 +355,4 @@ theorem HasLimitBelow.of_isEmpty [IsEmpty (posetSubBelow Q w)] (F : nerve (poset
   .mk (t := 𝟙 _) (isCofinal_of_isIso _) (q := SSet.const z) ((isInitialNerve _).hom_ext _ _)
     (isLimitDiagram_const hz)
 
-/-- If no element of `Q` lies below `w` and `C` has a final object, then `F(w)` is the limit over
-the elements of `Q` below `w` if and only if it is a final object. -/
-theorem isLimitDiagram_posetCone_iff_isFinal [IsEmpty (posetSubBelow Q w)] (F : nerve Pᵒᵖ ⟶ C)
-    (hC : ∃ z : C _⦋0⦌, IsFinal C z) :
-    IsLimitDiagram (posetCone Q w ≫ F) ↔ IsFinal C (F.app _ (posetOpVertex w)) := by
-  have h : simplicialJoinInl _ _ ≫ posetCone Q w ≫ F =
-      SSet.const (F.app _ (posetOpVertex w)) := by
-    rw [← Category.assoc, posetCone_inl, SSet.const_comp]
-  have key {z : C _⦋0⦌} (hz : IsFinal C z) (hF : IsLimitDiagram (posetCone Q w ≫ F)) :
-      Nonempty (SSet.HomotopyCategory.mk z ≅
-        SSet.HomotopyCategory.mk (F.app _ (posetOpVertex w))) := by
-    have e := (isLimitDiagram_const hz).iso_apex hF ((isInitialNerve _).hom_ext _ _)
-    have h₁ : SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u})
-        (nerve (posetSubBelow Q w)ᵒᵖ) ≫ posetCone Q w ≫ F) = F.app _ (posetOpVertex w) := by
-      rw [h, SSet.yonedaEquiv_const]
-    exact h₁ ▸ (SSet.yonedaEquiv_const z) ▸ e
-  constructor
-  · intro hF
-    obtain ⟨z, hz⟩ := hC
-    exact isFinal_of_nonempty_iso hz (key hz hF)
-  · refine fun hF => isLimitDiagram_of_forall_isFinal _ fun y => ?_
-    obtain ⟨y, rfl⟩ | ⟨y, rfl⟩ := simplicialJoin_vertex_mem_range _ _ y
-    · exact ((ConcreteCategory.congr_hom (congr_app h (op ⦋0⦌)) y).trans
-        (const_app_zero _ y)).symm ▸ hF
-    · exact isEmptyElim (show (nerve (posetSubBelow Q w)ᵒᵖ) _⦋0⦌ from y)
-
 end HigherAlgebra.Limits

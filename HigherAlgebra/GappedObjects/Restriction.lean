@@ -5,10 +5,12 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 public import LeanFormalizations.Quasicategories.StableQuasicategories
 import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Pointed.CofiberSequences
+import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter5.PointwiseLeftKanRestriction
 import HigherToposTheory.Chapter5.WellOrderedDiagrams
+import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
 import HigherToposTheory.Chapter6.SaturatedPushoutSquares
 import HigherToposTheory.Chapter7.DirectImageSheaves
 import HigherToposTheory.Chapter7.PointwiseRightKanRestriction
@@ -171,13 +173,6 @@ private theorem edge_above {i j : I} (h : i ≤ j) (x : Rev I) (hx : pair h ≤ 
   · exact .inl ⟨h₃.le, h₂⟩
   · exact .inr ⟨h₁, h₃.ge.trans h₁⟩
 
-private theorem isZero_of_isInitial (hC : IsPointed C) {x : C _⦋0⦌} (hx : IsInitial C x) :
-    IsZero C x := by
-  obtain ⟨z, hz⟩ := hC
-  obtain ⟨a⟩ := ((SimplicialMap.isHInitial_iff_isInitial _).2 hz.1).isInitial_homotopyCategory
-  obtain ⟨b⟩ := ((SimplicialMap.isHInitial_iff_isInitial _).2 hx).isInitial_homotopyCategory
-  exact Pointed.isZero_of_nonempty_iso hz ⟨a.uniqueUpToIso b⟩
-
 /-- A functor is a left Kan extension from the pairs in `Edge` if and only if its value at
 `(⊥, ⊥)` is zero and the squares of `⊥ < i < j` are pushouts. -/
 private theorem isPointwiseLeftKan_iff (hC : IsPointed C) (F : nerve (Rev I)ᵒᵖ ⟶ C) :
@@ -202,7 +197,7 @@ private theorem isPointwiseLeftKan_iff (hC : IsPointed C) (F : nerve (Rev I)ᵒ�
       (edge_above h.le) fun _ _ h₁ h₂ => ⟨h₁.1, h₂.2⟩
   constructor
   · intro h
-    refine ⟨isZero_of_isInitial hC ((Limits.isColimitDiagram_posetCocone_iff_isInitial F).1
+    refine ⟨Pointed.isZero_of_isInitial hC ((Limits.isColimitDiagram_posetCocone_iff_isInitial F).1
       (h _ fun h' => h'.1 rfl)), fun i j h₀ hij => (hs i j h₀ hij).1 (h _ ?_)⟩
     rintro ⟨h₁, h₂ | h₂⟩
     · exact h₀.ne' h₂
@@ -271,12 +266,11 @@ restriction to the pairs `(⊥, i)`. -/
 private theorem edgeGapped_iff (hC : IsPointed C) (F : nerve (posetSub (Edge (I := I)))ᵒᵖ ⟶ C) :
     edgeGapped I C (mk (functionSpaceVertexEquiv _ C F)) ↔
       IsPointwiseRightKan (posetObjProp (Low (I := I))) F ∧ True := by
-  have hC' : ∃ z : C _⦋0⦌, IsFinal C z := hC.imp fun _ h => h.2
   rw [edgeGapped_mk, isPointwiseRightKan_posetObjProp_iff, and_true]
   constructor
   · intro h u hu
     have := isEmpty_below hu
-    refine (Limits.isLimitDiagram_posetCone_iff_isFinal F hC').2 ?_
+    refine (isFinal_iff_isLimitDiagram_posetCone_empty _ F _).1 ?_
     obtain ⟨⟨⟨i, j⟩, hij⟩, h₁, h₂⟩ := u
     obtain rfl : i = j := h₂.resolve_left hu
     exact (h i h₁).2
@@ -284,7 +278,7 @@ private theorem edgeGapped_iff (hC : IsPointed C) (F : nerve (posetSub (Edge (I 
     have := isEmpty_below (u := diag i hi) hi
     obtain ⟨z, hz⟩ := hC
     exact Pointed.isZero_of_isFinal hz
-      ((Limits.isLimitDiagram_posetCone_iff_isFinal F hC').1 (h _ hi))
+      ((isFinal_iff_isLimitDiagram_posetCone_empty _ F _).2 (h _ hi))
 
 private theorem hasColimitAbove (hC : IsPointed C)
     (hP : ∀ p : (Λ[2, 0] : SSet.{u}) ⟶ C, ∃ c, IsColimitCocone p c)
@@ -366,13 +360,6 @@ private theorem exists_iso_restriction {A B : SSet.{u}} (e : A ≅ B)
     rw [Category.assoc, hα, reassoc_of% hβ, ← NatTrans.comp_app, ← pre_map, Iso.inv_hom_id, pre_id]
     exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-private theorem isIso_top_ι (D : SSet.{u}) : IsIso (fullSubcategory D ⊤).ι := by
-  have h : fullSubcategory D ⊤ = ⊤ := by
-    ext d x
-    exact iff_of_true ((mem_fullSubcategory_obj _ _).2 fun _ ↦ trivial) trivial
-  rw [h]
-  infer_instance
-
 /-- **Restriction to the pairs that start at the least element.** Let `C` be a pointed
 quasicategory with pushouts and let `e` be the map `i ↦ (⊥, i)` from the elements `i ≠ ⊥` to the
 pairs. Then the restriction along `e` is a trivial Kan fibration from the gapped objects to all
@@ -411,7 +398,7 @@ theorem trivialKanFibrations_restriction (hC : IsPointed C)
   obtain ⟨α, hα⟩ := exists_iso_restriction (revIso I) (M := M) (L := revGapped I C) fun F => by
     rw [revGapped_mk, Iso.hom_inv_id_assoc]
     exact (hmem F).symm.trans (mem_gapped_iff F)
-  have := isIso_top_ι ((ihom (nerve {i : I // i ≠ ⊥})).obj C)
+  have := isIso_fullSubcategory_top_inclusion ((ihom (nerve {i : I // i ≠ ⊥})).obj C)
   change trivialKanFibrations ((fullSubcategory _ M).ι ≫ (pre e).app C)
   have key : (fullSubcategory _ M).ι ≫ (pre e).app C =
       α.hom ≫ s₁ ≫ s₂ ≫ (fullSubcategory _ ⊤).ι := by
