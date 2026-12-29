@@ -11,6 +11,7 @@ import HigherAlgebra.Stable.PointwiseSquares
 import HigherToposTheory.Chapter4.OrdinaryNerveCocones
 import HigherToposTheory.Chapter5.SaturatedOrdinaryNerve
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.StronglySaturatedReflections
 
 /-!
 # Exact colimits from a stable quasicategory
@@ -91,7 +92,7 @@ private theorem exists_isColimitDiagram_arrows {F G : J ⥤ A} (f : F ⟶ G) {a 
       (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (nerveCoconeDiagram_inl S))
     rw [e]
     exact congrArg ((ordinaryArrowNerveIso A).hom.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-  · refine (colimitConeApex_comp (K := nerve J) (nerveCoconeDiagram S) _).trans
+  · refine (colimitConeApex_comp_app (K := nerve J) (nerveCoconeDiagram S) _).trans
       (Eq.trans ?_ (hv φ))
     refine congrArg ((ordinaryArrowNerveIso A).hom.app (op ⦋0⦌)) ?_
     exact (congrArg SSet.yonedaEquiv (nerveCoconeDiagram_inr S)).trans (Equiv.apply_symm_apply _ _)
