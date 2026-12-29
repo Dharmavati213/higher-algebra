@@ -220,8 +220,8 @@ theorem trivialKanFibrations_topEdge (hC : IsPointed C)
   exact ⟨fun _ => trivial, fun _ v => h _⟩
 
 /-- In a pointed quasicategory, the top edge map has the right lifting property against horn
-inclusions exactly when every arrow has a cofiber. This can fail without a zero vertex, since there are
-then no cofiber sequences and the lifting property holds vacuously. -/
+inclusions exactly when every arrow has a cofiber. This can fail without a zero vertex, since there
+are then no cofiber sequences and the lifting property holds vacuously. -/
 theorem rlp_topEdge_iff (hC : IsPointed C) :
     SSet.modelCategoryQuillen.J.rlp (topEdge C) ↔
       ∀ f : (Δ[1] : SSet.{u}) ⟶ C, HasCofiber f :=
