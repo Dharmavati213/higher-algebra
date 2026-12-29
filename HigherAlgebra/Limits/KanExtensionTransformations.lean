@@ -3,9 +3,9 @@ module
 public import HigherAlgebra.Limits.RestrictionAlongInclusion
 public import HigherAlgebra.Nerve.DiagramArrows
 import HigherAlgebra.Limits.ConeTransformations
+import HigherAlgebra.Limits.KanExtensionHomotopies
 import HigherToposTheory.Chapter5.AdjunctionUnitExchange
--- The full subcategory is compared with the nerve of `A`.
-import all HigherAlgebra.Limits.KanExtensionHomotopies
+import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 -- The class `natTransHom` of a transformation is compared with its components.
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
@@ -130,7 +130,7 @@ private theorem homotopyCategoryFunctorMap_eq {α α' : SSet.Homotopy F G}
     rw [homEdge_homotopyPrecomp, homEdge_homotopyPrecomp]
     exact key _ (nerveMap_app_nerveVertex j a) hα
   -- So the restrictions to the full subcategory have the same class.
-  obtain ⟨e, he⟩ := h.exists_iso
+  obtain ⟨e, -, he⟩ := h.exists_iso_fullSubcategory
   have h₂ : (fullSubcategory (nerve D) P).ι = e.inv ≫ nerveMap j :=
     ((Iso.inv_comp_eq e).2 he.symm).symm
   have h₃ (α : SSet.Homotopy F G) :
