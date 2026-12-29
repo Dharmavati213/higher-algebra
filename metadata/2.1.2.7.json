@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.7",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadMap",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5106#issuecomment-8147252037",
     "sha256": "df6b33b639ba1b7bd98ebe4ae90b61ee34ecf2175403ee2b795ef176cb259392"
+  },
+  "proof": "HABook.operadMap",
+  "implementation": "HigherAlgebra.Operad.isClosedUnderIsomorphisms_operadMapProperty",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5336#issuecomment-8171369229",
+    "sha256": "019cffe343193503e1fc204d6cae91bbad3a898b5f1d86026f6ad8d3b9c85e95"
   }
 }
