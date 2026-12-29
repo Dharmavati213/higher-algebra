@@ -1,6 +1,5 @@
 module
 
-public import HigherAlgebra.Pointed.LoopFunctor
 public import HigherAlgebra.Pointed.SuspensionFunctor
 public import HigherAlgebra.Stable.SuspensionObjects
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
@@ -95,14 +94,6 @@ private theorem exists_isSuspensionSquare_iff {q : ((ihom Sq.{u}).obj C) _⦋0�
   exact ⟨fun ⟨_, _, h, h', _⟩ ↦ ⟨h, h'⟩, fun h ↦ ⟨_, _, h.1, h.2, rfl, rfl⟩⟩
 
 variable [C.Quasicategory] [D.Quasicategory]
-
-omit [C.Quasicategory] in
-/-- Each object of a stable quasicategory is a suspension of its loop object. -/
-theorem _root_.HigherAlgebra.Pointed.IsLoopSection.isSuspension
-    {t : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C} (hC : IsStable C) (ht : IsLoopSection t)
-    (x : C _⦋0⦌) : IsSuspension ((loopFunctor t).app (op ⦋0⦌) x) x :=
-  isSuspension_iff_exists_isSuspensionSquare.2
-    ⟨_, hC.isSuspensionSquare_iff_isLoopSquare.2 (ht.isLoopSquare x)⟩
 
 private theorem Susp.congr {σ τ : Sq.{u} ⟶ C} (hσ : Susp σ) (h : AreHomotopic σ τ) : Susp τ :=
   ⟨⟨isZero_of_nonempty_iso hσ.1.1 (h.iso_app_zero _),
