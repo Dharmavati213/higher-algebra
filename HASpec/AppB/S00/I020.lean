@@ -54,8 +54,8 @@ which `uliftLeftConeIso` identifies with the cone on the lift of `K`. A section 
 coCartesian edge of `X ×_S K◁`.
 
 The simplicial sets, the index set `A` of the diagrams and the generating sets of the model
-structure lie in one universe `u`. The index set has to be small for the model structure to be
-combinatorial. -/
+structure lie in one universe `u`. The index set is taken small because the proof in the source
+needs a small set of generators. -/
 def categoricalPatternModelStructure : Prop :=
   let isPattern (S : SSet.{u}) (MS : Set ((Δ[1] : SSet.{u}) ⟶ S)) (T : Set ((Δ[2] : SSet.{u}) ⟶ S))
       {A : Type u} (K : A → SSet.{u}) (p : ∀ α, simplicialLeftCone (K α) ⟶ S) : Prop :=

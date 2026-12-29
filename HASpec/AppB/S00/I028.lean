@@ -39,6 +39,9 @@ The statement has these parts. The family `p₀` is the empty family of the cano
   pattern.
 * The weak equivalences of `M` are the coCartesian equivalences `cocartesianEquivalences S`.
 
+The first part uses Remark B.0.24 in its corrected form. The correction does no harm here, because
+every object that satisfies (1) to (4) for this pattern is a coCartesian fibration over `S`.
+
 `over MS` is the category of marked simplicial sets over `P`, as a full subcategory of the marked
 simplicial sets with a map to `S`. Its simplicial structure is the one of Remark B.0.25, with
 mapping spaces `sharpMapOver`. `characterized` says that a model structure has the properties (C)

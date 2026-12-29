@@ -29,8 +29,8 @@ true for (5). For (6) the printed claim is false if `S` is an arbitrary simplici
 example that proves this, `S` has one vertex and an edge `a` that is not degenerate, and there is a
 2-simplex whose edge from 0 to 1 is `a` and whose other edges are degenerate. The object is `X = Δ⁰`
 over this vertex, `K` is `Δ⁰`, and the pattern has only the degenerate edges and 2-simplices. The
-edge `a` has no lift to `X`, so the constant section is not an `f`-limit diagram. So the statement
-is the following.
+edge `a` has no lift to `X`, so the constant section is not an `f`-limit diagram. The correction is
+made in this formalization, and the statement is the following.
 
 * If `f` is an inner fibration, then `X ×_S K◁ ⟶ K◁` is a coCartesian fibration classified by a
   limit diagram. This is (5).
