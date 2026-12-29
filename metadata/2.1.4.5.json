@@ -1,9 +1,16 @@
 {
   "ref": "2.1.4.5",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadNaturalMarking",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5196#issuecomment-8153853075",
     "sha256": "92e7b598858478cf23c2ccafd1da0b9dd9f4f3cd52227acb056c2fef2c1d4c3c"
+  },
+  "proof": "HABook.operadNaturalMarking",
+  "implementation": "HigherAlgebra.MarkedOver.marked_eq_cocartesian",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5333#issuecomment-8171336697",
+    "sha256": "169e242c8ea7ed6823a12d4a6e2dc2ded0f263b1798a8709fdc1c92e8e335ab9"
   }
 }
