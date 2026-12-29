@@ -1,9 +1,12 @@
 {
   "ref": "2.1.1.10",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.infinityOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5088#issuecomment-8146718742",
     "sha256": "765b83fc8c416b01e13b461c8dd00aaacbe76923583e158f4fb7f92296afe5c9"
-  }
+  },
+  "proof": "HABook.infinityOperad",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_iff",
+  "mode": "derived"
 }
