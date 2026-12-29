@@ -607,7 +607,7 @@ end Sums
 /-! ### Tensor products of objects over one point -/
 
 /-- Active morphisms to an object over `⟨1⟩` are unique on finite pointed sets. -/
-public theorem eq_of_active {M N : FinitePointed.{u}} (hN : N = FinitePointed.obj 1) {f g : M ⟶ N}
+theorem eq_of_active {M N : FinitePointed.{u}} (hN : N = FinitePointed.obj 1) {f g : M ⟶ N}
     (hf : f.toFun ⁻¹' {none} = {none}) (hg : g.toFun ⁻¹' {none} = {none}) : f = g := by
   subst hN
   rw [eq_toOne hf, eq_toOne hg]

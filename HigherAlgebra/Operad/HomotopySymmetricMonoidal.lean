@@ -8,7 +8,7 @@ import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianFamilies
 import HigherAlgebra.Quasicategory.HomotopyCocartesianEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import HigherToposTheory.Chapter6.AdjunctionCounits
 
 /-!
 # The homotopy category of a symmetric monoidal ∞-category
@@ -199,7 +199,8 @@ theorem exists_fiberFunctor_map_eq {x y : (nerveFiber p (FinitePointed.obj 1)).H
   obtain ⟨k, rfl⟩ := exists_cls_eq g
   have hk : EdgeOver p k (𝟙 (FinitePointed.obj 1)) := by
     have := edgeOver_proj (p := p) (A := (fiberFunctor p).obj x) (B := (fiberFunctor p).obj y) k
-    rwa [PointedFamily.eq_of_active rfl hg (FinitePointed.preimage_none_of_eq_id rfl)] at this
+    rwa [(FinitePointed.eq_toOne hg).trans
+      (FinitePointed.eq_toOne (FinitePointed.preimage_none_of_eq_id rfl)).symm] at this
   obtain ⟨l, hl⟩ := exists_nerveFiber_edge (a := HomotopyCategory.objEquiv x)
     (b := HomotopyCategory.objEquiv y) k hk
   exact ⟨homMk l, congrArg homMk (Edge.ext hl : l.map (nerveFiberι p _) = k)⟩
@@ -216,6 +217,29 @@ theorem exists_isCocartesianLift
       SSet.yonedaEquiv.symm d.edge = lift (SSet.const c) (𝟙 _) ≫ K ∧ IsCocartesianLift p d f := by
   obtain ⟨d, hd⟩ := exists_edge_of_cylinder K h₀ h₁ c
   exact ⟨d, hd, edgeOver_of_cylinder hK.comp_eq hd, by rw [hd]; exact hK.isCocartesianEdge c⟩
+
+open HigherToposTheory.SliceClassification (homEdge homEdge_naturality homEdge_yoneda) in
+omit [X.Quasicategory] in
+/-- The edges of a homotopy `K` from `g₀` to `g₁` form commutative squares in the homotopy
+category. The edges `d` and `d'` are given by equations. -/
+theorem homMk_map_comp_homMk_of_cylinder {A : SSet.{u}} (K : A ⊗ Δ[1] ⟶ X) {g₀ g₁ : A ⟶ X}
+    (h₀ : ι₀ ≫ K = g₀) (h₁ : ι₁ ≫ K = g₁) {a a' : A _⦋0⦌} (h : Edge a a')
+    {d : Edge (g₀.app (op ⦋0⦌) a) (g₁.app (op ⦋0⦌) a)}
+    {d' : Edge (g₀.app (op ⦋0⦌) a') (g₁.app (op ⦋0⦌) a')}
+    (hd : SSet.yonedaEquiv.symm d.edge = lift (SSet.const a) (𝟙 _) ≫ K)
+    (hd' : SSet.yonedaEquiv.symm d'.edge = lift (SSet.const a') (𝟙 _) ≫ K) :
+    homMk (h.map g₀) ≫ homMk d' = homMk d ≫ homMk (h.map g₁) := by
+  let H : SSet.Homotopy g₀ g₁ :=
+    { h := K
+      h₀ := h₀
+      h₁ := h₁
+      rel := ((SSet.Subcomplex.isInitialBot (X := A)).isInitialObj
+        (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
+  obtain rfl : d = homEdge H a :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (hd.trans (homEdge_yoneda H a).symm))
+  obtain rfl : d' = homEdge H a' :=
+    Edge.ext (SSet.yonedaEquiv.symm.injective (hd'.trans (homEdge_yoneda H a').symm))
+  exact homEdge_naturality H h
 
 /-- The morphism `f` of the homotopy category is the class of the edge that the homotopy `G` gives
 at the object `a`. -/

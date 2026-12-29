@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter2.CocartesianEdges
-public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 import HigherToposTheory.Chapter5.CocartesianSectionPullback
@@ -19,9 +18,7 @@ each object of `A`.
 Let `p` be a coCartesian fibration. A family on `A` extends along each monomorphism `A ⟶ B` as soon
 as its start does (`IsCocartesianFamily.exists_extension`). In a homotopy over a quasicategory, the
 property to be a coCartesian edge at an object is invariant under equivalences of the objects
-(`isCocartesianEdge_of_invStruct`).
-In the homotopy category, the edges of a homotopy form commutative squares
-(`homMk_map_comp_homMk_of_cylinder`).
+(`isCocartesianEdge_cylinder_of_invStruct`).
 -/
 
 public section
@@ -166,8 +163,8 @@ private theorem pairEdge_id_intervalEdge (K : A ⊗ Δ[1] ⟶ X) (c : A _⦋0⦌
 
 /-- In a homotopy, the property to be a coCartesian edge at an object is preserved by an
 equivalence of the object. -/
-theorem isCocartesianEdge_of_invStruct [S.Quasicategory] [InnerFibration p] (K : A ⊗ Δ[1] ⟶ X)
-    {a a' : A _⦋0⦌} (h : Edge a a') (hi : Nonempty h.InvStruct)
+theorem isCocartesianEdge_cylinder_of_invStruct [S.Quasicategory] [InnerFibration p]
+    (K : A ⊗ Δ[1] ⟶ X) {a a' : A _⦋0⦌} (h : Edge a a') (hi : Nonempty h.InvStruct)
     (ha : IsCocartesianEdge p (lift (SSet.const a) (𝟙 _) ≫ K)) :
     IsCocartesianEdge p (lift (SSet.const a') (𝟙 _) ≫ K) := by
   have inv (s : (Δ[1] : SSet.{u}) _⦋0⦌) :
@@ -186,38 +183,5 @@ theorem isCocartesianEdge_of_invStruct [S.Quasicategory] [InnerFibration p] (K :
   rw [← pairEdge_id_intervalEdge]
   exact (isCocartesianEdge_iff_of_compStruct (p := p) ((prodCompStruct
     (Edge.CompStruct.compId h) (Edge.CompStruct.idComp intervalEdge)).map K) (inv _)).2 h₁
-
-/-! ### Naturality in the homotopy category -/
-
-open SSet.HomotopyCategory (homMk homMk_comp_homMk) in
-/-- Let `K` be a homotopy from `g₀` to `g₁`, let `h : a ⟶ a'` be an edge, and let `d` and `d'` be
-the edges of `K` at `a` and at `a'`. Then the square of these edges commutes in the homotopy
-category. -/
-theorem homMk_map_comp_homMk_of_cylinder (K : A ⊗ Δ[1] ⟶ X) {g₀ g₁ : A ⟶ X} (h₀ : ι₀ ≫ K = g₀)
-    (h₁ : ι₁ ≫ K = g₁) {a a' : A _⦋0⦌} (h : Edge a a')
-    {d : Edge (g₀.app (op ⦋0⦌) a) (g₁.app (op ⦋0⦌) a)}
-    {d' : Edge (g₀.app (op ⦋0⦌) a') (g₁.app (op ⦋0⦌) a')}
-    (hd : SSet.yonedaEquiv.symm d.edge = lift (SSet.const a) (𝟙 _) ≫ K)
-    (hd' : SSet.yonedaEquiv.symm d'.edge = lift (SSet.const a') (𝟙 _) ≫ K) :
-    homMk (h.map g₀) ≫ homMk d' = homMk d ≫ homMk (h.map g₁) := by
-  subst h₀ h₁
-  have hc (c : A _⦋0⦌) {d : Edge ((ι₀ ≫ K).app (op ⦋0⦌) c) ((ι₁ ≫ K).app (op ⦋0⦌) c)}
-      (hd : SSet.yonedaEquiv.symm d.edge = lift (SSet.const c) (𝟙 _) ≫ K) :
-      d = pairEdge K (Edge.id c) intervalEdge :=
-    Edge.ext (SSet.yonedaEquiv.symm.injective (hd.trans (pairEdge_id_intervalEdge K c).symm))
-  have e (i : Fin 2) (h : Edge a a') :
-      (pairEdge K h (Edge.id (stdSimplex.obj₀Equiv.symm i))).edge =
-        K.app (op ⦋1⦌) (h.edge, SSet.yonedaEquiv (SSet.const (stdSimplex.obj₀Equiv.symm i))) :=
-    congrArg (K.app (op ⦋1⦌)) (Prod.ext rfl
-      (congrArg (fun k : ⦋1⦌ ⟶ ⦋0⦌ ↦ (Δ[1] : SSet.{u}).map k.op (stdSimplex.obj₀Equiv.symm i))
-        (Subsingleton.elim _ _)))
-  have e₀ : h.map (ι₀ ≫ K) = pairEdge K h (Edge.id (stdSimplex.obj₀Equiv.symm 0)) :=
-    Edge.ext (e 0 h).symm
-  have e₁ : h.map (ι₁ ≫ K) = pairEdge K h (Edge.id (stdSimplex.obj₀Equiv.symm 1)) :=
-    Edge.ext (e 1 h).symm
-  rw [hc a hd, hc a' hd', e₀, e₁]
-  exact (homMk_comp_homMk ((prodCompStruct (Edge.CompStruct.compId h)
-    (Edge.CompStruct.idComp intervalEdge)).map K)).trans (homMk_comp_homMk ((prodCompStruct
-      (Edge.CompStruct.idComp h) (Edge.CompStruct.compId intervalEdge)).map K)).symm
 
 end HigherAlgebra.Quasicategory

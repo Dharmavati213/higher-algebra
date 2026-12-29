@@ -375,7 +375,7 @@ private theorem hasLiftingProperty_target [S.Quasicategory] [InnerFibration p] {
   obtain ⟨d, hd, hd'⟩ := exists_families_lift (b ≫ pullback.fst _ _) hbp L fun i ↦
     ⟨⟨h₃ i, fun y ↦ by
       obtain ⟨c, h, hi⟩ := hr y
-      refine isCocartesianEdge_of_invStruct (L i) h hi ?_
+      refine isCocartesianEdge_cylinder_of_invStruct (L i) h hi ?_
       have := (isFamily_ι.comp a i).1.isCocartesianEdge c
       rwa [← h₂ i, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp]
         at this⟩, h₀ i⟩
