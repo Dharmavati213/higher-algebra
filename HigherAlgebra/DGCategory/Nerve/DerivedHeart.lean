@@ -1,7 +1,10 @@
 module
 
 public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
+import HigherAlgebra.DGCategory.Nerve.BoundedComplexes
 import HigherAlgebra.Nerve.HomotopyCategoryFunctors
+import HigherAlgebra.Projective.RightExactExtension
+import HigherAlgebra.Stable.HeartNerve
 import HigherToposTheory.Chapter5.PresheafRecognition
 import Mathlib.Algebra.Homology.SingleHomology
 
@@ -14,8 +17,8 @@ prove that homology in degree zero gives an equivalence from the heart to the ne
 
 On homotopy categories, homology in degree zero is fully faithful on the heart, because every object
 of the heart is isomorphic to one whose complex vanishes in negative degrees. It is essentially
-surjective, because every object of `A` has a projective resolution. The result follows if the heart
-is equivalent to the nerve of its homotopy category. This is a hypothesis of the theorem.
+surjective, because every object of `A` has a projective resolution. The result follows, because the
+heart of a t-structure is equivalent to the nerve of its homotopy category.
 
 The inverse functor can be chosen with values in the complexes that vanish in negative degrees.
 -/
@@ -115,17 +118,18 @@ theorem existsUnique_hom_nerve_heart [EnoughProjectives A] :
   obtain ⟨H, -, hH⟩ := M.exists_isEquivalence_homotopyCategory_heart
   simpa only [hH] using existsUnique_hom_nerve H
 
-/-- Suppose that the canonical map from the heart to the nerve of its homotopy category is a
-categorical equivalence. Then homology in degree zero is an equivalence from the heart to the nerve
-of `A`. -/
+/-- Homology in degree zero is an equivalence from the heart to the nerve of `A`. -/
 theorem categoricalEquivalences_heart [EnoughProjectives A]
-    (hM : SSet.categoricalEquivalences (nerveAdjunction.unit.app (M.heart : SSet)))
     {Φ : (M.heart : SSet) ⟶ CategoryTheory.nerve A}
     (hΦ : ∀ t : (M.heart : SSet) _⦋1⦌, Φ.app (op ⦋1⦌) t =
       ComposableArrows.mk₁ (homologyMap (complexMap (Edge.mk' t.1)) 0)) :
     SSet.categoricalEquivalences Φ := by
   obtain ⟨H, _, hH⟩ := M.exists_isEquivalence_homotopyCategory_heart
-  exact categoricalEquivalences_of_hom_nerve hM H fun t => (hΦ t).trans (hH t).symm
+  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
+  obtain ⟨_, hC⟩ := quasicategory_and_isStable_of_boundedBelow M
+  exact categoricalEquivalences_of_hom_nerve
+    (M.isTStructure_of_projective.categoricalEquivalences_nerveAdjunction_unit hC) H
+    fun t => (hΦ t).trans (hH t).symm
 
 /-- An equivalence from the heart to the nerve of `A` has an inverse whose values are complexes that
 vanish in negative degrees. -/
