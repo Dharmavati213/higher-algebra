@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.10",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5106#issuecomment-8147252037",
     "sha256": "638ed62e5dfb11169881970967310a94fafe9751d76572309dffc86795024072"
+  },
+  "proof": "HABook.operadFibration",
+  "implementation": "HigherAlgebra.Operad.isOperadFibration_iff_exists_edge",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5336#issuecomment-8171369229",
+    "sha256": "b79ace169290fda5c7b9024d58a9f1c99d2e4b34988d254c8d437ee9a2a4bf64"
   }
 }

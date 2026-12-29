@@ -1,9 +1,16 @@
 {
   "ref": "2.1.2.9",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.operadMapCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5106#issuecomment-8147252037",
     "sha256": "935c0817903bd14dea40af17c21e947f9cc26700b8472dc6899522cac32043ca"
+  },
+  "proof": "HABook.operadMapCriterion",
+  "implementation": "HigherAlgebra.Operad.forall_isInertEdge_iff_forall_ρ",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5336#issuecomment-8171369229",
+    "sha256": "aca53b487fa38ec696b9a7b7b3daf9f3fc002166b7eff3f47066f978f643a9ea"
   }
 }
