@@ -237,7 +237,7 @@ omit hN
 section Step
 
 variable (hS : X.IsAssociated s S u) {p q r r' : ℤ} {hrr' : r + 1 = r'} {h : 1 ≤ r} (h' : 1 ≤ r')
-  {ε : (S.page r h).X (p, q) ⟶ (S.page r' (by lia)).X (p, q)}
+  {ε : (S.page r h).X (p, q) ⟶ (S.page r' h').X (p, q)}
   (hε : S.IsNextPageMap hrr' h (p, q) ε)
 include hS hε
 
