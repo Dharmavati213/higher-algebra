@@ -1,6 +1,6 @@
 {
   "ref": "1.1.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.triangleData",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5052#issuecomment-8143904273",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.triangleData",
   "implementation": "HigherAlgebra.Limits.existsUnique_square_of_compStruct",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5292#issuecomment-8169033091",
+    "sha256": "80b38701f257ea0397a8357a2b2cc4e657e23d8c6cc331edde8b6aebce07f1cc"
+  }
 }
