@@ -31,6 +31,7 @@ public section
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Quasicategory
+open HigherToposTheory.FiniteLimitColimit (restrictFunctors)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.PointwiseKanExtension
 open scoped Simplicial CategoryTheory.Prod
@@ -134,7 +135,7 @@ end Quotients
 /-- The pairs `(n, [m])` with `0 ≤ m ≤ n`. -/
 abbrev simplicialPairs : ObjectProperty AugmentedPairs := fun a ↦ 0 ≤ a.degree ∧ a.degree ≤ a.1
 
-variable {C : SSet.{u}}
+variable {C : SSet.{u}} [C.Quasicategory]
 
 /-- A functor `G` on all pairs `(n, [m])` is a skeletal filtration if it is a left Kan extension
 from the pairs with `0 ≤ m ≤ n`, and if its restriction to these pairs is constant in the first
@@ -146,8 +147,6 @@ structure IsSkeletalFiltration (G : smallNerve.{u} AugmentedPairs ⟶ C) : Prop 
   /-- The maps `G(n, [k]) ⟶ G(n', [k])` with `0 ≤ k ≤ n` are isomorphisms in the homotopy
   category. -/
   isConstant : IsConstant (smallNerveMap nonemptyInclusion ≫ smallNerveMap skeletalPairs.ι ≫ G)
-
-variable [C.Quasicategory]
 
 /-- The arrow from a quotient `[b]` of `[m]` with `b ≤ n`. -/
 private noncomputable def quotientArrows (m n : ℕ) : AsSmall.{u} (Quotients m n) ⥤
@@ -254,7 +253,7 @@ private theorem hasColimitAt_skeletalPairs (hC : AdmitsFiniteColimits C)
 /-- Restriction from the skeletal filtrations to the skeletal functors on the pairs `(n, [m])` with
 `m ≤ n`. -/
 noncomputable abbrev restrictSkeletalFiltration (C : SSet.{u}) [C.Quasicategory] :=
-  restrictFunctors (C := C) (R := IsSkeletalFiltration) (R' := IsSkeletal)
+  restrictFunctors (E := C) (P := IsSkeletalFiltration) (Q := IsSkeletal)
     (smallNerveMap.{u} skeletalPairs.ι) fun G hG ↦ ((isSkeletalFiltration_iff G).1 hG).2
 
 /-- If `C` has finite colimits, then restriction from the skeletal filtrations to the skeletal
