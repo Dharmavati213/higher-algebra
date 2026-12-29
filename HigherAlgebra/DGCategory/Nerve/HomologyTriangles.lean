@@ -53,29 +53,6 @@ section Cone
 
 variable [Preadditive A] {Q : ObjectProperty (ChainComplex A ℤ)}
 
-private noncomputable def underlying (Q : ObjectProperty (ChainComplex A ℤ)) :
-    (fullChainComplexDGCategory Q).UnderlyingCategory where
-  equiv := fullChainMapEquivZeroCycles
-  equiv_id X := chainMapEquivZeroCycles_id X.obj
-  equiv_comp f g := chainMapEquivZeroCycles_comp f.hom g.hom
-
-private theorem isMappingPushout [HasZeroObject A] {X Y Z T : Q.FullSubcategory}
-    {f : X ⟶ Y} {g : X ⟶ Z} {f' : Y ⟶ T} {g' : Z ⟶ T} (sq : CommSq f g f' g')
-    (h : IsPushout f.hom g.hom f'.hom g'.hom) : (underlying Q).IsMappingPushout sq where
-  ext {K p x y} h₁ h₂ := by
-    refine moduleComplexPrecomp_ext h K.obj p x y (funext fun n ↦ ?_) (funext fun n ↦ ?_)
-    · exact (comp_chainMapEquivZeroCycles_right g'.hom x n).symm.trans ((congrFun h₂ n).trans
-        (comp_chainMapEquivZeroCycles_right g'.hom y n))
-    · exact (comp_chainMapEquivZeroCycles_right f'.hom x n).symm.trans ((congrFun h₁ n).trans
-        (comp_chainMapEquivZeroCycles_right f'.hom y n))
-  exists_eq {K p} x y hxy := by
-    obtain ⟨z, h₁, h₂⟩ := exists_moduleComplexPrecomp_eq h K.obj p y x (funext fun n ↦
-      (comp_chainMapEquivZeroCycles_right g.hom y n).symm.trans ((congrFun hxy n).symm.trans
-        (comp_chainMapEquivZeroCycles_right f.hom x n)))
-    exact ⟨z, funext fun n ↦ (comp_chainMapEquivZeroCycles_right f'.hom z n).trans
-      (congrFun h₂ n), funext fun n ↦ (comp_chainMapEquivZeroCycles_right g'.hom z n).trans
-        (congrFun h₁ n)⟩
-
 variable {M : (fullChainComplexDGCategory Q).NerveModel} {x y : M.toSSet _⦋0⦌}
   {Y Z : Q.FullSubcategory}
 
@@ -115,7 +92,7 @@ private theorem commSq {f : M.vertex x ⟶ Y} (S : ConeSequence f) : CommSq f S.
 /-- The square of a cone sequence in the nerve. -/
 private noncomputable abbrev square {f : M.vertex x ⟶ Y} (S : ConeSequence f) :
     (Δ[1] : SSet.{max u v}) ⊗ Δ[1] ⟶ M.toSSet :=
-  M.square (underlying Q) S.commSq
+  M.square (fullChainComplexUnderlyingCategory Q) S.commSq
 
 private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.IsZero Z ∧ Q Z)
     {f : M.vertex x ⟶ Y} (S : ConeSequence f) : IsCofiberSequence S.square := by
@@ -123,7 +100,7 @@ private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.Is
   have := hasBinaryBiproducts_of_finite_biproducts A
   refine ⟨M.isZero_of_homotopy_id_zero_of_property hz ?_,
     M.isPushoutSquare_square_of_left _ _ (isMappingPushout _ S.isPushout) fun L p y ↦ ?_⟩
-  · rw [M.vertex_square_zero_one (underlying Q) S.commSq]
+  · rw [M.vertex_square_zero_one (fullChainComplexUnderlyingCategory Q) S.commSq]
     exact S.cone.nonempty_homotopy_id_zero
   · obtain ⟨x, hx⟩ := moduleComplexPrecomp_f_surjective L.obj S.i.hom
       S.cone.exists_retraction p y
@@ -132,7 +109,7 @@ private theorem isCofiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.Is
 
 private theorem edge_eq {s t : M.toSSet _⦋0⦌} (G : M.toSSet.Edge s t) :
     M.edge G.edge = ⟨M.vertex s, M.vertex t,
-      ((underlying Q).equiv (M.edgeEquivFullChainMap _ _ G)).1⟩ := by
+      ((fullChainComplexUnderlyingCategory Q).equiv (M.edgeEquivFullChainMap _ _ G)).1⟩ := by
   refine (edge_eq_cycle G).trans ?_
   rw [← fullChainMapEquivZeroCycles_edgeEquivFullChainMap]
   rfl
@@ -144,10 +121,10 @@ private theorem hasFiberSequence [HasFiniteBiproducts A] (hz : ∃ Z, Limits.IsZ
     (hG : M.edgeEquivFullChainMap _ _ G = S.k) : HasFiberSequence F G := by
   obtain ⟨f, p, g, q, h⟩ := exists_isSquareWithSides S.square
   have hf : F.edge = f.edge := M.edge_injective (((edge_eq F).trans
-    (M.edge_squareTopEdge_square (underlying Q) S.commSq).symm).trans
+    (M.edge_squareTopEdge_square (fullChainComplexUnderlyingCategory Q) S.commSq).symm).trans
       (congrArg M.edge ((Equiv.symm_apply_eq _).1 h.left).symm))
   have hg : G.edge = g.edge := M.edge_injective (((edge_eq G).trans (by rw [hG])).trans
-    ((M.edge_squareRightEdge_square (underlying Q) S.commSq).symm.trans
+    ((M.edge_squareRightEdge_square (fullChainComplexUnderlyingCategory Q) S.commSq).symm.trans
       (congrArg M.edge ((Equiv.symm_apply_eq _).1 h.bottom).symm)))
   have hx := (f.src_eq.symm.trans (congrArg _ hf.symm)).trans F.src_eq
   have ht := (g.tgt_eq.symm.trans (congrArg _ hg.symm)).trans G.tgt_eq
@@ -172,10 +149,10 @@ private theorem isSuspensionSquare [HasFiniteBiproducts A] (hZ : Limits.IsZero Z
     exact S.isCofiberSequence hz
   · refine M.isZero_of_homotopy_id_zero_of_property hz ?_
     have h : M.vertex (S.square.app (op ⦋0⦌) (squareShapeVertex 1 0)) = Z :=
-      M.vertex_ofDiagram (underlying Q) _ _
+      M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _
     exact h.symm ▸ ⟨.ofEq (hZ.eq_of_src _ _)⟩
-  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (underlying Q) _ _)
-  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (underlying Q) _ _)
+  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _)
+  · exact M.vertex_bijective.1 (M.vertex_ofDiagram (fullChainComplexUnderlyingCategory Q) _ _)
 
 private theorem exists_map (hZ : Limits.IsZero Z.obj) (S : ToZero x Z) (S' : ToZero y Z)
     (F : M.toSSet.Edge x y) :
@@ -209,24 +186,14 @@ private theorem exists_map (hZ : Limits.IsZero Z.obj) (S : ToZero x Z) (S' : ToZ
   have hG' := edge_eq ((M.edgeEquivFullChainMap _ _).symm b')
   rw [hG] at hG'
   refine ⟨a', (M.edgeEquivFullChainMap _ _).symm b', h₁, by rw [hG, h₂], ?_⟩
-  exact hasSquareMap_square (underlying Q) S.commSq S'.commSq (b := 𝟙 Z) (c := a') (d := b')
+  exact hasSquareMap_square (fullChainComplexUnderlyingCategory Q) S.commSq S'.commSq
+    (b := 𝟙 Z) (c := a') (d := b')
     (ObjectProperty.hom_ext _ (zero_comp.trans comp_zero.symm)) h₁
       (ObjectProperty.hom_ext _ (hZ.eq_of_src _ _)) h₂ (edge_eq F) hG'
 
 end ConeSequence
 
 end Cone
-
-/-- The mapping cone of a map between bounded below complexes is bounded below. -/
-private theorem boundedBelow_of_isMappingCone [Preadditive A]
-    {X Y K : ChainComplex A ℤ} {f : X ⟶ Y} {i : Y ⟶ K} {j : ∀ n : ℤ, X.X (n - 1) ⟶ K.X n}
-    (h : IsMappingCone f i j) (hX : boundedBelow A X) (hY : boundedBelow A Y) :
-    boundedBelow A K := by
-  rw [boundedBelow_iff] at hX hY ⊢
-  obtain ⟨a, ha⟩ := hX
-  obtain ⟨b, hb⟩ := hY
-  exact ⟨min a b, fun n hn ↦ (IsZero.iff_id_eq_zero _).2 (h.hom_ext_f
-    ((hb n (by lia)).eq_of_src _ _) ((ha (n - 1) (by lia)).eq_of_src _ _))⟩
 
 variable [Abelian A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
