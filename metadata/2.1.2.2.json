@@ -1,6 +1,6 @@
 {
   "ref": "2.1.2.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.inertActiveFactorization",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5076#issuecomment-8145788831",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.inertActiveFactorization",
   "implementation": "HigherAlgebra.FinitePointed.inert_active_factorization_system",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5357#issuecomment-8172114164",
+    "sha256": "02960780f60f3d6d76e2b7992ab74367737642ebfb907a694d37aa6caf35cb6a"
+  }
 }
