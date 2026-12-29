@@ -111,6 +111,40 @@ private theorem nonempty_edge_degree_zero (k : (simplexCategoryNerve.{u}).op _�
   exact ⟨(nerve.edgeMk (AsSmall.up.map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0)).op).map _⟩
 
 omit [C.Quasicategory] in
+/-- A simplicial resolution `V` is a colimit cone with the cone point `V₋₁` and the values `Vₙ`. Each
+vertex of the base has an edge to the vertex of degree zero. -/
+theorem _root_.HigherToposTheory.IsSimplicialResolution.exists_cone {V : AugmentedSimplicialObjectIn C}
+    (hV : IsSimplicialResolution V) :
+    ∃ (g : simplicialRightCone (simplexCategoryNerve.{u}).op ⟶ C)
+      (k₀ : (simplexCategoryNerve.{u}).op _⦋0⦌), IsColimitDiagram g ∧
+        coneApex g = V.app (op ⦋0⦌) augmentedEmptyVertex ∧
+          (∀ k, ∃ n : ℕ, coneValue g k = V.app (op ⦋0⦌) (augmentedSimplexVertex n)) ∧
+            coneValue g k₀ = V.app (op ⦋0⦌) (augmentedSimplexVertex 0) ∧
+              ∀ k, Nonempty (Edge k k₀) := by
+  have hi (n : ℕ) : simplicialObjectAugmentationIso.{u}.hom.app (op ⦋0⦌)
+      ((simplicialJoinInl _ Δ[0]).app (op ⦋0⦌)
+        ((nerveOpIso (AsSmall.{u} SimplexCategory)).hom.app (op ⦋0⦌)
+          (nerveVertex (op (AsSmall.up.obj ⦋n⦌))))) = augmentedSimplexVertex n :=
+    (ConcreteCategory.congr_hom (NatTrans.congr_app simplicialObjectAugmentationIso_inl.{u}
+      (op ⦋0⦌)) _).trans (inclusion_app_degree n)
+  rw [IsSimplicialResolution, augmentedSimplicialObjectConeEquiv_apply] at hV
+  refine ⟨_, _, hV, ?_, fun k ↦ ?_, congrArg (V.app (op ⦋0⦌)) (hi 0), nonempty_edge_degree_zero⟩
+  · exact congrArg (V.app (op ⦋0⦌)) (ConcreteCategory.congr_hom
+      (NatTrans.congr_app simplicialObjectAugmentationIso_inr.{u} (op ⦋0⦌)) _)
+  · obtain ⟨n, rfl⟩ := exists_degree k
+    exact ⟨n, congrArg (V.app (op ⦋0⦌)) (hi n)⟩
+
+omit [C.Quasicategory] in
+/-- The value of a Čech nerve of `f : c ⟶ d` at the vertex of degree zero is `c`. -/
+theorem _root_.HigherToposTheory.IsCechNerveOf.app_vertex_zero {V : AugmentedSimplicialObjectIn C}
+    {c d : C _⦋0⦌} {f : Edge c d} (hV : IsCechNerveOf V f) :
+    V.app (op ⦋0⦌) (augmentedSimplexVertex 0) = c := by
+  refine Eq.trans ?_ hV.degree_zero
+  rw [AugmentedSimplicialObjectIn.forget_degree]
+  change _ = SSet.yonedaEquiv (SSet.const (augmentedSimplexVertex 0) ≫ V)
+  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+
+omit [C.Quasicategory] in
 private theorem HasFiberSequence.exists_of_edge_eq {a x b x' b' : C _⦋0⦌} {f : Edge a x}
     {g : Edge x b} (h : HasFiberSequence f g) {g' : Edge x' b'} (hg : g.edge = g'.edge) :
     ∃ f' : Edge a x', HasFiberSequence f' g' := by
@@ -412,14 +446,7 @@ theorem IsResolutionIn.of_isCechNerveOf (hC : IsStable C) (h : IsTStructure P Q)
     IsResolutionIn P (W.app (op ⦋0⦌) (nerveVertex (op (AsSmall.up.obj (WithInitial.of ⦋n⦌))))) := by
   induction n with
   | zero =>
-    have h0 : W.app (op ⦋0⦌) (nerveVertex (ordinal 0)) =
-        SSet.functionSpaceVertexEquiv _ C Y.decalage := by
-      refine Eq.trans ?_ hW.degree_zero
-      rw [AugmentedSimplicialObjectIn.forget_degree]
-      change _ = SSet.yonedaEquiv (SSet.const (augmentedSimplexVertex 0) ≫ W)
-      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
-      rfl
-    exact h0 ▸ hY.decalage
+    exact hW.app_vertex_zero ▸ hY.decalage
   | succ n ih =>
     obtain ⟨F, f, f', g', hf, hg⟩ := exists_hasFiberSequence_of_isCechNerveOf
       (IsStable.functorCategory _ hC) hW n
