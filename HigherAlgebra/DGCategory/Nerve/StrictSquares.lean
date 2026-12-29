@@ -18,11 +18,10 @@ Let `D` be a differential graded category with an underlying category `C`. A com
 `C` gives a square in the differential graded nerve. We prove two criteria.
 
 * `NerveModel.isPushoutSquare_square_of_left`: the square is a pushout square if the complexes of
-  morphisms out of it form pullback squares, and if composition with the left map is surjective in
-  positive degrees. `NerveModel.isPushoutSquare_square_of_top` is the same for the top map.
+  morphisms out of it form pullback squares, and if composition with the left map is surjective.
+  `NerveModel.isPushoutSquare_square_of_top` is the same for the top map.
 * `NerveModel.isPullbackSquare_square`: the square is a pullback square if the complexes of
-  morphisms into it form pullback squares, and if composition with the right map is surjective in
-  positive degrees.
+  morphisms into it form pullback squares, and if composition with the right map is surjective.
 
 In the homotopy coherent nerve of the simplicial category of `D` the hypotheses say that the
 mapping spaces form a pullback square in which one map is a Kan fibration, and this is a homotopy
