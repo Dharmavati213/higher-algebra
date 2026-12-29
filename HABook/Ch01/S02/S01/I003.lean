@@ -11,7 +11,8 @@ universe v u
 
 namespace HABook
 
-/-- Higher Algebra, Remark 1.2.1.3. Each half of a t-structure is the orthogonal of the other. -/
+/-- Higher Algebra, Remark 1.2.1.3. Each half of a t-structure is, up to a shift by one, the
+orthogonal of the other. -/
 theorem tStructureHalves : HASpec.tStructureHalves.{v, u} := by
   intro D _ _ _ _ _ _ _ t
   refine ⟨fun X => ?_, fun X => ?_, fun n X => ?_, fun n X => ?_,

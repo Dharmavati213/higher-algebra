@@ -7,8 +7,9 @@ public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 Mathlib indexes the two halves of a t-structure by all integers. Here a t-structure is built from
 only two classes `P` and `Q` of objects, which become `le 0` and `ge 0`. Conversely, a t-structure
-is determined by `le 0` and `ge 0`, and already by one of them, since each half consists of the
-objects orthogonal to the other. The classes at the other indices are the shifts of those at zero.
+is determined by `le 0` and `ge 0`, and already by one of them, since `ge 1` consists of the
+objects that receive no nonzero map from `le 0`, and `le (-1)` of the objects that have no nonzero
+map to `ge 0`. The classes at the other indices are the shifts of those at zero.
 
 The indexing is cohomological, as in Mathlib.
 -/
