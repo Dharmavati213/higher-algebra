@@ -1,9 +1,12 @@
 {
   "ref": "2.2.1.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.colocalizationAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5200#issuecomment-8153536528",
     "sha256": "6e07020f0a9a5c03ce284714cc2b9c16fb4c30e7470ac2ef9faab92981a1521d"
-  }
+  },
+  "proof": "HABook.colocalizationAlgebras",
+  "implementation": "HigherAlgebra.Operad.HasFiberColocalizations.exists_isQuasicategoryLeftAdjoint_algebras",
+  "mode": "derived"
 }
