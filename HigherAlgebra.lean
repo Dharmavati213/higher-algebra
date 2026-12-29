@@ -238,6 +238,7 @@ import HigherAlgebra.Pointed.LoopTransport
 import HigherAlgebra.Pointed.NullTriangles
 import HigherAlgebra.Pointed.SquareHomotopies
 import HigherAlgebra.Pointed.SuspensionAdditive
+import HigherAlgebra.Pointed.SuspensionColimits
 import HigherAlgebra.Pointed.SuspensionCoproducts
 import HigherAlgebra.Pointed.SuspensionFunctor
 import HigherAlgebra.Pointed.SuspensionGroup
