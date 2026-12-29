@@ -1,9 +1,16 @@
 {
   "ref": "2.1.1.19",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.e0Operad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5088#issuecomment-8146718742",
     "sha256": "321035532dbfaca0f227a1445025dfe0e72925454aa3b3d2e26f0932f39b13bd"
+  },
+  "proof": "HABook.e0Operad",
+  "implementation": "HigherAlgebra.Operad.isInfinityOperad_atMostOnePreimage",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5312#issuecomment-8169831418",
+    "sha256": "b13edb4b8b1e447037d3f251c8946158bdacc38614c0adaea504a8b39fedfee5"
   }
 }
