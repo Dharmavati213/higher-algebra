@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.Limits.ColimitsOfShape
 public import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Limits.PullbackCancellation
-import HigherAlgebra.Quasicategories.Cylinders
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -15,9 +14,12 @@ import HigherAlgebra.Stable.TruncationExchange
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.PresheafColimitAdjunction
+import HigherToposTheory.Chapter5.PrintedYonedaNaturality
 import HigherToposTheory.Chapter5.ReflectorUnitEdges
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.HypercompleteModelPresentation
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
 import HigherToposTheory.Chapter6.SliceCounitSquares
@@ -144,10 +146,10 @@ private theorem exists_isIso_map_of_isFiberSequence (hC : IsStable C) (h : IsTSt
     have h₂ := hG (Λ[2, 0] : SSet.{u}) _ h₁
     rwa [Category.assoc] at h₂
   have hs' := hs.comp G
-  refine (isEquivalenceEdge_yonedaEquiv_symm_iff _).1 ?_
+  refine (EdgeClass.isEquivalenceEdge_edge_iff _).1 ?_
   rw [hs'.bottom]
   refine (isPushoutSquare_iff_isEquivalenceEdge_leftCylinderEndpoint_one _ ?_).1 hpo
-  have h₂ := (isEquivalenceEdge_yonedaEquiv_symm_iff (p.map G)).2 (isIso_of_isZero (hz _ h₀) hz₁ _)
+  have h₂ := (EdgeClass.isEquivalenceEdge_edge_iff (p.map G)).2 (isIso_of_isZero (hz _ h₀) hz₁ _)
   rw [hs'.top] at h₂
   exact h₂
 
@@ -349,11 +351,12 @@ theorem IsTStructure.preservesColimitsOfShape_simplicialObjectShape_comp_leftAdj
         (fullSubcategory C P).ι ≫ M ≫ (fullSubcategory C (shift Q k)).ι := by
       rw [← Category.assoc _ M, ← hT]
       rfl
-    obtain ⟨U, hU, hU₀, hU₁⟩ := exists_cylinder_fullSubcategory ((fullSubcategory C P).ι ▷ Δ[1] ≫ V)
-      (f := 𝟙 _) (g := T ≫ infLeft P (shift Q k))
+    obtain ⟨U, hU, hU₀, hU₁⟩ := SliceClassification.exists_cylinder_lift ⟨P, rfl⟩
+      ((fullSubcategory C P).ι ▷ Δ[1] ≫ V)
+      (𝟙 _) (T ≫ infLeft P (shift Q k))
       ((SSet.ι₀_comp_assoc _ _).trans (by rw [hV₀, Category.id_comp, Category.comp_id]))
       ((SSet.ι₁_comp_assoc _ _).trans (by rw [hV₁, hTM]))
-    have key := areHomotopic_of_isEquivalenceEdge (U ≫ F ≫ T') fun x ↦ by
+    have key := areHomotopic_of_pointwise_isIso (U ≫ F ≫ T') rfl rfl fun x ↦ by
       let f := lift (SSet.const x) (𝟙 (Δ[1] : SSet.{u})) ≫ U
       obtain ⟨e, he⟩ := exists_edge_yonedaEquiv_symm f rfl rfl
       have ht : f.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1) =
@@ -370,7 +373,7 @@ theorem IsTStructure.preservesColimitsOfShape_simplicialObjectShape_comp_leftAdj
             ← Category.assoc, lift_whiskerRight, SSet.const_comp]
           exact (hV _).1
       have hiso := isIso_map_of_isLocalizationMorphism hC h hG hz e hloc
-      rw [← isEquivalenceEdge_yonedaEquiv_symm_iff, yonedaEquiv_symm_edge_map,
+      rw [← EdgeClass.isEquivalenceEdge_edge_iff, yonedaEquiv_symm_edge_map,
         he, Category.assoc] at hiso
       exact hiso
     rw [← Category.assoc, hU₀, Category.id_comp, ← Category.assoc, hU₁, Category.assoc] at key
