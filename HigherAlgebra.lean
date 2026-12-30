@@ -167,6 +167,7 @@ import HigherAlgebra.Excision.PointwiseLimits
 import HigherAlgebra.Excision.Reduction
 import HigherAlgebra.Excision.Reflective
 import HigherAlgebra.Excision.RightExact
+import HigherAlgebra.Excision.StableReducedExcisive
 import HigherAlgebra.FactorizationSystems.Basic
 import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
