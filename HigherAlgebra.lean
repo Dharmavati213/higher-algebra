@@ -3,6 +3,7 @@ import HigherAlgebra.Additive.AbelianCriterion
 import HigherAlgebra.Additive.AbelianFullSubcategory
 import HigherAlgebra.Additive.Biadditive
 import HigherAlgebra.Additive.ComplementedSections
+import HigherAlgebra.Additive.Corepresentable
 import HigherAlgebra.Additive.FiniteFreeModule
 import HigherAlgebra.Additive.FiniteIdentityMatrix
 import HigherAlgebra.Additive.FreeMultiAdditive
@@ -514,6 +515,7 @@ import HigherAlgebra.Pointed.CofiberAdjunction
 import HigherAlgebra.Pointed.CofiberChoices
 import HigherAlgebra.Pointed.CofiberRotation
 import HigherAlgebra.Pointed.CofiberSequences
+import HigherAlgebra.Pointed.ComponentGroups
 import HigherAlgebra.Pointed.DistinguishedTriangles
 import HigherAlgebra.Pointed.FiberPasting
 import HigherAlgebra.Pointed.FiberPullbacks
@@ -523,6 +525,7 @@ import HigherAlgebra.Pointed.FinalCylinder
 import HigherAlgebra.Pointed.FullyFaithfulSuspension
 import HigherAlgebra.Pointed.FunctorCofibers
 import HigherAlgebra.Pointed.FunctorialSquares
+import HigherAlgebra.Pointed.HomotopyGroups
 import HigherAlgebra.Pointed.InitialFinal
 import HigherAlgebra.Pointed.LoopEquivalenceStability
 import HigherAlgebra.Pointed.LoopFunctor
@@ -533,6 +536,7 @@ import HigherAlgebra.Pointed.NullTriangles
 import HigherAlgebra.Pointed.Octahedron
 import HigherAlgebra.Pointed.PresheafProperties
 import HigherAlgebra.Pointed.Presheaves
+import HigherAlgebra.Pointed.SphereEvaluation
 import HigherAlgebra.Pointed.SquareHomotopies
 import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Pointed.SuspensionColimits
@@ -784,6 +788,9 @@ import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HeartHomological
 import HigherAlgebra.Stable.HeartNerve
 import HigherAlgebra.Stable.HomExactness
+import HigherAlgebra.Stable.HomotopyObjectComponents
+import HigherAlgebra.Stable.HomotopyObjectDetection
+import HigherAlgebra.Stable.HomotopyObjectVanishing
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherAlgebra.Stable.IdempotentCompletion
 import HigherAlgebra.Stable.IndGeneration
