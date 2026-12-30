@@ -1,5 +1,9 @@
 {
   "ref": "5.1.2.6",
-  "state": "draft",
-  "spec": "HASpec.littleCubesRightModulesFullyFaithful"
+  "state": "reviewed",
+  "spec": "HASpec.littleCubesRightModulesFullyFaithful",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5709#issuecomment-8227122598",
+    "sha256": "657aa3e1d09794d83176b3791374580de2f7e4add0298645b06380efd56f4bba"
+  }
 }
