@@ -583,6 +583,10 @@ import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherAlgebra.Stable.IdempotentCompletion
 import HigherAlgebra.Stable.IndObjects
+import HigherAlgebra.Stable.LeftCompletion
+import HigherAlgebra.Stable.LeftCompletionComparison
+import HigherAlgebra.Stable.LeftCompletionFunctor
+import HigherAlgebra.Stable.LeftCompletionTStructure
 import HigherAlgebra.Stable.LimitClosed
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.MappingSpaceHomotopyGroups
@@ -606,6 +610,8 @@ import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.SuspensionSquares
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
+import HigherAlgebra.Stable.TowerFibration
+import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.Triangulated
 import HigherAlgebra.Stable.TruncatedMappingSpaces
 import HigherAlgebra.Stable.TruncatedObjects
