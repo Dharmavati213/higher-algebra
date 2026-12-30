@@ -8,11 +8,13 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter1.MappingSpaces
 public import HigherToposTheory.Chapter1.NerveJoin
 public import HigherToposTheory.Chapter1.SimplicialJoin
+public import HigherToposTheory.Chapter2.CartesianEdges
 public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
 public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter3.CatInfinity
+public import HigherToposTheory.Chapter3.UniversalRightFibrationAmbient
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import HigherToposTheory.Chapter5.ConeLifting
 public import HigherToposTheory.Chapter5.FactorizationSystems
@@ -21,6 +23,7 @@ public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
 public import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 public import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 public import Mathlib.CategoryTheory.Products.Basic
+public import Mathlib.Data.Finset.Sort
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
@@ -28,12 +31,13 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 
 open CategoryTheory HigherAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
-open HigherToposTheory (AdmitsColimitsIndexedBy AreHomotopic ClassifiesCocartesianFibration
-  CompactlyGeneratedWeakHausdorff IsCocartesianEdge IsCocartesianFibration IsLimitDiagram
-  PreservesColimitsIndexedBy SmallQuasicategory TopologicalCategory catInfinity cgHom
-  compactGeneration_refines discreteTopologicalNerveIso fullSubcategory isWeakHausdorff_of_t2
-  nerveEdge nerveJoinIso nerveProdComparison overMappingSpace
-  simplicialJoin simplicialJoinBifunctor topologicalNerve topologicalNerveMap)
+open HigherToposTheory (AdmitsColimitsIndexedBy AreHomotopic
+  CompactlyGeneratedWeakHausdorff IsCartesianEdge IsCocartesianEdge IsCocartesianFibration
+  IsLimitDiagram PreservesColimitsIndexedBy SmallQuasicategory TopologicalCategory
+  ambientUniversalProjection catInfinity cgHom compactGeneration_refines
+  discreteTopologicalNerveIso fullSubcategory isWeakHausdorff_of_t2 nerveEdge nerveJoinIso
+  nerveProdComparison oppositeClassifier overMappingSpace simplicialJoin
+  simplicialJoinBifunctor topologicalNerve topologicalNerveMap)
 open HigherToposTheory.SimplicialMap (IsCategoricalEquivalence IsFullyFaithful)
 open HigherToposTheory.TopologicalCategory (discreteTopologicalCategory)
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpace
@@ -2335,6 +2339,981 @@ def uliftIhom (P X : SSet.{u}) :
         let ph : (P ⊗ (ihom P).obj X).obj m₁ := (p.down, h.down)
         exact congrArg ULift.up (ConcreteCategory.congr_hom (evalP.naturality α) ph) }
 
+/-! ### Canonical left `𝒞`-action on `RMod_A(𝒞)` (Construction 4.3.2.1 & 4.8.3.21) -/
+
+/-- The fiber of `SemiInertCat` over `⟨1⟩` (equivalently `(Fin_*)_{⟨1⟩/}`), in universe `u`. -/
+structure SemiInert1Cat : Type u where
+  target : FinitePointed.{u}
+  hom : FinitePointed.obj.{u} 1 ⟶ target
+
+instance : SmallCategory SemiInert1Cat.{u} where
+  Hom X Y := { g : X.target ⟶ Y.target // X.hom ≫ g = Y.hom }
+  id X := ⟨𝟙 X.target, Category.comp_id _⟩
+  comp f g := ⟨f.1 ≫ g.1, by rw [← Category.assoc, f.2, g.2]⟩
+  id_comp f := Subtype.ext (Category.id_comp f.1)
+  comp_id f := Subtype.ext (Category.comp_id f.1)
+  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+
+def semiInert1ToSemiInert : SemiInert1Cat.{u} ⥤ SemiInertCat.{u} where
+  obj X := ⟨⟨⟨FinitePointed.obj.{u + 1} 1, liftFin.obj X.target, liftFin.map X.hom⟩,
+    fun _ ↦ ⟨fun a b ↦ Subtype.ext (ULift.ext ((Fin.eq_zero a.1.down).trans
+      (Fin.eq_zero b.1.down).symm))⟩⟩⟩
+  map f := ⟨(𝟙 (FinitePointed.obj.{u + 1} 1), liftFin.map f.1), by
+    rw [Category.id_comp, ← liftFin.map_comp, f.2]⟩
+  map_id X := Subtype.ext (Prod.ext rfl (liftFin.map_id X.target))
+  map_comp f g := Subtype.ext (Prod.ext (Category.id_comp _).symm (liftFin.map_comp f.1 g.1))
+
+def nullToSemiInert1 : FinitePointed.{u} ⥤ SemiInert1Cat.{u} where
+  obj M := ⟨M, ⟨fun _ ↦ none, rfl⟩⟩
+  map g := ⟨g, by
+    apply Pointed.Hom.ext; funext x
+    change g.toFun none = none
+    exact g.map_point⟩
+  map_id _ := Subtype.ext rfl
+  map_comp _ _ := Subtype.ext rfl
+
+def semiInert1NerveLift :
+    SSet.uliftFunctor.{u + 1, u}.obj (nerve SemiInert1Cat.{u}) ⟶ nerve SemiInertCat.{u} where
+  app _ := TypeCat.ofHom fun c ↦ c.down ⋙ semiInert1ToSemiInert.{u}
+  naturality _ _ _ := by apply ConcreteCategory.hom_ext; intro _; rfl
+
+theorem const_one_eq_e0 (m : SimplexCategoryᵒᵖ) (q : (Δ[0] : SSet.{u + 1}).obj m)
+    (c : (nerve SemiInert1Cat.{u}).obj m) :
+    (SSet.const (X := (Δ[0] : SSet.{u + 1})) (Y := FinitePointed.nerve.{u + 1})
+      (show FinitePointed.nerve.{u + 1} _⦋0⦌ from
+        ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1))).app m q =
+      (nerveMap semiInertE0.{u}).app m (c ⋙ semiInert1ToSemiInert.{u}) := by
+  let f₁ : ComposableArrows FinitePointed.{u + 1} m.unop.len :=
+    (SSet.const (X := (Δ[0] : SSet.{u + 1})) (Y := FinitePointed.nerve.{u + 1})
+      (show FinitePointed.nerve.{u + 1} _⦋0⦌ from
+        ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1))).app m q
+  let f₂ : ComposableArrows FinitePointed.{u + 1} m.unop.len :=
+    (nerveMap semiInertE0.{u}).app m (c ⋙ semiInert1ToSemiInert.{u})
+  change f₁ = f₂
+  have hobj : ∀ k, f₁.obj k = f₂.obj k := fun _ ↦ rfl
+  refine CategoryTheory.Functor.ext hobj fun i j h ↦ ?_
+  change f₁.map h = eqToHom rfl ≫ f₂.map h ≫ eqToHom rfl
+  rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact (ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1)).map_id 0
+
+/-- Evaluation of a module family `Mod_R(𝒟)_{⟨1⟩}` on `(Fin_*)_{⟨1⟩/}` into `𝒟`. -/
+def modActionEval {D : SSet.{u + 1}} (pD : D ⟶ FinitePointed.nerve.{u + 1})
+    (R : FinitePointed.nerve.{u + 1} ⟶ D) :
+    fiberAt (pModOp pD R) 1 ⊗ SSet.uliftFunctor.{u + 1, u}.obj (nerve SemiInert1Cat.{u}) ⟶ D where
+  app m := TypeCat.ofHom fun pc ↦
+    let v : (ModOp pD R).obj m := pc.1.1.1
+    let c : (nerve SemiInertCat.{u}).obj m := semiInert1NerveLift.{u}.app m pc.2
+    let pb : (semiInertPB v.1.1).obj m :=
+      ⟨(SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m.unop)), c),
+        pc.1.2.trans (const_one_eq_e0 m pc.1.1.2 pc.2.down)⟩
+    v.1.2.app m pb
+  naturality m₁ m₂ α := by
+    apply ConcreteCategory.hom_ext; intro ⟨p, c⟩
+    let v : (ModOp pD R).obj m₁ := p.1.1
+    let c₁ : (nerve SemiInertCat.{u}).obj m₁ := semiInert1NerveLift.{u}.app m₁ c
+    let c₂ : (nerve SemiInertCat.{u}).obj m₂ :=
+      semiInert1NerveLift.{u}.app m₂ ((SSet.uliftFunctor.{u + 1, u}.obj (nerve SemiInert1Cat.{u})).map α c)
+    have hc : c₂ = (nerve SemiInertCat.{u}).map α c₁ :=
+      ConcreteCategory.congr_hom (semiInert1NerveLift.{u}.naturality α) c
+    let pb₁ : (semiInertPB v.1.1).obj m₁ :=
+      ⟨(SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m₁.unop)), c₁),
+        p.2.trans (const_one_eq_e0 m₁ p.1.2 c.down)⟩
+    let pb₂ : (semiInertPB (SSet.stdSimplex.map α.unop ≫ v.1.1)).obj m₂ :=
+      ⟨(SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m₂.unop)), c₂),
+        (((fiberAt (pModOp pD R) 1).map α p).2).trans
+          (const_one_eq_e0 m₂ ((Δ[0] : SSet.{u + 1}).map α p.1.2)
+            ((nerve SemiInert1Cat.{u}).map α c.down))⟩
+    have hpb : (semiInertPBMap α.unop v.1.1).app m₂ pb₂ = (semiInertPB v.1.1).map α pb₁ := by
+      apply Subtype.ext; apply Prod.ext
+      · change (SSet.stdSimplex.map α.unop).app m₂
+            (SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m₂.unop))) =
+          (SSet.stdSimplex.obj m₁.unop).map α
+            (SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m₁.unop)))
+        rw [← SSet.yonedaEquiv_comp, Category.id_comp,
+          ← Category.comp_id (SSet.stdSimplex.map α.unop), ← SSet.yonedaEquiv_naturality]
+        rfl
+      · exact hc
+    change v.1.2.app m₂ ((semiInertPBMap α.unop v.1.1).app m₂ pb₂) = D.map α (v.1.2.app m₁ pb₁)
+    rw [hpb]
+    exact ConcreteCategory.congr_hom (v.1.2.naturality α) pb₁
+
+theorem modActionEval_null {D : SSet.{u + 1}} (pD : D ⟶ FinitePointed.nerve.{u + 1})
+    (R : FinitePointed.nerve.{u + 1} ⟶ D) :
+    (𝟙 (fiberAt (pModOp pD R) 1) ⊗ₘ
+        SSet.uliftFunctor.{u + 1, u}.map (nerveMap nullToSemiInert1.{u})) ≫
+      modActionEval pD R =
+    snd _ _ ≫ uliftFinIso.{u}.inv ≫ R := by
+  apply NatTrans.ext; funext m; apply ConcreteCategory.hom_ext; intro ⟨p, c⟩
+  let v : (ModOp pD R).obj m := p.1.1
+  let cNull : (nerve SemiInertCat.{u}).obj m :=
+    semiInert1NerveLift.{u}.app m
+      ((SSet.uliftFunctor.{u + 1, u}.map (nerveMap nullToSemiInert1.{u})).app m c)
+  let pairNull : (SSet.stdSimplex.obj m.unop ⊗ FinitePointed.nerve.{u + 1}).obj m :=
+    (SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m.unop)), uliftFinIso.{u}.inv.app m c)
+  let pbNull : (semiInertPB v.1.1).obj m := (nullIntoPB v.1.1).app m pairNull
+  let pbLhs : (semiInertPB v.1.1).obj m :=
+    ⟨(SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m.unop)), cNull),
+      p.2.trans (const_one_eq_e0 m p.1.2 ((nerveMap nullToSemiInert1.{u}).app m c.down))⟩
+  have hpb : pbLhs = pbNull := by
+    apply Subtype.ext; apply Prod.ext
+    · rfl
+    · let q1 : ComposableArrows FinitePointed.{u + 1} m.unop.len :=
+        v.1.1.app m (SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj m.unop)))
+      let q2 : ComposableArrows FinitePointed.{u + 1} m.unop.len := uliftFinIso.{u}.inv.app m c
+      let qPair : (FinitePointed.nerve.{u + 1} ⊗ FinitePointed.nerve.{u + 1}).obj m := (q1, q2)
+      change cNull = (nerveMap semiInertNull.{u}).app m
+        ((nerveProdComparison FinitePointed.{u + 1} FinitePointed.{u + 1}).app m qPair)
+      rw [HigherToposTheory.nerveProdComparison_app]
+      have hq1 : q1 =
+          (SSet.const (X := (Δ[0] : SSet.{u + 1})) (Y := FinitePointed.nerve.{u + 1})
+            (show FinitePointed.nerve.{u + 1} _⦋0⦌ from
+              ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1))).app m p.1.2 := p.2
+      have haux : ∀ (a : ComposableArrows FinitePointed.{u + 1} m.unop.len),
+          a = (SSet.const (X := (Δ[0] : SSet.{u + 1})) (Y := FinitePointed.nerve.{u + 1})
+            (show FinitePointed.nerve.{u + 1} _⦋0⦌ from
+              ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1))).app m p.1.2 →
+          cNull = CategoryTheory.Functor.prod' a q2 ⋙ semiInertNull.{u} := by
+        rintro _ rfl
+        have hnull_hom : ∀ M : FinitePointed.{u},
+            liftFin.map (nullToSemiInert1.obj M).hom =
+              nullPointed (FinitePointed.obj.{u + 1} 1) (liftFin.obj M) := by
+          intro M; apply Pointed.Hom.ext; funext x; cases x <;> rfl
+        have hobj : ∀ k, cNull.obj k =
+            (CategoryTheory.Functor.prod'
+              ((SSet.const (X := (Δ[0] : SSet.{u + 1})) (Y := FinitePointed.nerve.{u + 1})
+                (show FinitePointed.nerve.{u + 1} _⦋0⦌ from
+                  ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1))).app m p.1.2)
+              q2 ⋙ semiInertNull.{u}).obj k := by
+          intro k
+          apply congrArg SemiInertCat.mk
+          apply Subtype.ext
+          change (⟨FinitePointed.obj.{u + 1} 1, liftFin.obj (c.down.obj k),
+              liftFin.map (nullToSemiInert1.obj (c.down.obj k)).hom⟩ :
+              Σ (M N : FinitePointed.{u + 1}), M ⟶ N) =
+            ⟨FinitePointed.obj.{u + 1} 1, liftFin.obj (c.down.obj k),
+              nullPointed (FinitePointed.obj.{u + 1} 1) (liftFin.obj (c.down.obj k))⟩
+          refine Sigma.ext rfl (heq_of_eq (Sigma.ext rfl (heq_of_eq (hnull_hom _))))
+        refine CategoryTheory.Functor.ext hobj fun i j h ↦ ?_
+        have h1 : ∀ {A B : SemiInertCat.{u}} (e : A = B),
+            (eqToHom e).1 = (eqToHom (congrArg (fun X : SemiInertCat.{u} ↦ X.val.1.1) e),
+              eqToHom (congrArg (fun X : SemiInertCat.{u} ↦ X.val.1.2.1) e)) := by
+          rintro A _ rfl; rfl
+        apply Subtype.ext; apply Prod.ext
+        · let m1 : FinitePointed.obj.{u + 1} 1 ⟶ FinitePointed.obj.{u + 1} 1 :=
+            (ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1)).map (𝟙 0)
+          have hm1 : m1 = 𝟙 (FinitePointed.obj.{u + 1} 1) :=
+            (ComposableArrows.mk₀ (FinitePointed.obj.{u + 1} 1)).map_id 0
+          change (𝟙 (FinitePointed.obj.{u + 1} 1)) =
+            (eqToHom (hobj i)).1.1 ≫ m1 ≫ (eqToHom (hobj j).symm).1.1
+          rw [h1 (hobj i), h1 (hobj j).symm]
+          change _ = eqToHom rfl ≫ m1 ≫ eqToHom rfl
+          rw [eqToHom_refl, hm1, Category.comp_id, Category.id_comp]
+        · change liftFin.map (c.down.map h) =
+            (eqToHom (hobj i)).1.2 ≫ liftFin.map (c.down.map h) ≫ (eqToHom (hobj j).symm).1.2
+          rw [h1 (hobj i), h1 (hobj j).symm]
+          change _ = eqToHom rfl ≫ _ ≫ eqToHom rfl
+          rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+      exact haux q1 hq1
+  change v.1.2.app m pbLhs = R.app m (uliftFinIso.{u}.inv.app m c)
+  rw [hpb]
+  exact ConcreteCategory.congr_hom
+    (congrArg (fun t : SSet.stdSimplex.obj m.unop ⊗ FinitePointed.nerve.{u + 1} ⟶ D ↦ t.app m)
+      v.2.2.1) pairNull
+
+theorem strictMono_fin_eq {α : Type*} [LinearOrder α] {n : ℕ} (f g : Fin n ≃o α) : f = g := by
+  ext i
+  have hfg : ∀ k : ℕ, (hk : k < n) → f ⟨k, hk⟩ = g ⟨k, hk⟩ := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      intro hk
+      by_contra hne
+      rcases lt_or_gt_of_ne hne with hlt | hgt
+      · let j := g.symm (f ⟨k, hk⟩)
+        have hjlt : j < ⟨k, hk⟩ := by
+          rw [← g.lt_iff_lt, g.apply_symm_apply]; exact hlt
+        have hj := ih j.1 hjlt j.2
+        have hfeq : f j = f ⟨k, hk⟩ := hj.trans (g.apply_symm_apply _)
+        exact (ne_of_lt hjlt) (f.injective hfeq)
+      · let j := f.symm (g ⟨k, hk⟩)
+        have hjlt : j < ⟨k, hk⟩ := by
+          rw [← f.lt_iff_lt, f.apply_symm_apply]; exact hgt
+        have hj := ih j.1 hjlt j.2
+        have hgeq : g j = g ⟨k, hk⟩ := hj.symm.trans (f.apply_symm_apply _)
+        exact (ne_of_lt hjlt) (g.injective hgeq)
+  exact hfg i.1 i.2
+
+def prCommPred (X : SemiInert1Cat.{u}) (Y : RMCat.{u})
+    (p : Fin (X.target.arity * Y.val.1.arity)) : Bool :=
+  let ij := finProdFinEquiv.symm p
+  (match X.hom.toFun (some ⟨0⟩) with
+    | some i₀ => decide (i₀.down = ij.1)
+    | none => false) || Y.val.2 ⟨ij.2⟩
+
+theorem prCommPred_eq_true (X : SemiInert1Cat.{u}) (Y : RMCat.{u})
+    (p : Fin (X.target.arity * Y.val.1.arity)) :
+    prCommPred X Y p = true ↔
+      X.hom.toFun (some ⟨0⟩) = some ⟨(finProdFinEquiv.symm p).1⟩ ∨
+      Y.val.2 ⟨(finProdFinEquiv.symm p).2⟩ = true := by
+  dsimp only [prCommPred]
+  rw [Bool.or_eq_true]
+  cases hX : X.hom.toFun (some ⟨0⟩) with
+  | none =>
+    simp
+  | some i₀ =>
+    simp only [decide_eq_true_eq, Option.some.injEq]
+    constructor
+    · rintro (h | h)
+      · left; exact ULift.ext h
+      · right; exact h
+    · rintro (h | h)
+      · left; exact congrArg ULift.down h
+      · right; exact h
+
+def prCommSet (X : SemiInert1Cat.{u}) (Y : RMCat.{u}) :
+    Finset (Fin (X.target.arity * Y.val.1.arity)) :=
+  Finset.univ.filter fun p ↦ prCommPred X Y p = true
+
+theorem mem_prCommSet_iff (X : SemiInert1Cat.{u}) (Y : RMCat.{u})
+    (p : Fin (X.target.arity * Y.val.1.arity)) :
+    p ∈ prCommSet X Y ↔
+      X.hom.toFun (some ⟨0⟩) = some ⟨(finProdFinEquiv.symm p).1⟩ ∨
+      Y.val.2 ⟨(finProdFinEquiv.symm p).2⟩ = true := by
+  rw [prCommSet, Finset.mem_filter]
+  simp only [Finset.mem_univ, true_and, prCommPred_eq_true]
+
+def prCommEquiv (X : SemiInert1Cat.{u}) (Y : RMCat.{u}) :
+    Fin (prCommSet X Y).card ≃o (prCommSet X Y) :=
+  (prCommSet X Y).orderIsoOfFin rfl
+
+theorem prComm_mem_step {P Q : SemiInert1Cat.{u} × RMCat.{u}} (f : P ⟶ Q)
+    (k : ULift.{u} (Fin (prCommSet P.1 P.2).card))
+    {i' : ULift.{u} (Fin Q.1.target.arity)} {j' : ULift.{u} (Fin Q.2.val.1.arity)}
+    (h1 : f.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1⟩) = some i')
+    (h2 : f.2.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩) = some j') :
+    finProdFinEquiv (i'.down, j'.down) ∈ prCommSet Q.1 Q.2 := by
+  rw [mem_prCommSet_iff, Equiv.symm_apply_apply]
+  have hp := (mem_prCommSet_iff P.1 P.2 (prCommEquiv P.1 P.2 k.down).1).mp
+    (prCommEquiv P.1 P.2 k.down).2
+  rcases hp with hX | hY
+  · left
+    have hhom := congrArg
+      (fun φ : FinitePointed.obj 1 ⟶ Q.1.target ↦ φ.toFun (some ⟨0⟩)) f.1.2
+    change f.1.1.toFun (P.1.hom.toFun (some ⟨0⟩)) = Q.1.hom.toFun (some ⟨0⟩) at hhom
+    rw [← hhom, hX, h1]
+  · right
+    cases hQ : Q.2.val.2 j' with
+    | true => rfl
+    | false =>
+      have hf := (f.2.2 j').1 hQ ⟨⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩, h2⟩
+      exact False.elim (by rw [hY] at hf; cases hf)
+
+def prCommMap {P Q : SemiInert1Cat.{u} × RMCat.{u}} (f : P ⟶ Q) :
+    FinitePointed.obj.{u} (prCommSet P.1 P.2).card ⟶
+      FinitePointed.obj.{u} (prCommSet Q.1 Q.2).card :=
+  ⟨fun x ↦ match x with
+    | none => none
+    | some k =>
+      let p := (prCommEquiv P.1 P.2 k.down).1
+      let ij := finProdFinEquiv.symm p
+      match h1 : f.1.1.toFun (some ⟨ij.1⟩), h2 : f.2.1.1.toFun (some ⟨ij.2⟩) with
+      | some i', some j' =>
+        some ⟨(prCommEquiv Q.1 Q.2).symm
+          ⟨finProdFinEquiv (i'.down, j'.down), prComm_mem_step f k h1 h2⟩⟩
+      | _, _ => none,
+    rfl⟩
+
+theorem prCommMap_some_none_left {P Q : SemiInert1Cat.{u} × RMCat.{u}} (f : P ⟶ Q)
+    (k : ULift.{u} (Fin (prCommSet P.1 P.2).card))
+    (h1 : f.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1⟩) = none) :
+    (prCommMap f).toFun (some k) = none := by
+  dsimp only [prCommMap]
+  split
+  · rename_i i' j' hi' _
+    rw [h1] at hi'; cases hi'
+  · rfl
+
+theorem prCommMap_some_none_right {P Q : SemiInert1Cat.{u} × RMCat.{u}} (f : P ⟶ Q)
+    (k : ULift.{u} (Fin (prCommSet P.1 P.2).card))
+    (h2 : f.2.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩) = none) :
+    (prCommMap f).toFun (some k) = none := by
+  dsimp only [prCommMap]
+  split
+  · rename_i i' j' _ hj'
+    rw [h2] at hj'; cases hj'
+  · rfl
+
+theorem prCommMap_some_some {P Q : SemiInert1Cat.{u} × RMCat.{u}} (f : P ⟶ Q)
+    (k : ULift.{u} (Fin (prCommSet P.1 P.2).card))
+    {i' : ULift.{u} (Fin Q.1.target.arity)} {j' : ULift.{u} (Fin Q.2.val.1.arity)}
+    (h1 : f.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1⟩) = some i')
+    (h2 : f.2.1.1.toFun (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩) = some j') :
+    (prCommMap f).toFun (some k) =
+      some ⟨(prCommEquiv Q.1 Q.2).symm
+        ⟨finProdFinEquiv (i'.down, j'.down), prComm_mem_step f k h1 h2⟩⟩ := by
+  dsimp only [prCommMap]
+  split
+  · rename_i i'' j'' hi'' hj''
+    have hi : i'' = i' := Option.some.inj (hi''.symm.trans h1)
+    have hj : j'' = j' := Option.some.inj (hj''.symm.trans h2)
+    subst hi; subst hj; rfl
+  · rename_i hnone
+    exact False.elim (hnone i' j' h1 h2)
+
+/-- Commutative analogue `(Fin_*)_{⟨1⟩/} × RM^⊗ ⟶ Fin_*` of Construction 4.3.2.1's product
+functor `Pr' : LM^⊗ × RM^⊗ ⟶ Assoc^⊗ ⟶ Fin_*`. -/
+def prComm : (SemiInert1Cat.{u} × RMCat.{u}) ⥤ FinitePointed.{u} where
+  obj P := FinitePointed.obj.{u} (prCommSet P.1 P.2).card
+  map f := prCommMap f
+  map_id P := by
+    apply Pointed.Hom.ext; funext x
+    cases x with
+    | none => rfl
+    | some k =>
+      let f : P ⟶ P := 𝟙 P
+      have h1 : f.1.1.toFun
+          (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1⟩) =
+          some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1⟩ := rfl
+      have h2 : f.2.1.1.toFun
+          (some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩) =
+          some ⟨(finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2⟩ := rfl
+      change (prCommMap f).toFun (some k) = some k
+      rw [prCommMap_some_some f k h1 h2]
+      congr 1; apply ULift.ext
+      have hp : finProdFinEquiv
+          ((finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).1,
+            (finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1).2) =
+          (prCommEquiv P.1 P.2 k.down).1 := by
+        rw [Prod.mk.eta, Equiv.apply_symm_apply]
+      have hsub : (⟨_, prComm_mem_step f k h1 h2⟩ : prCommSet P.1 P.2) =
+          prCommEquiv P.1 P.2 k.down := Subtype.ext hp
+      rw [hsub, OrderIso.symm_apply_apply]
+  map_comp {P Q R} f g := by
+    apply Pointed.Hom.ext; funext x
+    cases x with
+    | none => rfl
+    | some k =>
+      let ij := finProdFinEquiv.symm (prCommEquiv P.1 P.2 k.down).1
+      change (prCommMap (f ≫ g)).toFun (some k) =
+        (prCommMap g).toFun ((prCommMap f).toFun (some k))
+      cases hf1 : f.1.1.toFun (some ⟨ij.1⟩) with
+      | none =>
+        have hfg1 : (f ≫ g).1.1.toFun (some ⟨ij.1⟩) = none := by
+          change g.1.1.toFun (f.1.1.toFun (some ⟨ij.1⟩)) = none
+          rw [hf1]; exact g.1.1.map_point
+        rw [prCommMap_some_none_left (f ≫ g) k hfg1, prCommMap_some_none_left f k hf1]; rfl
+      | some i₁ =>
+        cases hf2 : f.2.1.1.toFun (some ⟨ij.2⟩) with
+        | none =>
+          have hfg2 : (f ≫ g).2.1.1.toFun (some ⟨ij.2⟩) = none := by
+            change g.2.1.1.toFun (f.2.1.1.toFun (some ⟨ij.2⟩)) = none
+            rw [hf2]; exact g.2.1.1.map_point
+          rw [prCommMap_some_none_right (f ≫ g) k hfg2, prCommMap_some_none_right f k hf2]; rfl
+        | some j₁ =>
+          let k₁ : ULift.{u} (Fin (prCommSet Q.1 Q.2).card) :=
+            ⟨(prCommEquiv Q.1 Q.2).symm
+              ⟨finProdFinEquiv (i₁.down, j₁.down), prComm_mem_step f k hf1 hf2⟩⟩
+          have hk1_1 : (finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).1 = i₁.down := by
+            dsimp only [k₁]; rw [OrderIso.apply_symm_apply, Equiv.symm_apply_apply]
+          have hk1_2 : (finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).2 = j₁.down := by
+            dsimp only [k₁]; rw [OrderIso.apply_symm_apply, Equiv.symm_apply_apply]
+          rw [prCommMap_some_some f k hf1 hf2]
+          cases hg1 : g.1.1.toFun (some i₁) with
+          | none =>
+            have hfg1 : (f ≫ g).1.1.toFun (some ⟨ij.1⟩) = none := by
+              change g.1.1.toFun (f.1.1.toFun (some ⟨ij.1⟩)) = none; rw [hf1, hg1]
+            have hg1' : g.1.1.toFun
+                (some ⟨(finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).1⟩) = none := by
+              rw [hk1_1]; exact hg1
+            rw [prCommMap_some_none_left (f ≫ g) k hfg1, prCommMap_some_none_left g k₁ hg1']
+          | some i₂ =>
+            cases hg2 : g.2.1.1.toFun (some j₁) with
+            | none =>
+              have hfg2 : (f ≫ g).2.1.1.toFun (some ⟨ij.2⟩) = none := by
+                change g.2.1.1.toFun (f.2.1.1.toFun (some ⟨ij.2⟩)) = none; rw [hf2, hg2]
+              have hg2' : g.2.1.1.toFun
+                  (some ⟨(finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).2⟩) = none := by
+                rw [hk1_2]; exact hg2
+              rw [prCommMap_some_none_right (f ≫ g) k hfg2, prCommMap_some_none_right g k₁ hg2']
+            | some j₂ =>
+              have hfg1 : (f ≫ g).1.1.toFun (some ⟨ij.1⟩) = some i₂ := by
+                change g.1.1.toFun (f.1.1.toFun (some ⟨ij.1⟩)) = some i₂; rw [hf1, hg1]
+              have hfg2 : (f ≫ g).2.1.1.toFun (some ⟨ij.2⟩) = some j₂ := by
+                change g.2.1.1.toFun (f.2.1.1.toFun (some ⟨ij.2⟩)) = some j₂; rw [hf2, hg2]
+              have hg1' : g.1.1.toFun
+                  (some ⟨(finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).1⟩) = some i₂ := by
+                rw [hk1_1]; exact hg1
+              have hg2' : g.2.1.1.toFun
+                  (some ⟨(finProdFinEquiv.symm (prCommEquiv Q.1 Q.2 k₁.down).1).2⟩) = some j₂ := by
+                rw [hk1_2]; exact hg2
+              rw [prCommMap_some_some (f ≫ g) k hfg1 hfg2, prCommMap_some_some g k₁ hg1' hg2']
+
+theorem eqToHom_finitePointed_toFun' {M N : FinitePointed.{u}} (h : M = N)
+    (x : Option (ULift.{u} (Fin M.arity))) :
+    (eqToHom h).toFun x = x.map (fun q ↦ ⟨Fin.cast (congrArg FinitePointed.arity h) q.down⟩) := by
+  subst h; cases x <;> rfl
+
+abbrev rAssocObjOpt {n : ℕ} (M : AssocCat.{u}) (o : Option (ULift.{u} (Fin n))) : AssocCat.{u} :=
+  Option.casesOn o (AssocCat.mk (FinitePointed.obj.{u} 0)) (fun _ ↦ M)
+
+def rAssocObj (X : SemiInert1Cat.{u}) (M : AssocCat.{u}) : AssocCat.{u} :=
+  rAssocObjOpt M (X.hom.toFun (some ⟨0⟩))
+
+def rAssocMapAux {P Q : SemiInert1Cat.{u} × AssocCat.{u}} (f : P ⟶ Q)
+    (oP : Option (ULift.{u} (Fin P.1.target.arity)))
+    (oQ : Option (ULift.{u} (Fin Q.1.target.arity)))
+    (hP : P.1.hom.toFun (some ⟨0⟩) = oP) (hQ : Q.1.hom.toFun (some ⟨0⟩) = oQ) :
+    rAssocObjOpt P.2 oP ⟶ rAssocObjOpt Q.2 oQ :=
+  match oP, oQ, hP, hQ with
+  | none, none, _, _ => assocId (FinitePointed.obj.{u} 0)
+  | none, some _, hP, hQ => False.elim (by
+      have hhom := congrArg
+        (fun φ : FinitePointed.obj 1 ⟶ Q.1.target ↦ φ.toFun (some ⟨0⟩)) f.1.2
+      change f.1.1.toFun (P.1.hom.toFun (some ⟨0⟩)) = Q.1.hom.toFun (some ⟨0⟩) at hhom
+      rw [hP, f.1.1.map_point, hQ] at hhom; cases hhom)
+  | some _, none, _, _ => ⟨⟨fun _ ↦ none, rfl⟩, fun j ↦ Fin.elim0 j.down⟩
+  | some _, some _, _, _ => f.2
+
+def rAssocMap {P Q : SemiInert1Cat.{u} × AssocCat.{u}} (f : P ⟶ Q) :
+    rAssocObj P.1 P.2 ⟶ rAssocObj Q.1 Q.2 :=
+  rAssocMapAux f (P.1.hom.toFun (some ⟨0⟩)) (Q.1.hom.toFun (some ⟨0⟩)) rfl rfl
+
+theorem assocZeroHomUnique {M : AssocCat.{u}} (f g : M ⟶ AssocCat.mk (FinitePointed.obj.{u} 0)) :
+    f = g := by
+  have haux : ∀ (f' g' : AssocHom M.obj (FinitePointed.obj.{u} 0)), f' = g' := by
+    rintro ⟨f1, f2⟩ ⟨g1, g2⟩
+    have h1 : f1 = g1 := by
+      apply Pointed.Hom.ext; funext x
+      cases hf : f1.toFun x with
+      | none =>
+        cases hg : g1.toFun x with
+        | none => rfl
+        | some j => exact Fin.elim0 j.down
+      | some j => exact Fin.elim0 j.down
+    subst h1
+    congr 1; funext j; exact Fin.elim0 j.down
+  exact haux f g
+
+theorem rAssocMapAux_id (P : SemiInert1Cat.{u} × AssocCat.{u})
+    (oP : Option (ULift.{u} (Fin P.1.target.arity)))
+    (hP : P.1.hom.toFun (some ⟨0⟩) = oP) :
+    rAssocMapAux (𝟙 P) oP oP hP hP = 𝟙 (rAssocObjOpt P.2 oP) := by
+  cases oP <;> rfl
+
+theorem rAssocMapAux_comp {P Q R : SemiInert1Cat.{u} × AssocCat.{u}} (f : P ⟶ Q) (g : Q ⟶ R)
+    (oP : Option (ULift.{u} (Fin P.1.target.arity)))
+    (oQ : Option (ULift.{u} (Fin Q.1.target.arity)))
+    (oR : Option (ULift.{u} (Fin R.1.target.arity)))
+    (hP : P.1.hom.toFun (some ⟨0⟩) = oP) (hQ : Q.1.hom.toFun (some ⟨0⟩) = oQ)
+    (hR : R.1.hom.toFun (some ⟨0⟩) = oR) :
+    rAssocMapAux (f ≫ g) oP oR hP hR =
+      rAssocMapAux f oP oQ hP hQ ≫ rAssocMapAux g oQ oR hQ hR := by
+  cases oP with
+  | none =>
+    cases oQ with
+    | none =>
+      cases oR with
+      | none => exact assocZeroHomUnique _ _
+      | some _ =>
+        have hhom := congrArg
+          (fun φ : FinitePointed.obj 1 ⟶ R.1.target ↦ φ.toFun (some ⟨0⟩)) g.1.2
+        change g.1.1.toFun (Q.1.hom.toFun (some ⟨0⟩)) = R.1.hom.toFun (some ⟨0⟩) at hhom
+        rw [hQ, g.1.1.map_point, hR] at hhom; cases hhom
+    | some _ =>
+      have hhom := congrArg
+        (fun φ : FinitePointed.obj 1 ⟶ Q.1.target ↦ φ.toFun (some ⟨0⟩)) f.1.2
+      change f.1.1.toFun (P.1.hom.toFun (some ⟨0⟩)) = Q.1.hom.toFun (some ⟨0⟩) at hhom
+      rw [hP, f.1.1.map_point, hQ] at hhom; cases hhom
+  | some _ =>
+    cases oQ with
+    | none =>
+      cases oR with
+      | none => exact assocZeroHomUnique _ _
+      | some _ =>
+        have hhom := congrArg
+          (fun φ : FinitePointed.obj 1 ⟶ R.1.target ↦ φ.toFun (some ⟨0⟩)) g.1.2
+        change g.1.1.toFun (Q.1.hom.toFun (some ⟨0⟩)) = R.1.hom.toFun (some ⟨0⟩) at hhom
+        rw [hQ, g.1.1.map_point, hR] at hhom; cases hhom
+    | some _ =>
+      cases oR with
+      | none => exact assocZeroHomUnique _ _
+      | some _ => rfl
+
+def rAssoc : (SemiInert1Cat.{u} × AssocCat.{u}) ⥤ AssocCat.{u} where
+  obj P := rAssocObj P.1 P.2
+  map f := rAssocMap f
+  map_id P := rAssocMapAux_id P (P.1.hom.toFun (some ⟨0⟩)) rfl
+  map_comp f g := rAssocMapAux_comp f g _ _ _ rfl rfl rfl
+
+theorem prCommSet_assoc_none {X : SemiInert1Cat.{u}} (M : AssocCat.{u})
+    (hX : X.hom.toFun (some ⟨0⟩) = none) :
+    prCommSet X (assocToRM.obj M) = ∅ := by
+  ext p
+  rw [mem_prCommSet_iff]
+  simp only [Finset.notMem_empty, iff_false, not_or, hX]
+  exact ⟨by simp, by simp [assocToRM]⟩
+
+theorem prCommSet_assoc_some {X : SemiInert1Cat.{u}} (M : AssocCat.{u})
+    {i₀ : ULift.{u} (Fin X.target.arity)} (hX : X.hom.toFun (some ⟨0⟩) = some i₀) :
+    prCommSet X (assocToRM.obj M) =
+      Finset.univ.image (fun j : Fin (assocToRM.obj M).val.1.arity ↦ finProdFinEquiv (i₀.down, j)) := by
+  ext p
+  rw [mem_prCommSet_iff, Finset.mem_image]
+  simp only [hX, assocToRM, Bool.false_eq_true, or_false, Option.some.injEq]
+  constructor
+  · intro h
+    refine ⟨(finProdFinEquiv.symm p).2, Finset.mem_univ _, ?_⟩
+    have hi : i₀.down = (finProdFinEquiv.symm p).1 := congrArg ULift.down h
+    rw [hi]
+    exact finProdFinEquiv.apply_symm_apply p
+  · rintro ⟨j, _, rfl⟩
+    have hsymm : (finProdFinEquiv.symm (finProdFinEquiv (i₀.down, j))).1 = i₀.down :=
+      congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (i₀.down, j))
+    exact congrArg ULift.up hsymm.symm
+
+theorem prComm_assoc_card (X : SemiInert1Cat.{u}) (M : AssocCat.{u}) :
+    (prCommSet X (assocToRM.obj M)).card = (rAssocObj X M).obj.arity := by
+  dsimp only [rAssocObj, rAssocObjOpt]
+  cases hX : X.hom.toFun (some ⟨0⟩) with
+  | none =>
+    rw [prCommSet_assoc_none M hX]; rfl
+  | some i₀ =>
+    rw [prCommSet_assoc_some M hX]
+    have hcard : (Finset.univ.image (fun j : Fin (assocToRM.obj M).val.1.arity ↦
+        finProdFinEquiv (i₀.down, j))).card = M.obj.arity := by
+      rw [Finset.card_image_of_injective]
+      · exact Finset.card_fin _
+      · intro j₁ j₂ h
+        exact congrArg Prod.snd (finProdFinEquiv.injective h)
+    exact hcard
+
+theorem prCommEquiv_assoc_some {X : SemiInert1Cat.{u}} (M : AssocCat.{u})
+    {i₀ : ULift.{u} (Fin X.target.arity)} (hX : X.hom.toFun (some ⟨0⟩) = some i₀)
+    (j : Fin M.obj.arity)
+    (hc : M.obj.arity = (prCommSet X (assocToRM.obj M)).card) :
+    (prCommEquiv X (assocToRM.obj M) (Fin.cast hc j)).1 = finProdFinEquiv (i₀.down, j) := by
+  have hmem : ∀ j : Fin (assocToRM.obj M).val.1.arity,
+      finProdFinEquiv (i₀.down, j) ∈ prCommSet X (assocToRM.obj M) := by
+    intro j
+    rw [prCommSet_assoc_some M hX]
+    exact Finset.mem_image_of_mem _ (Finset.mem_univ j)
+  let eG : Fin M.obj.arity ≃ prCommSet X (assocToRM.obj M) :=
+    Equiv.ofBijective (fun j ↦ ⟨finProdFinEquiv (i₀.down, j), hmem j⟩)
+      ⟨fun a b h ↦ congrArg Prod.snd (finProdFinEquiv.injective (congrArg Subtype.val h)),
+       fun ⟨p, hp⟩ ↦ by
+         rw [prCommSet_assoc_some M hX, Finset.mem_image] at hp
+         rcases hp with ⟨j, _, rfl⟩
+         exact ⟨j, rfl⟩⟩
+  let g : Fin M.obj.arity ≃o prCommSet X (assocToRM.obj M) :=
+    { toEquiv := eG
+      map_rel_iff' := fun {a b} ↦ by
+        change (finProdFinEquiv (i₀.down, a)).1 ≤ (finProdFinEquiv (i₀.down, b)).1 ↔ a.1 ≤ b.1
+        simp only [finProdFinEquiv, Equiv.coe_fn_mk, Fin.val_mk]
+        exact Nat.add_le_add_iff_right }
+  let f : Fin M.obj.arity ≃o prCommSet X (assocToRM.obj M) :=
+    (Fin.castOrderIso hc).trans (prCommEquiv X (assocToRM.obj M))
+  exact congrArg Subtype.val (congrFun (congrArg DFunLike.coe (strictMono_fin_eq f g)) j)
+
+theorem prComm_comp_assocToRM :
+    CategoryTheory.Functor.prod (CategoryTheory.Functor.id SemiInert1Cat.{u}) assocToRM.{u} ⋙
+      prComm.{u} = rAssoc.{u} ⋙ assocForget.{u} := by
+  have hobj : ∀ P : SemiInert1Cat.{u} × AssocCat.{u},
+      (CategoryTheory.Functor.prod (CategoryTheory.Functor.id SemiInert1Cat.{u}) assocToRM.{u} ⋙
+        prComm.{u}).obj P = (rAssoc.{u} ⋙ assocForget.{u}).obj P := fun P ↦
+    congrArg FinitePointed.obj.{u} (prComm_assoc_card P.1 P.2)
+  refine CategoryTheory.Functor.ext hobj fun P Q f ↦ ?_
+  apply Pointed.Hom.ext; funext x
+  cases x with
+  | none =>
+    change none = (eqToHom (hobj Q).symm).toFun
+      (((rAssoc.{u} ⋙ assocForget.{u}).map f).toFun ((eqToHom (hobj P)).toFun none))
+    rw [eqToHom_finitePointed_toFun' (hobj P), eqToHom_finitePointed_toFun' (hobj Q).symm,
+      Option.map_none, ((rAssoc.{u} ⋙ assocForget.{u}).map f).map_point]; rfl
+  | some k =>
+    let f' : (P.1, assocToRM.obj P.2) ⟶ (Q.1, assocToRM.obj Q.2) := (f.1, assocToRM.map f.2)
+    let k' : ULift.{u} (Fin (prCommSet P.1 (assocToRM.obj P.2)).card) := k
+    change (prCommMap f').toFun (some k') =
+      (eqToHom (hobj Q).symm).toFun
+        (((rAssoc.{u} ⋙ assocForget.{u}).map f).toFun ((eqToHom (hobj P)).toFun (some k)))
+    rw [eqToHom_finitePointed_toFun' (hobj P), eqToHom_finitePointed_toFun' (hobj Q).symm]
+    dsimp only [Option.map_some]
+    cases hP : P.1.hom.toFun (some ⟨0⟩) with
+    | none =>
+      have hk0 : (prCommSet P.1 (assocToRM.obj P.2)).card = 0 := by
+        rw [prCommSet_assoc_none P.2 hP]; rfl
+      exact Fin.elim0 (Fin.cast hk0 k'.down)
+    | some i₀ =>
+      have hcardP : P.2.obj.arity = (prCommSet P.1 (assocToRM.obj P.2)).card := by
+        have h := prComm_assoc_card P.1 P.2
+        dsimp only [rAssocObj, rAssocObjOpt] at h; rw [hP] at h; exact h.symm
+      let j₀ : Fin P.2.obj.arity := Fin.cast hcardP.symm k'.down
+      have heqP : (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1 =
+          finProdFinEquiv (i₀.down, j₀) := by
+        have h := prCommEquiv_assoc_some P.2 hP j₀ hcardP
+        simpa [j₀] using h
+      have hsymmP1 : (finProdFinEquiv.symm
+          (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).1 = i₀.down := by
+        rw [heqP]
+        exact congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (i₀.down, j₀))
+      have hsymmP2 : (finProdFinEquiv.symm
+          (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).2 = j₀ := by
+        rw [heqP]
+        exact congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (i₀.down, j₀))
+      cases hQ : Q.1.hom.toFun (some ⟨0⟩) with
+      | none =>
+        have hfi₀ : f'.1.1.toFun (some ⟨(finProdFinEquiv.symm
+            (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).1⟩) = none := by
+          rw [hsymmP1]
+          have hhom := congrArg
+            (fun φ : FinitePointed.obj 1 ⟶ Q.1.target ↦ φ.toFun (some ⟨0⟩)) f.1.2
+          change f.1.1.toFun (P.1.hom.toFun (some ⟨0⟩)) = Q.1.hom.toFun (some ⟨0⟩) at hhom
+          rw [hP, hQ] at hhom; exact hhom
+        have hlhs : (prCommMap f').toFun (some k') = none :=
+          prCommMap_some_none_left f' k' hfi₀
+        have hrhs : ((rAssoc.{u} ⋙ assocForget.{u}).map f).toFun
+            (some ⟨Fin.cast (congrArg FinitePointed.arity (hobj P)) k.down⟩) = none := by
+          have haux : ∀ (oP oQ) (hp : P.1.hom.toFun (some ⟨0⟩) = oP)
+              (hq : Q.1.hom.toFun (some ⟨0⟩) = oQ),
+              oP = some i₀ → oQ = none →
+              ∀ y, (rAssocMapAux f oP oQ hp hq).1.toFun y = none := by
+            rintro _ _ _ _ rfl rfl _; rfl
+          exact haux _ _ rfl rfl hP hQ _
+        rw [hlhs, hrhs]; rfl
+      | some i₁ =>
+        have hfi₀ : f'.1.1.toFun (some ⟨(finProdFinEquiv.symm
+            (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).1⟩) = some i₁ := by
+          rw [hsymmP1]
+          have hhom := congrArg
+            (fun φ : FinitePointed.obj 1 ⟶ Q.1.target ↦ φ.toFun (some ⟨0⟩)) f.1.2
+          change f.1.1.toFun (P.1.hom.toFun (some ⟨0⟩)) = Q.1.hom.toFun (some ⟨0⟩) at hhom
+          rw [hP, hQ] at hhom; exact hhom
+        have hcardQ : Q.2.obj.arity = (prCommSet Q.1 (assocToRM.obj Q.2)).card := by
+          have h := prComm_assoc_card Q.1 Q.2
+          dsimp only [rAssocObj, rAssocObjOpt] at h; rw [hQ] at h; exact h.symm
+        have hrhs_cast : ((rAssoc.{u} ⋙ assocForget.{u}).map f).toFun
+            (some ⟨Fin.cast (congrArg FinitePointed.arity (hobj P)) k.down⟩) =
+            (f.2.1.toFun (some ⟨j₀⟩)).map (fun q ↦ ⟨Fin.cast (by
+              change Q.2.obj.arity = (rAssocObj Q.1 Q.2).obj.arity
+              dsimp only [rAssocObj, rAssocObjOpt]; rw [hQ]) q.down⟩) := by
+          have haux : ∀ (oP oQ) (hp : P.1.hom.toFun (some ⟨0⟩) = oP)
+              (hq : Q.1.hom.toFun (some ⟨0⟩) = oQ)
+              (hP' : oP = some i₀) (hQ' : oQ = some i₁)
+              (hcP : (prCommSet P.1 (assocToRM.obj P.2)).card = (rAssocObjOpt P.2 oP).obj.arity),
+              (rAssocMapAux f oP oQ hp hq).1.toFun (some ⟨Fin.cast hcP k'.down⟩) =
+              (f.2.1.toFun (some ⟨j₀⟩)).map (fun q ↦ ⟨Fin.cast (by subst hQ'; rfl) q.down⟩) := by
+            rintro _ _ _ _ rfl rfl hcP
+            change f.2.1.toFun (some ⟨Fin.cast hcP k'.down⟩) =
+              (f.2.1.toFun (some ⟨j₀⟩)).map _root_.id
+            rw [Option.map_id]
+            congr 1
+          exact haux _ _ rfl rfl hP hQ (congrArg FinitePointed.arity (hobj P))
+        cases hfj : f.2.1.toFun (some ⟨j₀⟩) with
+        | none =>
+          have hfj' : f'.2.1.1.toFun (some ⟨(finProdFinEquiv.symm
+              (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).2⟩) = none := by
+            change f.2.1.toFun (some ⟨(finProdFinEquiv.symm
+              (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).2⟩) = none
+            rw [hsymmP2]; exact hfj
+          rw [prCommMap_some_none_right f' k' hfj', hrhs_cast, hfj]; rfl
+        | some j₁ =>
+          have hfj' : f'.2.1.1.toFun (some ⟨(finProdFinEquiv.symm
+              (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).2⟩) = some j₁ := by
+            change f.2.1.toFun (some ⟨(finProdFinEquiv.symm
+              (prCommEquiv P.1 (assocToRM.obj P.2) k'.down).1).2⟩) = some j₁
+            rw [hsymmP2]; exact hfj
+          rw [prCommMap_some_some f' k' hfi₀ hfj', hrhs_cast, hfj]
+          dsimp only [Option.map_some]
+          congr 1; apply ULift.ext
+          apply (prCommEquiv Q.1 (assocToRM.obj Q.2)).injective
+          rw [OrderIso.apply_symm_apply]
+          apply Subtype.ext
+          have hQeq := prCommEquiv_assoc_some Q.2 hQ j₁.down hcardQ
+          exact ((congrArg (fun z ↦ (prCommEquiv Q.1 (assocToRM.obj Q.2) z).1)
+            (Fin.ext rfl)).trans hQeq).symm
+
+def prCommNerve : nerve SemiInert1Cat.{u} ⊗ RM.{u} ⟶ FinitePointed.nerve.{u} :=
+  nerveProdComparison _ _ ≫ nerveMap prComm.{u}
+
+def rAssocNerve : nerve SemiInert1Cat.{u} ⊗ Assoc.{u} ⟶ Assoc.{u} :=
+  nerveProdComparison _ _ ≫ nerveMap rAssoc.{u}
+
+theorem prCommNerve_incAssocRM :
+    (𝟙 (nerve SemiInert1Cat.{u}) ⊗ₘ incAssocRM.{u}) ≫ prCommNerve.{u} =
+      rAssocNerve.{u} ≫ pAssoc.{u} := by
+  apply NatTrans.ext; funext m; apply ConcreteCategory.hom_ext; intro p
+  let c₁ : (nerve SemiInert1Cat.{u}).obj m := p.1
+  let c₂ : (nerve AssocCat.{u}).obj m := p.2
+  let p1 : (nerve SemiInert1Cat.{u} ⊗ nerve RMCat.{u}).obj m :=
+    (c₁, (nerveMap assocToRM.{u}).app m c₂)
+  let p2 : (nerve SemiInert1Cat.{u} ⊗ nerve AssocCat.{u}).obj m := (c₁, c₂)
+  change (nerveMap prComm.{u}).app m
+      ((nerveProdComparison SemiInert1Cat.{u} RMCat.{u}).app m p1) =
+    (nerveMap assocForget.{u}).app m ((nerveMap rAssoc.{u}).app m
+      ((nerveProdComparison SemiInert1Cat.{u} AssocCat.{u}).app m p2))
+  rw [HigherToposTheory.nerveProdComparison_app, HigherToposTheory.nerveProdComparison_app]
+  let c2' : (nerve RMCat.{u}).obj m := (nerveMap assocToRM.{u}).app m c₂
+  have hprod : CategoryTheory.Functor.prod' c₁ c2' =
+      CategoryTheory.Functor.prod' c₁ c₂ ⋙
+        CategoryTheory.Functor.prod (CategoryTheory.Functor.id SemiInert1Cat.{u}) assocToRM.{u} := by
+    refine CategoryTheory.Functor.ext (h_obj := fun _ ↦ rfl) (h_map := fun a b h ↦ ?_)
+    let f : (CategoryTheory.Functor.prod' c₁ c2').obj a ⟶
+        (CategoryTheory.Functor.prod' c₁ c2').obj b :=
+      (CategoryTheory.Functor.prod' c₁ c2').map h
+    change f = eqToHom rfl ≫ f ≫ eqToHom rfl
+    rw [eqToHom_refl, eqToHom_refl, Category.comp_id, Category.id_comp]
+  change CategoryTheory.Functor.prod' c₁ c2' ⋙ prComm.{u} =
+    (CategoryTheory.Functor.prod' c₁ c₂ ⋙ rAssoc.{u}) ⋙ assocForget.{u}
+  rw [hprod, CategoryTheory.Functor.assoc, CategoryTheory.Functor.assoc, prComm_comp_assocToRM]
+
+/-- The distinguished module-color object `(⟨1⟩, m)` of `RM^⊗`. -/
+abbrev mObj : RMCat.{u} := ⟨⟨FinitePointed.obj.{u} 1, fun _ ↦ true⟩⟩
+
+theorem prComm_mObj_card (X : SemiInert1Cat.{u}) :
+    (prCommSet X mObj.{u}).card = X.target.arity := by
+  have huniv : prCommSet X mObj.{u} = Finset.univ := by
+    ext p
+    rw [mem_prCommSet_iff]
+    simp only [Finset.mem_univ, iff_true]
+    right; exact trivial
+  rw [huniv, Finset.card_univ, Fintype.card_fin]
+  exact Nat.mul_one X.target.arity
+
+theorem prCommEquiv_mObj (X : SemiInert1Cat.{u}) (i : Fin X.target.arity)
+    (hc : X.target.arity = (prCommSet X mObj.{u}).card) :
+    (prCommEquiv X mObj.{u} (Fin.cast hc i)).1 = finProdFinEquiv (i, (0 : Fin 1)) := by
+  have hmem : ∀ i : Fin X.target.arity, finProdFinEquiv (i, (0 : Fin 1)) ∈ prCommSet X mObj.{u} := by
+    intro i
+    rw [mem_prCommSet_iff]
+    right; rfl
+  let eG : Fin X.target.arity ≃ prCommSet X mObj.{u} :=
+    Equiv.ofBijective (fun i ↦ ⟨finProdFinEquiv (i, (0 : Fin 1)), hmem i⟩)
+      ⟨fun a b h ↦ congrArg Prod.fst (finProdFinEquiv.injective (congrArg Subtype.val h)),
+       fun ⟨p, _⟩ ↦ ⟨(finProdFinEquiv.symm p).1, by
+         apply Subtype.ext
+         change finProdFinEquiv ((finProdFinEquiv.symm p).1, (0 : Fin 1)) = p
+         have h0 : (0 : Fin 1) = (finProdFinEquiv.symm p).2 := (Fin.eq_zero _).symm
+         rw [h0, Prod.mk.eta, Equiv.apply_symm_apply]⟩⟩
+  let g : Fin X.target.arity ≃o prCommSet X mObj.{u} :=
+    { toEquiv := eG
+      map_rel_iff' := fun {a b} ↦ by
+        change (finProdFinEquiv (a, (0 : Fin 1))).1 ≤ (finProdFinEquiv (b, (0 : Fin 1))).1 ↔ a.1 ≤ b.1
+        simp [finProdFinEquiv] }
+  let f : Fin X.target.arity ≃o prCommSet X mObj.{u} :=
+    (Fin.castOrderIso hc).trans (prCommEquiv X mObj.{u})
+  exact congrArg Subtype.val (congrFun (congrArg DFunLike.coe (strictMono_fin_eq f g)) i)
+
+/-- The canonical coCartesian fibration `RModAction(𝒞) ⟶ Alg(𝒞) × N((Fin_*)_{⟨1⟩/})`
+encoding the family `A ↦ RMod_A(𝒞)` together with the canonical left `𝒞`-module action
+(Construction 4.8.3.21). -/
+def RModAction {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) : SSet.{u} where
+  obj d :=
+    { v : Σ (p : (Alg pAssoc.{u} pC : SSet.{u}).obj d × (nerve SemiInert1Cat.{u}).obj d),
+        SSet.stdSimplex.obj d.unop ⊗ RM.{u} ⟶ C_op //
+      let σMap : SSet.stdSimplex.obj d.unop ⟶ nerve SemiInert1Cat.{u} :=
+        SSet.yonedaEquiv.symm v.1.2
+      let τEv : Assoc.{u} ⊗ SSet.stdSimplex.obj d.unop ⟶ C_op :=
+        (LeanFormalizations.Quasicategories.sectionSpaceHomEquiv pC pAssoc.{u}
+          (SSet.stdSimplex.obj d.unop) (SSet.yonedaEquiv.symm v.1.1.1)).val
+      v.2 ≫ pC = (σMap ⊗ₘ 𝟙 RM.{u}) ≫ prCommNerve.{u} ∧
+      (𝟙 (SSet.stdSimplex.obj d.unop) ⊗ₘ incAssocRM.{u}) ≫ v.2 =
+        lift ((σMap ⊗ₘ 𝟙 Assoc.{u}) ≫ rAssocNerve.{u})
+          (fst (SSet.stdSimplex.obj d.unop) Assoc.{u}) ≫ τEv ∧
+      ∀ (i : ⦋0⦌ ⟶ d.unop) (e : (Δ[1] : SSet.{u}) ⟶ RM.{u}),
+        inertEdge pRM.{u} e →
+        inertEdge pC (lift (SSet.const (SSet.yonedaEquiv (SSet.stdSimplex.map i))) e ≫ v.2) }
+  map {d₁ d₂} α := TypeCat.ofHom fun v ↦
+    ⟨⟨((Alg pAssoc.{u} pC : SSet.{u}).map α v.1.1.1, (nerve SemiInert1Cat.{u}).map α v.1.1.2),
+      (SSet.stdSimplex.map α.unop ▷ RM.{u}) ≫ v.1.2⟩,
+      ⟨by
+        have hσ : SSet.yonedaEquiv.symm ((nerve SemiInert1Cat.{u}).map α v.1.1.2) =
+            SSet.stdSimplex.map α.unop ≫ SSet.yonedaEquiv.symm v.1.1.2 := by
+          apply SSet.yonedaEquiv.injective
+          rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+          rfl
+        rw [Category.assoc, v.2.1, ← Category.assoc, hσ]
+        refine congrArg (· ≫ prCommNerve.{u}) ?_
+        apply CartesianMonoidalCategory.hom_ext <;> simp,
+       by
+        have hσ : SSet.yonedaEquiv.symm ((nerve SemiInert1Cat.{u}).map α v.1.1.2) =
+            SSet.stdSimplex.map α.unop ≫ SSet.yonedaEquiv.symm v.1.1.2 := by
+          apply SSet.yonedaEquiv.injective
+          rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+          rfl
+        have hτ : SSet.yonedaEquiv.symm ((overFun pAssoc.{u} pC).map α v.1.1.1.1) =
+            SSet.stdSimplex.map α.unop ≫ SSet.yonedaEquiv.symm v.1.1.1.1 := by
+          apply SSet.yonedaEquiv.injective
+          rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+          rfl
+        have hwh : (𝟙 (SSet.stdSimplex.obj d₂.unop) ⊗ₘ incAssocRM.{u}) ≫
+            (SSet.stdSimplex.map α.unop ▷ RM.{u}) =
+            (SSet.stdSimplex.map α.unop ▷ Assoc.{u}) ≫
+              (𝟙 (SSet.stdSimplex.obj d₁.unop) ⊗ₘ incAssocRM.{u}) := by
+          apply CartesianMonoidalCategory.hom_ext <;> simp
+        rw [← Category.assoc, hwh, Category.assoc, v.2.2.1, ← Category.assoc]
+        change _ = lift ((SSet.yonedaEquiv.symm ((nerve SemiInert1Cat.{u}).map α v.1.1.2) ⊗ₘ
+            𝟙 Assoc.{u}) ≫ rAssocNerve.{u}) (fst _ _) ≫
+            (LeanFormalizations.Quasicategories.sectionSpaceHomEquiv pC pAssoc.{u}
+              (SSet.stdSimplex.obj d₂.unop)
+              (SSet.yonedaEquiv.symm ((overFun pAssoc.{u} pC).map α v.1.1.1.1))).val
+        rw [hσ, hτ, HigherToposTheory.sectionSpaceHomEquiv_precomp, ← Category.assoc]
+        refine congrArg (· ≫ _) ?_
+        apply CartesianMonoidalCategory.hom_ext
+        · rw [Category.assoc, Category.assoc, CartesianMonoidalCategory.lift_fst,
+            CartesianMonoidalCategory.whiskerLeft_fst, CartesianMonoidalCategory.lift_fst,
+            ← Category.assoc]
+          refine congrArg (· ≫ rAssocNerve.{u}) ?_
+          apply CartesianMonoidalCategory.hom_ext <;> simp
+        · simp,
+       fun i e he ↦ by
+        rw [← Category.assoc]
+        have hcomp : lift (SSet.const (SSet.yonedaEquiv (SSet.stdSimplex.map i))) e ≫
+            SSet.stdSimplex.map α.unop ▷ RM.{u} =
+            lift (SSet.const (SSet.yonedaEquiv (SSet.stdSimplex.map (i ≫ α.unop)))) e := by
+          apply CartesianMonoidalCategory.hom_ext
+          · simp only [Category.assoc, CartesianMonoidalCategory.whiskerRight_fst,
+              CartesianMonoidalCategory.lift_fst_assoc, CartesianMonoidalCategory.lift_fst,
+              SSet.const_comp]
+            rfl
+          · simp
+        rw [hcomp]
+        exact v.2.2.2 (i ≫ α.unop) e he⟩⟩
+  map_id _ := by
+    apply ConcreteCategory.hom_ext; intro ⟨⟨p, F⟩, _⟩
+    apply Subtype.ext
+    refine Sigma.ext (by simp) (heq_of_eq (by simp [MonoidalCategory.id_whiskerRight]))
+  map_comp _ _ := by
+    apply ConcreteCategory.hom_ext; intro ⟨⟨p, F⟩, _⟩
+    apply Subtype.ext
+    refine Sigma.ext (by simp) (heq_of_eq (by
+      change (SSet.stdSimplex.map _ ▷ RM.{u}) ≫ F = _
+      simp [MonoidalCategory.comp_whiskerRight]))
+
+def pRModAction {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) :
+    RModAction pC ⟶ (Alg pAssoc.{u} pC : SSet.{u}) ⊗ nerve SemiInert1Cat.{u} where
+  app _ := TypeCat.ofHom fun v ↦ v.1.1
+  naturality _ _ _ := by apply ConcreteCategory.hom_ext; intro _; rfl
+
+abbrev nullBaseIncl {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) :
+    (Alg pAssoc.{u} pC : SSet.{u}) ⊗ FinitePointed.nerve.{u} ⟶
+      (Alg pAssoc.{u} pC : SSet.{u}) ⊗ nerve SemiInert1Cat.{u} :=
+  𝟙 (Alg pAssoc.{u} pC : SSet.{u}) ⊗ₘ nerveMap nullToSemiInert1.{u}
+
+abbrev RModActionNull {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) : SSet.{u} :=
+  explicitPullback (pRModAction pC) (nullBaseIncl pC)
+
+/-- Canonical evaluation of the null restriction of `RModAction(𝒞)` at `m ∈ RM^⊗` into `𝒞^⊗`. -/
+def evalM {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) :
+    RModActionNull pC ⟶ C_op where
+  app d := TypeCat.ofHom fun x ↦
+    SSet.yonedaEquiv (lift (𝟙 (SSet.stdSimplex.obj d.unop))
+      (SSet.const (Y := RM.{u}) (ComposableArrows.mk₀ mObj.{u})) ≫ x.1.1.1.2)
+  naturality d₁ d₂ α := by
+    apply ConcreteCategory.hom_ext; intro x
+    change SSet.yonedaEquiv _ = C_op.map α (SSet.yonedaEquiv _)
+    rw [show C_op.map α = C_op.map α.unop.op from rfl, SSet.yonedaEquiv_naturality]
+    congr 1
+
+theorem evalM_comp_pC {C_op : SSet.{u}} (pC : C_op ⟶ FinitePointed.nerve.{u}) :
+    evalM pC ≫ pC = explicitPullbackSnd (pRModAction pC) (nullBaseIncl pC) ≫ snd _ _ := by
+  apply NatTrans.ext; funext d; apply ConcreteCategory.hom_ext; intro x
+  change pC.app d (SSet.yonedaEquiv (lift (𝟙 (SSet.stdSimplex.obj d.unop))
+      (SSet.const (Y := RM.{u}) (ComposableArrows.mk₀ mObj.{u})) ≫ x.1.1.1.2)) = x.1.2.2
+  rw [← SSet.yonedaEquiv_comp, Category.assoc, x.1.1.2.1]
+  have hσ : x.1.1.1.1.2 = (nerveMap nullToSemiInert1.{u}).app d x.1.2.2 := congrArg Prod.snd x.2
+  have hσMap : SSet.yonedaEquiv.symm x.1.1.1.1.2 =
+      SSet.yonedaEquiv.symm x.1.2.2 ≫ nerveMap nullToSemiInert1.{u} := by
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hσ]
+  rw [hσMap]
+  let rhs : ComposableArrows FinitePointed.{u} d.unop.len := x.1.2.2
+  let cL : (nerve SemiInert1Cat.{u}).obj d := (nerveMap nullToSemiInert1.{u}).app d rhs
+  let cM : (nerve RMCat.{u}).obj d :=
+    (SSet.const (X := SSet.stdSimplex.obj d.unop) (Y := RM.{u})
+      (ComposableArrows.mk₀ mObj.{u})).app d (SSet.yonedaEquiv (𝟙 (SSet.stdSimplex.obj d.unop)))
+  let p1 : (nerve SemiInert1Cat.{u} ⊗ nerve RMCat.{u}).obj d := (cL, cM)
+  have hlhs_eq : SSet.yonedaEquiv (lift (𝟙 (SSet.stdSimplex.obj d.unop))
+      (SSet.const (Y := RM.{u}) (ComposableArrows.mk₀ mObj.{u})) ≫
+      ((SSet.yonedaEquiv.symm x.1.2.2 ≫ nerveMap nullToSemiInert1.{u}) ⊗ₘ 𝟙 RM.{u}) ≫
+      prCommNerve.{u}) =
+      CategoryTheory.Functor.prod' cL cM ⋙ prComm.{u} := by
+    change (nerveMap prComm.{u}).app d
+      ((nerveProdComparison SemiInert1Cat.{u} RMCat.{u}).app d p1) = _
+    rw [HigherToposTheory.nerveProdComparison_app]; rfl
+  rw [hlhs_eq]
+  have hobj : ∀ k, (CategoryTheory.Functor.prod' cL cM ⋙ prComm.{u}).obj k = rhs.obj k := by
+    intro k
+    exact congrArg FinitePointed.obj.{u} (prComm_mObj_card (nullToSemiInert1.obj (rhs.obj k)))
+  refine CategoryTheory.Functor.ext hobj fun k l h ↦ ?_
+  apply Pointed.Hom.ext; funext q
+  cases q with
+  | none =>
+    change none = (eqToHom (hobj l).symm).toFun ((rhs.map h).toFun ((eqToHom (hobj k)).toFun none))
+    rw [eqToHom_finitePointed_toFun' (hobj k), eqToHom_finitePointed_toFun' (hobj l).symm,
+      Option.map_none, (rhs.map h).map_point]; rfl
+  | some a =>
+    let f' : (nullToSemiInert1.obj (rhs.obj k), mObj.{u}) ⟶
+        (nullToSemiInert1.obj (rhs.obj l), mObj.{u}) :=
+      (nullToSemiInert1.map (rhs.map h), 𝟙 mObj.{u})
+    let a' : ULift.{u} (Fin (prCommSet (nullToSemiInert1.obj (rhs.obj k)) mObj.{u}).card) := a
+    have hmap : (CategoryTheory.Functor.prod' cL cM ⋙ prComm.{u}).map h = prCommMap f' := by
+      have hm : cM.map h = 𝟙 mObj.{u} := (ComposableArrows.mk₀ mObj.{u}).map_id 0
+      change prCommMap (nullToSemiInert1.map (rhs.map h), cM.map h) = prCommMap f'
+      rw [hm]
+    change ((CategoryTheory.Functor.prod' cL cM ⋙ prComm.{u}).map h).toFun (some a) =
+      (eqToHom (hobj l).symm).toFun ((rhs.map h).toFun ((eqToHom (hobj k)).toFun (some a)))
+    rw [hmap, eqToHom_finitePointed_toFun' (hobj k), eqToHom_finitePointed_toFun' (hobj l).symm]
+    dsimp only [Option.map_some]
+    let i₀ : Fin (rhs.obj k).arity := Fin.cast (prComm_mObj_card (nullToSemiInert1.obj (rhs.obj k))) a'.down
+    have heqK : (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1 =
+        finProdFinEquiv (i₀, (0 : Fin 1)) := by
+      have h' := prCommEquiv_mObj (nullToSemiInert1.obj (rhs.obj k)) i₀ (prComm_mObj_card _).symm
+      have hcast : Fin.cast (prComm_mObj_card (nullToSemiInert1.obj (rhs.obj k))).symm i₀ = a'.down := by
+        apply Fin.ext; rfl
+      rwa [hcast] at h'
+    have hsymmK1 : (finProdFinEquiv.symm
+        (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).1 = i₀ := by
+      rw [heqK]
+      exact congrArg Prod.fst (finProdFinEquiv.symm_apply_apply (i₀, (0 : Fin 1)))
+    have hsymmK2 : (finProdFinEquiv.symm
+        (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).2 = (0 : Fin 1) := by
+      rw [heqK]
+      exact congrArg Prod.snd (finProdFinEquiv.symm_apply_apply (i₀, (0 : Fin 1)))
+    have hcast_eq : Fin.cast (congrArg FinitePointed.arity (hobj k)) a.down = i₀ := Fin.ext rfl
+    rw [hcast_eq]
+    cases hr : (rhs.map h).toFun (some ⟨i₀⟩) with
+    | none =>
+      have hr' : f'.1.1.toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).1⟩) = none := by
+        change (rhs.map h).toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).1⟩) = none
+        rw [hsymmK1]; exact hr
+      change (prCommMap f').toFun (some a') = _
+      rw [prCommMap_some_none_left f' a' hr']; rfl
+    | some i₁ =>
+      have hr' : f'.1.1.toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).1⟩) = some i₁ := by
+        change (rhs.map h).toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).1⟩) = some i₁
+        rw [hsymmK1]; exact hr
+      have hm' : f'.2.1.1.toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).2⟩) =
+          some ⟨(0 : Fin 1)⟩ := by
+        let id1 : FinitePointed.obj.{u} 1 ⟶ FinitePointed.obj.{u} 1 := 𝟙 _
+        change id1.toFun (some ⟨(finProdFinEquiv.symm
+          (prCommEquiv (nullToSemiInert1.obj (rhs.obj k)) mObj.{u} a'.down).1).2⟩) =
+          some ⟨(0 : Fin 1)⟩
+        rw [hsymmK2]; rfl
+      change (prCommMap f').toFun (some a') = _
+      rw [prCommMap_some_some f' a' hr' hm']
+      dsimp only [Option.map_some]
+      congr 1; apply ULift.ext
+      apply (prCommEquiv (nullToSemiInert1.obj (rhs.obj l)) mObj.{u}).injective
+      rw [OrderIso.apply_symm_apply]
+      apply Subtype.ext
+      have hL := prCommEquiv_mObj (nullToSemiInert1.obj (rhs.obj l)) i₁.down (prComm_mObj_card _).symm
+      exact ((congrArg (fun z ↦ (prCommEquiv (nullToSemiInert1.obj (rhs.obj l)) mObj.{u} z).1)
+        (Fin.ext rfl)).trans hL).symm
+
 end
 
 end LittleCubesRightModulesSpec
@@ -2344,19 +3323,22 @@ open LittleCubesRightModulesSpec in
 Theorem 5.1.2.2 (Dunn Additivity, p. 768), with `Cat_∞(𝒦)^⊗` (Notation 4.8.1.2 / Construction
 2.4.1.4), `Mod_𝒞(Cat_∞(𝒦))^⊗` (Construction 3.3.3.1 / Definition 3.3.3.8 / Theorem 4.5.2.1),
 `Alg(𝒞)^⊗` (Construction 3.2.4.1), `Assoc^⊗` (Definition 4.1.1.3), `RM^⊗` (Variant 4.2.1.36),
+`RMod_A(𝒞)` with its canonical left `𝒞`-action (Construction 4.3.2.1 / Construction 4.8.3.21),
 and `E_1^⊗ ⟶ Assoc^⊗` (Example 5.1.0.7).
 
 Let `𝒦` be a collection of small simplicial sets containing `N(Δ)ᵒᵖ`, and let `𝒞^⊗ ⟶ N(Fin_*)`
 be a symmetric monoidal ∞-category whose underlying ∞-category `𝒞` admits `𝒦`-indexed colimits
 and whose tensor product `⊗ : 𝒞 × 𝒞 → 𝒞` preserves `𝒦`-indexed colimits separately in each
-variable. Let `CAlg : N(Fin_*) ⟶ Cat_∞(𝒦)^⊗` be a commutative algebra classifying `𝒞^⊗`.
+variable. Let `CAlg : N(Fin_*) ⟶ Cat_∞(𝒦)^⊗` be a commutative algebra classifying `𝒞^⊗` via a
+chosen classification equivalence `fC`.
 
 Then there is a symmetric monoidal functor `Θ : Alg(𝒞)^⊗ ⟶ Mod_{CAlg}(Cat_∞(𝒦))^⊗` whose
-underlying functor `Alg(𝒞) ⟶ Mod_{CAlg}(Cat_∞(𝒦)) ⟶ Cat_∞` classifies the coCartesian
-fibration `RMod(𝒞) ⟶ Alg(𝒞)` (`A ↦ RMod_A(𝒞)`), such that for every `k ≥ 0` (i.e. `k + 1 ≥ 1`),
-combining Dunn additivity `Alg_{E_{k+1}}(𝒞) ≃ Alg_{E_k}(Alg(𝒞))` with postcomposition by `Θ`
-determines a fully faithful functor
-`Φ : Alg_{E_{k+1}}(𝒞) ⟶ Alg_{E_k}(Mod_{CAlg}(Cat_∞(𝒦)))`. -/
+induced action functor `Alg(𝒞) × N((Fin_*)_{⟨1⟩/}) ⟶ Cat_∞` classifies the canonical coCartesian
+fibration `RModAction(𝒞) ⟶ Alg(𝒞) × N((Fin_*)_{⟨1⟩/})` (`A ↦ RMod_A(𝒞)` with its canonical left
+`𝒞`-module action) via a classification equivalence `fMod` whose restriction to the null
+subcategory agrees with `evalM ≫ fC`, such that for every `k ≥ 0` (i.e. `k + 1 ≥ 1`), combining
+Dunn additivity `Alg_{E_{k+1}}(𝒞) ≃ Alg_{E_k}(Alg(𝒞))` with postcomposition by `Θ` determines a
+fully faithful functor `Φ : Alg_{E_{k+1}}(𝒞) ⟶ Alg_{E_k}(Mod_{CAlg}(Cat_∞(𝒦)))`. -/
 def littleCubesRightModulesFullyFaithful : Prop :=
   let L := SSet.uliftFunctor.{u + 1, u}
   ∀ (𝒦 : ObjectProperty SSet.{u}),
@@ -2368,25 +3350,48 @@ def littleCubesRightModulesFullyFaithful : Prop :=
       tensorPreservesColimits 𝒦 pC →
       ∀ (CAlg : FinitePointed.nerve.{u + 1} ⟶ (CatK 𝒦 : SSet.{u + 1})),
         isOperadMap (𝟙 FinitePointed.nerve.{u + 1}) (pCatK 𝒦) CAlg →
-        ClassifiesCocartesianFibration pC (uliftFinIso.inv ≫ CAlg ≫ catKProj 𝒦) →
-        let pAlgL : L.obj (AlgOp pAssoc.{u} pC) ⟶ FinitePointed.nerve.{u + 1} :=
-          L.map (pAlgOp pAssoc.{u} pC) ≫ uliftFinIso.inv
-        let ModC : SSet.{u + 1} := ModOp (pCatK 𝒦) CAlg
-        let pModC : ModC ⟶ FinitePointed.nerve.{u + 1} := pModOp (pCatK 𝒦) CAlg
-        let algFib : SSet.{u} := fiberAt (pAlgOp pAssoc.{u} pC) 1
-        ∃ (Θ : L.obj (AlgOp pAssoc.{u} pC) ⟶ ModC),
-          isMonoidalFunctor pAlgL pModC Θ ∧
-          (∃ (forgetRM : (Alg pRM.{u} pC : SSet.{u}) ⟶ algFib),
-            (∀ (e : (Alg pRM.{u} pC : SSet.{u}) ⟶ (Alg pAssoc.{u} pC : SSet.{u})),
-              e ≫ (Alg pAssoc.{u} pC).ι ≫ pullback.fst _ _ =
-                (Alg pRM.{u} pC).ι ≫ pullback.fst _ _ ≫ (pre incAssocRM.{u}).app C_op →
-              e ≫ algToFib pC = forgetRM) ∧
-            ClassifiesCocartesianFibration forgetRM
-              (L.map (explicitPullbackFst (pAlgOp pAssoc.{u} pC)
-                (SSet.const (X := (Δ[0] : SSet.{u}))
-                  (ComposableArrows.mk₀ (FinitePointed.obj.{u} 1)))) ≫
-                Θ ≫ modForgetToBase (pCatK 𝒦) CAlg ≫ catKProj 𝒦)) ∧
-          ∀ k : ℕ,
+        let χC : L.obj FinitePointed.nerve.{u} ⟶ catInfinity.{u} :=
+          uliftFinIso.inv ≫ CAlg ≫ catKProj 𝒦
+        ∀ (fC : L.obj C_op.op ⟶
+            pullback ambientUniversalProjection.{u}.hom (oppositeClassifier χC)),
+          fC ≫ pullback.snd _ _ = L.map (SSet.opFunctor.map pC) →
+          (∀ e : (Δ[1] : SSet.{u + 1}) ⟶ L.obj C_op.op,
+            IsCartesianEdge (L.map (SSet.opFunctor.map pC)) e →
+            IsCartesianEdge (pullback.snd ambientUniversalProjection.{u}.hom
+              (oppositeClassifier χC)) (e ≫ fC)) →
+          IsCategoricalEquivalence fC →
+          let pAlgL : L.obj (AlgOp pAssoc.{u} pC) ⟶ FinitePointed.nerve.{u + 1} :=
+            L.map (pAlgOp pAssoc.{u} pC) ≫ uliftFinIso.inv
+          let ModC : SSet.{u + 1} := ModOp (pCatK 𝒦) CAlg
+          let pModC : ModC ⟶ FinitePointed.nerve.{u + 1} := pModOp (pCatK 𝒦) CAlg
+          ∃ (Θ : L.obj (AlgOp pAssoc.{u} pC) ⟶ ModC),
+            isMonoidalFunctor pAlgL pModC Θ ∧
+            (∃ (Θ₁ : L.obj (Alg pAssoc.{u} pC : SSet.{u}) ⟶ fiberAt pModC 1),
+              Θ₁ ≫ explicitPullbackFst _ _ =
+                L.map (algToFib pC ≫ explicitPullbackFst _ _) ≫ Θ ∧
+              let Φ_Θ : L.obj ((Alg pAssoc.{u} pC : SSet.{u}) ⊗ nerve SemiInert1Cat.{u}) ⟶
+                  catInfinity.{u} :=
+                lift (L.map (fst _ _) ≫ Θ₁) (L.map (snd _ _)) ≫
+                  modActionEval (pCatK 𝒦) CAlg ≫ catKProj 𝒦
+              IsCocartesianFibration (pRModAction pC) ∧
+              ∃ (fMod : L.obj (RModAction pC).op ⟶
+                  pullback ambientUniversalProjection.{u}.hom (oppositeClassifier Φ_Θ)),
+                fMod ≫ pullback.snd _ _ = L.map (SSet.opFunctor.map (pRModAction pC)) ∧
+                (∀ e : (Δ[1] : SSet.{u + 1}) ⟶ L.obj (RModAction pC).op,
+                  IsCartesianEdge (L.map (SSet.opFunctor.map (pRModAction pC))) e →
+                  IsCartesianEdge (pullback.snd ambientUniversalProjection.{u}.hom
+                    (oppositeClassifier Φ_Θ)) (e ≫ fMod)) ∧
+                IsCategoricalEquivalence fMod ∧
+                ∃ (g₁ : L.obj (RModActionNull pC).op ⟶
+                    pullback ambientUniversalProjection.{u}.hom (oppositeClassifier χC)),
+                  g₁ ≫ pullback.fst _ _ =
+                    L.map (SSet.opFunctor.map (explicitPullbackFst (pRModAction pC)
+                      (nullBaseIncl pC))) ≫ fMod ≫ pullback.fst _ _ ∧
+                  g₁ ≫ pullback.snd _ _ =
+                    L.map (SSet.opFunctor.map (explicitPullbackSnd (pRModAction pC)
+                      (nullBaseIncl pC) ≫ snd _ _)) ∧
+                  AreHomotopic g₁ (L.map (SSet.opFunctor.map (evalM pC)) ≫ fC)) ∧
+            ∀ k : ℕ,
             let pEkL : L.obj (E.{u} k) ⟶ FinitePointed.nerve.{u + 1} :=
               L.map (proj.{u} k) ≫ uliftFinIso.inv
             let prodComp : topologicalNerve (tEProd.{u} k 1) ⟶ E.{u} k ⊗ E.{u} 1 :=
