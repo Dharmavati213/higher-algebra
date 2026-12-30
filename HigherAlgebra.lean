@@ -462,6 +462,7 @@ import HigherAlgebra.Operad.OperadMapLifts
 import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedOperadArrow
 import HigherAlgebra.Operad.PointedOperadTensorSquare
+import HigherAlgebra.Operad.PointedOperadTensorUnit
 import HigherAlgebra.Operad.PointedPreorder
 import HigherAlgebra.Operad.PointedSetsWithSubset
 import HigherAlgebra.Operad.PowerOperad
@@ -485,6 +486,7 @@ import HigherAlgebra.Operad.SymmetricMonoidal
 import HigherAlgebra.Operad.SymmetricMonoidalNerve
 import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
 import HigherAlgebra.Operad.TensorChoices
+import HigherAlgebra.Operad.TensorCoreCriterion
 import HigherAlgebra.Operad.TensorFunctor
 import HigherAlgebra.Operad.TensorFunctorComparison
 import HigherAlgebra.Operad.TensorFunctorStability
