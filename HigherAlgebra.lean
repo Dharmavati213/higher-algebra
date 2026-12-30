@@ -465,6 +465,7 @@ import HigherAlgebra.Operad.PowerOperad
 import HigherAlgebra.Operad.PreoperadModel
 import HigherAlgebra.Operad.PreoperadNotRightProper
 import HigherAlgebra.Operad.PreoperadSmash
+import HigherAlgebra.Operad.PreoperadSmashCharacterization
 import HigherAlgebra.Operad.Product
 import HigherAlgebra.Operad.RelativeAlgebras
 import HigherAlgebra.Operad.RelativeAlgebrasExample
@@ -481,6 +482,7 @@ import HigherAlgebra.Operad.TensorChoices
 import HigherAlgebra.Operad.TensorFunctor
 import HigherAlgebra.Operad.TensorFunctorComparison
 import HigherAlgebra.Operad.TensorFunctorStability
+import HigherAlgebra.Operad.TensorProductExistence
 import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.TrivialOperadFiber
