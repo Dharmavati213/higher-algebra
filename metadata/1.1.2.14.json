@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.exists_triangulationAxioms",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
-    "sha256": "878921c048c6517b4a5be211a84c1fa7a742a06dffc77e04618d35980f33547d"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "309f8e3544465aff57ead83fef7f68127d11f984b20d507d8c64f91562bd2d5d"
   }
 }
