@@ -224,6 +224,7 @@ import HigherAlgebra.FiniteSpaces.ModelPushouts
 import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.FiniteSpaces.Subdivision
+import HigherAlgebra.FiniteSpaces.UniversalProperty
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GappedObjects.AssociatedSpectralSequence
 import HigherAlgebra.GappedObjects.Basic
