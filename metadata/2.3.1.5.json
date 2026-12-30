@@ -1,6 +1,6 @@
 {
   "ref": "2.3.1.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.finalObjectsOfOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5547#issuecomment-8181580488",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.finalObjectsOfOperad",
   "implementation": "HigherAlgebra.Operad.finalObjectsOfOperad",
-  "mode": "exact"
+  "mode": "exact",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5775#issuecomment-8206561857",
+    "sha256": "20f8504327f8ebcc881fc0dba49322bb0ccde81242f521612348e81c8fd4c313"
+  }
 }
