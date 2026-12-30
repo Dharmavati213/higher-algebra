@@ -153,8 +153,12 @@ import HigherAlgebra.FinitePointed.Triangles
 import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.FiniteSpaces.Colimits
+import HigherAlgebra.FiniteSpaces.CompactObjects
 import HigherAlgebra.FiniteSpaces.Defs
+import HigherAlgebra.FiniteSpaces.FiniteModels
+import HigherAlgebra.FiniteSpaces.ModelPushouts
 import HigherAlgebra.FiniteSpaces.Smallness
+import HigherAlgebra.FiniteSpaces.Subdivision
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GappedObjects.Basic
 import HigherAlgebra.GappedObjects.Restriction
