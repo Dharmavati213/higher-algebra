@@ -1,6 +1,6 @@
 {
   "ref": "5.2.1.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.twistedArrows",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.twistedArrows",
   "implementation": "HigherAlgebra.Quasicategories.eq_twistedArrowOrdinal_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5960#issuecomment-8237969477",
+    "sha256": "7a15ee6cfcfecaf3ef09e8d17c82af8131ab61338a02290b115d2466f6a97e1e"
+  }
 }
