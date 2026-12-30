@@ -429,6 +429,7 @@ import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
 import HigherAlgebra.Operad.CompatibleLocalization
 import HigherAlgebra.Operad.ConstantPreoperads
+import HigherAlgebra.Operad.CoproductDiagramFibers
 import HigherAlgebra.Operad.CoproductDiagrams
 import HigherAlgebra.Operad.DiagramOperad
 import HigherAlgebra.Operad.DirectSum
@@ -448,6 +449,7 @@ import HigherAlgebra.Operad.InertLimit
 import HigherAlgebra.Operad.InfinityOperad
 import HigherAlgebra.Operad.InitialObjects
 import HigherAlgebra.Operad.MarkedElements
+import HigherAlgebra.Operad.MonoidObjects
 import HigherAlgebra.Operad.MonoidalColocalization
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
 import HigherAlgebra.Operad.MonoidalFunctorImage
