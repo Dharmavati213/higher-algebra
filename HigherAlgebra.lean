@@ -152,6 +152,7 @@ import HigherAlgebra.DoldKan.SimplicialSphere
 import HigherAlgebra.DoldKan.SplitMonomorphisms
 import HigherAlgebra.DoldKan.SplitNormalization
 import HigherAlgebra.DoldKan.SumFormula
+import HigherAlgebra.Excision.AdjointRestriction
 import HigherAlgebra.Excision.ChangeOfSource
 import HigherAlgebra.Excision.Cofiber
 import HigherAlgebra.Excision.ConstantFinal
@@ -568,6 +569,7 @@ import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Projective.RightExactExtension
+import HigherAlgebra.Quasicategories.AdjointComposition
 import HigherAlgebra.Quasicategories.ArrowsToFinal
 import HigherAlgebra.Quasicategories.CellExtension
 import HigherAlgebra.Quasicategories.CoherentIdempotents
@@ -806,6 +808,7 @@ import HigherAlgebra.Stable.LeftCompletionFunctor
 import HigherAlgebra.Stable.LeftCompletionIdempotent
 import HigherAlgebra.Stable.LeftCompletionMap
 import HigherAlgebra.Stable.LeftCompletionTStructure
+import HigherAlgebra.Stable.LeftExactLocalization
 import HigherAlgebra.Stable.LimitClosed
 import HigherAlgebra.Stable.LocalSmallness
 import HigherAlgebra.Stable.LocalizedCofiberFunctors
