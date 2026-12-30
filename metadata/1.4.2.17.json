@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.17",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5541#issuecomment-8187518498",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableSpectrumObjects",
   "implementation": "HigherAlgebra.Spectra.isStableQuasicategory_spectrumObjects",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5937#issuecomment-8235094565",
+    "sha256": "167d50a00f548d7a402fc56455afd5b52db63bdaa72c477a60c6c746b615c5d4"
+  }
 }
