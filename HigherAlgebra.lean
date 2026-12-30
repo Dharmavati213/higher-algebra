@@ -340,6 +340,7 @@ import HigherAlgebra.Localization.InvertedEdges
 import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.MarkedReplacement
+import HigherAlgebra.Localization.PresheafRestriction
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.Localization.RelativeReflection
@@ -508,6 +509,7 @@ import HigherAlgebra.Pointed.LoopTransport
 import HigherAlgebra.Pointed.NerveSuspension
 import HigherAlgebra.Pointed.NullTriangles
 import HigherAlgebra.Pointed.Octahedron
+import HigherAlgebra.Pointed.Presheaves
 import HigherAlgebra.Pointed.SquareHomotopies
 import HigherAlgebra.Pointed.SuspensionAdditive
 import HigherAlgebra.Pointed.SuspensionColimits
