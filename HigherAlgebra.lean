@@ -528,6 +528,8 @@ import HigherAlgebra.Quasicategories.CompositePointedSimplices
 import HigherAlgebra.Quasicategories.ConstantArrows
 import HigherAlgebra.Quasicategories.ContractibleMappingSpaces
 import HigherAlgebra.Quasicategories.DecreasingFamilies
+import HigherAlgebra.Quasicategories.DiagramsInFullSubcategory
+import HigherAlgebra.Quasicategories.DirectedUnions
 import HigherAlgebra.Quasicategories.ExtensionAlongEquivalence
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategories.FunctorPowers
@@ -686,6 +688,9 @@ import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
 import HigherAlgebra.Stable.BicartesianSequences
 import HigherAlgebra.Stable.Biproducts
+import HigherAlgebra.Stable.BoundedCompleteComparison
+import HigherAlgebra.Stable.BoundedObjects
+import HigherAlgebra.Stable.ClosedUnderFiberSequences
 import HigherAlgebra.Stable.CofiberFunctor
 import HigherAlgebra.Stable.CofiberOfTruncatedColimits
 import HigherAlgebra.Stable.CoherentIdempotents
@@ -725,10 +730,14 @@ import HigherAlgebra.Stable.IndObjects
 import HigherAlgebra.Stable.LeftCompleteColimits
 import HigherAlgebra.Stable.LeftCompleteRealizations
 import HigherAlgebra.Stable.LeftCompletion
+import HigherAlgebra.Stable.LeftCompletionBounded
 import HigherAlgebra.Stable.LeftCompletionComparison
 import HigherAlgebra.Stable.LeftCompletionFunctor
+import HigherAlgebra.Stable.LeftCompletionIdempotent
+import HigherAlgebra.Stable.LeftCompletionMap
 import HigherAlgebra.Stable.LeftCompletionTStructure
 import HigherAlgebra.Stable.LimitClosed
+import HigherAlgebra.Stable.LocalizedCofiberFunctors
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.LoopObjects
 import HigherAlgebra.Stable.MappingSpaceHomotopyGroups
@@ -762,7 +771,9 @@ import HigherAlgebra.Stable.SuspensionMappingSpace
 import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.SuspensionSquares
 import HigherAlgebra.Stable.SuspensionUnit
+import HigherAlgebra.Stable.TExact
 import HigherAlgebra.Stable.TExactFunctor
+import HigherAlgebra.Stable.TExactFunctorCategory
 import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Stable.TStructureColimits
 import HigherAlgebra.Stable.TStructureInvariance
