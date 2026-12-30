@@ -454,6 +454,7 @@ import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Operad.OperadMapLifts
 import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedOperadArrow
+import HigherAlgebra.Operad.PointedOperadTensorSquare
 import HigherAlgebra.Operad.PointedPreorder
 import HigherAlgebra.Operad.PointedSetsWithSubset
 import HigherAlgebra.Operad.PowerOperad
