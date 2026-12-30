@@ -118,6 +118,7 @@ import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
+import HigherAlgebra.Excision.FilteredColimits
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.LoopComparison
 import HigherAlgebra.Excision.PointedTarget
@@ -395,6 +396,8 @@ import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Pointed.ZeroSquares
 import HigherAlgebra.PointedObjects.Colimits
 import HigherAlgebra.PointedObjects.Free
+import HigherAlgebra.Presentable.CompactGeneration
+import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.ArrowsToFinal
