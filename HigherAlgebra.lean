@@ -310,6 +310,7 @@ import HigherAlgebra.Limits.NerveColimits
 import HigherAlgebra.Limits.NerveSquares
 import HigherAlgebra.Limits.OneDimensionalColimits
 import HigherAlgebra.Limits.OppositeFamilies
+import HigherAlgebra.Limits.OppositeProducts
 import HigherAlgebra.Limits.OppositeSquares
 import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Limits.ProductDiagrams
@@ -548,6 +549,8 @@ import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 import HigherAlgebra.Quasicategories.MatrixSimplices
 import HigherAlgebra.Quasicategories.NerveHomotopyCategory
 import HigherAlgebra.Quasicategories.OppositeDiagrams
+import HigherAlgebra.Quasicategories.OppositeFullSubcategory
+import HigherAlgebra.Quasicategories.OppositeHomotopies
 import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Quasicategories.OppositeSections
 import HigherAlgebra.Quasicategories.ReplaceVertices
@@ -755,6 +758,10 @@ import HigherAlgebra.Stable.PointwiseTruncationPair
 import HigherAlgebra.Stable.Pretriangulated
 import HigherAlgebra.Stable.Product
 import HigherAlgebra.Stable.ReflectedDiagrams
+import HigherAlgebra.Stable.RightCompleteTStructure
+import HigherAlgebra.Stable.RightCompletion
+import HigherAlgebra.Stable.RightCompletionBounded
+import HigherAlgebra.Stable.RightCompletionTStructure
 import HigherAlgebra.Stable.RightTExactRestriction
 import HigherAlgebra.Stable.Rotation
 import HigherAlgebra.Stable.Sections
@@ -780,6 +787,7 @@ import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.TExact
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TExactFunctorCategory
+import HigherAlgebra.Stable.TExactOpposite
 import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Stable.TStructureColimits
 import HigherAlgebra.Stable.TStructureInvariance
