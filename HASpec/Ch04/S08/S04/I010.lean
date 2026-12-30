@@ -15,11 +15,10 @@ adjoint `F : 𝒩^⊛ ⟶ RMod_A(𝒞)^⊛` relative to `𝒞^⊛` (HA Definitio
 and `F` determines a `𝒞`-linear functor `𝒞 → RMod_A(𝒞)` (characterized by preserving locally
 coCartesian edges over `𝒞^⊛`, HA Lemma 4.8.4.12).
 
-Note on source typos (HA September 18, 2017, pp. 738–739):
-1. The diagram in Lemma 4.8.4.10 prints `G^⊗` and `RMod_A^{A_∞}(𝒞)^⊛` while the sentence
-   immediately below refers to `G` and `RMod_A(𝒞)^⊛`.
-2. The proof on p. 739 writes "locally Cartesian fibrations (Lemma 4.2.2.20)" where Lemma 4.2.2.20
-   and Lemma 4.8.4.12 establish that `ℳ^⊛ → 𝒞^⊛` is a locally *coCartesian* fibration.
+Note on source notation (HA September 18, 2017, p. 738): the diagram in Lemma 4.8.4.10 prints
+`G^⊗` and `RMod_A^{A_∞}(𝒞)^⊛`, whereas the sentence immediately below refers to `G` and
+`RMod_A(𝒞)^⊛`. The proof on p. 739 states that the projections are locally coCartesian fibrations
+(Lemma 4.2.2.20), agreeing with Lemma 4.8.4.12 and with the Lean formalization below.
 
 ## Main Definitions
 
@@ -1133,10 +1132,10 @@ as carrying locally `q`-coCartesian edges to locally `p'`-coCartesian edges).
 Since `(mCircSubcomplex q_N).ι` is a monomorphism, the condition
 `G ≫ (mCircSubcomplex q_N).ι = rModACircForgetAmbient p_C A` uniquely identifies `G` as the
 restriction of the `𝒞`-linear forgetful functor to `RMod_A(𝒞)^⊛ → 𝒩^⊛` (and automatically implies
-`G ≫ q = p'`). Note on source typos (HA Sept 18, 2017, pp. 738–739): the printed diagram labels
-the horizontal map `G^⊗` and the source `RMod_A^{A_∞}(𝒞)^⊛`, whereas the text below uses `G` and
-`RMod_A(𝒞)^⊛`; the proof also writes "locally Cartesian" where Lemma 4.2.2.20 and Lemma 4.8.4.12
-establish locally coCartesian fibrations. -/
+`G ≫ q = p'`). Note on source notation (HA September 18, 2017, p. 738): the printed diagram labels
+the horizontal map `G^⊗` and the source `RMod_A^{A_∞}(𝒞)^⊛`, whereas the text immediately below
+uses `G` and `RMod_A(𝒞)^⊛`. The proof on p. 739 already states that the projections are locally
+coCartesian fibrations (Lemma 4.2.2.20), agreeing with Lemma 4.8.4.12 and this Lean statement. -/
 def rightModuleForgetfulRelativeLeftAdjoint : Prop :=
   ∀ (C_tens : SSet.{u}) [C_tens.Quasicategory] (p_C : C_tens ⟶ assocNerve.{u}),
     IsOperadCocartesianFibration assocNerveProj p_C →
