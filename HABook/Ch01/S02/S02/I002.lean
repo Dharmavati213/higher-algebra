@@ -1,28 +1,37 @@
 module
 
 public import HASpec.Ch01.S02.S02.I002
-import HigherAlgebra.GappedObjects.Basic
+import HigherAlgebra.Gap.Complex
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 public section
 
-open HigherAlgebra.GappedObjects
+open CategoryTheory HigherAlgebra HigherAlgebra.Gap HigherToposTheory MonoidalCategory Opposite
+open SSet (functionSpaceVertexEquiv)
+open scoped Simplicial
 
 universe u
 
 namespace HABook
 
-/-- Higher Algebra, Definition 1.2.2.2. The two printed conditions define the same functors as the
-description by cofiber squares, it is enough to test strict inequalities, pullback squares can be
-used in the stable case, and these functors form a quasicategory that is compatible with
-restriction. -/
+/-- Higher Algebra, Definition 1.2.2.2. Complexes are detected by their cofiber
+squares and form a full quasicategory stable under change of index. -/
 theorem gapComplexes : HASpec.gapComplexes.{u} := by
   intro C _ _ I _
-  exact ⟨fun _ _ => Iff.rfl,
-    fun F => (isGapped_iff_isCofiberSequence F).trans <| forall₅_congr fun _ _ _ _ _ =>
-      HigherAlgebra.Pointed.isCofiberSequence_iff_isCofiberSquare _,
-    isGapped_iff_of_lt,
-    fun h => isGapped_iff_isPullbackSquare (.of_isStableQuasicategory h),
-    fun _ _ h hF => IsGapped.of_areHomotopic hF h,
-    fun _ => range_le_gapped_iff, quasicategory_gapped, fun _ _ f _ hF => IsGapped.map hF f⟩
+  let D := (ihom (nerve (Pairs I))).obj C
+  let P : ObjectProperty D.HomotopyCategory := fun A =>
+    IsComplex ((functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv A))
+  have : D.Quasicategory := quasicategory_ihom _ _
+  refine ⟨fun _ _ => Iff.rfl, ?_, isComplex_iff_strict, isComplex_iff_pullback,
+    fun _ _ e h => IsComplex.of_areHomotopic h e, ?_, fullSubcategory_quasicategory P,
+    fun _ _ f _ h => IsComplex.reindex h f⟩
+  · intro F
+    refine (isComplex_iff_cofiber F).trans ?_
+    exact forall_congr' fun i => forall_congr' fun j => forall_congr' fun k =>
+      forall_congr' fun a => forall_congr' fun b =>
+        Pointed.isCofiberSequence_iff_isCofiberSquare (square F a b)
+  · intro K H
+    refine ⟨fun h x => ?_, range_le_fullSubcategory_of_vertices P H⟩
+    exact (mem_fullSubcategory_obj_zero P (H.app (op ⦋0⦌) x)).mp (h _ ⟨x, rfl⟩)
 
 end HABook
