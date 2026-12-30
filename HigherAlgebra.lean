@@ -219,6 +219,7 @@ import HigherAlgebra.FiniteSpaces.CompactObjects
 import HigherAlgebra.FiniteSpaces.Defs
 import HigherAlgebra.FiniteSpaces.FiniteModels
 import HigherAlgebra.FiniteSpaces.ModelPushouts
+import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.FiniteSpaces.Subdivision
 import HigherAlgebra.Gap.Complex
@@ -568,6 +569,7 @@ import HigherAlgebra.Preadditive.FullyFaithful
 import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
+import HigherAlgebra.Presentable.PullbackRightAdjoints
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
 import HigherAlgebra.Quasicategories.ArrowsToFinal
@@ -747,6 +749,7 @@ import HigherAlgebra.SimplicialSet.Translation
 import HigherAlgebra.SimplicialSet.TranslationColimit
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.Evaluation.Defs
+import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.ShiftedEvaluation
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
