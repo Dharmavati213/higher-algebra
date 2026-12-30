@@ -288,6 +288,7 @@ import HigherAlgebra.Homology.TruncationPullback
 import HigherAlgebra.Homology.UpperTruncation
 import HigherAlgebra.Limits.ArrowKanExtension
 import HigherAlgebra.Limits.ColimitConeAt
+import HigherAlgebra.Limits.ColimitConeTransformations
 import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Limits.ColimitPreservation
 import HigherAlgebra.Limits.ColimitsOfShape
@@ -307,6 +308,7 @@ import HigherAlgebra.Limits.LocalizedCones
 import HigherAlgebra.Limits.LowDegreeCofinality
 import HigherAlgebra.Limits.NerveColimits
 import HigherAlgebra.Limits.NerveSquares
+import HigherAlgebra.Limits.OneDimensionalColimits
 import HigherAlgebra.Limits.OppositeFamilies
 import HigherAlgebra.Limits.OppositeSquares
 import HigherAlgebra.Limits.PosetKanExtensions
@@ -388,6 +390,7 @@ import HigherAlgebra.Nerve.HomotopyCategoryFunctors
 import HigherAlgebra.Nerve.HomotopyDiagram
 import HigherAlgebra.Nerve.IntegerSpine
 import HigherAlgebra.Nerve.Integers
+import HigherAlgebra.Nerve.IntegersReflection
 import HigherAlgebra.Nerve.KanExtensionRestriction
 import HigherAlgebra.Nerve.PosetContractibility
 import HigherAlgebra.Nerve.ProjectiveObjects
@@ -537,6 +540,7 @@ import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 import HigherAlgebra.Quasicategories.MatrixSimplices
 import HigherAlgebra.Quasicategories.NerveHomotopyCategory
+import HigherAlgebra.Quasicategories.OppositeDiagrams
 import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Quasicategories.OppositeSections
 import HigherAlgebra.Quasicategories.ReplaceVertices
@@ -683,10 +687,13 @@ import HigherAlgebra.Stable.CofiberFunctor
 import HigherAlgebra.Stable.CofiberOfTruncatedColimits
 import HigherAlgebra.Stable.CoherentIdempotents
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
+import HigherAlgebra.Stable.CompleteTStructure
 import HigherAlgebra.Stable.CompletenessCriterion
 import HigherAlgebra.Stable.ConnectiveColimits
 import HigherAlgebra.Stable.ConnectiveFilteredObjects
 import HigherAlgebra.Stable.ConnectiveKanExtensions
+import HigherAlgebra.Stable.ConstantDiagrams
+import HigherAlgebra.Stable.CoreflectiveSubcategory
 import HigherAlgebra.Stable.Cubes
 import HigherAlgebra.Stable.DirectSum
 import HigherAlgebra.Stable.Evaluation
@@ -729,12 +736,15 @@ import HigherAlgebra.Stable.PointwiseSuspension
 import HigherAlgebra.Stable.PointwiseTruncationPair
 import HigherAlgebra.Stable.Pretriangulated
 import HigherAlgebra.Stable.Product
+import HigherAlgebra.Stable.ReflectedDiagrams
 import HigherAlgebra.Stable.RightTExactRestriction
 import HigherAlgebra.Stable.Rotation
 import HigherAlgebra.Stable.Sections
 import HigherAlgebra.Stable.SeparatedTStructure
 import HigherAlgebra.Stable.SequentialCofibers
+import HigherAlgebra.Stable.SequentialColimits
 import HigherAlgebra.Stable.SequentialDiagrams
+import HigherAlgebra.Stable.SequentialLimits
 import HigherAlgebra.Stable.ShiftFunctors
 import HigherAlgebra.Stable.ShiftHomotopyGroups
 import HigherAlgebra.Stable.ShiftedMappingSpaces
@@ -752,7 +762,9 @@ import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Stable.TStructureColimits
+import HigherAlgebra.Stable.TStructureInvariance
 import HigherAlgebra.Stable.TStructureLocalization
+import HigherAlgebra.Stable.TStructureOpposite
 import HigherAlgebra.Stable.TowerFibration
 import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.Triangulated
