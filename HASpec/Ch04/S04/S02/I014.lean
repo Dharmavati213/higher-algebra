@@ -303,6 +303,38 @@ noncomputable def homotopyFiberPath {E B : SSet.{u}} (p : E ⟶ B) (b : B _⦋0�
     pullback.fst ((isoPathSub B).ι ≫ evalAt B 1) (SSet.const b : (Δ[0] : SSet.{u}) ⟶ B) ≫
     (isoPathSub B).ι
 
+/-- The comparison points from the global functor to the forgotten lift.
+A single triangle on the product of the two endpoint categories composes
+its projection (01) with the lift's output identifications (12). -/
+def comparesOverEndpoints {Q X Z : SSet.{u}} (global lifted : Q ⟶ X)
+    (proj : X ⟶ Z) (paths : Q ⟶ (ihom (Δ[1] : SSet.{u})).obj Z)
+    (bottom : (Δ[1] : SSet.{u}) ⊗ Q ⟶ Z) : Prop :=
+  ∃ d : (Δ[1] : SSet.{u}) ⟶ (ihom Q).obj X,
+    d.app (op ⦋0⦌) (delta1Vert 0) = funSpaceVert global ∧
+    d.app (op ⦋0⦌) (delta1Vert 1) = funSpaceVert lifted ∧
+    IsIso (HomotopyCategory.homMk (Edge.mk (SSet.yonedaEquiv d) rfl rfl)) ∧
+    ∃ h : (Δ[2] : SSet.{u}) ⊗ Q ⟶ Z,
+      (stdSimplex.δ (2 : Fin 3) ▷ Q) ≫ h =
+        (β_ (Δ[1] : SSet.{u}) Q).hom ≫ MonoidalClosed.uncurry d ≫ proj ∧
+      (stdSimplex.δ (0 : Fin 3) ▷ Q) ≫ h = MonoidalClosed.uncurry paths ∧
+      (stdSimplex.δ (1 : Fin 3) ▷ Q) ≫ h = bottom
+
+/-- A square parametrized by the whole input Q. The first interval is
+the given correspondence, the second the comparison. Its projection to
+O stays fixed throughout the comparison. -/
+def endpointSquare {Q X Y S C O : SSet.{u}} (q : C ⟶ O) (f : S ⟶ O)
+    (γ : X ⊗ (Δ[1] : SSet.{u}) ⟶ S) (e : X ⟶ Y)
+    (extension : S ⊗ Q ⟶ C) (transport : X ⊗ (Δ[1] : SSet.{u}) ⟶ C)
+    (top : X ⊗ ((Δ[1] : SSet.{u}) ⊗ Q) ⟶ C)
+    (bottom : Y ⊗ ((Δ[1] : SSet.{u}) ⊗ Q) ⟶ C) : Prop :=
+  let I := (Δ[1] : SSet.{u})
+  ∃ H : (X ⊗ I) ⊗ (I ⊗ Q) ⟶ C,
+    H ≫ q = fst _ _ ≫ γ ≫ f ∧
+    ((ι₀ : X ⟶ X ⊗ I) ▷ (I ⊗ Q)) ≫ H = top ∧
+    ((ι₁ : X ⟶ X ⊗ I) ▷ (I ⊗ Q)) ≫ H = (e ▷ (I ⊗ Q)) ≫ bottom ∧
+    ((X ⊗ I) ◁ lift (SSet.const (delta1Vert 0)) (𝟙 Q)) ≫ H = (γ ▷ Q) ≫ extension ∧
+    ((X ⊗ I) ◁ lift (SSet.const (delta1Vert 1)) (𝟙 Q)) ≫ H = fst _ _ ≫ transport
+
 def subIncl {X : SSet.{u}} {P Q : X.Subcomplex} (hPQ : ∀ n, P.obj n ≤ Q.obj n) :
     (P : SSet.{u}) ⟶ (Q : SSet.{u}) :=
   { app n := TypeCat.ofHom fun s ↦ ⟨s.1, hPQ n s.2⟩
@@ -327,6 +359,10 @@ Then the relative tensor product defines a functor
 fitting up to homotopy into the restriction of the global relative tensor product functor
 `Alg_{Tens_[2]/O}(C) → Alg_{Tens_[1]/O}(C)` (Definition 4.4.2.10), and `T` preserves `K`-indexed
 colimits separately in each variable.
+
+The comparison runs from the global tensor to the image of `T`. Its projection
+followed by the output paths must agree with transport of the outer input paths,
+via squares over the two specified base cylinders on the entire input product.
 
 Source erratum note: On p. 579, Proposition 4.4.2.14 prints `_{A'} BMod_{B'}(C_m)`, which is a
 typo for `_{A'} BMod_{C'}(C_m)` (compare the preceding sentence choosing `A → A'` and `C → C'`,
@@ -606,10 +642,29 @@ def relativeTensorPreservesColimits : Prop :=
                     HomotopyCategory.mk (funSpaceVert (𝟙 FibABC))) →
                   let pairToAlg0 : BModAB ⊗ BModBC ⟶ AlgFiber 0 :=
                     joinFib ≫ homotopyFiberForget proj0 (A, (B, C₀))
-                  ∃ T : BModAB ⊗ BModBC ⟶ BModA'C',
-                    Nonempty (HomotopyCategory.mk
-                        (funSpaceVert (T ≫ homotopyFiberForget proj1 (A', C'))) ≅
-                      HomotopyCategory.mk (funSpaceVert (pairToAlg0 ≫ T_glob))) ∧
+                  let Q := BModAB ⊗ BModBC
+                  let I := (Δ[1] : SSet.{u})
+                  let extension : tensSucc ⊗ Q ⟶ C :=
+                    (HigherToposTheory.overMappingSpaceHomEquiv (Over.mk f) (Over.mk q) Q
+                      (pairToAlg0 ≫ s ≫ AlgLSub.ι)).val
+                  let input := MonoidalClosed.uncurry
+                    (joinFib ≫ homotopyFiberPath proj0 (A, (B, C₀)))
+                  let evalAssoc (v : Fin 2) (c : ℕ) (p : I ⊗ Q ⟶ AlgAssoc v c) :
+                      (assocSub v c : SSet.{u}) ⊗ (I ⊗ Q) ⟶ C :=
+                    (HigherToposTheory.overMappingSpaceHomEquiv
+                      (Over.mk (((assocSub v c).ι ≫ tensFiberIncl v) ≫ f)) (Over.mk q) (I ⊗ Q)
+                      (p ≫ (AlgOnSub ((assocSub v c).ι ≫ tensFiberIncl v)).ι)).val
+                  ∃ T : Q ⟶ BModA'C',
+                    (∃ bottom : I ⊗ Q ⟶ AlgAssoc 1 0 ⊗ AlgAssoc 1 1,
+                      comparesOverEndpoints (pairToAlg0 ≫ T_glob)
+                        (T ≫ homotopyFiberForget proj1 (A', C')) proj1
+                        (T ≫ homotopyFiberPath proj1 (A', C')) bottom ∧
+                      endpointSquare q f γL eL₀.hom extension αA
+                        (evalAssoc 0 0 (input ≫ fst _ _))
+                        (evalAssoc 1 0 (bottom ≫ fst _ _)) ∧
+                      endpointSquare q f γR eR₀.hom extension αC
+                        (evalAssoc 0 2 (input ≫ snd _ _ ≫ snd _ _))
+                        (evalAssoc 1 1 (bottom ≫ snd _ _))) ∧
                     ∀ (M : BModAB _⦋0⦌) (N : BModBC _⦋0⦌),
                       let sliceR : BModBC ⟶ BModAB ⊗ BModBC := lift (SSet.const M) (𝟙 BModBC)
                       let sliceL : BModAB ⟶ BModAB ⊗ BModBC := lift (𝟙 BModAB) (SSet.const N)
