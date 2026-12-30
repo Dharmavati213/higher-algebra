@@ -147,6 +147,7 @@ import HigherAlgebra.FinitePointed.InertProjection
 import HigherAlgebra.FinitePointed.OrthogonalFactorization
 import HigherAlgebra.FinitePointed.Pullback
 import HigherAlgebra.FinitePointed.Pushout
+import HigherAlgebra.FinitePointed.Smash
 import HigherAlgebra.FinitePointed.Square
 import HigherAlgebra.FinitePointed.Triangles
 import HigherAlgebra.FinitePointed.UniqueLifting
@@ -307,6 +308,7 @@ import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedPreorder
 import HigherAlgebra.Operad.PointedSetsWithSubset
 import HigherAlgebra.Operad.PreoperadModel
+import HigherAlgebra.Operad.PreoperadSmash
 import HigherAlgebra.Operad.RelativeAlgebras
 import HigherAlgebra.Operad.RelativeAlgebrasExample
 import HigherAlgebra.Operad.SimplicialNerveCriterion
