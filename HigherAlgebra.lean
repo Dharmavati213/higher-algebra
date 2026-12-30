@@ -473,6 +473,9 @@ import HigherAlgebra.Operad.RelativeAlgebras
 import HigherAlgebra.Operad.RelativeAlgebrasExample
 import HigherAlgebra.Operad.SectionRestriction
 import HigherAlgebra.Operad.SimplicialNerveCriterion
+import HigherAlgebra.Operad.SmashBaseChange
+import HigherAlgebra.Operad.SmashConeMarkings
+import HigherAlgebra.Operad.SmashPattern
 import HigherAlgebra.Operad.StableTensorFunctor
 import HigherAlgebra.Operad.SubsetDiagramEdges
 import HigherAlgebra.Operad.SubsetDiagrams
@@ -588,6 +591,7 @@ import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
 import HigherAlgebra.Quasicategory.CocartesianCommaObject
+import HigherAlgebra.Quasicategory.CocartesianCone
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianEdgePrecomposition
 import HigherAlgebra.Quasicategory.CocartesianEdgeUnique
@@ -653,6 +657,8 @@ import HigherAlgebra.Quasicategory.OvercategoryEvaluation
 import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
+import HigherAlgebra.Quasicategory.RelativeLimitExtension
+import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherAlgebra.Quasicategory.RelativeNerveCylinder
 import HigherAlgebra.Quasicategory.RelativeRightKanExtension
 import HigherAlgebra.Quasicategory.RightFibrationTransport
@@ -705,6 +711,10 @@ import HigherAlgebra.SimplicialSet.FullSubcomplexEquivalence
 import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
 import HigherAlgebra.SimplicialSet.HighCells
 import HigherAlgebra.SimplicialSet.InternalHomLift
+import HigherAlgebra.SimplicialSet.JoinPrism.Attachment
+import HigherAlgebra.SimplicialSet.JoinPrism.Cell
+import HigherAlgebra.SimplicialSet.JoinPrism.Filtration
+import HigherAlgebra.SimplicialSet.JoinPrism.Matching
 import HigherAlgebra.SimplicialSet.JoinSimplices
 import HigherAlgebra.SimplicialSet.KanSigmaPi
 import HigherAlgebra.SimplicialSet.LeftConePoint
