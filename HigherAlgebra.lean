@@ -750,6 +750,7 @@ import HigherAlgebra.SimplicialSet.Translation
 import HigherAlgebra.SimplicialSet.TranslationColimit
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.Evaluation.Defs
+import HigherAlgebra.Spectra.FunctorCategory
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.ShiftedEvaluation
 import HigherAlgebra.Spectra.Stability
