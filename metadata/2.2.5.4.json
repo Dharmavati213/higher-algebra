@@ -1,6 +1,6 @@
 {
   "ref": "2.2.5.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadTensorProductCoreCriterion",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5795#issuecomment-8210895177",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadTensorProductCoreCriterion",
   "implementation": "HigherAlgebra.Operad.operadTensorProductCoreCriterion",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5914#issuecomment-8233956823",
+    "sha256": "e3a17bb80532d2307ab8eaa5cac9e34fad3d97b84c154ab1bd48741ee9c047bc"
+  }
 }
