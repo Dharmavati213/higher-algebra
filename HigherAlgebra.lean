@@ -280,6 +280,7 @@ import HigherAlgebra.Operad.DirectSum
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.FiberProducts
 import HigherAlgebra.Operad.FiberwiseClass
+import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.FullSubcategory
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
 import HigherAlgebra.Operad.HomotopyTensorProduct
@@ -321,6 +322,7 @@ import HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.UnitalAlgebrasUnder
+import HigherAlgebra.Operad.Unitality
 import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Operads.InertImage
 import HigherAlgebra.Order.LinearOrderSum
@@ -441,6 +443,7 @@ import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Quasicategory.NerveFiberIso
 import HigherAlgebra.Quasicategory.NerveFiberMap
+import HigherAlgebra.Quasicategory.NerveMappingSpaceContractible
 import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
