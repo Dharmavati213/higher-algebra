@@ -13,6 +13,7 @@ import HigherAlgebra.Additive.MatrixSum
 import HigherAlgebra.Additive.MultiAdditive
 import HigherAlgebra.Additive.MultiAdditiveComposition
 import HigherAlgebra.Additive.PreadditiveOfGroups
+import HigherAlgebra.Adjunction.RelativeUnit
 import HigherAlgebra.ColoredOperad.Basic
 import HigherAlgebra.ColoredOperad.Category
 import HigherAlgebra.ColoredOperad.CocartesianOfSymmetricMonoidal
