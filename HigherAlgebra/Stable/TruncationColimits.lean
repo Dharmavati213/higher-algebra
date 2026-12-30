@@ -13,6 +13,7 @@ import HigherAlgebra.Stable.PointwiseSquares
 import HigherAlgebra.Stable.Rotation
 import HigherAlgebra.Stable.SuspensionSquares
 import HigherAlgebra.Stable.TStructureColimits
+import HigherAlgebra.Stable.TruncationExchange
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.FiniteCoproductObjects
@@ -95,30 +96,6 @@ private theorem preservesColimitsOfShape_first (hC : IsStable C) {D : SSet.{u}}
     exact h' c hc
 
 /-! ### The fiber sequence of functors -/
-
-/-- A map with the universal property of `v` differs from `v` by an isomorphism. -/
-private theorem exists_iso_of_comp_bijective {D : Type*} [Category* D] {S : ObjectProperty D}
-    {U V X : D} (hU : S U) (hV : S V) {w : X ⟶ U} {v : X ⟶ V}
-    (hw : ∀ Z, S Z → Function.Bijective fun φ : U ⟶ Z ↦ w ≫ φ)
-    (hv : ∀ Z, S Z → Function.Bijective fun φ : V ⟶ Z ↦ v ≫ φ) : ∃ k : U ≅ V, w ≫ k.hom = v := by
-  obtain ⟨k, hk⟩ := (hw V hV).2 v
-  obtain ⟨l, hl⟩ := (hv U hU).2 w
-  dsimp only at hk hl
-  refine ⟨⟨k, l, (hw U hU).1 ?_, (hv V hV).1 ?_⟩, hk⟩
-  · simp only [reassoc_of% hk, hl, Category.comp_id]
-  · simp only [reassoc_of% hl, hk, Category.comp_id]
-
-/-- A map between two objects with the same universal property is an isomorphism. -/
-private theorem isIso_of_bijective_comp {D : Type*} [Category* D] {S : ObjectProperty D}
-    {U V Y : D} (hU : S U) (hV : S V) {w : U ⟶ Y} {v : V ⟶ Y}
-    (hw : ∀ Z, S Z → Function.Bijective fun φ : Z ⟶ U ↦ φ ≫ w)
-    (hv : ∀ Z, S Z → Function.Bijective fun φ : Z ⟶ V ↦ φ ≫ v) {k : U ⟶ V} (h : k ≫ v = w) :
-    IsIso k := by
-  obtain ⟨l, hl⟩ := (hw V hV).2 v
-  dsimp only at hl
-  refine ⟨l, (hw U hU).1 ?_, (hv V hV).1 ?_⟩
-  · simp only [Category.assoc, hl, h, Category.id_comp]
-  · simp only [Category.assoc, hl, h, Category.id_comp]
 
 omit [C.Quasicategory] in
 /-- The first and the last edge of a fiber sequence, with given names. -/

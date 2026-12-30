@@ -3,6 +3,8 @@ module
 public import HigherAlgebra.Limits.SquareMaps
 public import HigherAlgebra.Quasicategories.RepresentedMorphisms
 public import HigherToposTheory.Chapter4.PushoutPasting
+-- Reuse the private lemma `exists_edge_curry` on the edge of a curried homotopy.
+import all HigherAlgebra.Pointed.SquareHomotopies
 import HigherToposTheory.Chapter6.PresheafToposCotensors
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
@@ -27,6 +29,7 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory.StronglySaturatedClasses
   (squareTopEdge squareBottomEdge squareLeftEdge squareRightEdge)
+open HigherAlgebra.Pointed (exists_edge_curry)
 open HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom
   stdSimplex_hom_ext_on_vertices)
@@ -56,13 +59,6 @@ theorem comp_eq_comp_of_homotopy (N : K ⊗ Δ[1] ⟶ C) (a : (Δ[1] : SSet.{u})
     exact hψ
   · rw [squareLeftEdge, CartesianMonoidalCategory.lift_whiskerRight_assoc, SSet.const_comp]
     exact hφ
-
-private theorem exists_edge_curry (N : K ⊗ Δ[1] ⟶ C) :
-    ∃ e : SSet.Edge (SSet.functionSpaceVertexEquiv _ C (SSet.ι₀ ≫ N))
-      (SSet.functionSpaceVertexEquiv _ C (SSet.ι₁ ≫ N)),
-        SSet.yonedaEquiv.symm e.edge = curry N := by
-  have h := exists_edge_eq (curry N)
-  rwa [curry_app_vertex, curry_app_vertex] at h
 
 private theorem represents_map_iff {x y : ((ihom K).obj C) _⦋0⦌} (e : SSet.Edge x y) (k : K _⦋0⦌)
     {X Y : C _⦋0⦌} (f : mk X ⟶ mk Y) :
