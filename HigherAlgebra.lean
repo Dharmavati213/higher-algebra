@@ -147,6 +147,7 @@ import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.FiniteSpaces.Colimits
 import HigherAlgebra.FiniteSpaces.Defs
+import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.Gap.Complex
 import HigherAlgebra.GappedObjects.Basic
 import HigherAlgebra.GappedObjects.Restriction
