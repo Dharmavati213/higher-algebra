@@ -182,6 +182,7 @@ import HigherAlgebra.Fibrations.CartesianPostcomposition
 import HigherAlgebra.Fibrations.ClassifierBaseChange
 import HigherAlgebra.Fibrations.CylinderLifting
 import HigherAlgebra.Fibrations.FiberInclusion
+import HigherAlgebra.Fibrations.Pairing
 import HigherAlgebra.Fibrations.RelativeInitialVertices
 import HigherAlgebra.Fibrations.SectionsOfInnerFibrations
 import HigherAlgebra.FilteredObjects.ChainComplex
@@ -614,6 +615,8 @@ import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategories.TransformationMappingSpaces
 import HigherAlgebra.Quasicategories.TruncatedHomotopyGroups
 import HigherAlgebra.Quasicategories.TruncatedKanComplexes
+import HigherAlgebra.Quasicategories.TwistedArrow
+import HigherAlgebra.Quasicategories.TwistedArrowConstruction
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
