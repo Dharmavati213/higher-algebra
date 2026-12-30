@@ -77,11 +77,15 @@ import HigherAlgebra.DGCategory.Nerve.CubeExtension
 import HigherAlgebra.DGCategory.Nerve.CubeFamily
 import HigherAlgebra.DGCategory.Nerve.CubeLowDimensions
 import HigherAlgebra.DGCategory.Nerve.DerivedCategory
+import HigherAlgebra.DGCategory.Nerve.DerivedHeart
+import HigherAlgebra.DGCategory.Nerve.DerivedHomology
+import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
 import HigherAlgebra.DGCategory.Nerve.Edges
 import HigherAlgebra.DGCategory.Nerve.Enumeration
 import HigherAlgebra.DGCategory.Nerve.Faces
 import HigherAlgebra.DGCategory.Nerve.Family
 import HigherAlgebra.DGCategory.Nerve.FullChainComplexes
+import HigherAlgebra.DGCategory.Nerve.FullSubcategoryCofibers
 import HigherAlgebra.DGCategory.Nerve.Functor
 import HigherAlgebra.DGCategory.Nerve.HomotopyCategory
 import HigherAlgebra.DGCategory.Nerve.Induced
@@ -221,6 +225,7 @@ import HigherAlgebra.Homology.BoundedDerivedCategory
 import HigherAlgebra.Homology.ChainComplexTensor
 import HigherAlgebra.Homology.CochainModel
 import HigherAlgebra.Homology.CochainRegrading
+import HigherAlgebra.Homology.ConnectiveCover
 import HigherAlgebra.Homology.CyclesAndBoundaries
 import HigherAlgebra.Homology.EvaluationAdjunction
 import HigherAlgebra.Homology.HomComplexQuasiIso
@@ -239,6 +244,7 @@ import HigherAlgebra.Homology.MappingComplexProjective
 import HigherAlgebra.Homology.MappingComplexPushout
 import HigherAlgebra.Homology.MappingComplexQuasiIso
 import HigherAlgebra.Homology.MappingCone
+import HigherAlgebra.Homology.MappingConeHomology
 import HigherAlgebra.Homology.MultiAdditiveTotal
 import HigherAlgebra.Homology.MultiAdditiveTotalComp
 import HigherAlgebra.Homology.MultiAdditiveTotalDesc
@@ -351,6 +357,7 @@ import HigherAlgebra.Nerve.AbelianProjectiveObjects
 import HigherAlgebra.Nerve.ConeExtension
 import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.CostructuredArrowCones
+import HigherAlgebra.Nerve.HomotopyCategoryFunctors
 import HigherAlgebra.Nerve.HomotopyDiagram
 import HigherAlgebra.Nerve.Integers
 import HigherAlgebra.Nerve.KanExtensionRestriction
