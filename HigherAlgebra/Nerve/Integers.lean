@@ -1,6 +1,8 @@
 module
 
-public import HigherAlgebra.Nerve.Preorder
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
+import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter6.ZeroTopoiLocales
 
 /-!
 # The nerve of the ordered set of integers
@@ -56,16 +58,12 @@ theorem level_le {k l : intNerve.{u} _⦋0⦌} (e : Edge k l) : level k ≤ leve
 /-- A map to the nerve is determined by the integers at the vertices. -/
 theorem intNerve_hom_ext {X : SSet.{u}} {f g : X ⟶ intNerve.{u}}
     (h : ∀ x : X _⦋0⦌, level (f.app (op ⦋0⦌) x) = level (g.app (op ⦋0⦌) x)) : f = g :=
-  hom_ext fun x ↦ ULift.down_injective (h x)
+  HigherToposTheory.nerve_poset_hom_ext fun x ↦ intVertex_ext (h x)
 
 /-- The edge of the nerve given by `m ≤ n`. -/
 @[expose] def intEdge {m n : ℤ} (h : m ≤ n) : Edge (intVertex.{u} m) (intVertex n) :=
   .mk (ComposableArrows.mk₁ (homOfLE (ULift.up_le.2 h)))
     (intVertex_ext rfl) (intVertex_ext rfl)
-
-/-- The edge given by `m ≤ n`, as a map from `Δ[1]`. -/
-theorem yonedaEquiv_symm_intEdge {m n : ℤ} (h : m ≤ n) :
-    SSet.yonedaEquiv.symm (intEdge.{u} h).edge = intArrow m n h := rfl
 
 /-- The integers at the two ends of the edge given by `m ≤ n`. -/
 theorem level_intArrow {m n : ℤ} (h : m ≤ n) (x : (Δ[1] : SSet.{u}) _⦋0⦌) :
@@ -76,14 +74,13 @@ theorem level_intArrow {m n : ℤ} (h : m ≤ n) (x : (Δ[1] : SSet.{u}) _⦋0�
 
 /-- The endomorphism of the nerve given by a monotone function. -/
 def intMap (v : ℤ → ℤ) (hv : Monotone v) : intNerve.{u} ⟶ intNerve :=
-  ofVertices (fun k ↦ ULift.up (v (level k))) fun e ↦ ULift.up_le.2 (hv (level_le e))
+  nerveMap (Monotone.functor (f := fun k : ULift.{u} ℤ ↦ ULift.up (v k.down)) fun _ _ h ↦ hv h)
 
 /-- The endomorphism given by `v` sends the integer `n` to `v n`. -/
 @[simp]
 theorem level_intMap (v : ℤ → ℤ) (hv : Monotone v) (k : intNerve.{u} _⦋0⦌) :
-    level ((intMap v hv).app (op ⦋0⦌) k) = v (level k) :=
-  congrArg ULift.down (value_ofVertices (fun k ↦ ULift.up (v (level k)))
-    (fun e ↦ ULift.up_le.2 (hv (level_le e))) k)
+    level ((intMap v hv).app (op ⦋0⦌) k) = v (level k) := by
+  rfl
 
 /-- The endomorphism given by `v` sends the vertex `n` to the vertex `v n`. -/
 theorem intMap_app_intVertex (v : ℤ → ℤ) (hv : Monotone v) (n : ℤ) :
@@ -99,13 +96,10 @@ theorem intArrow_comp_intMap (v : ℤ → ℤ) (hv : Monotone v) {m n : ℤ} (h 
     split_ifs <;> rfl
 
 /-- Two endomorphisms given by monotone functions `v ≤ w` are joined by a homotopy. -/
-def intHomotopy (v w : ℤ → ℤ) (hv : Monotone v) (hw : Monotone w) (h : ∀ n, v n ≤ w n) :
+noncomputable def intHomotopy (v w : ℤ → ℤ) (hv : Monotone v) (hw : Monotone w)
+    (h : ∀ n, v n ≤ w n) :
     SSet.Homotopy (intMap.{u} v hv) (intMap w hw) :=
-  homotopyOfLE _ _ fun x ↦ by
-    have h₁ : level ((intMap v hv).app (op ⦋0⦌) x) ≤ level ((intMap w hw).app (op ⦋0⦌) x) := by
-      rw [level_intMap, level_intMap]
-      exact h _
-    exact ULift.up_le.2 h₁
+  HigherToposTheory.nerveNatTransHomotopy { app := fun k ↦ homOfLE (ULift.up_le.2 (h k.down)) }
 
 /-- The identity function gives the identity of the nerve. -/
 theorem intMap_id : intMap.{u} id monotone_id = 𝟙 _ :=
