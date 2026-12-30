@@ -316,6 +316,7 @@ import HigherAlgebra.Limits.OppositeSquares
 import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Limits.PullbackCancellation
+import HigherAlgebra.Limits.PullbackColimits
 import HigherAlgebra.Limits.PushoutCoproduct
 import HigherAlgebra.Limits.PushoutLocality
 import HigherAlgebra.Limits.RealizationsOfFiniteColimits
@@ -333,6 +334,8 @@ import HigherAlgebra.Limits.SquareInvariance
 import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
+import HigherAlgebra.Limits.TowerColimits
+import HigherAlgebra.Limits.TowerProjection
 import HigherAlgebra.Limits.TruncatedRealizations
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.FiberwiseLocalization
@@ -531,7 +534,10 @@ import HigherAlgebra.Pointed.ZeroMorphism
 import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Pointed.ZeroSquares
 import HigherAlgebra.PointedObjects.Colimits
+import HigherAlgebra.PointedObjects.ConnectedColimits
 import HigherAlgebra.PointedObjects.Free
+import HigherAlgebra.PointedObjects.GroupColimits
+import HigherAlgebra.PointedObjects.SiftedLoops
 import HigherAlgebra.Preadditive.FullyFaithful
 import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
