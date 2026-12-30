@@ -48,7 +48,8 @@ maps from `F(m, [k])` to `F(n, [k])` are isomorphisms in the homotopy category. 
     IsIso (smallHom F (ObjectProperty.homMk (homOfLE hmn, 𝟙 (op ⦋k⦌)) :
       (⟨(m, op ⦋k⦌), hkm⟩ : nonemptyPairs.FullSubcategory) ⟶ ⟨(n, op ⦋k⦌), hkm.trans hmn⟩))
 
-private theorem isFullInclusion_nonemptyInclusion :
+/-- The inclusion of the pairs `(n, [k])` with `0 ≤ k ≤ n` into those with `-1 ≤ k ≤ n` is full. -/
+theorem isFullInclusion_nonemptyInclusion :
     IsFullInclusion (smallFunctor.{u} nonemptyInclusion)
       (smallProperty fun a : skeletalPairs.FullSubcategory ↦ 0 ≤ a.obj.degree) := by
   have : nonemptyInclusion.Full := ⟨fun f ↦
