@@ -1,5 +1,9 @@
 {
   "ref": "2.2.5.4",
-  "state": "draft",
-  "spec": "HASpec.operadTensorProductCoreCriterion"
+  "state": "reviewed",
+  "spec": "HASpec.operadTensorProductCoreCriterion",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5795#issuecomment-8210895177",
+    "sha256": "0fa50c54645cc0c72c377f21e4312988e9071fdcc408d58bfb13eab5218b29c7"
+  }
 }
