@@ -299,6 +299,7 @@ import HigherAlgebra.Limits.ConeComparison
 import HigherAlgebra.Limits.ConeTransformations
 import HigherAlgebra.Limits.ConstantSequences
 import HigherAlgebra.Limits.ConstantTransformations
+import HigherAlgebra.Limits.CoproductLifting
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.InitialPart
@@ -316,6 +317,7 @@ import HigherAlgebra.Limits.OneDimensionalColimits
 import HigherAlgebra.Limits.OppositeFamilies
 import HigherAlgebra.Limits.OppositeProducts
 import HigherAlgebra.Limits.OppositeSquares
+import HigherAlgebra.Limits.PointUndercategory
 import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Limits.PullbackCancellation
@@ -341,6 +343,7 @@ import HigherAlgebra.Limits.TowerColimits
 import HigherAlgebra.Limits.TowerLimits
 import HigherAlgebra.Limits.TowerProjection
 import HigherAlgebra.Limits.TruncatedRealizations
+import HigherAlgebra.Limits.WeakInitial
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.FiberwiseLocalization
 import HigherAlgebra.Localization.FullyFaithfulRestriction
