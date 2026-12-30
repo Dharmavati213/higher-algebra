@@ -249,5 +249,6 @@ import HABook.Ch02.S03.S01.I001
 import HABook.Ch02.S03.S01.I003
 import HABook.Ch02.S03.S01.I004
 import HABook.Ch02.S03.S01.I005
+import HABook.Ch02.S03.S01.I006
 import HABook.Ch02.S04.S01.I002
 import HABook.Ch02.S04.S01.I003
