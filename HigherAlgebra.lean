@@ -411,6 +411,7 @@ import HigherAlgebra.Operad.AlgebraCore
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
+import HigherAlgebra.Operad.Bifunctor
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
 import HigherAlgebra.Operad.CompatibleLocalization
