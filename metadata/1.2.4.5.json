@@ -1,6 +1,6 @@
 {
   "ref": "1.2.4.5",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.connectiveSpectralSequenceConverges",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5249#issuecomment-8159352857",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.connectiveSpectralSequenceConverges",
   "implementation": "HigherAlgebra.Stable.HasConnectiveLayers.isConnectiveFiltration",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5441#issuecomment-8227744402",
+    "sha256": "f9a9c7fb2c31f385bf2844bc697e54d0375fdf36c3b0dbadb3bbc2cd32324365"
+  }
 }
