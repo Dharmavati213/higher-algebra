@@ -582,6 +582,8 @@ import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategories.RightAdjointDetection
 import HigherAlgebra.Quasicategories.SectionAdjunction
 import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherAlgebra.Quasicategories.SmallColimitClosure
+import HigherAlgebra.Quasicategories.SmallKan
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategories.TransformationMappingSpaces
 import HigherAlgebra.Quasicategories.TruncatedHomotopyGroups
@@ -735,6 +737,8 @@ import HigherAlgebra.Stable.CofiberFunctor
 import HigherAlgebra.Stable.CofiberOfTruncatedColimits
 import HigherAlgebra.Stable.CoherentIdempotents
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
+import HigherAlgebra.Stable.CompactClosure
+import HigherAlgebra.Stable.CompactGenerators
 import HigherAlgebra.Stable.CompleteTStructure
 import HigherAlgebra.Stable.CompletenessCriterion
 import HigherAlgebra.Stable.ConnectiveColimits
@@ -757,6 +761,7 @@ import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.GeneratedOrthogonality
+import HigherAlgebra.Stable.GeneratorDetection
 import HigherAlgebra.Stable.HeartAbelian
 import HigherAlgebra.Stable.HeartColimits
 import HigherAlgebra.Stable.HeartExactness
@@ -767,6 +772,7 @@ import HigherAlgebra.Stable.HeartNerve
 import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherAlgebra.Stable.IdempotentCompletion
+import HigherAlgebra.Stable.IndGeneration
 import HigherAlgebra.Stable.IndObjects
 import HigherAlgebra.Stable.LeftCompleteColimits
 import HigherAlgebra.Stable.LeftCompleteRealizations
@@ -778,6 +784,7 @@ import HigherAlgebra.Stable.LeftCompletionIdempotent
 import HigherAlgebra.Stable.LeftCompletionMap
 import HigherAlgebra.Stable.LeftCompletionTStructure
 import HigherAlgebra.Stable.LimitClosed
+import HigherAlgebra.Stable.LocalSmallness
 import HigherAlgebra.Stable.LocalizedCofiberFunctors
 import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.LoopObjects
@@ -802,6 +809,7 @@ import HigherAlgebra.Stable.SequentialCofibers
 import HigherAlgebra.Stable.SequentialColimits
 import HigherAlgebra.Stable.SequentialDiagrams
 import HigherAlgebra.Stable.SequentialLimits
+import HigherAlgebra.Stable.ShiftClosure
 import HigherAlgebra.Stable.ShiftFunctors
 import HigherAlgebra.Stable.ShiftHomotopyGroups
 import HigherAlgebra.Stable.ShiftedMappingSpaces
