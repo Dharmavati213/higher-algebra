@@ -334,6 +334,7 @@ import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Limits.TruncatedRealizations
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.FiberwiseLocalization
+import HigherAlgebra.Localization.FullyFaithfulRestriction
 import HigherAlgebra.Localization.InvertedEdges
 import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.LocalizationUnits
@@ -416,6 +417,7 @@ import HigherAlgebra.Operad.FiberwiseClass
 import HigherAlgebra.Operad.FiberwiseInertEdges
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.FullSubcategory
+import HigherAlgebra.Operad.FullSubcategoryFiber
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
 import HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Operad.InertActiveFactorization
@@ -463,11 +465,13 @@ import HigherAlgebra.Operad.SymmetricMonoidalNerve
 import HigherAlgebra.Operad.SymmetricMonoidalSubcategory
 import HigherAlgebra.Operad.TensorChoices
 import HigherAlgebra.Operad.TensorFunctor
+import HigherAlgebra.Operad.TensorFunctorComparison
 import HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.TrivialOperadFiber
 import HigherAlgebra.Operad.TrivialOperadSlice
+import HigherAlgebra.Operad.TruncationCompatibility
 import HigherAlgebra.Operad.UnderlyingCategory
 import HigherAlgebra.Operad.UnderlyingCategoryAdjoint
 import HigherAlgebra.Operad.UnderlyingCategoryFunctor
@@ -582,6 +586,7 @@ import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.EssentiallySmall
 import HigherAlgebra.Quasicategory.FiberEquivalences
+import HigherAlgebra.Quasicategory.FiberFullSubcategory
 import HigherAlgebra.Quasicategory.FiberProducts
 import HigherAlgebra.Quasicategory.FiberwiseDiagrams
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
@@ -708,6 +713,7 @@ import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.ExactColimits
 import HigherAlgebra.Stable.ExactFunctor
 import HigherAlgebra.Stable.ExactInEachVariable
+import HigherAlgebra.Stable.ExactTruncation
 import HigherAlgebra.Stable.ExtensionClosure
 import HigherAlgebra.Stable.FiberSequences
 import HigherAlgebra.Stable.FilteredColimits
