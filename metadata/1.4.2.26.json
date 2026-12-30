@@ -1,9 +1,12 @@
 {
   "ref": "1.4.2.26",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.pointedPresheaves",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5739#issuecomment-8196173737",
     "sha256": "2ef063630d65f520e7d76c76cbe4f5db64bfcc0ed2bd698dc914f9b87c61f310"
-  }
+  },
+  "proof": "HABook.pointedPresheaves",
+  "implementation": "HigherAlgebra.Pointed.isCompactlyGeneratedQuasicategory_pointedPresheaves",
+  "mode": "derived"
 }
