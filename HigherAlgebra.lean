@@ -165,6 +165,7 @@ import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.Interchange
 import HigherAlgebra.Excision.IntrinsicLoops
 import HigherAlgebra.Excision.LoopComparison
+import HigherAlgebra.Excision.PointedFiniteLimits
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
 import HigherAlgebra.Excision.Reduction
