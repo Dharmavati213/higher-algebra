@@ -225,10 +225,6 @@ we add the last vertex to `f` in the second component if `e = 0`. -/
   map_id _ := _root_.Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
   map_comp _ _ := _root_.Prod.ext (Subsingleton.elim _ _) (Subsingleton.elim _ _)
 
-/-- The inclusion of `Fin (n + 1)` into `Fin (n + 2)`. -/
-abbrev castSuccFunctor (n : ℕ) : Fin (n + 1) ⥤ Fin (n + 2) :=
-  Monotone.functor (f := Fin.castSucc) Fin.strictMono_castSucc.monotone
-
 private theorem functor_ext {E : Type} [SmallCategory E] {G G' : E ⥤ Fin (n + 1) × Fin (n + 1)}
     (h : ∀ x, G.obj x = G'.obj x) : G = G' :=
   CategoryTheory.Functor.ext h fun _ _ _ ↦
@@ -241,7 +237,7 @@ theorem upperFaces_comp_boundaryPosition :
 
 /-- On the faces at the corner `(0, 0)` we get the position of the face in the `n`-simplex. -/
 theorem lowerFaces_comp_boundaryPosition : lowerFaces n 0 ⋙ boundaryPosition n =
-    position n ⋙ (castSuccFunctor n).prod (castSuccFunctor n) := by
+    position n ⋙ (Fin.castSuccFunctor (n + 1)).prod (Fin.castSuccFunctor (n + 1)) := by
   refine functor_ext fun f ↦ _root_.Prod.ext ?_ ?_
   · change (insert (Fin.last n).castSucc (vertices ((withoutLast n).obj f))).inf id =
       ((vertices f).inf id).castSucc
@@ -381,11 +377,13 @@ variable {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
 omit [C.Quasicategory] in
 /-- The restriction of a grid to the pairs `(i, j)` with `0 ≤ i, j ≤ n`. -/
 theorem IsSectionGrid.castSucc (hH : IsSectionGrid s H) :
-    IsSectionGrid s (smallNerveMap ((castSuccFunctor n).prod (castSuccFunctor n)) ≫ H) where
+    IsSectionGrid s
+      (smallNerveMap ((Fin.castSuccFunctor (n + 1)).prod (Fin.castSuccFunctor (n + 1))) ≫ H) where
   isZero i j h := (congrArg (IsZero C) (app_smallNerveMap_comp _ H rfl)).mpr
     (hH.isZero _ _ fun e ↦ h (Fin.castSucc_injective _ e))
   square_eq k := by
-    have e : (step k).prod (step k) ⋙ (castSuccFunctor n).prod (castSuccFunctor n) =
+    have e : (step k).prod (step k) ⋙
+        (Fin.castSuccFunctor (n + 1)).prod (Fin.castSuccFunctor (n + 1)) =
         (step k.castSucc).prod (step k.castSucc) :=
       functor_ext fun p ↦ by
         obtain ⟨p, q⟩ := p
@@ -442,7 +440,8 @@ theorem IsSectionGrid.isPointwiseLeftKan_boundaryPosition (hs : IsSuspensionSect
     rcases he with rfl | rfl
     · have h₂ : smallNerveMap (lowerFaces n 0) ≫ smallNerveMap (boundaryPosition n) ≫ H =
           smallNerveMap (position n) ≫
-            smallNerveMap ((castSuccFunctor n).prod (castSuccFunctor n)) ≫ H :=
+            smallNerveMap
+              ((Fin.castSuccFunctor (n + 1)).prod (Fin.castSuccFunctor (n + 1))) ≫ H :=
         congrArg (fun r ↦ smallNerveMap r ≫ H) lowerFaces_comp_boundaryPosition
       rw [h₂]
       exact isPointwiseLeftKan_iff_isLeftKanAt.1

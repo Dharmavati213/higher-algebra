@@ -166,7 +166,8 @@ theorem comp_map_eq_of_isCubeComparison [HasZeroMorphisms C.HomotopyCategory]
     induction j using Fin.lastCases <;> simp [insertIfZero])
   have p₃ : (boundaryPosition n).obj ((lowerFaces n 0).obj (whole n)) = (0, 0) :=
     (Functor.congr_obj lowerFaces_comp_boundaryPosition (whole n)).trans
-      (congrArg ((castSuccFunctor n).prod (castSuccFunctor n)).obj position_whole)
+      (congrArg ((Fin.castSuccFunctor (n + 1)).prod (Fin.castSuccFunctor (n + 1))).obj
+        position_whole)
   have hpos {x : BoundaryIndex n} {p : Fin (n + 2) × Fin (n + 2)}
       (h : (boundaryPosition n).obj x = p) := app_smallNerveMap_comp (boundaryPosition n) H h
   -- The components at these indices.
