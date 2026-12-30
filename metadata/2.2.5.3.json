@@ -1,0 +1,9 @@
+{
+  "ref": "2.2.5.3",
+  "state": "reviewed",
+  "spec": "HASpec.operadBifunctorsAndTensorProduct",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5791#issuecomment-8228656121",
+    "sha256": "f08236d131498d8ef00af7bd4d7669717d8eb9096783238f91717ae0062f0849"
+  }
+}
