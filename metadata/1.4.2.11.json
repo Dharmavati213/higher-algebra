@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stabilityOfLoopEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5458#issuecomment-8188980377",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stabilityOfLoopEquivalence",
   "implementation": "HigherAlgebra.Pointed.isStableQuasicategory_of_categoricalEquivalences_loopFunctor",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5909#issuecomment-8234668753",
+    "sha256": "5979a9fd00d8f0c56c485e726a8647ba66e15ee1b43f72a3695d14397a4e0b7e"
+  }
 }
