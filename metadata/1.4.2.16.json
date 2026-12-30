@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableReducedExcisiveFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5493#issuecomment-8187517476",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableReducedExcisiveFunctors",
   "implementation": "HigherAlgebra.Excision.isStable_reducedExcisiveFunctors",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5929#issuecomment-8234282753",
+    "sha256": "458c1ad0c40fd2ec294d681578ab28822694da721e338cc5aef71515607d4296"
+  }
 }
