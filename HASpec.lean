@@ -296,3 +296,9 @@ import HASpec.Ch05.S02.S01.I005
 import HASpec.Ch05.S02.S01.I008
 import HASpec.Ch05.S02.S01.I010
 import HASpec.Ch05.S02.S01.I011
+import HASpec.Ch07.S03.S01.I001
+import HASpec.Ch07.S03.S01.I007
+import HASpec.Ch07.S03.S01.I010
+import HASpec.Ch07.S03.S01.I011
+import HASpec.Ch07.S03.S02.I001
+import HASpec.Ch07.S03.S02.I006
