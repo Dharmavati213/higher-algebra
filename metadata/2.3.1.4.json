@@ -1,6 +1,6 @@
 {
   "ref": "2.3.1.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.pointedIffUnitalOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5783#issuecomment-8208220695",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.pointedIffUnitalOperad",
   "implementation": "HigherAlgebra.Operad.isInitial_iff_isWeaklyContractible_nullary",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5901#issuecomment-8228673513",
+    "sha256": "124021a0781f3bce7e9588108a0468105dd6511597c759d9995f9d00e1285f9d"
+  }
 }
