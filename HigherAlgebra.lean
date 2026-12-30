@@ -413,6 +413,7 @@ import HigherAlgebra.Operad.DirectSum
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.FiberProducts
 import HigherAlgebra.Operad.FiberwiseClass
+import HigherAlgebra.Operad.FiberwiseInertEdges
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.FullSubcategory
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
@@ -604,6 +605,7 @@ import HigherAlgebra.Quasicategory.MapsOverColocalization
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverFiberwiseDiagrams
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
+import HigherAlgebra.Quasicategory.MapsOverRestrictionTests
 import HigherAlgebra.Quasicategory.MapsOverSubcategory
 import HigherAlgebra.Quasicategory.NerveCocartesianEdges
 import HigherAlgebra.Quasicategory.NerveCocartesianFibration
@@ -616,6 +618,7 @@ import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
 import HigherAlgebra.Quasicategory.OvercategoryEvaluation
+import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
 import HigherAlgebra.Quasicategory.RelativeNerveCylinder
