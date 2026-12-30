@@ -299,6 +299,7 @@ import HigherAlgebra.Limits.ConstantTransformations
 import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FullSubcategory
 import HigherAlgebra.Limits.InitialPart
+import HigherAlgebra.Limits.JointReflection
 import HigherAlgebra.Limits.KanExtensionAtObject
 import HigherAlgebra.Limits.KanExtensionGluing
 import HigherAlgebra.Limits.KanExtensionHomotopies
@@ -565,6 +566,7 @@ import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Quasicategories.OppositeSections
 import HigherAlgebra.Quasicategories.ReplaceVertices
 import HigherAlgebra.Quasicategories.RepresentedMorphisms
+import HigherAlgebra.Quasicategories.RightAdjointDetection
 import HigherAlgebra.Quasicategories.SectionAdjunction
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategories.TransformationComponents
