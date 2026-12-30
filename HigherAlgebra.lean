@@ -306,6 +306,7 @@ import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.Localization.RelativeReflection
+import HigherAlgebra.Localization.SplitUnit
 import HigherAlgebra.MarkedSimplicialSet.AbsoluteEquivalences
 import HigherAlgebra.MarkedSimplicialSet.BifibrantNerve
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
@@ -383,6 +384,7 @@ import HigherAlgebra.Operad.InertCones
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Operad.InertLimit
 import HigherAlgebra.Operad.InfinityOperad
+import HigherAlgebra.Operad.InitialObjects
 import HigherAlgebra.Operad.MarkedElements
 import HigherAlgebra.Operad.MonoidalColocalization
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
@@ -446,6 +448,7 @@ import HigherAlgebra.Pointed.FiberPasting
 import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.FiberSequences
 import HigherAlgebra.Pointed.FiberUniqueness
+import HigherAlgebra.Pointed.FinalCylinder
 import HigherAlgebra.Pointed.FunctorCofibers
 import HigherAlgebra.Pointed.FunctorialSquares
 import HigherAlgebra.Pointed.InitialFinal
