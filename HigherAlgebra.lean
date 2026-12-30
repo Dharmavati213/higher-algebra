@@ -306,6 +306,7 @@ import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
 import HigherAlgebra.Localization.CocartesianFibration
 import HigherAlgebra.Localization.FiberwiseLocalization
+import HigherAlgebra.Localization.InvertedEdges
 import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.MarkedReplacement
@@ -661,6 +662,7 @@ import HigherAlgebra.Stable.FilteredObjectConvergence
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.FunctorCategory
+import HigherAlgebra.Stable.GeneratedOrthogonality
 import HigherAlgebra.Stable.HeartAbelian
 import HigherAlgebra.Stable.HeartColimits
 import HigherAlgebra.Stable.HeartExactness
@@ -703,6 +705,7 @@ import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
 import HigherAlgebra.Stable.TStructureColimits
+import HigherAlgebra.Stable.TStructureLocalization
 import HigherAlgebra.Stable.TowerFibration
 import HigherAlgebra.Stable.Towers
 import HigherAlgebra.Stable.Triangulated
