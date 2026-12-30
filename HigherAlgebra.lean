@@ -159,6 +159,8 @@ import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.FilteredColimits
 import HigherAlgebra.Excision.FunctorCategory
+import HigherAlgebra.Excision.Interchange
+import HigherAlgebra.Excision.IntrinsicLoops
 import HigherAlgebra.Excision.LoopComparison
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
