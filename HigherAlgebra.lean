@@ -117,6 +117,7 @@ import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.FunctorCategory
+import HigherAlgebra.Excision.LoopComparison
 import HigherAlgebra.Excision.PointedTarget
 import HigherAlgebra.Excision.PointwiseLimits
 import HigherAlgebra.Excision.Reduction
@@ -134,6 +135,7 @@ import HigherAlgebra.Fibrations.RelativeInitialVertices
 import HigherAlgebra.Fibrations.SectionsOfInnerFibrations
 import HigherAlgebra.FinitePointed.Active
 import HigherAlgebra.FinitePointed.ChosenSubset
+import HigherAlgebra.FinitePointed.ChosenSubsetFiber
 import HigherAlgebra.FinitePointed.Defs
 import HigherAlgebra.FinitePointed.DisjointMaps
 import HigherAlgebra.FinitePointed.Fiber
@@ -352,6 +354,7 @@ import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherAlgebra.Quasicategories.OppositeSections
 import HigherAlgebra.Quasicategories.SectionAdjunction
 import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
@@ -471,6 +474,7 @@ import HigherAlgebra.Stable.FilteredColimits
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
 import HigherAlgebra.Stable.FunctorCategory
+import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherAlgebra.Stable.IdempotentCompletion
 import HigherAlgebra.Stable.IndObjects
@@ -486,6 +490,7 @@ import HigherAlgebra.Stable.StableSubcategory
 import HigherAlgebra.Stable.SuspensionObjects
 import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TStructure
+import HigherAlgebra.Stable.TruncationExchange
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationPair
 import HigherAlgebra.Stable.TruncationSequence
