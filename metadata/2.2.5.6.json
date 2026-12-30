@@ -1,6 +1,6 @@
 {
   "ref": "2.2.5.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.existsOperadTensorProduct",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5836#issuecomment-8210603583",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.existsOperadTensorProduct",
   "implementation": "HigherAlgebra.Operad.exists_operadTensorProduct",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5916#issuecomment-8232521616",
+    "sha256": "abd9d38f9cb0d598308765d0f6353c9edd08c23eaa156203ef4e7da7324267ce"
+  }
 }
