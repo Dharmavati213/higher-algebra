@@ -237,8 +237,16 @@ import HigherAlgebra.Localization.InvertingEdges
 import HigherAlgebra.Localization.MarkedReplacement
 import HigherAlgebra.Localization.ProductTests
 import HigherAlgebra.Localization.Quasisaturated
+import HigherAlgebra.MarkedSimplicialSet.AbsoluteEquivalences
+import HigherAlgebra.MarkedSimplicialSet.BifibrantNerve
 import HigherAlgebra.MarkedSimplicialSet.Cofibrations
+import HigherAlgebra.MarkedSimplicialSet.ConstantMappingSpace
+import HigherAlgebra.MarkedSimplicialSet.ConstantModel
+import HigherAlgebra.MarkedSimplicialSet.ConstantObject
 import HigherAlgebra.MarkedSimplicialSet.CotensorLifting
+import HigherAlgebra.MarkedSimplicialSet.EquivalenceMarking
+import HigherAlgebra.MarkedSimplicialSet.EquivalenceMarkingFibrations
+import HigherAlgebra.MarkedSimplicialSet.FiberRestriction
 import HigherAlgebra.MarkedSimplicialSet.FlatObject
 import HigherAlgebra.MarkedSimplicialSet.LeftMarkedAnodyne
 import HigherAlgebra.MarkedSimplicialSet.LeftMarkedAnodyneOver
@@ -257,6 +265,8 @@ import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
 import HigherAlgebra.ModelCategory.Recognition
 import HigherAlgebra.ModelCategory.RelativeNerveComparison
 import HigherAlgebra.ModelCategory.ReplacementNerves
+import HigherAlgebra.ModelCategory.SliceBaseChange
+import HigherAlgebra.Monoidal.InternalHomComposition
 import HigherAlgebra.Monoidal.IteratedMultiplication
 import HigherAlgebra.Monoidal.LaxListTensor
 import HigherAlgebra.Monoidal.LaxMonoidalOfIso
@@ -276,8 +286,10 @@ import HigherAlgebra.Operad.AlgebraColocalization
 import HigherAlgebra.Operad.AlgebraCore
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.BaseChange
+import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CommutativeAlgebras
+import HigherAlgebra.Operad.ConstantPreoperads
 import HigherAlgebra.Operad.CoproductDiagrams
 import HigherAlgebra.Operad.DiagramOperad
 import HigherAlgebra.Operad.DirectSum
@@ -303,6 +315,7 @@ import HigherAlgebra.Operad.NaturalPreoperad
 import HigherAlgebra.Operad.NerveCriterion
 import HigherAlgebra.Operad.OfArities
 import HigherAlgebra.Operad.OfColoredOperad
+import HigherAlgebra.Operad.OperadCategory
 import HigherAlgebra.Operad.OperadEnrichment
 import HigherAlgebra.Operad.OperadFibration
 import HigherAlgebra.Operad.OperadFibrationCriterion
@@ -312,7 +325,9 @@ import HigherAlgebra.Operad.PointedOperadAlgebras
 import HigherAlgebra.Operad.PointedOperadArrow
 import HigherAlgebra.Operad.PointedPreorder
 import HigherAlgebra.Operad.PointedSetsWithSubset
+import HigherAlgebra.Operad.PowerOperad
 import HigherAlgebra.Operad.PreoperadModel
+import HigherAlgebra.Operad.PreoperadNotRightProper
 import HigherAlgebra.Operad.PreoperadSmash
 import HigherAlgebra.Operad.Product
 import HigherAlgebra.Operad.RelativeAlgebras
@@ -331,6 +346,12 @@ import HigherAlgebra.Operad.TensorFunctorStability
 import HigherAlgebra.Operad.TrivialOperad
 import HigherAlgebra.Operad.TrivialOperadAlgebras
 import HigherAlgebra.Operad.TrivialOperadFiber
+import HigherAlgebra.Operad.TrivialOperadSlice
+import HigherAlgebra.Operad.UnderlyingCategory
+import HigherAlgebra.Operad.UnderlyingCategoryAdjoint
+import HigherAlgebra.Operad.UnderlyingCategoryFunctor
+import HigherAlgebra.Operad.UnderlyingCategoryUnit
+import HigherAlgebra.Operad.UnderlyingMarked
 import HigherAlgebra.Operad.UnitalAlgebrasUnder
 import HigherAlgebra.Operad.Unitality
 import HigherAlgebra.Operads.CocartesianLifts
@@ -430,6 +451,7 @@ import HigherAlgebra.Quasicategory.FiberwiseDiagrams
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
 import HigherAlgebra.Quasicategory.FilteredColimitFactorization
 import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherAlgebra.Quasicategory.FullyFaithfulLeftAdjoint
 import HigherAlgebra.Quasicategory.FunctionSpaceExchange
 import HigherAlgebra.Quasicategory.HomotopyCategoryFiber
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
@@ -461,6 +483,7 @@ import HigherAlgebra.Quasicategory.NerveSections
 import HigherAlgebra.Quasicategory.OvercategoryEvaluation
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
+import HigherAlgebra.Quasicategory.RelativeNerveCylinder
 import HigherAlgebra.Quasicategory.RelativeRightKanExtension
 import HigherAlgebra.Quasicategory.RightFibrationTransport
 import HigherAlgebra.Quasicategory.SubcategoryLimits
@@ -488,6 +511,7 @@ import HigherAlgebra.SimplicialAbelian.HomotopyGroups
 import HigherAlgebra.SimplicialAbelian.KanFibration
 import HigherAlgebra.SimplicialAbelian.NormalizedSimplices
 import HigherAlgebra.SimplicialCategory.Cotensor
+import HigherAlgebra.SimplicialCategory.FullyFaithfulLeftAdjoint
 import HigherAlgebra.SimplicialCategory.LocalEquivalences
 import HigherAlgebra.SimplicialCategory.LocalEquivalencesAccessible
 import HigherAlgebra.SimplicialCategory.NerveCocartesian
@@ -505,6 +529,7 @@ import HigherAlgebra.SimplicialSet.DisjointUnion
 import HigherAlgebra.SimplicialSet.FullSubcomplexEquivalence
 import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
 import HigherAlgebra.SimplicialSet.HighCells
+import HigherAlgebra.SimplicialSet.InternalHomLift
 import HigherAlgebra.SimplicialSet.JoinSimplices
 import HigherAlgebra.SimplicialSet.KanSigmaPi
 import HigherAlgebra.SimplicialSet.LeftConePoint
