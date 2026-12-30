@@ -737,6 +737,7 @@ import HigherAlgebra.SimplicialSet.TranslationColimit
 import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Spectra.ShiftedEvaluation
+import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
 import HigherAlgebra.Stable.BicartesianSequences
 import HigherAlgebra.Stable.Biproducts
