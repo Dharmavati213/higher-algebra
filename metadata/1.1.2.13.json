@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.exists_isDistinguishedTriangle_of_vertical",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
-    "sha256": "915f0d9e5a578fed316788f792fa6a15f9a468bd3095459bad6666daee0183c4"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "1675e02f4e977d90d69706d407be9ea6f23beba47beebe1d579f2c70fefb593d"
   }
 }

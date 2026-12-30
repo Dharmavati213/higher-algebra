@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Pointed.isDistinguishedTriangle_iff_exists_homotopy",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
-    "sha256": "e8efc0343505fc6db56c4f0627fd56611592ecabebfcae639990590b31eaf383"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "253b0c350a5458bd18440ea0a5259b3605e76b6abcf8a19c2f46c050c0564d1e"
   }
 }

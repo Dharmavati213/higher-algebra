@@ -10,7 +10,7 @@
   "implementation": "HigherAlgebra.Stable.isStable_iff_categoricalEquivalences_suspension",
   "mode": "derived",
   "proof_review": {
-    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5400#issuecomment-8191417637",
-    "sha256": "4ddf97ae8874f809fa124b3ad909ec8f527b10c71708e85bc8ee49c6753445a5"
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5393#issuecomment-8191764329",
+    "sha256": "31c606cef63ee77655974d72206bca787af1da51201531278407d9eb6f2b8e52"
   }
 }
