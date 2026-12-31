@@ -154,6 +154,7 @@ private theorem exists_of_isCocartesianMap (Z Z' : MarkedFibration degenerateEdg
     Σ A B : MarkedFibration degenerateEdges.{u}, (mappingSpace A B) _⦋0⦌)) this
 
 /-- The map over the interval that belongs to an edge of the nerve. -/
+@[expose]
 def edgeMap (s : (simplicialNerveFunctor.obj (simplicialCategory degenerateEdges.{u})) _⦋1⦌) :
     (show MarkedFibration degenerateEdges.{u} from obj s 0).1.obj.left.obj ⟶
       (show MarkedFibration degenerateEdges.{u} from obj s 1).1.obj.left.obj :=

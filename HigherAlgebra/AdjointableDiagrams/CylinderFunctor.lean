@@ -40,6 +40,14 @@ private theorem functorHom_injective {C D : SmallQuasicategory.{u}} {f g : C.1 �
 
 namespace FibrantArrow
 
+instance (G : FibrantArrow catInfinitySimplicial.{u}) :
+    (show SmallQuasicategory.{u} from G.src).1.Quasicategory :=
+  (show SmallQuasicategory.{u} from G.src).2
+
+instance (G : FibrantArrow catInfinitySimplicial.{u}) :
+    (show SmallQuasicategory.{u} from G.tgt).1.Quasicategory :=
+  (show SmallQuasicategory.{u} from G.tgt).2
+
 /-- The functor of ∞-categories that belongs to an arrow. -/
 def toFunctor (G : FibrantArrow catInfinitySimplicial.{u}) :
     (show SmallQuasicategory.{u} from G.src).1 ⟶ (show SmallQuasicategory.{u} from G.tgt).1 :=
@@ -61,8 +69,6 @@ namespace MarkedFibration
 /-- The Cartesian cylinder of an arrow of ∞-categories. -/
 abbrev cylinderObj (G : FibrantArrow catInfinitySimplicial.{u}) :
     MarkedFibration degenerateEdges.{u} :=
-  have := (show SmallQuasicategory.{u} from G.src).2
-  have := (show SmallQuasicategory.{u} from G.tgt).2
   CartesianCylinder.markedCylinder G.toFunctor
 
 /-- The fiber over `1` of an ∞-category over the interval. -/
@@ -97,6 +103,30 @@ mapping space. -/
 def cylinderCounit (G : FibrantArrow.category catInfinitySimplicial.{u}) :
     𝟙_ SSet.{u + 1} ⟶ (fiberInclusion.obj (cylinderObj G) ⟶[SSet.{u + 1}] G) :=
   eHomEquiv SSet.{u + 1} (cylinderCounitHom G)
+
+/-- The component of the counit on the sources. -/
+theorem cylinderCounit_src (G : FibrantArrow catInfinitySimplicial.{u}) :
+    cylinderCounit G ≫ (FibrantArrow.srcFunctor catInfinitySimplicial.{u}).map
+        (fiberInclusion.obj (cylinderObj G)) G =
+      catInfinity.homPointEquiv (fiberOne (cylinderObj G)) G.src
+        (CartesianCylinder.toLabel G.toFunctor) :=
+  have h : cylinderCounit G ≫ (FibrantArrow.srcFunctor _).map _ _ = eHomEquiv SSet.{u + 1}
+      (functorHom (C := fiberOne (cylinderObj G)) (D := G.src)
+        (CartesianCylinder.toLabel G.toFunctor)) :=
+    (congrArg (· ≫ _) (FibrantArrow.eHomEquiv_homMk _ _ _)).trans (pullback.lift_fst _ _ _)
+  h.trans (eHomEquiv_functorHom _)
+
+/-- The component of the counit on the targets. -/
+theorem cylinderCounit_tgt (G : FibrantArrow catInfinitySimplicial.{u}) :
+    cylinderCounit G ≫ (FibrantArrow.tgtFunctor catInfinitySimplicial.{u}).map
+        (fiberInclusion.obj (cylinderObj G)) G =
+      catInfinity.homPointEquiv (totalObj (cylinderObj G)) G.tgt
+        (CartesianCylinder.toBase G.toFunctor) :=
+  have h : cylinderCounit G ≫ (FibrantArrow.tgtFunctor _).map _ _ = eHomEquiv SSet.{u + 1}
+      (functorHom (C := totalObj (cylinderObj G)) (D := G.tgt)
+        (CartesianCylinder.toBase G.toFunctor)) :=
+    (congrArg (· ≫ _) (FibrantArrow.eHomEquiv_homMk _ _ _)).trans (pullback.lift_snd _ _ _)
+  h.trans (eHomEquiv_functorHom _)
 
 private theorem isPullback_lift {A₁ A C D : SmallQuasicategory.{u}} {g : C.1 ⟶ D.1} {i : A₁.1 ⟶ A.1}
     {k : quasicategoryObj C ⟶ quasicategoryObj D} (hk : functorHom g = k)
@@ -150,14 +180,11 @@ private theorem comparison_homSrc (K' : MarkedFibration degenerateEdges.{u})
         (catInfinity.homIsoULiftEquivalenceCore (fiberOne K') G'.src).inv := by
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (UniversalCounit.postcomp_map
     (FibrantArrow.srcFunctor _) (cylinderCounit G') (fiberInclusion.obj K'))).trans ?_)
-  have h₂ : cylinderCounit G' ≫ (FibrantArrow.srcFunctor _).map _ _ = eHomEquiv SSet.{u + 1}
-      (functorHom (C := fiberOne (cylinderObj G')) (D := G'.src) (CartesianCylinder.toLabel G'.toFunctor)) :=
-    (congrArg (· ≫ _) (FibrantArrow.eHomEquiv_homMk _ _ _)).trans (pullback.lift_fst _ _ _)
   have h₃ : fiberInclusion.map K' (cylinderObj G') ≫ (FibrantArrow.srcFunctor _).map _ _ =
       L.map κ₁ ≫ (catInfinity.homIsoULiftEquivalenceCore (fiberOne K') (fiberOne (cylinderObj G'))).inv :=
     (pullback.lift_fst _ _ _).trans e
   exact lift_postcomp (A := fiberOne K') (C := fiberOne (cylinderObj G')) (D := G'.src)
-    (CartesianCylinder.toLabel G'.toFunctor) κ₁ h₃ (h₂.trans (eHomEquiv_functorHom _))
+    (CartesianCylinder.toLabel G'.toFunctor) κ₁ h₃ (cylinderCounit_src G')
 
 private theorem comparison_homTgt (K' : MarkedFibration degenerateEdges.{u})
     (G' : FibrantArrow catInfinitySimplicial.{u})
@@ -170,15 +197,12 @@ private theorem comparison_homTgt (K' : MarkedFibration degenerateEdges.{u})
         (catInfinity.homIsoULiftEquivalenceCore (totalObj K') G'.tgt).inv := by
   refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (UniversalCounit.postcomp_map
     (FibrantArrow.tgtFunctor _) (cylinderCounit G') (fiberInclusion.obj K'))).trans ?_)
-  have h₂ : cylinderCounit G' ≫ (FibrantArrow.tgtFunctor _).map _ _ = eHomEquiv SSet.{u + 1}
-      (functorHom (C := totalObj (cylinderObj G')) (D := G'.tgt) (CartesianCylinder.toBase G'.toFunctor)) :=
-    (congrArg (· ≫ _) (FibrantArrow.eHomEquiv_homMk _ _ _)).trans (pullback.lift_snd _ _ _)
   have h₃ : fiberInclusion.map K' (cylinderObj G') ≫ (FibrantArrow.tgtFunctor _).map _ _ =
       L.map κ₀ ≫ (catInfinity.homIsoULiftEquivalenceCore (totalObj K')
         (totalObj (cylinderObj G'))).inv :=
     (pullback.lift_snd _ _ _).trans e
   exact lift_postcomp (A := totalObj K') (C := totalObj (cylinderObj G')) (D := G'.tgt)
-    (CartesianCylinder.toBase G'.toFunctor) κ₀ h₃ (h₂.trans (eHomEquiv_functorHom _))
+    (CartesianCylinder.toBase G'.toFunctor) κ₀ h₃ (cylinderCounit_tgt G')
 
 /-- Maps to the Cartesian cylinder of an arrow are the same as squares to the arrow. -/
 theorem isIso_comparison (K : simplicialCategory degenerateEdges.{u})

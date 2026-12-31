@@ -271,12 +271,14 @@ noncomputable abbrev squareSource : FibrantArrow catInfinitySimplicial.{u} := ob
 noncomputable abbrev squareTarget : FibrantArrow catInfinitySimplicial.{u} := obj s 1
 
 /-- The functor between the sources of the arrows of a strictly commutative square. -/
+@[expose]
 noncomputable def squareSrc : (show SmallQuasicategory.{u} from (squareSource s).src).1 ⟶
     (show SmallQuasicategory.{u} from (squareTarget s).src).1 :=
   homVertexEquiv _ _ ((FibrantArrow.homSrc (squareSource s) (squareTarget s)).app _
     (arrow s 0 1 (by decide)))
 
 /-- The functor between the targets of the arrows of a strictly commutative square. -/
+@[expose]
 noncomputable def squareTgt : (show SmallQuasicategory.{u} from (squareSource s).tgt).1 ⟶
     (show SmallQuasicategory.{u} from (squareTarget s).tgt).1 :=
   homVertexEquiv _ _ ((FibrantArrow.homTgt (squareSource s) (squareTarget s)).app _
