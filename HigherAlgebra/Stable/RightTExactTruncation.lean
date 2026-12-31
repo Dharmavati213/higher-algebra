@@ -8,7 +8,9 @@ import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.HomExactness
 import HigherAlgebra.Stable.SuspensionLoopClass
 import HigherAlgebra.Stable.TExactFunctor
+import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import Mathlib.CategoryTheory.Localization.Bousfield
 
 /-!
 # Right t-exact functors and truncation
@@ -31,41 +33,14 @@ universe u
 
 namespace HigherAlgebra.Stable
 
-/-- A left adjoint `F` of `R` inverts a map `φ` if composition with `φ` is bijective on the maps to
-the values of `R`. -/
-private theorem isIso_map_of_bijective {X Y : Type*} [Category* X] [Category* Y] {F : X ⥤ Y}
-    {R : Y ⥤ X} (adj : F ⊣ R) {x y : X} (φ : x ⟶ y)
-    (h : ∀ w, Function.Bijective fun ψ : y ⟶ R.obj w ↦ φ ≫ ψ) : IsIso (F.map φ) := by
-  refine (isIso_iff_coyoneda_map_bijective _).2 fun w ↦ ?_
-  have e : (fun ψ : F.obj y ⟶ w ↦ F.map φ ≫ ψ) =
-      (adj.homEquiv x w).symm ∘ (fun ψ ↦ φ ≫ ψ) ∘ adj.homEquiv y w :=
-    funext fun ψ ↦ ((Equiv.symm_apply_eq _).2 (adj.homEquiv_naturality_left φ ψ).symm).symm
-  rw [e]
-  exact (Equiv.bijective _).comp ((h w).comp (Equiv.bijective _))
-
-section
-
-variable {C D : SSet.{u}}
-
-variable {P : ObjectProperty C.HomotopyCategory} {P' : ObjectProperty D.HomotopyCategory}
-
-/-- An exact functor that sends `P` to `P'` sends the shift of `P` by `n` to the shift of `P'`. -/
-theorem IsExact.shift_mapHomotopyCategory_obj {G : C ⟶ D} (hC : IsStable C) (hD : IsStable D)
-    (hG : IsExact G) (hGP : ∀ X, P X → P' ((mapHomotopyCategory G).obj X)) (n : ℤ)
-    (X : C.HomotopyCategory)
-    (hX : shift P n X) : shift P' n ((mapHomotopyCategory G).obj X) :=
-  (restrictsTo_iff_map_objects _ _ _).1
-    ((restrictsTo_suspension_shifts_iff hC hD hG P P').1 hGP n) X hX
-
-end
-
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
 
 /-- Let `(A, B)` be a truncation pair and `a ⟶ x ⟶ b` a fiber sequence with `a` in `A`. Then
 composition with `x ⟶ b` is bijective on the maps to objects of `B`. -/
-theorem IsTruncationPair.bijective_homMk_comp_of_left {A B : ObjectProperty C.HomotopyCategory}
-    (hC : IsStable C) (h : IsTruncationPair A B) {a b x : C _⦋0⦌} {f : Edge a x} {g : Edge x b}
-    (hfg : HasFiberSequence f g) (ha : A (mk a)) {W : C.HomotopyCategory} (hW : B W) :
+private theorem IsTruncationPair.bijective_homMk_comp_of_left
+    {A B : ObjectProperty C.HomotopyCategory} (hC : IsStable C) (h : IsTruncationPair A B)
+    {a b x : C _⦋0⦌} {f : Edge a x} {g : Edge x b} (hfg : HasFiberSequence f g) (ha : A (mk a))
+    {W : C.HomotopyCategory} (hW : B W) :
     Function.Bijective fun φ : mk b ⟶ W ↦ homMk g ≫ φ := by
   induction W using SSet.HomotopyCategory.rec with | mk w => ?_
   obtain ⟨_, ⟨_⟩⟩ := hC.hasFiniteProducts_and_nonempty_preadditive
@@ -81,24 +56,24 @@ variable {P Q : ObjectProperty C.HomotopyCategory} {P' Q' : ObjectProperty D.Hom
   {G : C ⟶ D} {τ : C ⟶ (fullSubcategory C Q : SSet.{u})}
   {τ' : D ⟶ (fullSubcategory D Q' : SSet.{u})}
 
-/-- Let `(P, Q)` be a t-structure and `τ` the truncation to `Q`. Let `L` be a functor on the homotopy
-category that sends `x ⟶ b` to an isomorphism for every fiber sequence `a ⟶ x ⟶ b` with `a` in
-`shift P 1`. Then `L x` and `L (τ x)` are naturally isomorphic. -/
+/-- Let `(P, Q)` be a t-structure and `τ` the truncation to `Q`. Let `L` be a functor on the
+homotopy category that sends `x ⟶ b` to an isomorphism for every fiber sequence `a ⟶ x ⟶ b` with
+`a` in `shift P 1`. Then `L x` and `L (τ x)` are naturally isomorphic. -/
 theorem IsTStructure.nonempty_iso_truncation_comp (hC : IsStable C) (h : IsTStructure P Q)
     (hτ : IsQuasicategoryLeftAdjoint τ (fullSubcategory C Q).ι) {E : Type*} [Category* E]
     (L : C.HomotopyCategory ⥤ E) (hL : ∀ {a x b : C _⦋0⦌} {f : Edge a x} {g : Edge x b},
       HasFiberSequence f g → shift P 1 (mk a) → IsIso (L.map (homMk g))) :
     Nonempty (L ≅ mapHomotopyCategory (τ ≫ (fullSubcategory C Q).ι) ⋙ L) := by
-  have : (fullSubcategory C Q : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   obtain ⟨adj⟩ := hτ.nonempty_adjunction
   have : IsIso (Functor.whiskerRight adj.unit L) := by
     rw [NatTrans.isIso_iff_isIso_app]
     intro X
     induction X using SSet.HomotopyCategory.rec with | mk x => ?_
     obtain ⟨a, b, f, g, hfg, ha, hb⟩ := (h.isTruncationPair_right hC).exists_hasFiberSequence x
-    have h₁ : IsIso ((mapHomotopyCategory τ).map (homMk g)) := isIso_map_of_bijective adj _
-      fun W ↦ (h.isTruncationPair_right hC).bijective_homMk_comp_of_left hC hfg ha
-        (mapHomotopyCategory_fullSubcategory_ι_obj_mem W)
+    have h₁ : IsIso ((mapHomotopyCategory τ).map (homMk g)) :=
+      (ObjectProperty.isLocal_iff_isIso_map adj _).1 fun _ ⟨W, hW⟩ ↦
+        hW ▸ (h.isTruncationPair_right hC).bijective_homMk_comp hC hfg ha hb
+          (mapHomotopyCategory_fullSubcategory_ι_obj_mem W)
     have h₂ : IsIso (L.map (homMk g)) := hL hfg ha
     obtain ⟨b', hb'⟩ := exists_mapHomotopyCategory_fullSubcategory_ι_obj_eq hb
     have h₃ : IsIso (adj.unit.app (mk b)) := hb' ▸ inferInstance
@@ -128,14 +103,15 @@ theorem IsTStructure.nonempty_truncation_comp_iso (hC : IsStable C) (hD : IsStab
     (hτ' : IsQuasicategoryLeftAdjoint τ' (fullSubcategory D Q').ι) :
     Nonempty (mapHomotopyCategory (G ≫ τ' ≫ (fullSubcategory D Q').ι) ≅
       mapHomotopyCategory ((τ ≫ (fullSubcategory C Q).ι) ≫ G ≫ τ' ≫ (fullSubcategory D Q').ι)) := by
-  have : (fullSubcategory D Q' : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   obtain ⟨adj⟩ := hτ'.nonempty_adjunction
   obtain ⟨i⟩ := h.nonempty_iso_truncation_comp hC hτ
     (mapHomotopyCategory G ⋙ mapHomotopyCategory τ') fun {_ _ _ _ g} hfg ha ↦ by
-      refine isIso_map_of_bijective adj ((mapHomotopyCategory G).map (homMk g)) fun W ↦ ?_
+      refine (ObjectProperty.isLocal_iff_isIso_map adj
+        ((mapHomotopyCategory G).map (homMk g))).1 fun _ ⟨W, hW⟩ ↦ hW ▸ ?_
       rw [SSet.mapHomotopyCategory_map_homMk]
       exact (h'.isTruncationPair_right hD).bijective_homMk_comp_of_left hD (hfg.map hG)
-        (hG.shift_mapHomotopyCategory_obj hC hD hGP 1 _ ha)
+        ((restrictsTo_iff_map_objects _ _ _).1
+          ((restrictsTo_suspension_shifts_iff hC hD hG P P').1 hGP 1) _ ha)
           (mapHomotopyCategory_fullSubcategory_ι_obj_mem W)
   simp only [mapHomotopyCategory_comp_eq_comp] at i ⊢
   exact ⟨Functor.isoWhiskerRight i (mapHomotopyCategory (fullSubcategory D Q').ι)⟩

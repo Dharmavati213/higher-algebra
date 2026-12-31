@@ -274,6 +274,26 @@ private theorem boundary_naturality (S : ToZero x Z) (S' : ToZero y Z)
 
 end ConeSequence
 
+section Values
+
+variable {n : ℤ} {H : M.toSSet.HomotopyCategory ⥤ A}
+  (hH : ∀ (x y : M.toSSet _⦋0⦌) (E : M.toSSet.Edge x y),
+    Arrow.mk (H.map (homMk E)) = Arrow.mk (homologyMap (complexMap E) n))
+
+include hH
+
+/-- The value of homology in degree `n` at the object of a vertex. -/
+theorem obj_mk_eq_homology (x : M.toSSet _⦋0⦌) :
+    H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology n :=
+  congrArg Comma.left (hH x x (.id x))
+
+private theorem map_homMk_eq {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) :
+    H.map (homMk E) = eqToHom (obj_mk_eq_homology hH x) ≫ homologyMap (complexMap E) n ≫
+      eqToHom (obj_mk_eq_homology hH y).symm :=
+  ((Arrow.mk_eq_mk_iff _ _).1 (hH x y E)).2.2
+
+end Values
+
 /-- Let `H` and `H'` be homology in degrees `n` and `n + 1` on the homotopy category of the nerve.
 Then the composite of a suspension functor with `H'` is isomorphic to `H`. -/
 theorem nonempty_suspension_comp_homology_iso
@@ -286,11 +306,9 @@ theorem nonempty_suspension_comp_homology_iso
     Nonempty (mapHomotopyCategory (suspension σ) ⋙ H' ≅ H) := by
   have := M.quasicategory
   have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
-  have := hasBinaryBiproducts_of_finite_biproducts (isProjective A).FullSubcategory
-  have := hasZeroObject_of_hasFiniteBiproducts (isProjective A).FullSubcategory
   obtain ⟨Z₀, hZ⟩ := HasZeroObject.zero (C := ChainComplex (isProjective A).FullSubcategory ℤ)
   let Z : (boundedBelow (isProjective A).FullSubcategory).FullSubcategory :=
-    ⟨Z₀, .of_forall fun n ↦ (HomologicalComplex.eval _ _ n).map_isZero hZ⟩
+    ⟨Z₀, .of_forall (isZero_X_of_isZero hZ)⟩
   replace hZ : Limits.IsZero Z.obj := hZ
   let S (x : M.toSSet _⦋0⦌) : ConeSequence.ToZero x Z :=
     (nonempty_coneSequence boundedBelow_of_isMappingCone _).some
@@ -309,17 +327,8 @@ theorem nonempty_suspension_comp_homology_iso
     · exact (Category.id_comp (𝟙 (SSet.HomotopyCategory.mk x))) ▸ h.comp h'
     · exact (Category.id_comp (𝟙 (SSet.HomotopyCategory.mk x))) ▸ h'.comp h
   choose θ hθ using hθ
-  have hx (x : M.toSSet _⦋0⦌) : H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology n :=
-    congrArg Comma.left (hH x x (.id x))
-  have hx' (x : M.toSSet _⦋0⦌) :
-      H'.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology (n + 1) :=
-    congrArg Comma.left (hH' x x (.id x))
-  have key {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) : H.map (homMk E) =
-      eqToHom (hx x) ≫ homologyMap (complexMap E) n ≫ eqToHom (hx y).symm :=
-    ((Arrow.mk_eq_mk_iff _ _).1 (hH x y E)).2.2
-  have key' {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) : H'.map (homMk E) =
-      eqToHom (hx' x) ≫ homologyMap (complexMap E) (n + 1) ≫ eqToHom (hx' y).symm :=
-    ((Arrow.mk_eq_mk_iff _ _).1 (hH' x y E)).2.2
+  have hx := obj_mk_eq_homology hH
+  have hx' := obj_mk_eq_homology hH'
   let e (x : M.toSSet _⦋0⦌) :
       H'.obj (SSet.HomotopyCategory.mk (s x)) ≅ H.obj (SSet.HomotopyCategory.mk x) :=
     H'.mapIso (θ x) ≪≫ eqToIso (hx' _) ≪≫ (S x).boundary hZ n ≪≫ eqToIso (hx x).symm
@@ -335,13 +344,13 @@ theorem nonempty_suspension_comp_homology_iso
         (Category.id_comp (homMk F) ▸ (hθ x).comp h₃)
     have w' := (S x).boundary_naturality (S y) hZ n h₁ h₂
     simp only [e, Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Category.assoc]
-    rw [key F, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← reassoc_of% w']
+    rw [map_homMk_eq hH F, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, ← reassoc_of% w']
     have w'' : H'.map ((mapHomotopyCategory (suspension σ)).map (homMk F)) ≫ H'.map (θ y).hom =
         H'.map (θ x).hom ≫ H'.map (homMk G) :=
       (H'.map_comp _ _).symm.trans ((congrArg H'.map w).trans (H'.map_comp _ _))
     refine ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) w'')).trans
       ((Category.assoc _ _ _).trans (congrArg (H'.map (θ x).hom ≫ ·) ?_))
-    rw [key' G]
+    rw [map_homMk_eq hH' G]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   exact ⟨NatIso.ofComponents (fun X ↦ e (SSet.HomotopyCategory.objEquiv X)) fun φ ↦ he φ⟩
 
@@ -355,13 +364,12 @@ theorem exact_homology_of_hasFiberSequence {n : ℤ} {H : M.toSSet.HomotopyCateg
   have := M.quasicategory
   have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
   have := hasBinaryBiproducts_of_finite_biproducts (isProjective A).FullSubcategory
-  have := hasZeroObject_of_hasFiniteBiproducts (isProjective A).FullSubcategory
   have hM := (quasicategory_and_isStable_of_boundedBelow M).2
   obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := ChainComplex (isProjective A).FullSubcategory ℤ)
   obtain ⟨S⟩ := nonempty_coneSequence boundedBelow_of_isMappingCone (M.edgeEquivFullChainMap x y f)
   obtain ⟨g', hg'⟩ := (M.edgeEquivFullChainMap y S.t).surjective S.k
   have h' := S.hasFiberSequence
-    ⟨Z, hZ, .of_forall fun n ↦ (HomologicalComplex.eval _ _ n).map_isZero hZ⟩ hM hg'
+    ⟨Z, hZ, .of_forall (isZero_X_of_isZero hZ)⟩ hM hg'
   -- The two fiber sequences are isomorphic.
   obtain ⟨σ, _, _, _, e, _, _, hσ, _, T⟩ := hM.exists_isSuspensionTriangulation_hasShift
   obtain ⟨d, hd⟩ := (T.exists_distinguished_iff hM hσ (homMk f) (homMk g)).2 ⟨f, g, h, rfl, rfl⟩
@@ -370,11 +378,8 @@ theorem exact_homology_of_hasFiberSequence {n : ℤ} {H : M.toSSet.HomotopyCateg
   let i := Pretriangulated.isoTriangleOfIso₁₂ _ _ hd' hd (Iso.refl _) (Iso.refl _)
     ((Category.comp_id _).trans (Category.id_comp _).symm)
   have hi : homMk g' ≫ i.hom.hom₃ = homMk g := i.hom.comm₂.trans (Category.id_comp _)
-  have hx (x : M.toSSet _⦋0⦌) : H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology n :=
-    congrArg Comma.left (hH x x (.id x))
-  have key {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) : H.map (homMk E) =
-      eqToHom (hx x) ≫ homologyMap (complexMap E) n ≫ eqToHom (hx y).symm :=
-    ((Arrow.mk_eq_mk_iff _ _).1 (hH x y E)).2.2
+  have hx := obj_mk_eq_homology hH
+  have key {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y) := map_homMk_eq hH E
   obtain ⟨w, -, -, -, ex, -, -⟩ := (S.quotient.map (isProjective A).ι).exists_homology_exact
   have hk : complexMap g' = ((isProjective A).ι.mapHomologicalComplex (.down ℤ)).map S.k.hom :=
     congrArg (fun t : M.vertex y ⟶ M.vertex S.t ↦

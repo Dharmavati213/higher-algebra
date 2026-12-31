@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.DGCategory.Nerve.UniversalProperty
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
+import HigherAlgebra.CategoryTheory.UniqueUpToIso
 import HigherAlgebra.DGCategory.Nerve.DerivedHeartFunctor
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.DGCategory.Nerve.HomologyTriangles
@@ -63,14 +64,9 @@ private theorem arrow_eq {n : ℤ} (hH : IsHomology n H) (x y : M.toSSet _⦋0�
     Arrow.mk (H.map (homMk t)) = Arrow.mk (homologyMap (complexMap t) n) :=
   congrArg ComposableArrows.arrowEquiv (hH x y t)
 
-omit [EnoughProjectives A] in
-private theorem obj_eq {n : ℤ} (hH : IsHomology n H) (x : M.toSSet _⦋0⦌) :
-    H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology n :=
-  congrArg Comma.left (arrow_eq hH x x (.id x))
-
 /-- Homology in degree zero does not change under the truncation `τ` to the coconnective
 objects. -/
-theorem nonempty_homology_iso_truncation_comp
+private theorem nonempty_homology_iso_truncation_comp
     (hH : ∀ (x y : M.toSSet _⦋0⦌) (t : Edge x y), ComposableArrows.mk₁ (H.map (homMk t)) =
       ComposableArrows.mk₁ (homologyMap (complexMap t) 0))
     {τ : M.toSSet ⟶ (fullSubcategory M.toSSet M.coconnective : SSet.{max u v})}
@@ -86,12 +82,13 @@ theorem nonempty_homology_iso_truncation_comp
     exact_homology_of_hasFiberSequence (arrow_eq hH) h
   obtain ⟨d, hd⟩ := (T.exists_distinguished_iff hM hσ (homMk f) (homMk g)).2 ⟨f, g, h, rfl, rfl⟩
   rw [shift_connective_mk_iff] at ha
-  have h₁ : IsZero (H.obj (SSet.HomotopyCategory.mk a)) := obj_eq hH a ▸ ha 0 (by lia)
+  have hobj := obj_mk_eq_homology (arrow_eq hH)
+  have h₁ : IsZero (H.obj (SSet.HomotopyCategory.mk a)) := hobj a ▸ ha 0 (by lia)
   obtain ⟨a', ha'⟩ := hM.exists_isSuspension a
   obtain ⟨i⟩ := ha'.nonempty_iso_shift hM hσ e
   obtain ⟨j⟩ := nonempty_homology_iso_of_isSuspension ha' 0
   have h₂ : IsZero (H.obj ((SSet.HomotopyCategory.mk a)⟦(1 : ℤ)⟧)) :=
-    (obj_eq hH a' ▸ (ha _ (by lia)).of_iso j : IsZero (H.obj (SSet.HomotopyCategory.mk a'))).of_iso
+    (hobj a' ▸ (ha _ (by lia)).of_iso j : IsZero (H.obj (SSet.HomotopyCategory.mk a'))).of_iso
       (H.mapIso i.symm)
   have : Mono (H.map (homMk g)) :=
     (H.map_distinguished_exact _ hd).mono_g (h₁.eq_of_src _ _)
@@ -136,11 +133,7 @@ theorem nonempty_iso_leftDerived
   let Φ := ι ⋙ H
   have : Φ.IsEquivalence := isEquivalence_heart_homology hH
   obtain ⟨hι⟩ := (isFullyFaithful_fullSubcategory_ι (M.connective ⊓ M.coconnective)).ordinary
-  have := hι.full
-  have := hι.faithful
   let J := Φ.inv ⋙ ι
-  have : J.Full := inferInstanceAs (Φ.inv ⋙ ι).Full
-  have : J.Faithful := inferInstanceAs (Φ.inv ⋙ ι).Faithful
   have : J.Additive := additive_of_fullyFaithful J
   have hJ : J.essImage = t.heart := by
     ext X
@@ -171,7 +164,7 @@ theorem nonempty_iso_leftDerived
     change N.coconnective ((mapHomotopyCategory F).obj (J.obj X)) at this
     generalize (mapHomotopyCategory F).obj (J.obj X) = Y at this ⊢
     induction Y using SSet.HomotopyCategory.rec with | mk y => ?_
-    rw [obj_eq (hH' _)]
+    rw [obj_mk_eq_homology (arrow_eq (hH' _))]
     exact coconnective_mk_iff.1 this _ (by lia)
   obtain ⟨a₀⟩ := h₀
   obtain ⟨i⟩ := nonempty_iso_of_dimensionShift (f := f) (G := fun n : ℕ ↦ J ⋙ G n)
@@ -206,7 +199,6 @@ theorem IsDeterminedByTruncation.existsUnique_iso
       ∀ F F' (α : R.obj F ≅ k ⋙ H ⋙ f) (α' : R.obj F' ≅ k ⋙ H ⋙ f),
         ∃! β : F ≅ F', R.map β.hom ≫ α'.hom = α.hom := by
   intro k R
-  have := N.quasicategory
   have : (k ⋙ H).IsEquivalence := isEquivalence_heart_homology hH
   let Ψ := mapHomotopyCategory
     (fullSubcategory N.toSSet (N.connective ⊓ N.coconnective)).ι ⋙ H'

@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch01.S03.S03.I003
+import HigherAlgebra.CategoryTheory.UniqueUpToIso
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
 import HigherAlgebra.DGCategory.Nerve.DerivedUniversalProperty
 import HigherAlgebra.DGCategory.Nerve.HomologyFunctors
@@ -41,19 +42,19 @@ theorem HABook.derivedUniversalExtension : HASpec.derivedUniversalExtension.{v, 
         (fun x y t ↦ (NerveModel.exists_isChainMapOfFamily_iff (M := M) t 0).1 (hH x y t))
           hj hC hT hQ hτ
     refine ⟨u, fun C _ P Q hC hT hQ τ hτ ↦ ?_⟩
-    obtain ⟨T, hR, h⟩ := u C P Q hC hT hQ τ hτ
+    obtain ⟨T, ⟨i⟩, h⟩ := u C P Q hC hT hQ τ hτ
     obtain ⟨h, _⟩ := (categoricalEquivalences_nerveComparison_comp_nerveMap_iff T).1 h
-    exact ⟨h, fun f _ ↦ existsUnique_iso_of_isEquivalence hR f,
-      fun i ↦ existsUnique_iso_of_isEquivalence hR i.functor⟩
+    exact ⟨h, fun f _ ↦ existsUnique_iso_of_iso_comp i (b := ⟨f, ‹_›⟩) (Iso.refl _),
+      fun k ↦ existsUnique_iso_of_iso_comp i (b := ⟨k.functor, inferInstance⟩) (Iso.refl _)⟩
   · have h := HigherAlgebra.Stable.IsTStructure.isTruncationPair_right (C := D) hD tD
     obtain ⟨σ, hσ⟩ := h.isReflectiveSubcategory hD
     have u₁ : HasUniversalRestriction P Q P Q j σ := u D P Q hD tD cD σ hσ
     have u₂ : HasUniversalRestriction P' Q' P Q j' σ := u' D P Q hD tD cD σ hσ
     have u₃ : HasUniversalRestriction P' Q' P' Q' j' τ := u' D' P' Q' hD' tD' cD' τ hτ
     have := u₃.preservesFiniteColimits hτ
-    obtain ⟨T, hR, h⟩ := u D' P' Q' hD' tD' cD' τ hτ
+    obtain ⟨T, ⟨i⟩, h⟩ := u D' P' Q' hD' tD' cD' τ hτ
     obtain ⟨-, _⟩ := (categoricalEquivalences_nerveComparison_comp_nerveMap_iff T).1 h
-    refine ⟨existsUnique_iso_of_isEquivalence hR j', fun F ⟨a⟩ ↦ ?_⟩
+    refine ⟨existsUnique_iso_of_iso_comp i (b := ⟨j', ‹_›⟩) (Iso.refl _), fun F ⟨a⟩ ↦ ?_⟩
     obtain ⟨b⟩ := nonempty_restrictAlong_obj_iso
       (F := diagram ((ho (functors P Q P' Q' j).ι).obj F))
       (S := projectiveHeartFunctors P Q P' Q' j) (X := F)

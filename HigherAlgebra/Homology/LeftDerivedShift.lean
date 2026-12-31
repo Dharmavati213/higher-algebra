@@ -34,6 +34,9 @@ private noncomputable abbrev lift {a b : A} (u : a ⟶ b) :
     (projectiveResolution a).complex ⟶ (projectiveResolution b).complex :=
   ProjectiveResolution.lift u (projectiveResolution a) (projectiveResolution b)
 
+/- The next two statements are rules of `ProjectiveResolution`, stated for maps between objects
+of `A`, so that they can be used for rewriting. -/
+
 private theorem d_ε (a : A) : (projectiveResolution a).complex.d 1 0 ≫ ε a = 0 :=
   (projectiveResolution a).complex_d_comp_π_f_zero
 
@@ -121,18 +124,6 @@ private noncomputable def splicedMap {S S' : ShortComplex A} (φ : S ⟶ S') :
     | j + 1 => exact (lift φ.τ₁).comm (j + 1) j
 
 variable (f : A ⥤ B) [f.Additive]
-
-/-- The left derived functors, computed with the chosen resolution. -/
-private noncomputable def leftDerivedIso (X : A) (n : ℕ) : (f.leftDerived n).obj X ≅
-    ((f.mapHomologicalComplex (.down ℕ)).obj (projectiveResolution X).complex).homology n :=
-  (projectiveResolution X).isoLeftDerivedObj f n
-
-private theorem leftDerivedIso_naturality {X Y : A} (u : X ⟶ Y) (n : ℕ) :
-    (leftDerivedIso f X n).inv ≫ (f.leftDerived n).map u =
-      homologyMap ((f.mapHomologicalComplex (.down ℕ)).map (lift u)) n ≫
-        (leftDerivedIso f Y n).inv :=
-  ProjectiveResolution.isoLeftDerivedObj_inv_naturality u (projectiveResolution X)
-    (projectiveResolution Y) _ (ProjectiveResolution.lift_commutes_zero _ _ _) f n
 
 /-- The left derived functors, computed with the spliced complex. -/
 private noncomputable def leftDerivedIsoSpliced (S : ShortComplex A) (hS : S.ShortExact)
@@ -257,11 +248,15 @@ theorem nonempty_dimensionShift_leftDerived (n : ℕ) :
   | 0 => exact ⟨(leftDerivedShiftOne f).ofIso f.leftDerivedZeroIsoSelf.symm⟩
   | n + 1 =>
     refine ⟨.ofIsIso (fun S hS hp ↦ (leftDerivedIsoSpliced f S hS hp (n + 2)).hom ≫
-      (splicedHomologyIso f S n).hom ≫ (leftDerivedIso f S.X₁ (n + 1)).inv) ?_
+      (splicedHomologyIso f S n).hom ≫
+        ((projectiveResolution S.X₁).isoLeftDerivedObj f (n + 1)).inv) ?_
         (fun S hS hp ↦ inferInstance) fun X hX ↦ f.isZero_leftDerived_obj_projective_succ n X⟩
     intro S S' hS hp hS' hp' φ
     rw [reassoc_of% (leftDerivedIsoSpliced_naturality f hS hp hS' hp' φ (n + 2)), Category.assoc,
-      Category.assoc, leftDerivedIso_naturality, reassoc_of% (splicedHomologyIso_naturality f φ n)]
+      Category.assoc, ProjectiveResolution.isoLeftDerivedObj_inv_naturality φ.τ₁ _
+        (projectiveResolution S'.X₁) _ (ProjectiveResolution.lift_commutes_zero _ _ _),
+      reassoc_of% (splicedHomologyIso_naturality f φ n)]
+    rfl
 
 end RightExact
 

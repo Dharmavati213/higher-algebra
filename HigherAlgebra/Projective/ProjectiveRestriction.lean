@@ -111,13 +111,6 @@ theorem isEquivalence_of_restriction_projective
     SSet.categoricalEquivalences (nerveAdjunction.unit.app
       (fullSubcategory ((ihom N).obj C) E : SSet.{max u v})) ∧ T.IsEquivalence := by
   let Pr : SSet.{max u v} := nerve (isProjective A).FullSubcategory
-  have q₁ : ((ihom N).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₂ : ((ihom Pr).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₃ : (fullSubcategory C K : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
-  have q₄ : ((ihom Pr).obj (fullSubcategory C K : SSet.{max u v})).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  have q₅ : (fullSubcategory _ E : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
-  have q₆ : (fullSubcategory _ V : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
   let I := (ihom Pr).map (fullSubcategory C K).ι
   have hI : SimplicialMap.IsFullyFaithful I :=
     FunctorAccessibility.isFullyFaithful_ihom_map_fullSubcategory _ _ K
@@ -207,9 +200,6 @@ theorem isEquivalence_of_restriction_projective
     cmp.objObjPreimageIso (W.obj f)
   obtain ⟨ig'⟩ := nonempty_functionSpaceComparison_obj_iso g
   have hgp : PreservesFiniteCoproducts (mapHomotopyCategory g) := by
-    have : PreservesFiniteColimits f.obj := f.property
-    have : PreservesFiniteCoproducts ((isProjective A).ι ⋙ f.obj) :=
-      ((rightExactRestriction A _).obj f).property
     refine ⟨fun n ↦ ?_⟩
     have : PreservesColimitsOfShape (Discrete (Fin n)) (W.obj f) :=
       inferInstanceAs (PreservesColimitsOfShape _ (nerveHomotopyCategoryFunctor

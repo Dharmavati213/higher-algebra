@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
+import HigherAlgebra.Nerve.DiagramArrows
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategories.NerveHomotopyCategory
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
@@ -9,7 +11,12 @@ import HigherToposTheory.Chapter5.FiniteCoproductObjects
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.DiscretePresheaves
 import HigherToposTheory.Chapter6.OrdinaryNerveFunctors
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
+-- The definition of `homotopyCategoryNerveComparison` is not exposed. The proof of
+-- `homotopyCategoryNerveComparison_eq` unfolds it.
 import all HigherToposTheory.Chapter1.NerveReconstruction
+-- The definition of `SSet.homotopyCategoryFunctionSpaceComparison` is not exposed, and no public
+-- lemma gives its values. The proofs below unfold it.
 import all LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 
 /-!
@@ -22,7 +29,7 @@ and we show that it is natural in `K` and in `D`.
 
 A quasicategory `D` is the nerve of a category if the unit from `D` to the nerve of its homotopy
 category is a categorical equivalence. We show that then the comparison functor is an equivalence
-for every `K`, and that `Fun(K, D)` and all quasicategories with a fully faithful functor to `D` are
+for every `K`, and that `Fun(K, D)` and all simplicial sets with a fully faithful functor to `D` are
 also nerves of categories in this sense.
 -/
 
@@ -88,55 +95,24 @@ private noncomputable def pairingPost (p : K ⊗ T ⟶ D) (g : D ⟶ E) :
   pairingExt _ _ (fun _ _ => Iso.refl _) (fun _ _ _ _ => comp_id_eq_id_comp rfl)
     fun _ _ _ _ => comp_id_eq_id_comp rfl
 
-private theorem const_app_edge (t : T _⦋0⦌) (x : K _⦋1⦌) :
-    (SSet.const t : K ⟶ T).app (op ⦋1⦌) x = T.σ 0 t := by
-  change T.map _ t = T.map _ t
-  have : SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 = SimplexCategory.σ 0 := by
-    ext i
-    exact Fin.ext_iff.1 (Subsingleton.elim (α := Fin 1) _ _)
-  exact congrArg (fun k ↦ T.map (Quiver.Hom.op k) t) this
-
-private theorem const_app_vertex (t : T _⦋0⦌) (x : K _⦋0⦌) :
-    (SSet.const t : K ⟶ T).app (op ⦋0⦌) x = t := by
-  change T.map _ t = t
-  have : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ := Subsingleton.elim _ _
-  exact (congrArg (fun k ↦ T.map (Quiver.Hom.op k) t) this).trans (by simp)
-
-private theorem homMk_comp_eqToHom {a b a' b' : D _⦋0⦌} (e : D.Edge a b) (e' : D.Edge a' b')
-    (h : e.edge = e'.edge) (ha : a = a') (hb : b = b') :
-    homMk e ≫ eqToHom (congrArg mk hb) = eqToHom (congrArg mk ha) ≫ homMk e' := by
-  subst ha hb
-  obtain rfl := Edge.ext h
-  simp
-
 private theorem nonempty_pairing_obj_iso (p : K ⊗ T ⟶ D) (t : T _⦋0⦌) :
     Nonempty ((pairing p).obj (mk t) ≅ mapHomotopyCategory (lift (𝟙 K) (SSet.const t) ≫ p)) := by
+  have hc {n : ℕ} (x : K _⦋n⦌) : (SSet.const t : K ⟶ T).app (op ⦋n⦌) x =
+      T.map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op t := rfl
   have h (k : K _⦋0⦌) :
       p.app (op ⦋0⦌) (k, t) = (lift (𝟙 K) (SSet.const t) ≫ p).app (op ⦋0⦌) k :=
-    congrArg (p.app (op ⦋0⦌)) (Prod.ext rfl (const_app_vertex _ _).symm)
+    congrArg (p.app (op ⦋0⦌)) (Prod.ext rfl ((hc k).trans (by simp)).symm)
   refine ⟨SSet.Truncated.HomotopyCategory.mkNatIso (V := (SSet.truncation 2).obj K)
     (fun k => eqToIso (congrArg mk (h k))) fun k k' e => ?_⟩
   let e₁ : D.Edge (p.app (op ⦋0⦌) (k, t)) (p.app (op ⦋0⦌) (k', t)) :=
     (Edge.ofTruncated ((SSet.Truncated.Edge.tensor e
       (SSet.Truncated.Edge.id (X := (SSet.truncation 2).obj T) t)))).map p
-  refine homMk_comp_eqToHom e₁ ((Edge.ofTruncated e).map (lift (𝟙 K) (SSet.const t) ≫ p)) ?_
-    (h k) (h k')
-  exact congrArg (p.app (op ⦋1⦌)) (Prod.ext rfl (const_app_edge t _).symm)
-
-private theorem functionSpaceVertexEquiv_symm_apply (t : ((ihom K).obj D) _⦋0⦌) :
-    (SSet.functionSpaceVertexEquiv K D).symm t =
-      lift (𝟙 K) (SSet.const t) ≫ (ihom.ev K).app D := by
-  apply (SSet.functionSpaceVertexEquiv K D).injective
-  apply SSet.yonedaEquiv.symm.injective
-  simp only [SSet.functionSpaceVertexEquiv, Equiv.apply_symm_apply, Equiv.trans_apply,
-    curryHomEquiv'_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry',
-    ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom,
-    CartesianMonoidalCategory.whiskerLeft_fst_assoc, Equiv.symm_apply_apply]
-  rw [SSet.yonedaEquiv_symm_zero]
-  apply uncurry_injective
-  rw [← uncurry_id_eq_ev, ← Category.comp_id (SSet.const t), uncurry_natural_left, uncurry_curry,
-    ← Category.assoc]
-  congr 1
+  refine Represents.comp_eqToHom (a := SSet.yonedaEquiv.symm e₁.edge) ⟨e₁, rfl, rfl⟩
+    ⟨(Edge.ofTruncated e).map (lift (𝟙 K) (SSet.const t) ≫ p), congrArg _ ?_, rfl⟩
+      (congrArg mk (h k)) (congrArg mk (h k'))
+  exact congrArg (p.app (op ⦋1⦌)) (Prod.ext rfl ((hc e.edge).trans
+    (congrArg (fun f ↦ T.map (Quiver.Hom.op f) t)
+      (SimplexCategory.isTerminalZero.hom_ext _ (SimplexCategory.σ 0)))))
 
 /-! ### Values and naturality of the comparison functor -/
 
@@ -145,8 +121,9 @@ theorem nonempty_functionSpaceComparison_obj_iso (f : K ⟶ D) :
     Nonempty ((homotopyCategoryFunctionSpaceComparison K D).obj (functorHomotopyObj f) ≅
       mapHomotopyCategory f) := by
   obtain ⟨i⟩ := nonempty_pairing_obj_iso ((ihom.ev K).app D) (SSet.functionSpaceVertexEquiv K D f)
-  exact ⟨i ≪≫ eqToIso (congrArg mapHomotopyCategory
-    ((functionSpaceVertexEquiv_symm_apply _).symm.trans (Equiv.symm_apply_apply _ f)))⟩
+  rw [lift_const_comp_ihom_ev, ← functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+    Equiv.apply_symm_apply] at i
+  exact ⟨i⟩
 
 /-- The comparison functor is natural in the source. -/
 noncomputable def functionSpaceComparisonPre (D : SSet.{u}) (i : L ⟶ K) :
@@ -183,11 +160,6 @@ private theorem uncurry_nerveFunctorCategoryComparison_eq :
   exact congrArg (fun F ↦ F ⋙ ordinaryDiagramEvaluation A B)
     (nerveProdComparison_app A (A ⥤ B) n x)
 
-private theorem hom_eq_of_eq {a b : ComposableArrows B 1} (h : a = b) :
-    a.hom = eqToHom (by rw [h]) ≫ b.hom ≫ eqToHom (by rw [h]) := by
-  subst h
-  simp
-
 private theorem homEquiv_nerveEvaluation_left (t : (nerve (A ⥤ B)) _⦋0⦌) {k k' : (nerve A) _⦋0⦌}
     (e : (nerve A).Edge k k') (e' : (nerve B).Edge ((nerveEvaluation A B).app (op ⦋0⦌) (k, t))
       ((nerveEvaluation A B).app (op ⦋0⦌) (k', t)))
@@ -198,7 +170,7 @@ private theorem homEquiv_nerveEvaluation_left (t : (nerve (A ⥤ B)) _⦋0⦌) {
   obtain ⟨t, rfl⟩ := nerveEquiv.symm.surjective t
   obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
   change eqToHom _ ≫ e'.edge.hom ≫ eqToHom _ = _
-  rw [hom_eq_of_eq h, nerve.homEquiv_edgeMk]
+  rw [show e'.edge.hom = _ from Functor.congr_hom h _, nerve.homEquiv_edgeMk]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   change 𝟙 _ ≫ (t.map f ≫ (𝟙 t : t ⟶ t).app _) ≫ 𝟙 _ = t.map f
   simp
@@ -213,7 +185,7 @@ private theorem homEquiv_nerveEvaluation_right (k : (nerve A) _⦋0⦌) {t t' : 
   obtain ⟨t, rfl⟩ := nerveEquiv.symm.surjective t
   obtain ⟨f, rfl⟩ := nerve.edgeMk_surjective e
   change eqToHom _ ≫ e'.edge.hom ≫ eqToHom _ = _
-  rw [hom_eq_of_eq h, nerve.homEquiv_edgeMk]
+  rw [show e'.edge.hom = _ from Functor.congr_hom h _, nerve.homEquiv_edgeMk]
   simp only [Category.assoc, eqToHom_trans, eqToHom_trans_assoc]
   change 𝟙 _ ≫ (t.map (𝟙 k) ≫ f.app _) ≫ 𝟙 _ = f.app k
   simp
@@ -256,7 +228,7 @@ private theorem isEquivalence_functionSpaceComparison_nerve (A B : Type w) [Smal
 end Nerve
 
 /-- The unit to the nerve of the homotopy category is an equivalence on homotopy categories. -/
-theorem isEquivalence_mapHomotopyCategory_nerveAdjunction_unit (K : SSet.{u}) :
+private theorem isEquivalence_mapHomotopyCategory_nerveAdjunction_unit (K : SSet.{u}) :
     (mapHomotopyCategory (nerveAdjunction.unit.app K)).IsEquivalence := by
   have h₀ : IsIso (nerveAdjunction.counit.app (SSet.hoFunctor.obj K)) :=
     (nerveFunctorCompHoFunctorIso.app (SSet.hoFunctor.obj K)).isIso_hom
@@ -300,10 +272,10 @@ theorem isEquivalence_functionSpaceComparison [D.Quasicategory] (K : SSet.{u})
     ((Functor.whiskeringRight K.HomotopyCategory _ _).obj
       (mapHomotopyCategory (toNerve D)))
 
-/-- A quasicategory that has a fully faithful functor to the nerve of a category is equivalent to
-the nerve of its homotopy category. -/
+/-- Let `D` be equivalent to the nerve of its homotopy category. Then every simplicial set with a
+fully faithful functor to `D` is equivalent to the nerve of its homotopy category. -/
 theorem categoricalEquivalences_nerveAdjunction_unit_of_isFullyFaithful [D.Quasicategory]
-    [E.Quasicategory] {f : E ⟶ D} (hf : SimplicialMap.IsFullyFaithful f)
+    {f : E ⟶ D} (hf : SimplicialMap.IsFullyFaithful f)
     (hD : SSet.categoricalEquivalences (nerveAdjunction.unit.app D)) :
     SSet.categoricalEquivalences (nerveAdjunction.unit.app E) := by
   obtain ⟨h⟩ := hf.ordinary
@@ -360,8 +332,7 @@ theorem categoricalEquivalences_nerveComparison_comp_nerveMap_iff [E.Quasicatego
   have h₂ := SSet.isEquivalence_hoFunctor_map_of_categoricalEquivalences h
   have h₃ : (mapHomotopyCategory (homotopyCategoryNerveComparison E) ⋙
       mapHomotopyCategory (nerveMap T)).IsEquivalence :=
-    Eq.mp (congrArg Functor.IsEquivalence (congrArg Cat.Hom.toFunctor
-      (SSet.hoFunctor.map_comp (homotopyCategoryNerveComparison E) (nerveMap T)))) h₂
+    mapHomotopyCategory_comp_eq_comp _ (nerveMap T) ▸ h₂
   have h₄ : (mapHomotopyCategory (nerveMap T)).IsEquivalence :=
     Functor.isEquivalence_of_comp_left (mapHomotopyCategory (homotopyCategoryNerveComparison E)) _
   let ε (X : Type u) [SmallCategory X] : (nerve X).HomotopyCategory ⥤ X :=

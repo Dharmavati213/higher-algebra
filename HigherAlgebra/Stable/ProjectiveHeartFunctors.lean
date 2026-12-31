@@ -5,10 +5,12 @@ public import HigherAlgebra.Stable.TruncationPair
 public import HigherToposTheory.Chapter1.NerveReconstruction
 public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+import HigherAlgebra.CategoryTheory.UniqueUpToIso
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategories.FunctorHomotopyCategories
 import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.RightTExactTruncation
+import HigherAlgebra.Stable.TExactFunctor
 import HigherAlgebra.Stable.TruncationSequence
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
@@ -24,13 +26,12 @@ the truncation. We say that `j` has the universal property for functors to `C`
 (`HasUniversalRestriction`) if this construction gives an equivalence between these functors `F` and
 the right exact functors from `A` to the heart of `C`.
 
-We prove the formal consequences. Every right exact functor `f` from `A` to the heart of `C` comes
-from a functor `F`, and `F` is unique up to a unique isomorphism that is compatible with `f`. If `j`
-and `j'` are functors from `A` to the hearts of `D` and `C` that both have the universal property,
-then a functor `F : D ⟶ C` that corresponds to `j'` is an equivalence. It preserves and detects both
-halves of the t-structures.
+We prove two formal consequences. If the universal property holds for functors from `D` to itself,
+then `j` is right exact. If `j` and `j'` are functors from `A` to the hearts of `D` and `C` that
+both have the universal property, then a functor `F : D ⟶ C` that corresponds to `j'` is an
+equivalence. It preserves and detects both halves of the t-structures.
 
-For the last statement we use that these functors can be composed. This needs the fact that for a
+For the second statement we use that these functors can be composed. This needs the fact that for a
 right t-exact functor `G` the truncation of `G x` depends only on the truncation of `x`.
 -/
 
@@ -79,23 +80,6 @@ end Definitions
 
 section Restriction
 
-/-- Let `R` be isomorphic to the composite of an equivalence `T` and a fully faithful functor `W`,
-and let `y` be isomorphic to an object in the image of `W`. Then `y` is isomorphic to a value `R F`,
-and `F` is unique up to a unique isomorphism which is compatible with the isomorphism to `y`. -/
-theorem existsUnique_iso_of_iso_comp {X Y Z : Type*} [Category* X] [Category* Y] [Category* Z]
-    {R : X ⥤ Z} {T : X ⥤ Y} {W : Y ⥤ Z} [T.IsEquivalence] [W.Full] [W.Faithful] (i : R ≅ T ⋙ W)
-    {b : Y} {y : Z} (e : W.obj b ≅ y) :
-    (∃ F, Nonempty (R.obj F ≅ y)) ∧ ∀ F F' (α : R.obj F ≅ y) (α' : R.obj F' ≅ y),
-      ∃! β : F ≅ F', R.map β.hom ≫ α'.hom = α.hom := by
-  have : R.Full := Functor.Full.of_iso i.symm
-  have : R.Faithful := Functor.Faithful.of_iso i.symm
-  refine ⟨⟨T.objPreimage b, ⟨i.app _ ≪≫ W.mapIso (T.objObjPreimageIso b) ≪≫ e⟩⟩,
-    fun F F' α α' ↦ ⟨R.preimageIso (α ≪≫ α'.symm), by simp, fun β hβ ↦ ?_⟩⟩
-  ext
-  apply R.map_injective
-  rw [← cancel_mono α'.hom]
-  simpa using hβ
-
 variable {A : Type u} [Category.{v} A] {D C : SSet.{w}}
   {S : ObjectProperty ((ihom D).obj C).HomotopyCategory} {k : A ⥤ D.HomotopyCategory}
 
@@ -108,26 +92,6 @@ theorem nonempty_restrictAlong_obj_iso {E : Type*} [Category* E] {θ : C.Homotop
   obtain ⟨i⟩ := nonempty_functionSpaceComparison_obj_iso F
   exact ⟨((Functor.whiskeringLeft _ _ _).obj k ⋙ (Functor.whiskeringRight _ _ _).obj θ).mapIso
     ((homotopyCategoryFunctionSpaceComparison D C).mapIso (eqToIso hX) ≪≫ i)⟩
-
-variable [C.Quasicategory] {K : ObjectProperty C.HomotopyCategory}
-  {θ : C.HomotopyCategory ⥤ C.HomotopyCategory}
-
-/-- Suppose that the functors in a class `S` correspond to the right exact functors from `A` to a
-full subcategory `K` of `C`. Then every right exact functor `f` comes from a functor in `S`, and
-this functor is unique up to a unique isomorphism which is compatible with `f`. -/
-theorem existsUnique_iso_of_isEquivalence
-    {T : (fullSubcategory _ S : SSet.{w}).HomotopyCategory ⥤
-      (A ⥤ᵣ (fullSubcategory C K : SSet.{w}).HomotopyCategory)} [T.IsEquivalence]
-    (hT : Nonempty (restrictAlong S k θ ≅ T ⋙ RightExactFunctor.forget _ _ ⋙
-      (Functor.whiskeringRight _ _ _).obj (mapHomotopyCategory (fullSubcategory C K).ι)))
-    (f : A ⥤ (fullSubcategory C K : SSet.{w}).HomotopyCategory) [PreservesFiniteColimits f] :
-    (∃ F, Nonempty ((restrictAlong S k θ).obj F ≅
-        f ⋙ mapHomotopyCategory (fullSubcategory C K).ι)) ∧
-      ∀ F F' (α : (restrictAlong S k θ).obj F ≅ f ⋙ mapHomotopyCategory (fullSubcategory C K).ι)
-        (α' : (restrictAlong S k θ).obj F' ≅ f ⋙ mapHomotopyCategory (fullSubcategory C K).ι),
-        ∃! β : F ≅ F', (restrictAlong S k θ).map β.hom ≫ α'.hom = α.hom := by
-  obtain ⟨i⟩ := hT
-  exact existsUnique_iso_of_iso_comp i (b := ⟨f, ‹_›⟩) (Iso.refl _)
 
 end Restriction
 
@@ -144,7 +108,7 @@ private theorem mapHomotopyCategory_id_eq (D : SSet.{w}) : mapHomotopyCategory (
   congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_id D)
 
 /-- The identity is right t-exact and sends the projective objects to the heart. -/
-theorem IsRightTExactOnProjectives.id (P Q : ObjectProperty D.HomotopyCategory)
+private theorem IsRightTExactOnProjectives.id (P Q : ObjectProperty D.HomotopyCategory)
     (j : A ⥤ (fullSubcategory D (P ⊓ Q) : SSet.{w}).HomotopyCategory) :
     IsRightTExactOnProjectives P Q P Q j (𝟙 D) := by
   refine ⟨⟨.id D, fun X hX ↦ ?_⟩, fun a _ ↦ ?_⟩
@@ -156,7 +120,7 @@ theorem IsRightTExactOnProjectives.id (P Q : ObjectProperty D.HomotopyCategory)
 variable [C.Quasicategory] [B.Quasicategory]
 
 /-- The identity induces the functor `j` to the heart. -/
-theorem InducesAfterTruncation.id [D.Quasicategory]
+private theorem InducesAfterTruncation.id [D.Quasicategory]
     (j : A ⥤ (fullSubcategory D (P ⊓ Q) : SSet.{w}).HomotopyCategory)
     {τ : D ⟶ (fullSubcategory D Q : SSet.{w})}
     (hτ : IsQuasicategoryLeftAdjoint τ (fullSubcategory D Q).ι) :
@@ -172,7 +136,7 @@ theorem InducesAfterTruncation.id [D.Quasicategory]
 /-- Suppose that `F : D ⟶ C` gives the functor `j'` from `A` to the heart of `C`, and that
 `G : C ⟶ B` gives the functor `k` from `A` to `B`. Then `F ≫ G` gives `k`. If `F` and `G` are right
 t-exact and send the projective objects to the heart, then so does `F ≫ G`. -/
-theorem IsRightTExactOnProjectives.comp (hC : IsStable C) (hB : IsStable B)
+private theorem IsRightTExactOnProjectives.comp (hC : IsStable C) (hB : IsStable B)
     (tC : IsTStructure P' Q') (tB : IsTStructure P₂ Q₂) {τ : C ⟶ (fullSubcategory C Q' : SSet.{w})}
     (hτ : IsQuasicategoryLeftAdjoint τ (fullSubcategory C Q').ι)
     {τ₂ : B ⟶ (fullSubcategory B Q₂ : SSet.{w})}
@@ -230,7 +194,8 @@ private theorem right_of_inverse (hD : IsStable D) (hC : IsStable C) (tD : IsTSt
   induction X using SSet.HomotopyCategory.rec with | mk x => ?_
   refine ((tC.isTruncationPair_right hC).right_iff hC (x := F.app _ x)).2 fun a ha ↦ ?_
   have h := (tD.isTruncationPair_right hD).subsingleton_hom (x := G.app _ a) (y := x)
-    (hG.shift_mapHomotopyCategory_obj hC hD hGP 1 _ ha) hX
+    ((restrictsTo_iff_map_objects _ _ _).1
+      ((restrictsTo_suspension_shifts_iff hC hD hG P' P).1 hGP 1) (.mk a) ha) hX
   exact ⟨fun φ ψ ↦ (mapHomotopyCategory G).map_injective
     ((cancel_mono (i.hom.app (mk x))).1 (h.elim _ _))⟩
 
@@ -284,7 +249,7 @@ namespace HasUniversalRestriction
 
 omit [D.Quasicategory] in
 /-- Two functors that give the same right exact functor to the heart are homotopic. -/
-theorem areHomotopic (h : HasUniversalRestriction P Q P' Q' j τ)
+private theorem areHomotopic (h : HasUniversalRestriction P Q P' Q' j τ)
     {f : A ⥤ (fullSubcategory C (P' ⊓ Q') : SSet.{max u v}).HomotopyCategory}
     [PreservesFiniteColimits f] {F G : D ⟶ C} (hF : IsRightTExactOnProjectives P Q P' Q' j F)
     (hG : IsRightTExactOnProjectives P Q P' Q' j G)
@@ -292,11 +257,7 @@ theorem areHomotopic (h : HasUniversalRestriction P Q P' Q' j τ)
       (f ⋙ mapHomotopyCategory (fullSubcategory C (P' ⊓ Q')).ι))
     (rG : InducesAfterTruncation (j ⋙ mapHomotopyCategory (fullSubcategory D (P ⊓ Q)).ι) τ G
       (f ⋙ mapHomotopyCategory (fullSubcategory C (P' ⊓ Q')).ι)) : AreHomotopic F G := by
-  have q₁ : ((ihom D).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₂ : (fullSubcategory _ (projectiveHeartFunctors P Q P' Q' j)
-      : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
-  obtain ⟨T, hT, hT'⟩ := h
+  obtain ⟨T, ⟨i⟩, hT'⟩ := h
   have := ((categoricalEquivalences_nerveComparison_comp_nerveMap_iff T).1 hT').2
   obtain ⟨X, hX⟩ := exists_mapHomotopyCategory_fullSubcategory_ι_obj_eq
     (projectiveHeartFunctors_functorHomotopyObj.2 hF)
@@ -308,7 +269,8 @@ theorem areHomotopic (h : HasUniversalRestriction P Q P' Q' j τ)
     (fullSubcategory D (P ⊓ Q)).ι) (θ := mapHomotopyCategory (τ ≫ (fullSubcategory C Q').ι)) hX
   obtain ⟨b'⟩ := nonempty_restrictAlong_obj_iso (k := j ⋙ mapHomotopyCategory
     (fullSubcategory D (P ⊓ Q)).ι) (θ := mapHomotopyCategory (τ ≫ (fullSubcategory C Q').ι)) hY
-  obtain ⟨m, -⟩ := (existsUnique_iso_of_isEquivalence hT f).2 X Y (a' ≪≫ a) (b' ≪≫ b)
+  obtain ⟨m, -⟩ := (existsUnique_iso_of_iso_comp i (b := ⟨f, ‹_›⟩) (Iso.refl _)).2
+    X Y (a' ≪≫ a) (b' ≪≫ b)
   exact (areHomotopic_iff_nonempty_iso _ _).2 ⟨(eqToIso hX).symm ≪≫
     (mapHomotopyCategory (fullSubcategory _ (projectiveHeartFunctors P Q P' Q' j)).ι).mapIso m ≪≫
       eqToIso hY⟩
@@ -345,18 +307,14 @@ theorem IsRightTExactOnProjectives.categoricalEquivalences_and_mem_iff (hD : IsS
     SSet.categoricalEquivalences F ∧
       ∀ X, (P X ↔ P' ((mapHomotopyCategory F).obj X)) ∧
         (Q X ↔ Q' ((mapHomotopyCategory F).obj X)) := by
-  have q₁ : ((ihom C).obj D).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₂ : (fullSubcategory _ (projectiveHeartFunctors P' Q' P Q j')
-      : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
   have := u₁.preservesFiniteColimits hτD
   have := u₃.preservesFiniteColimits hτ
   obtain ⟨G, hG, rG⟩ : ∃ G : C ⟶ D, IsRightTExactOnProjectives P' Q' P Q j' G ∧
       InducesAfterTruncation (j' ⋙ mapHomotopyCategory (fullSubcategory C (P' ⊓ Q')).ι) τD G
         (j ⋙ mapHomotopyCategory (fullSubcategory D (P ⊓ Q)).ι) := by
-    obtain ⟨T, hT, hT'⟩ := u₂
+    obtain ⟨T, ⟨i⟩, hT'⟩ := u₂
     have := ((categoricalEquivalences_nerveComparison_comp_nerveMap_iff T).1 hT').2
-    obtain ⟨⟨X, ⟨a⟩⟩, -⟩ := existsUnique_iso_of_isEquivalence hT j
+    obtain ⟨⟨X, ⟨a⟩⟩, -⟩ := existsUnique_iso_of_iso_comp i (b := ⟨j, ‹_›⟩) (Iso.refl _)
     obtain ⟨G, hG⟩ := exists_functorHomotopyObj_eq ((mapHomotopyCategory
       (fullSubcategory _ (projectiveHeartFunctors P' Q' P Q j')).ι).obj X)
     obtain ⟨b⟩ := nonempty_restrictAlong_obj_iso (k := j' ⋙ mapHomotopyCategory

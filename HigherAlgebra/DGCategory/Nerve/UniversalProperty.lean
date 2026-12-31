@@ -49,16 +49,20 @@ open scoped Simplicial
 
 universe v u
 
-namespace HigherAlgebra.DGCategory.NerveModel
+namespace HigherAlgebra.Stable
 
 /-- The inclusion of the heart preserves finite coproducts. -/
-private theorem preservesFiniteCoproducts_heart {C : SSet.{u}} [C.Quasicategory]
+private theorem IsTStructure.preservesFiniteCoproducts_heart {C : SSet.{u}} [C.Quasicategory]
     {P Q : ObjectProperty C.HomotopyCategory} (hC : IsStable C) (h : IsTStructure P Q) :
     PreservesFiniteCoproducts (mapHomotopyCategory (fullSubcategory C (P ⊓ Q)).ι) := by
   obtain ⟨_, ⟨_⟩⟩ := hC.hasFiniteProducts_and_nonempty_preadditive
   obtain ⟨_⟩ := h.nonempty_abelian_heart hC
   have := additive_of_fullyFaithful (mapHomotopyCategory (fullSubcategory C (P ⊓ Q)).ι)
   exact ⟨fun n ↦ preservesCoproductsOfShape_of_preservesBiproductsOfShape _⟩
+
+end HigherAlgebra.Stable
+
+namespace HigherAlgebra.DGCategory.NerveModel
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [EnoughProjectives A]
   {M : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
@@ -116,7 +120,6 @@ theorem exists_isDeterminedByTruncation (hH : ∀ (x y : M.toSSet _⦋0⦌) (t :
         Nonempty (T ≅ T') := by
   have : (mapHomotopyCategory (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective)).ι ⋙
     H).IsEquivalence := isEquivalence_heart_homology hH
-  have := M.quasicategory
   let W := RightExactFunctor.forget A
       (fullSubcategory C (P ⊓ Q) : SSet.{max u v}).HomotopyCategory ⋙
     (Functor.whiskeringLeft _ _ _).obj (mapHomotopyCategory
@@ -169,19 +172,8 @@ theorem IsDeterminedByTruncation.categoricalEquivalences
     (hT : IsDeterminedByTruncation H τ T) :
     SSet.categoricalEquivalences (homotopyCategoryNerveComparison
       (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}) ≫ nerveMap T) := by
-  have := M.quasicategory
   have := h.1
   have := h.2.1
-  have q₁ : ((ihom M.toSSet).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₂ : (fullSubcategory C P : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
-  have q₃ : ((ihom (CategoryTheory.nerve (isProjective A).FullSubcategory)).obj
-    (fullSubcategory C P : SSet.{max u v})).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have q₄ : ((ihom (CategoryTheory.nerve (isProjective A).FullSubcategory)).obj C).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  have q₅ : (fullSubcategory _ V : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
-  have q₆ : (fullSubcategory _ W : SSet.{max u v}).Quasicategory := fullSubcategory_quasicategory _
-  have q₇ : (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
   have : (mapHomotopyCategory (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective)).ι ⋙
     H).IsEquivalence := isEquivalence_heart_homology hH
   obtain ⟨_⟩ := h.nonempty_abelian_heart hC
@@ -205,7 +197,7 @@ theorem IsDeterminedByTruncation.categoricalEquivalences
       exact (mapHomotopyCategory_fullSubcategory_ι_obj_mem (P := P ⊓ Q)
         ((mapHomotopyCategory g).obj x)).1
     obtain ⟨g', hg'⟩ := exists_comp_fullSubcategory_ι_eq _ hg'
-    have hι := preservesFiniteCoproducts_heart hC h
+    have hι := h.preservesFiniteCoproducts_heart hC
     have : PreservesFiniteCoproducts
         (mapHomotopyCategory (g ≫ (fullSubcategory C (P ⊓ Q)).ι)) := by
       rw [mapHomotopyCategory_comp_eq_comp]
@@ -252,7 +244,6 @@ theorem IsDeterminedByTruncation.hasUniversalRestriction
     (hj : Nonempty (j ⋙ mapHomotopyCategory
       (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective)).ι ⋙ H ≅ 𝟭 A)) :
     HasUniversalRestriction M.connective M.coconnective P Q j τ := by
-  have := M.quasicategory
   have := h.1
   have := h.2.1
   have : (mapHomotopyCategory (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective)).ι ⋙

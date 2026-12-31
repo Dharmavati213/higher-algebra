@@ -44,46 +44,24 @@ private def levelMap : level.{u} 0 ⟶ level.{u} 1 where
   naturality _ _ _ := Subsingleton.elim _ _
 
 /-- The functor on the cylinder that is given by a natural transformation. -/
-private def cylinderFunctor {F G : SquarePoset.{u} ⥤ C} (α : F ⟶ G) : Cylinder.{u} ⥤ C where
-  obj p := ((ComposableArrows.mk₁ α).obj p.2.down).obj p.1
-  map {p q} h := ((ComposableArrows.mk₁ α).obj p.2.down).map (homOfLE (leOfHom h).1) ≫
-    ((ComposableArrows.mk₁ α).map (homOfLE (leOfHom h).2)).app q.1
-  map_id p := by
-    refine (congrArg₂ (· ≫ ·) (CategoryTheory.Functor.map_id _ _)
-      (congrArg (fun t ↦ NatTrans.app t p.1) (CategoryTheory.Functor.map_id _ _))).trans
-        (Category.id_comp _)
-  map_comp {p q r} h h' := by
-    have h₁ := ((ComposableArrows.mk₁ α).map (homOfLE (leOfHom h).2)).naturality
-      (homOfLE (leOfHom h').1)
-    have h₂ : ((ComposableArrows.mk₁ α).map (homOfLE (leOfHom (h ≫ h')).2)).app r.1 =
-        ((ComposableArrows.mk₁ α).map (homOfLE (leOfHom h).2)).app r.1 ≫
-          ((ComposableArrows.mk₁ α).map (homOfLE (leOfHom h').2)).app r.1 := by
-      rw [← NatTrans.comp_app, ← CategoryTheory.Functor.map_comp]
-      rfl
-    have h₃ : ((ComposableArrows.mk₁ α).obj p.2.down).map (homOfLE (leOfHom (h ≫ h')).1) =
-        ((ComposableArrows.mk₁ α).obj p.2.down).map (homOfLE (leOfHom h).1) ≫
-          ((ComposableArrows.mk₁ α).obj p.2.down).map (homOfLE (leOfHom h').1) := by
-      rw [← CategoryTheory.Functor.map_comp]
-      rfl
-    rw [h₂, h₃, Category.assoc, Category.assoc, reassoc_of% h₁]
+private def cylinderFunctor {F G : SquarePoset.{u} ⥤ C} (α : F ⟶ G) : Cylinder.{u} ⥤ C :=
+  (show Monotone fun p : Cylinder.{u} ↦ p.2.down from fun _ _ h ↦ h.2).functor.prod'
+    (show Monotone fun p : Cylinder.{u} ↦ p.1 from fun _ _ h ↦ h.1).functor ⋙
+      Functor.uncurry.obj (ComposableArrows.mk₁ α)
 
 private theorem level_comp_cylinderFunctor_zero {F G : SquarePoset.{u} ⥤ C} (α : F ⟶ G) :
     level 0 ⋙ cylinderFunctor α = F :=
-  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun p q h ↦ by
-    refine Eq.trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm
-    exact (congrArg (_ ≫ ·) (congrArg (fun t ↦ NatTrans.app t q)
-      (CategoryTheory.Functor.map_id (ComposableArrows.mk₁ α) 0))).trans (Category.comp_id _)
+  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ h ↦
+    (Category.id_comp (F.map h)).trans ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 private theorem level_comp_cylinderFunctor_one {F G : SquarePoset.{u} ⥤ C} (α : F ⟶ G) :
     level 1 ⋙ cylinderFunctor α = G :=
-  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun p q h ↦ by
-    refine Eq.trans ?_ ((Category.id_comp _).trans (Category.comp_id _)).symm
-    exact (congrArg (_ ≫ ·) (congrArg (fun t ↦ NatTrans.app t q)
-      (CategoryTheory.Functor.map_id (ComposableArrows.mk₁ α) 1))).trans (Category.comp_id _)
+  CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ h ↦
+    (Category.id_comp (G.map h)).trans ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 private theorem cylinderFunctor_map {F G : SquarePoset.{u} ⥤ C} (α : F ⟶ G) (p : SquarePoset.{u})
     (h : (level 0).obj p ⟶ (level 1).obj p) : (cylinderFunctor α).map h = α.app p :=
-  (congrArg (· ≫ α.app p) (F.map_id p)).trans (Category.id_comp _)
+  (congrArg (α.app p ≫ ·) (G.map_id p)).trans (Category.comp_id _)
 
 /-- A map of commutative squares gives a natural transformation of the diagrams. -/
 private def commSquareDiagramMap {X Y Z T X' Y' Z' T' : C} {f : X ⟶ Y} {g : X ⟶ Z} {h : Y ⟶ T}

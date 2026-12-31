@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Abelian.Projective.Basic
+import Mathlib.Algebra.Homology.ShortComplex.Exact
 
 /-!
 # Dimension shifting
@@ -79,42 +80,43 @@ def DimensionShift.ofIsIso {E D : A ⥤ B}
 
 variable [EnoughProjectives A]
 
-/-- The short exact sequence of the chosen projective object over `a`. -/
-private noncomputable abbrev presentation (a : A) : ShortComplex A :=
-  ShortComplex.mk (kernel.ι (Projective.π a)) (Projective.π a) (kernel.condition _)
+private theorem shortExact_kernel (a : A) :
+    (ShortComplex.kernelSequence (Projective.π a)).ShortExact where
+  exact := ShortComplex.kernelSequence_exact _
+  epi_g := inferInstanceAs (Epi (Projective.π a))
 
-private theorem shortExact_presentation (a : A) : (presentation a).ShortExact where
-  exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel _)
-
-private theorem exists_presentation_map {a b : A} (u : a ⟶ b) :
-    ∃ φ : presentation a ⟶ presentation b, φ.τ₃ = u := by
+private theorem exists_kernel_map {a b : A} (u : a ⟶ b) :
+    ∃ φ : ShortComplex.kernelSequence (Projective.π a) ⟶
+      ShortComplex.kernelSequence (Projective.π b), φ.τ₃ = u := by
   have h := Projective.factorThru_comp (Projective.π a ≫ u) (Projective.π b)
-  exact ⟨{ τ₁ := kernel.map _ _ _ u h.symm, τ₂ := _, τ₃ := u, comm₁₂ := by simp, comm₂₃ := h }, rfl⟩
+  exact ⟨.mk (kernel.map _ _ _ u h.symm) _ u (kernel.lift_ι _ _ _) h, rfl⟩
 
 /-- Dimension shifts of isomorphic functors are isomorphic. -/
-theorem DimensionShift.nonempty_iso {E E' D D' : A ⥤ B} (c : DimensionShift E D)
+private theorem DimensionShift.nonempty_iso {E E' D D' : A ⥤ B} (c : DimensionShift E D)
     (c' : DimensionShift E' D') (i : D ≅ D') : Nonempty (E ≅ E') := by
-  have hp (a : A) : Projective (presentation a).X₂ :=
+  have hp (a : A) : Projective (ShortComplex.kernelSequence (Projective.π a)).X₂ :=
     inferInstanceAs (Projective (Projective.over a))
-  have key (a : A) : ∃ j : E.obj a ≅ E'.obj a,
-      j.hom ≫ c'.δ _ (shortExact_presentation a) (hp a) =
-        c.δ _ (shortExact_presentation a) (hp a) ≫ i.hom.app _ := by
-    let S := presentation a
-    have := c.mono _ (shortExact_presentation a) (hp a)
-    have := c'.mono _ (shortExact_presentation a) (hp a)
+  have key (a : A) : ∃ j : E.obj (ShortComplex.kernelSequence (Projective.π a)).X₃ ≅
+      E'.obj (ShortComplex.kernelSequence (Projective.π a)).X₃,
+      j.hom ≫ c'.δ _ (shortExact_kernel a) (hp a) =
+        c.δ _ (shortExact_kernel a) (hp a) ≫ i.hom.app _ := by
+    let S := ShortComplex.kernelSequence (Projective.π a)
+    have := c.mono _ (shortExact_kernel a) (hp a)
+    have := c'.mono _ (shortExact_kernel a) (hp a)
     let t : parallelPair (D.map S.f) 0 ≅ parallelPair (D'.map S.f) 0 :=
       parallelPair.ext (i.app _) (i.app _) (i.hom.naturality _) (by simp)
-    have h := (c.exact _ (shortExact_presentation a) (hp a)).fIsKernel
-    have h' := (c'.exact _ (shortExact_presentation a) (hp a)).fIsKernel
+    have h := (c.exact _ (shortExact_kernel a) (hp a)).fIsKernel
+    have h' := (c'.exact _ (shortExact_kernel a) (hp a)).fIsKernel
     exact ⟨IsLimit.conePointsIsoOfNatIso h h' t,
       IsLimit.conePointsIsoOfNatIso_hom_comp h h' t .zero⟩
   choose j hj using key
   refine ⟨NatIso.ofComponents j fun {a b} u ↦ ?_⟩
-  obtain ⟨φ, rfl⟩ := exists_presentation_map u
-  have := c'.mono _ (shortExact_presentation b) (hp b)
-  have n := c.naturality (shortExact_presentation a) (hp a) (shortExact_presentation b) (hp b) φ
-  have n' := c'.naturality (shortExact_presentation a) (hp a) (shortExact_presentation b) (hp b) φ
-  rw [← cancel_mono (c'.δ _ (shortExact_presentation b) (hp b)), Category.assoc, Category.assoc,
+  obtain ⟨φ, rfl⟩ := exists_kernel_map u
+  change E.map φ.τ₃ ≫ (j b).hom = (j a).hom ≫ E'.map φ.τ₃
+  have := c'.mono _ (shortExact_kernel b) (hp b)
+  have n := c.naturality (shortExact_kernel a) (hp a) (shortExact_kernel b) (hp b) φ
+  have n' := c'.naturality (shortExact_kernel a) (hp a) (shortExact_kernel b) (hp b) φ
+  rw [← cancel_mono (c'.δ _ (shortExact_kernel b) (hp b)), Category.assoc, Category.assoc,
     hj b, n', reassoc_of% n, reassoc_of% (hj a)]
   simp
 
