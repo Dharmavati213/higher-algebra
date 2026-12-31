@@ -1,9 +1,12 @@
 {
   "ref": "1.2.4.10",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.semisimplicialHeartColimit",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5697#issuecomment-8191959313",
     "sha256": "f0badc5da4c47395895fb67aed13f51c3650ba50f9dfb645c978645f5566db21"
-  }
+  },
+  "proof": "HABook.semisimplicialHeartColimit",
+  "implementation": "HigherAlgebra.Stable.existsUnique_iso_homology_of_heart",
+  "mode": "derived"
 }
