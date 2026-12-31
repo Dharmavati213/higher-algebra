@@ -74,9 +74,8 @@ theorem IsCokernelAugmentation.isIso_app_star (h₀ : IsCokernelAugmentation N�
   exact IsIso.of_isIso_comp_left (cokernel.desc _ _ h₀) _
 
 /-- Cokernel augmentations are invariant under isomorphisms. -/
-theorem IsCokernelAugmentation.of_isIso (h₀ : IsCokernelAugmentation N₀) (hα : ∀ a, IsIso (α.app a))
-    :
-    IsCokernelAugmentation N₁ := by
+theorem IsCokernelAugmentation.of_isIso (h₀ : IsCokernelAugmentation N₀)
+    (hα : ∀ a, IsIso (α.app a)) : IsCokernelAugmentation N₁ := by
   obtain ⟨h₀, i₀⟩ := h₀
   have := hα
   have h₁ : SemiSimplicial.differential (WithInitial.incl.op ⋙ N₁) 0 ≫

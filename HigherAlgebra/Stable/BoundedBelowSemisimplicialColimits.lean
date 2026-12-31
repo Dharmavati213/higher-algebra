@@ -3,7 +3,7 @@ module
 public import HigherAlgebra.SemiSimplicial.CokernelAugmentations
 public import HigherAlgebra.Stable.HomotopyObjectFunctors
 public import HigherAlgebra.Stable.LeftCompletionFunctor
-import HigherAlgebra.Stable.ConnectiveKanExtensions
+import HigherAlgebra.Stable.HomotopyObjectsOfShifts
 import HigherAlgebra.Stable.SemisimplicialColimits
 
 /-!
@@ -34,19 +34,6 @@ section General
 
 variable {C : SSet.{u}} [C.Quasicategory]
 
-/-- The shift functors of a stable quasicategory are categorical equivalences. -/
-theorem IsStable.categoricalEquivalences_shiftFunctor (hC : IsStable C)
-    {σ τ : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C} (hσ : IsSuspensionSection σ)
-    (hτ : IsLoopSection τ) (n : ℤ) : SSet.categoricalEquivalences (shiftFunctor σ τ n) := by
-  have h₀ : shiftFunctor σ τ 0 = 𝟙 C := rfl
-  have h₁ := hC.areHomotopic_shiftFunctor_add hσ hτ n (-n)
-  have h₂ := hC.areHomotopic_shiftFunctor_add hσ hτ (-n) n
-  rw [add_neg_cancel, h₀] at h₁
-  rw [neg_add_cancel, h₀] at h₂
-  exact (SSet.categoricalEquivalences_iff_exists_inverse _).2
-    ⟨_, (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₁,
-      (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h₂⟩
-
 /-- A bounded below semisimplicial object has a colimit if the t-structure is left complete. -/
 theorem IsTStructure.exists_isColimitOf_of_shift {P Q : ObjectProperty C.HomotopyCategory}
     (h : IsTStructure P Q)
@@ -72,22 +59,6 @@ variable {C : SSet.{max w v}} [C.Quasicategory] {P Q : ObjectProperty C.Homotopy
   [∀ n : ℤ, (CategoryTheory.shiftFunctor C.HomotopyCategory n).Additive]
   [Pretriangulated C.HomotopyCategory] [(heartFunctor π₀ e).IsHomological]
   {ι : CategoryTheory.shiftFunctor C.HomotopyCategory (1 : ℤ) ≅ mapHomotopyCategory (suspension σ)}
-
-omit [Abelian A] [Preadditive C.HomotopyCategory] [HasZeroObject C.HomotopyCategory]
-  [∀ n : ℤ, (CategoryTheory.shiftFunctor C.HomotopyCategory n).Additive]
-  [Pretriangulated C.HomotopyCategory] [(heartFunctor π₀ e).IsHomological] in
-/-- The homotopy objects of a shift. -/
-theorem IsStable.nonempty_shiftFunctor_comp_homotopyObjectFunctor_iso (hC : IsStable C)
-    (hσ : IsSuspensionSection σ)
-    {τ : C ⟶ (ihom ((Δ[1] : SSet.{max w v}) ⊗ Δ[1])).obj C} (hτ : IsLoopSection τ)
-    (ι : CategoryTheory.shiftFunctor C.HomotopyCategory (1 : ℤ) ≅
-      mapHomotopyCategory (suspension σ)) (k q q' : ℤ) (hq : q' = q - k) :
-    Nonempty (mapHomotopyCategory (shiftFunctor σ τ k) ⋙ homotopyObjectFunctor π₀ e q ≅
-      homotopyObjectFunctor π₀ e q') := by
-  obtain ⟨i⟩ := hC.nonempty_shiftFunctor_iso hσ hτ ι k
-  exact ⟨Functor.isoWhiskerRight i.symm _ ≪≫ (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (CategoryTheory.shiftFunctorAdd' C.HomotopyCategory k (-q) (-q')
-      (by omega)).symm _⟩
 
 /-- **Exact rows for bounded below objects.** Let `X` be a semisimplicial object with terms in
 degrees `≥ k` such that the unnormalized complexes of all `π q X` are exact in positive degrees.

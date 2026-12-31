@@ -2,12 +2,12 @@ module
 
 public import HigherAlgebra.SemiSimplicial.CokernelAugmentations
 public import HigherAlgebra.Stable.HomotopyObjectFunctors
-public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.RightCompletion
 import HigherAlgebra.Quasicategories.EvaluationHomotopies
 import HigherAlgebra.Stable.BoundedBelowSemisimplicialColimits
-import HigherAlgebra.Stable.HomotopyObjectBounds
+import HigherAlgebra.Stable.HomotopyObjectTruncations
 import HigherAlgebra.Stable.SemisimplicialColimits
+import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
 
 /-!
 # Colimits of semisimplicial objects for a complete t-structure
@@ -22,20 +22,21 @@ object `x` corresponds to the diagram of its truncations `τ≥-n x`. The trunca
 `≥ -n` are bounded below, and their unnormalized complexes are also exact in positive degrees. So
 they have colimits `W n` with the expected homotopy objects. The colimits `W n` form a diagram on
 the integers, which is the colimit of the diagrams of truncations. The map from `W m` to `W n` is an
-isomorphism on `π q` for `q ≥ -m`. Since the t-structure is left complete, `W m` is therefore the
-truncation of `W n` to degrees `≥ -m`. This shows that the diagram lies in the full subcategory, so
-it gives the colimit of `X`.
+isomorphism on `π q` for `q ≥ -m`. Since the t-structure is left complete and right complete, the
+homotopy objects detect isomorphisms, so `W m` is the truncation of `W n` to degrees `≥ -m`. This
+shows that the diagram lies in the full subcategory, so it gives the colimit of `X`.
 -/
 
 public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory
-open CartesianMonoidalCategory (lift fst snd)
 open HigherAlgebra.Pointed HigherAlgebra.Quasicategories HigherAlgebra.Limits HigherAlgebra.Nerve
 open HigherAlgebra.SemiSimplicial
-open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
-open HigherToposTheory.PointwiseKanExtension (oppositeObjectProperty oppositeObjectProperty_mk)
+open HigherToposTheory.SliceClassification (homEdge)
+open HigherToposTheory.PointwiseKanExtension (oppositeObjectProperty)
 open LeanFormalizations.Quasicategories (opEdgeMap)
+open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor
+  homotopyCategoryFunctorCompIso)
 open SSet (mapHomotopyCategory Edge)
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
@@ -53,23 +54,34 @@ private noncomputable abbrev vertexDiagram (y : ((ihom intNerve).obj C) _⦋0⦌
   (SSet.functionSpaceVertexEquiv intNerve C).symm y
 
 omit [C.Quasicategory] in
-/-- The value at `z` of a vertex of the functor quasicategory. -/
-private theorem evalAtVertex_app {Z : SSet.{u}} (z : Z _⦋0⦌) (y : ((ihom Z).obj C) _⦋0⦌) :
-    (evalAtVertex z C).app (op ⦋0⦌) y =
-      ((SSet.functionSpaceVertexEquiv Z C).symm y).app (op ⦋0⦌) z := by
-  obtain ⟨g, rfl⟩ := (SSet.functionSpaceVertexEquiv Z C).surjective y
-  rw [Equiv.symm_apply_apply, evalAtVertex_app_functionSpaceVertexEquiv]
-
-private theorem intArrow_app {m n : ℤ} (h : m ≤ n) :
-    (intArrow.{u} m n h).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0) = intVertex m ∧
-      (intArrow.{u} m n h).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1) = intVertex n :=
-  ⟨intVertex_ext rfl, intVertex_ext rfl⟩
-
-omit [C.Quasicategory] in
 /-- The values of a functor to the right completion are cotowers. -/
 private theorem isCotower_app {K : SSet.{u}} (F : K ⟶ (rightCompletion P : SSet.{u})) (x : K _⦋0⦌) :
     IsCotower P (vertexDiagram ((F ≫ (rightCompletion P).ι).app (op ⦋0⦌) x)) :=
   (mem_fullSubcategory_obj_zero _ _).1 (F.app _ x).2
+
+/-- For `m ≤ n`, the maps `W a m ⟶ W a n` of a diagram `W` with values in `Fun(ℤ, C)` form a natural
+transformation in the homotopy category. -/
+private theorem exists_natTrans_towerEdge {J : Type} [SmallCategory J]
+    (W : smallNerve.{u} J ⟶ (ihom intNerve).obj C) {m n : ℤ} (hmn : m ≤ n) :
+    ∃ α : homotopyDiagram (W ≫ evalAtVertex (intVertex m) C) ⟶
+        homotopyDiagram (W ≫ evalAtVertex (intVertex n) C),
+      ∀ (A : Type w) [Category.{v} A] (F : C.HomotopyCategory ⥤ A) (a : J),
+        IsIso (F.map (α.app a)) ↔ IsIso (F.map (homMk
+          (towerEdge (W.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a))) hmn))) := by
+  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  obtain ⟨η, hη⟩ := exists_natTrans_evalAtVertex (C := C) (intEdge.{u} hmn)
+  let i (k : ℤ) := homotopyCategoryFunctorCompIso W (evalAtVertex (intVertex k) C)
+  refine ⟨Functor.whiskerLeft AsSmall.up ((i m).hom ≫
+    Functor.whiskerLeft (homotopyCategoryFunctor W) η ≫ (i n).inv), fun A _ F a ↦ ?_⟩
+  let y := W.app (op ⦋0⦌) (nerveEquiv.symm (AsSmall.up.obj a))
+  have h₁ := hη ((SSet.functionSpaceVertexEquiv intNerve C).symm y) y (Equiv.apply_symm_apply _ _)
+  have key {x x' y y' : C.HomotopyCategory} (f : x ≅ x') (g : x' ⟶ y') (k : y' ≅ y) :
+      IsIso (F.map (f.hom ≫ g ≫ k.hom)) ↔ IsIso (F.map g) := by
+    simp only [Functor.map_comp, isIso_comp_left_iff, isIso_comp_right_iff]
+  exact (key ((i m).app _) (η.app (mk y)) ((i n).symm.app _)).trans
+    ((iff_of_eq (congrArg (fun f ↦ IsIso (F.map f)) h₁)).trans
+      (key (eqToIso (congrArg mk (evalAtVertex_app_eq_towerValue y m))) _
+        (eqToIso (congrArg mk (evalAtVertex_app_eq_towerValue y n).symm))))
 
 /-- Let `W'` be a colimit of `X ≫ θ` in the functor quasicategory whose value is a cotower. Then `X`
 has a colimit, and the values of every colimit of `X` at the truncations are colimits. -/
@@ -145,13 +157,12 @@ theorem exists_isColimitOf_and_isCokernelAugmentation (hC : IsStable C) (h : IsT
       (homotopyDiagram X ⋙ homotopyObjectFunctor π₀ e q)).ExactAt (n + 1)) :
     (∃ W, IsColimitOf W X) ∧ ∀ W, IsColimitOf W X → ∀ q : ℤ,
       IsCokernelAugmentation (homotopyDiagram W ⋙ homotopyObjectFunctor π₀ e q) := by
-  obtain ⟨θ, ⟨η, hη⟩, hθ⟩ := hP
+  have ⟨θ, ⟨η, hη⟩, hθ⟩ := hP
   -- The truncations of the terms.
   let Y (n : ℤ) := (X ≫ θ ≫ (rightCompletion P).ι) ≫ evalAtVertex (intVertex n) C
   have hX (n : ℤ) (a : SemiSimplexCategoryᵒᵖ) : shift P (-n) ((homotopyDiagram (Y n)).obj a) := by
     have h₁ := (isCotower_app (X ≫ θ) (nerveEquiv.symm (AsSmall.up.obj a))).1 n
-    rw [← evalAtVertex_app] at h₁
-    exact h₁
+    exact (congrArg (fun y ↦ shift P (-n) (mk y)) (evalAtVertex_app_eq_towerValue _ _)).mpr h₁
   have hexact (n q : ℤ) (k : ℕ) : (SemiSimplicial.alternatingFaceMapComplex
       (homotopyDiagram (Y n) ⋙ homotopyObjectFunctor π₀ e q)).ExactAt (k + 1) := by
     obtain hq | hq := lt_or_ge q (-n)
@@ -173,28 +184,30 @@ theorem exists_isColimitOf_and_isCokernelAugmentation (hC : IsStable C) (h : IsT
     obtain ⟨a, rfl⟩ : ∃ a, nerveEquiv.symm (AsSmall.up.obj a) = x := by
       obtain ⟨⟨a⟩, rfl⟩ := nerveEquiv.symm.surjective x
       exact ⟨a, rfl⟩
+    have hY (n : ℤ) :=
+      (h.isTruncationPair hC (-n)).left_of_isColimitOf hC (hX n) (hn (intVertex n))
     refine ⟨fun n ↦ ?_, fun m n hmn ↦ ?_⟩
-    · rw [← evalAtVertex_app]
-      exact (h.isTruncationPair hC (-n)).left_of_isColimitOf hC (hX n)
-        (hn (intVertex n)) a
-    · obtain ⟨ζ, hζ⟩ := exists_homotopy_evalAtVertex W' (intArrow m n hmn) (intArrow_app hmn).1
-        (intArrow_app hmn).2
-      rw [← hζ (nerveEquiv.symm (AsSmall.up.obj a))]
-      refine IsDoubleTruncation.isLocalizationMorphism_op_of_isIso hC h hQ hπ he hσ H
-        ((h.isTruncationPair hC (-m)).left_of_isColimitOf hC (hX m)
-          (hn (intVertex m)) a) fun q hq ↦ ?_
-      have hb (b : SemiSimplexCategoryᵒᵖ) : IsIso ((Functor.whiskerRight (homotopyDiagramMap ζ)
-          (homotopyObjectFunctor π₀ e q)).app (WithInitial.incl.op.obj b)) := by
-        refine isIso_homotopyDiagramMap_app hC h hπ hσ H ζ _ (hζ _) ?_ hq
-        rw [← app_smallNerveMap_comp WithInitial.incl.op W' rfl, hW'.1]
+    · exact (congrArg (fun y ↦ shift P (-n) (mk y))
+        (evalAtVertex_app_eq_towerValue _ _)).mp (hY n a)
+    · rw [← yonedaEquiv_symm_towerEdge]
+      refine IsDoubleTruncation.isLocalizationMorphism_op_of_isIso hC h hQ hP hπ he hσ H
+        ((congrArg (fun y ↦ shift P (-m) (mk y)) (evalAtVertex_app_eq_towerValue _ _)).mp (hY m a))
+        fun q hq ↦ ?_
+      obtain ⟨α, hα⟩ := exists_natTrans_towerEdge W' hmn
+      have hb (b : SemiSimplexCategoryᵒᵖ) : IsIso ((homotopyObjectFunctor π₀ e q).map
+          (homMk (towerEdge (W'.app _ (nerveEquiv.symm (AsSmall.up.obj
+            (WithInitial.incl.op.obj b)))) hmn))) := by
+        refine IsDoubleTruncation.isIso_homotopyObjectFunctor_map_of_isLocalizationMorphism_op hC h
+          hπ hσ H ?_ hq
+        rw [yonedaEquiv_symm_towerEdge, ← app_smallNerveMap_comp WithInitial.incl.op W' rfl, hW'.1]
         exact (isCotower_app (X ≫ θ) (nerveEquiv.symm (AsSmall.up.obj b))).2 m n hmn
       cases a with | op a => ?_
       cases a with
       | of a => exact hb (op a)
       | star =>
-        exact IsCokernelAugmentation.isIso_app_star
-          (Functor.whiskerRight (homotopyDiagramMap ζ) (homotopyObjectFunctor π₀ e q))
-          (hpres m q) (hpres n q) fun k ↦ hb _
+        exact (hα A _ _).1 (IsCokernelAugmentation.isIso_app_star
+          (Functor.whiskerRight α (homotopyObjectFunctor π₀ e q))
+          (hpres m q) (hpres n q) fun k ↦ (hα A _ _).2 (hb _))
   obtain ⟨h₁, h₂⟩ := exists_isColimitOf_of_isCotower hθ hW' (fun n ↦ hn (intVertex n)) hcot
   refine ⟨h₁, fun W hW q ↦ ?_⟩
   obtain ⟨ζ, hζ⟩ := exists_homotopy_evalAtVertex_of_uncurry η (intVertex (-q)) W

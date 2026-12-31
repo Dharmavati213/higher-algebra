@@ -2,26 +2,21 @@ module
 
 public import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 public import HigherToposTheory.Chapter6.AdjunctionCounits
-import HigherAlgebra.Quasicategory.ColocalizingTransformation
-import HigherToposTheory.Chapter5.LocalObjectLimits
 
 /-!
-# Homotopies between evaluations
+# Homotopies between evaluations and the identity
 
-Let `W : K ⟶ Fun(Z, C)` be a map of simplicial sets. An edge `z ⟶ z'` of `Z` gives a homotopy from
-the evaluation of `W` at `z` to the evaluation at `z'`. Its edge at `x` is the image of the given
-edge under the diagram `W x` (`exists_homotopy_evalAtVertex`). A homotopy `η` from a functor
-`Z × C ⟶ C` to the projection gives a homotopy from the evaluation at `z` of the composite of
-`G : K ⟶ C` with this functor to `G` (`exists_homotopy_evalAtVertex_of_uncurry`).
+Let `T : C ⟶ Fun(Z, C)` be a map of simplicial sets, and let `η` be a homotopy from the
+corresponding map `Z × C ⟶ C` to the projection. At every vertex `z` of `Z` and for every
+`G : K ⟶ C` it gives a homotopy from the evaluation of `G ≫ T` at `z` to `G`. We describe the edges
+of this homotopy.
 -/
 
 public section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory MonoidalClosed Opposite HigherToposTheory
-open CartesianMonoidalCategory (lift fst snd)
+open CartesianMonoidalCategory (lift snd)
 open HigherToposTheory.SliceClassification
-open SSet (mapHomotopyCategory Edge)
-open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
 
 universe u
@@ -55,27 +50,5 @@ theorem exists_homotopy_evalAtVertex_of_uncurry {T : C ⟶ (ihom Z).obj C}
   refine key _ _ ?_ (CartesianMonoidalCategory.lift_snd _ _)
   rw [comp_evalAtVertex, uncurry_natural_left, ← Category.assoc,
     CartesianMonoidalCategory.lift_whiskerLeft, Category.id_comp]
-
-/-- An edge of `Z` gives a transformation between the evaluations at its ends. -/
-theorem exists_homotopy_evalAtVertex (W : K ⟶ (ihom Z).obj C) (f : (Δ[1] : SSet.{u}) ⟶ Z)
-    {z z' : Z _⦋0⦌}
-    (h₀ : f.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0) = z)
-    (h₁ : f.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1) = z') :
-    ∃ H : SSet.Homotopy (W ≫ evalAtVertex z C) (W ≫ evalAtVertex z' C), ∀ x : K _⦋0⦌,
-      SSet.yonedaEquiv.symm (homEdge H x).edge =
-        f ≫ (SSet.functionSpaceVertexEquiv Z C).symm (W.app (op ⦋0⦌) x) := by
-  have key (i : Fin 2) : lift (𝟙 K) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) ≫
-      lift (snd K Δ[1] ≫ f) (fst K Δ[1]) ≫ uncurry W =
-        W ≫ evalAtVertex (f.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i)) C := by
-    rw [comp_evalAtVertex, ← Category.assoc]
-    congr 1
-    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.const_comp]
-  subst h₀ h₁
-  refine ⟨HigherAlgebra.Quasicategory.homotopyOfCylinder
-    (lift (snd K Δ[1] ≫ f) (fst K Δ[1]) ≫ uncurry W) (key 0) (key 1), fun x ↦ ?_⟩
-  rw [homEdge_yoneda, LocalEquivalences.functionSpaceVertexEquiv_symm_app]
-  change _ ≫ lift _ _ ≫ uncurry W = _
-  rw [← Category.assoc, ← Category.assoc]
-  congr 1
 
 end HigherAlgebra.Quasicategories
