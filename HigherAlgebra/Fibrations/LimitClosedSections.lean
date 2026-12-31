@@ -101,8 +101,10 @@ private theorem mor_of_isAssociatedLeft (C : LimitClosedCatSubcategory.{u, v})
     rw [← SSet.yonedaEquiv_symm_zero, ← SSet.yonedaEquiv_symm_zero] at h
     exact SSet.yonedaEquiv.symm.injective h
   have sq := IsPullback.of_hasPullback p (SSet.yonedaEquiv.symm f.edge)
-  obtain ⟨φ, hφ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans (const_zero_comp_edge f)))
-  obtain ⟨ψ, hψ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans (const_one_comp_edge f)))
+  obtain ⟨φ, hφ⟩ := exists_fiber_iso_of_isPullback sq
+    (hinj ((SSet.const_comp _ _).symm.trans (const_zero_comp_edge f)))
+  obtain ⟨ψ, hψ⟩ := exists_fiber_iso_of_isPullback sq
+    (hinj ((SSet.const_comp _ _).symm.trans (const_one_comp_edge f)))
   have hφ' := (Iso.inv_comp_eq _).2 hφ.symm
   have h := hC' f (φ.inv ≫ F ≫ ψ.hom) (φ.inv ▷ _ ≫ H ≫ pullback.fst _ _) ?_ ?_ ?_ fun x ↦ ?_
   · have h₁ := C.mor_comp (C.mor_comp (C.mor_of_iso φ (C.obj_of_iso φ.symm (hC s))) h)
@@ -118,8 +120,8 @@ private theorem mor_of_isAssociatedLeft (C : LimitClosedCatSubcategory.{u, v})
 /-- Let `p` be a categorical and locally coCartesian fibration over a small simplicial set. Suppose
 that the strict fibers and the functors given by families of locally coCartesian edges belong to a
 limit closed subcategory `C`. Then the sections that send the edges in `E` to locally coCartesian
-edges form an object of `C`, and `C` contains a functor to them exactly if it contains the composites
-with all evaluations. -/
+edges form an object of `C`, and `C` contains a functor to them exactly if it contains the
+composites with all evaluations. -/
 theorem limitClosed_edgeCocartesianSections (C : LimitClosedCatSubcategory.{u, v})
     (hS : ∀ n : SimplexCategoryᵒᵖ, Small.{u} (S.obj n)) (hp : categoricalFibrations p)
     (hl : IsLocallyCocartesianFibration p) (hC : ∀ s, C.Obj (strictFiber p s))

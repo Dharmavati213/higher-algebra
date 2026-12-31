@@ -8,6 +8,16 @@ import HigherAlgebra.Quasicategory.TransportNaturality
 
 /-!
 # The values of a module on the left module operad
+
+Modules over a fixed algebra are sections of the projection from `FixedAlgebra hA` to the left
+module operad that send the inert morphisms with target `m` to locally coCartesian edges
+(`ModuleSections`). We evaluate such a section at the objects of the operad
+(`ModuleSections.value`).
+
+- `ModuleSections.areHomotopic_value`: transport along an inert morphism `x ⟶ m` sends the value at
+  `x` to the value at `m`.
+- `ModuleSections.comp_value_moduleVertex`: under the comparison with modules, the value at `m` is
+  the underlying module.
 -/
 
 @[expose] public section

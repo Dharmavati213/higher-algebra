@@ -14,6 +14,17 @@ import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
 # Modules in a limit closed subcategory
+
+Let `C` be a replete subcategory of `∞`-categories that is closed under limits. If `C` contains the
+`∞`-category of underlying modules and the functor given by the action of an algebra `a`, then it
+contains the `∞`-category of left modules over `a`. A functor to the left modules over `a` belongs
+to `C` exactly if its composite with the forgetful functor does
+(`limitClosed_leftModulesOver`).
+
+The left modules over `a` are sections of a locally coCartesian fibration over the left module
+operad. Its fiber over an object is a finite product of copies of the `∞`-category of underlying
+modules. The components of its transport functors are iterated actions of `a`. So all of them belong
+to `C`, and the theorem on sections applies.
 -/
 
 public section
@@ -156,7 +167,8 @@ theorem limitClosed_leftModulesOver (a : (LeftModuleAlgebras q) _⦋0⦌)
       obtain ⟨y, rfl⟩ := exists_eq_mk₀ s
       obtain ⟨x, rfl⟩ := exists_eq_mk₀ t
       obtain ⟨g, rfl⟩ := nerve.edgeMk_surjective f
-      refine (fiber_mem hA hq hX C hC x).2.2 Φ (fiber_mem hA hq hX C hC y).1 fun {g'} hg' F H hF' ↦ ?_
+      refine (fiber_mem hA hq hX C hC x).2.2 Φ (fiber_mem hA hq hX C hC y).1
+        fun {g'} hg' F H hF' ↦ ?_
       obtain ⟨G, HG, hG⟩ := exists_isEdgeTransport hq (operatorEdge g)
       obtain ⟨τ⟩ := (nerve.nonempty_compStruct_iff g g' (g ≫ g')).2 rfl
       obtain ⟨_, hGF⟩ := IsEdgeTransport.exists_comp τ hG hF'
@@ -187,7 +199,8 @@ theorem limitClosed_leftModulesOver (a : (LeftModuleAlgebras q) _⦋0⦌)
     refine (fiber_mem hA hq hX C hC x).2.2 _ hZ fun hg F H hF' ↦ ?_
     have h := (ModuleSections.areHomotopic_value hA hq hX hg hF').comp_left (f ≫ m)
     refine mor_congr C (f := (f ≫ m) ≫ ModuleSections.value hA moduleVertex) ?_ ?_
-    · exact (congrArg (AreHomotopic · _) (by simp only [ModuleSections.value, Category.assoc])).mp h.symm
+    · exact (congrArg (AreHomotopic · _)
+        (by simp only [ModuleSections.value, Category.assoc])).mp h.symm
     · exact (congrArg C.Mor ((congrArg (f ≫ ·) hv.symm).trans (Category.assoc _ _ _).symm)).mp hf
 
 end HigherAlgebra

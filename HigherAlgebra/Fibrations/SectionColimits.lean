@@ -19,6 +19,21 @@ import HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
 /-!
 # Colimits of sections
+
+Let `p : X ⟶ S` be a locally coCartesian fibration. A transport of a family `a` of objects in the
+fiber over `s` along an edge `f` from `s` to `t` is a cylinder over `f` that starts at `a`, ends in
+the fiber over `t` and consists of locally coCartesian edges (`IsTransport`).
+
+- `exists_isTransport`: transports exist.
+- `isRelativeColimitDiagram_of_isTransport`: a cone in a fiber is a colimit relative to `p` if all
+  its transports are colimits in the fibers.
+- `exists_isColimitDiagram_edgeCocartesianSections`: for a set `E` of edges, colimits of sections
+  that send the edges in `E` to locally coCartesian edges are computed pointwise, if the values have
+  relative colimits which are preserved by transport along the edges in `E`.
+
+For the last statement we compute the colimit among all sections. Over an edge in `E` it agrees with
+the family of transports of its values at the source, because both are colimit cones and they agree
+on the base of the cone. So all its members are locally coCartesian over this edge.
 -/
 
 public section
@@ -131,7 +146,8 @@ theorem isRelativeColimitDiagram_of_isTransport [S.Quasicategory]
     have h := (δ_one_comp_edge f).symm.trans he
     exact const_injective h
   have key {w : (Δ[0] : SSet.{u}) ⟶ S} (hw : w = SSet.const t)
-      (d : simplicialRightCone K ⟶ pullback p w) (hd : ∀ b : simplicialRightCone K ⟶ strictFiber p t,
+      (d : simplicialRightCone K ⟶ pullback p w)
+      (hd : ∀ b : simplicialRightCone K ⟶ strictFiber p t,
         b ≫ pullback.fst _ _ = d ≫ pullback.fst _ _ → IsColimitDiagram b) :
       IsColimitDiagram d := by
     subst hw
@@ -161,7 +177,8 @@ private theorem comp_fst_evalAtVertex {B Y T : SSet.{u}} {q : Y ⟶ B} (g : T �
   rw [← Category.assoc, comp_evalAtVertex]
   rfl
 
-private theorem edgeRestriction_evalAtVertex (e : (Δ[1] : SSet.{u}) ⟶ S) (i : (Δ[1] : SSet.{u}) _⦋0⦌) :
+private theorem edgeRestriction_evalAtVertex (e : (Δ[1] : SSet.{u}) ⟶ S)
+    (i : (Δ[1] : SSet.{u}) _⦋0⦌) :
     edgeRestriction p e ≫ pullback.fst _ _ ≫ evalAtVertex i _ ≫ pullback.fst p e =
       pullback.fst _ _ ≫ evalAtVertex (e.app _ i) X := by
   have h := comp_fst_evalAtVertex (𝟙 _) (edgeRestriction p e) i
@@ -196,7 +213,8 @@ private theorem exists_section_of_cylinder {e : (Δ[1] : SSet.{u}) ⟶ S} (H : A
     refine h.trans ?_
     rw [← Category.assoc]
     congr 1
-  · rw [mem_cocartesianEdgeSections_obj_zero, sectionEdge_vertex, hD, ← isCocartesianEdge_iff_shared]
+  · rw [mem_cocartesianEdgeSections_obj_zero, sectionEdge_vertex, hD,
+      ← isCocartesianEdge_iff_shared]
     have h₁ : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const v) ≫ (β_ _ _).hom =
         lift (SSet.const v) (𝟙 _) := by
       apply CartesianMonoidalCategory.hom_ext <;> simp
@@ -209,7 +227,8 @@ private theorem exists_section_of_cylinder {e : (Δ[1] : SSet.{u}) ⟶ S} (H : A
 
 /-- Two families of coCartesian sections over an edge with the same start are homotopic. -/
 private theorem areHomotopic_of_source {e : (Δ[1] : SSet.{u}) ⟶ S}
-    (hq : IsCocartesianFibration (pullback.snd p e)) {c d : A ⟶ sectionSpace (pullback.snd p e) (𝟙 _)}
+    (hq : IsCocartesianFibration (pullback.snd p e))
+    {c d : A ⟶ sectionSpace (pullback.snd p e) (𝟙 _)}
     (hc : ∀ k, c.app _ k ∈ (cocartesianEdgeSections (pullback.snd p e) (𝟙 _)).obj (op ⦋0⦌))
     (hd : ∀ k, d.app _ k ∈ (cocartesianEdgeSections (pullback.snd p e) (𝟙 _)).obj (op ⦋0⦌))
     (h : c ≫ pullback.fst _ _ ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) _ ≫ pullback.fst p e =
@@ -275,8 +294,9 @@ private theorem isCocartesianEdge_of_isTransport (hp : IsLocallyCocartesianFibra
     rw [Category.assoc, strictFiberSectionEvaluation_fst]
   let c' := c ≫ edgeRestriction p e
   obtain ⟨d, hd, hdE⟩ := exists_section_of_cylinder H hH.comp_eq hH.isLocallyCocartesianEdge
-  have hc (j : (Δ[1] : SSet.{u}) _⦋0⦌) : c' ≫ pullback.fst _ _ ≫ evalAtVertex j _ ≫ pullback.fst p e =
-      c ≫ pullback.fst _ _ ≫ evalAtVertex (e.app _ j) X := by
+  have hc (j : (Δ[1] : SSet.{u}) _⦋0⦌) :
+      c' ≫ pullback.fst _ _ ≫ evalAtVertex j _ ≫ pullback.fst p e =
+        c ≫ pullback.fst _ _ ≫ evalAtVertex (e.app _ j) X := by
     rw [Category.assoc, edgeRestriction_evalAtVertex]
   have hcolim {x : simplicialRightCone K ⟶ sectionSpace q (𝟙 _)}
       (hx : ∀ j, IsRelativeColimitDiagram p
@@ -302,16 +322,17 @@ private theorem isCocartesianEdge_of_isTransport (hp : IsLocallyCocartesianFibra
       (hH.ι₀_comp.trans hs').symm
   have : (sectionSpace q (𝟙 _)).Quasicategory :=
     PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration q _
-  obtain ⟨i⟩ := (areHomotopic_of_isColimitDiagram_of_areHomotopic_base hc' hd' hbase).nonempty_iso_app v
+  obtain ⟨i⟩ :=
+    (areHomotopic_of_isColimitDiagram_of_areHomotopic_base hc' hd' hbase).nonempty_iso_app v
   refine (mem_iff e c v).1 ((mem_cocartesianEdgeSections_obj_zero _ _ _).2 ?_)
   exact isCocartesianEdge_sectionEdge_of_iso q i.symm
     ((mem_cocartesianEdgeSections_obj_zero _ _ _).1 (hdE v))
 
-/-- **Colimits of sections.** Let `f` be a diagram of sections of a locally coCartesian fibration `p`
-that are locally coCartesian over the edges in `E`. Suppose that the value of `f` at each vertex has
-a colimit relative to `p` in the fiber, and that these colimits remain relative colimits after
-transport along the edges in `E`. Then `f` has a colimit in the sections that are locally coCartesian
-over the edges in `E`, and it is computed pointwise. -/
+/-- **Colimits of sections.** Let `f` be a diagram of sections of a locally coCartesian fibration
+`p` that send the edges in `E` to locally coCartesian edges. Suppose that the value of `f` at each
+vertex has a colimit relative to `p` in the fiber, and that these colimits remain relative colimits
+after transport along the edges in `E`. Then `f` has a colimit among the sections that send the
+edges in `E` to locally coCartesian edges, and it is computed pointwise. -/
 theorem exists_isColimitDiagram_edgeCocartesianSections (hp : IsLocallyCocartesianFibration p)
     (E : Set ((Δ[1] : SSet.{u}) ⟶ S)) (f : K ⟶ (edgeCocartesianSections p E : SSet.{u}))
     (h : ∀ s, ∃ c : simplicialRightCone K ⟶ strictFiber p s,

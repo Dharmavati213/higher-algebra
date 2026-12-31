@@ -625,7 +625,7 @@ private theorem exists_targetMap [X.Quasicategory] (hq : IsCocartesianFibration 
 private theorem sectionOfVertex_eq_left {Y S : SSet.{u}} (p : Y ⟶ S)
     (σ : (overMappingSpace (Over.mk (𝟙 S)) (Over.mk p)) _⦋0⦌) :
     HigherToposTheory.sectionOfVertex p σ = (overMappingSpaceVertexEquiv _ _ σ).left :=
-  (HigherAlgebra.Fibrations.sectionOfVertex_eq p σ).trans (functionSpaceVertexEquiv_symm_mapsOverInclusion
+  (Fibrations.sectionOfVertex_eq p σ).trans (functionSpaceVertexEquiv_symm_mapsOverInclusion
     (Q := fun _ ↦ True) ⟨σ, (HigherToposTheory.mem_fullSubcategory_obj_zero _ _).2 trivial⟩)
 
 /-- Left modules over a fixed algebra are the sections of `FixedAlgebra hA` that send the inert
@@ -715,7 +715,8 @@ theorem exists_categoricalEquivalence_edgeCocartesianSections [X.Quasicategory]
       mapsOverSubcomplex (𝟙 _) (FixedAlgebra.base hA) fun F ↦ ∀ e ∈ inertEdgesToModule,
         IsLocallyCocartesianEdge (FixedAlgebra.base hA) (e ≫ F) := by
     refine congrArg (HigherToposTheory.fullSubcategory _) (funext fun x ↦ propext ?_)
-    refine forall₂_congr fun e _ ↦ (HigherAlgebra.Fibrations.isCocartesianEdge_sectionEdge_iff _ _ _).trans ?_
+    refine forall₂_congr fun e _ ↦
+      (Fibrations.isCocartesianEdge_sectionEdge_iff _ _ _).trans ?_
     rw [sectionOfVertex_eq_left]
   rw [hE]
   refine ⟨m₀ ≫ e.inv, categoricalEquivalences.comp_mem _ _ hm₀

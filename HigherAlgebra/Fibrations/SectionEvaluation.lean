@@ -36,8 +36,8 @@ theorem strictFiberSectionEvaluation_fst (p : Y ⟶ S) (s : S _⦋0⦌) :
   rw [h, comp_evalAtVertex]
   exact congrArg (fun k ↦ lift (SSet.const s) (𝟙 _) ≫ uncurry k) (Category.id_comp _)
 
-/-- A section is coCartesian over an edge `e` in the pullback of `p` to `e` exactly if it sends `e` to
-a locally coCartesian edge. -/
+/-- A section is coCartesian over an edge `e` in the pullback of `p` to `e` exactly if it sends `e`
+to a locally coCartesian edge. -/
 theorem isCocartesianEdge_sectionEdge_iff (p : Y ⟶ S)
     (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ S) :
     IsCocartesianEdge (pullback.snd p e) (sectionEdge p σ e) ↔

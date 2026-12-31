@@ -20,7 +20,20 @@ import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
-# Colimits of modules
+# Colimits of modules over a fixed algebra
+
+Let `p` be a diagram of left modules over an algebra `a`. Suppose that the underlying diagram has a
+colimit `p₀`, and that the action of every object of the algebra color preserves this colimit.
+
+- `exists_isColimitDiagram_leftModulesOver`: then `p` has a colimit, and the underlying cone is a
+  colimit.
+- `isColimitDiagram_leftModulesOver_iff`: a cone on `p` is a colimit if and only if the underlying
+  cone is.
+
+The left modules over `a` are sections of a locally coCartesian fibration over the left module
+operad. The values of these sections are determined by their components at `m`, and each operation
+with target `m` acts on these components as an object of the algebra color. So the pointwise
+colimits are relative colimits, and the theorem on colimits of sections applies.
 -/
 
 public section
@@ -149,7 +162,8 @@ variable {l : actionObject.{u} ⟶ algebraColor} {r act : actionObject.{u} ⟶ m
 
 /-- The components at `m` of the family `c` of objects in the fiber over `x` are equivalent to
 `p₀`. -/
-private abbrev HasComponents {x : LeftModuleOperators.{u}} (p₀ : simplicialRightCone K ⟶ ModuleFiber q)
+private abbrev HasComponents {x : LeftModuleOperators.{u}}
+    (p₀ : simplicialRightCone K ⟶ ModuleFiber q)
     (c : simplicialRightCone K ⟶ strictFiber (FixedAlgebra.base hA) (ComposableArrows.mk₀ x)) :
     Prop :=
   ∀ {g : x ⟶ moduleColor}, FinitePointed.IsInert (projection.map g) →
@@ -179,8 +193,8 @@ private theorem HasComponents.isRelativeColimitDiagram {x : LeftModuleOperators.
   obtain ⟨G, HG, hG⟩ := exists_isEdgeTransport hq (operatorEdge g)
   obtain ⟨τ⟩ := (nerve.nonempty_compStruct_iff g g' (g ≫ g')).2 rfl
   obtain ⟨_, hGF⟩ := IsEdgeTransport.exists_comp τ hG hF
-  exact (isColimitDiagram_iff_of_areHomotopic (FixedAlgebra.areHomotopic_transport hA hq hX hG hg' hF
-    c b H hH.ι₀_comp hH.ι₁_comp hH.comp_eq hH.isLocallyCocartesianEdge)).2 (key hGF)
+  exact (isColimitDiagram_iff_of_areHomotopic (FixedAlgebra.areHomotopic_transport hA hq hX hG hg'
+    hF c b H hH.ι₀_comp hH.ι₁_comp hH.comp_eq hH.isLocallyCocartesianEdge)).2 (key hGF)
 
 include hq hX in
 private theorem HasComponents.of_isTransport {x y : LeftModuleOperators.{u}}
@@ -299,7 +313,8 @@ theorem exists_isColimitDiagram_leftModulesOver (hq : IsCocartesianFibration q)
       have hgi : FinitePointed.IsInert (projection.map g) := by
         obtain ⟨s', g', hg', he⟩ := hg
         exact (congrArg (fun a : ComposableArrows LeftModuleOperators.{u} 1 ↦
-          FinitePointed.IsInert (projection.map a.hom)) (SSet.yonedaEquiv.symm.injective he)).mpr hg'
+          FinitePointed.IsInert (projection.map a.hom))
+            (SSet.yonedaEquiv.symm.injective he)).mpr hg'
       exact HasComponents.isRelativeColimitDiagram hA hq hX h hFA hFM hL hT hA'' hc₁ hpT
         (HasComponents.of_isTransport hA hq hX (hgood x c hc (hcolim c hc')) hgi hH))
   have := HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration
