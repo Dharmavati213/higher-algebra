@@ -29,6 +29,7 @@ import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
 import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
 import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
+import HigherAlgebra.AdjointableDiagrams.MarkedDiagramNerves
 import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRange
 import HigherAlgebra.AdjointableDiagrams.MarkedProjectiveComparison
 import HigherAlgebra.AdjointableDiagrams.MarkedUnstraightening
@@ -354,6 +355,7 @@ import HigherAlgebra.FiniteSpaces.CompactObjects
 import HigherAlgebra.FiniteSpaces.Defs
 import HigherAlgebra.FiniteSpaces.FiniteModels
 import HigherAlgebra.FiniteSpaces.ModelPushouts
+import HigherAlgebra.FiniteSpaces.PointedInclusion
 import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.FiniteSpaces.Subdivision
