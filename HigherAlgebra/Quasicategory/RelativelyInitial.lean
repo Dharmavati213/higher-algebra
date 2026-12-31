@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.DiscreteCone
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter4.RelativeColimits
 
 /-!
@@ -158,10 +159,6 @@ private theorem map_map {U V W : SSet.{u}} (i : U ⟶ V) (j : V ⟶ W) (k : A �
     simplicialJoinBifunctor.map (i ×ₘ k) ≫ simplicialJoinBifunctor.map (j ×ₘ l) =
       simplicialJoinBifunctor.map ((i ≫ j) ×ₘ (k ≫ l)) :=
   (simplicialJoinBifunctor.map_comp _ _).symm
-
-private theorem map_id_id (U A : SSet.{u}) :
-    simplicialJoinBifunctor.map (𝟙 U ×ₘ 𝟙 A) = 𝟙 (simplicialJoin U A) :=
-  simplicialJoinBifunctor.map_id _
 
 /-- Initial maps can be composed. -/
 theorem IsRelativelyInitial.comp {p : X ⟶ S} {k : A ⟶ B} {l : B ⟶ C} {d : C ⟶ X}
@@ -347,7 +344,8 @@ private theorem restrict_change {p : X ⟶ S} {k : A ⟶ B} {d : B ⟶ X} {r : A
   have h₂ := simplicialOvercategoryHomEquiv_change d (𝟙 B) p hs (𝟙 _)
   rw [Category.id_comp] at h₁ h₂
   rw [simplicialOvercategoryHomEquiv_change, simplicialOvercategoryHomEquiv_restrict, h₁, h₂,
-    map_id_id, map_id_id, Category.id_comp, Category.id_comp, Category.assoc]
+    HigherToposTheory.simplicialJoin_map_id, HigherToposTheory.simplicialJoin_map_id,
+    Category.id_comp, Category.id_comp, Category.assoc]
 
 /-- If `k` is initial for `l ≫ d` and `k ≫ l` is initial for `d`, then the monomorphism `l` is
 initial for `d`. -/

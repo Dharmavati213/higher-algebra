@@ -12,6 +12,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.SourceTransport
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+import LeanFormalizations.Quasicategories.HomotopyPullbackFullness
 
 /-!
 # Fibers of families of ∞-operads
@@ -87,8 +88,8 @@ private theorem fiberι_over (x : (familyFiber p c) _⦋0⦌) :
 private theorem exists_fiber_vertex {x : O _⦋0⦌}
     (hx : (p ≫ fst C FinitePointed.nerve.{u}).app (op ⦋0⦌) x = c) :
     ∃ z : (familyFiber p c) _⦋0⦌, (fiberι p c).app _ z = x := by
-  obtain ⟨z, hz, -⟩ := exists_vertex_of_isPullback (isPullback_familyFiber p c) (x := x)
-    (t := (p ≫ snd C FinitePointed.nerve.{u}).app _ x) (by
+  obtain ⟨z, hz, -⟩ := Types.exists_of_isPullback ((isPullback_familyFiber p c).app (op ⦋0⦌)) x
+    ((p ≫ snd C FinitePointed.nerve.{u}).app _ x) (by
       apply const_vertex_injective
       rw [← SSet.const_comp, ← SSet.const_comp]
       apply CartesianMonoidalCategory.hom_ext
@@ -112,11 +113,12 @@ private theorem exists_fiber_edge {x y : (familyFiber p c) _⦋0⦌}
     (e : Edge ((fiberι p c).app _ x) ((fiberι p c).app _ y))
     (he : SSet.yonedaEquiv.symm e.edge ≫ p ≫ fst C FinitePointed.nerve.{u} = SSet.const c) :
     ∃ l : Edge x y, l.map (fiberι p c) = e := by
-  obtain ⟨l, hl, -⟩ := exists_edge_of_isPullback (isPullback_familyFiber p c) e
+  obtain ⟨l, hl, -⟩ := LeanFormalizations.Quasicategories.exists_edge_of_isPullback
+    (isPullback_familyFiber p c) e
     (e.map (p ≫ snd C FinitePointed.nerve.{u})) (by
       apply SSet.yonedaEquiv.symm.injective
-      rw [← SSet.yonedaEquiv_symm_comp, ← SSet.yonedaEquiv_symm_comp, Edge.map_edge,
-        ← SSet.yonedaEquiv_symm_comp]
+      rw [Edge.map_edge, Edge.map_edge, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp,
+        ← SSet.yonedaEquiv_symm_comp, ← SSet.yonedaEquiv_symm_comp]
       apply CartesianMonoidalCategory.hom_ext
       · rw [Category.assoc, he, Category.assoc, lift_fst, SSet.comp_const]
       · simp only [Category.assoc, lift_snd, Category.comp_id])

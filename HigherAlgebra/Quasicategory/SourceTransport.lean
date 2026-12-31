@@ -16,7 +16,8 @@ Let `p : X ⟶ S` be a categorical fibration of quasicategories, let `y` be an o
 `p(y₁) = s` such that every edge `d` with source `y` has a composite with `k` over each prescribed
 composite of `u` and `p(d)` (`exists_source_transport`).
 
-We also construct objects and edges of a strict pullback from their components.
+For a categorical fibration `X ⟶ C ⊗ D` we also state the case of an equivalence of `C`
+(`exists_source_transport_prod`).
 -/
 
 public section
@@ -32,44 +33,7 @@ universe u
 
 namespace HigherAlgebra.Quasicategory
 
-variable {P S T X : SSet.{u}}
-
-section Pullback
-
-variable {a : P ⟶ X} {q : P ⟶ T} {p : X ⟶ S} {b : T ⟶ S}
-
-/-- An object of a strict pullback is given by two objects with the same image. -/
-theorem exists_vertex_of_isPullback (sq : IsPullback a q p b) {x : X _⦋0⦌} {t : T _⦋0⦌}
-    (h : p.app _ x = b.app _ t) : ∃ z : P _⦋0⦌, a.app _ z = x ∧ q.app _ z = t := by
-  have w : SSet.yonedaEquiv.symm x ≫ p = SSet.yonedaEquiv.symm t ≫ b := by
-    rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, h]
-  refine ⟨SSet.yonedaEquiv (sq.lift _ _ w), ?_, ?_⟩
-  · rw [← SSet.yonedaEquiv_comp, sq.lift_fst, Equiv.apply_symm_apply]
-  · rw [← SSet.yonedaEquiv_comp, sq.lift_snd, Equiv.apply_symm_apply]
-
-/-- An edge of a strict pullback is given by two edges with the same image. -/
-theorem exists_edge_of_isPullback (sq : IsPullback a q p b) {x y : P _⦋0⦌}
-    (e : Edge (a.app _ x) (a.app _ y)) (f : Edge (q.app _ x) (q.app _ y))
-    (h : p.app _ e.edge = b.app _ f.edge) : ∃ l : Edge x y, l.map a = e ∧ l.map q = f := by
-  have w : SSet.yonedaEquiv.symm e.edge ≫ p = SSet.yonedaEquiv.symm f.edge ≫ b := by
-    rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, h]
-  let l := SSet.yonedaEquiv (sq.lift _ _ w)
-  have h₁ : a.app _ l = e.edge := by
-    rw [← SSet.yonedaEquiv_comp, sq.lift_fst, Equiv.apply_symm_apply]
-  have h₂ : q.app _ l = f.edge := by
-    rw [← SSet.yonedaEquiv_comp, sq.lift_snd, Equiv.apply_symm_apply]
-  have ext {v w : P _⦋0⦌} (hv : a.app _ v = a.app _ w) (hv' : q.app _ v = q.app _ w) : v = w := by
-    apply SSet.yonedaEquiv.symm.injective
-    apply sq.hom_ext
-    · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, hv]
-    · rw [SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_comp, hv']
-  refine ⟨Edge.mk l (ext ?_ ?_) (ext ?_ ?_), Edge.ext h₁, Edge.ext h₂⟩
-  · rw [SSet.δ_naturality_apply, h₁, e.src_eq]
-  · rw [SSet.δ_naturality_apply, h₂, f.src_eq]
-  · rw [SSet.δ_naturality_apply, h₁, e.tgt_eq]
-  · rw [SSet.δ_naturality_apply, h₂, f.tgt_eq]
-
-end Pullback
+variable {S X : SSet.{u}}
 
 variable [X.Quasicategory] [S.Quasicategory] {p : X ⟶ S}
 

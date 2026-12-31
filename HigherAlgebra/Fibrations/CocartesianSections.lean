@@ -4,6 +4,8 @@ public import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 public import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
+import HigherAlgebra.Quasicategories.SimplexVertices
+import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherToposTheory.Chapter3.OppositeDiagramNotation
 import HigherToposTheory.Chapter6.ArrowClassLocalityCatClassifier
@@ -385,13 +387,9 @@ private theorem eq_const_of_isTerminal {P X : SSet.{u}} (hP : IsTerminal P) (o :
     (f : P ⟶ X) : f = SSet.const (f.app (op ⦋0⦌) o) := by
   rw [← SSet.const_comp, hP.hom_ext (SSet.const o) (𝟙 P), Category.id_comp]
 
-private theorem const_injective {X : SSet.{u}} {x y : X _⦋0⦌}
-    (h : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) = SSet.const y) : x = y :=
-  SSet.yonedaEquiv.symm.injective (by rwa [SSet.yonedaEquiv_symm_zero, SSet.yonedaEquiv_symm_zero])
-
 private theorem const_app_vertex {K X : SSet.{u}} (x : X _⦋0⦌) (k : K _⦋0⦌) :
     (SSet.const x : K ⟶ X).app (op ⦋0⦌) k = x :=
-  const_injective (by rw [← SSet.const_comp, SSet.comp_const])
+  const_vertex_injective (by rw [← SSet.const_comp, SSet.comp_const])
 
 /-- An edge of `X`, as an edge of the opposite simplicial set. -/
 private def opEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
@@ -399,18 +397,6 @@ private def opEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
   edge := opObjEquiv.symm e.edge
   src_eq := (op_δ X 1 _).trans (congrArg opObjEquiv.symm e.tgt_eq)
   tgt_eq := (op_δ X 0 _).trans (congrArg opObjEquiv.symm e.src_eq)
-
-private theorem edge_app_zero {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
-    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
-  have h := e.δ_one_yonedaEquiv_symm
-  rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_symm_zero] at h
-  exact const_injective h
-
-private theorem edge_app_one {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
-    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y := by
-  have h := e.δ_zero_yonedaEquiv_symm
-  rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_symm_zero] at h
-  exact const_injective h
 
 /-- Suppose that the restriction of coCartesian sections along `i : A' ⟶ A` is an equivalence. Then
 each coCartesian section `t` over `A'` is homotopic, through equivalences, to the restriction of a
@@ -467,11 +453,11 @@ theorem exists_section_of_categoricalEquivalences [E.Quasicategory] {A A' B : SS
   · rw [Category.assoc, hF.1, whiskerLeft_fst_assoc]
   · have h := key coherentIso.x₀
     rw [hH₀, ← Category.assoc t', sectionFamily_restriction] at h
-    rw [ι₀, lift_whiskerLeft_assoc, SSet.const_comp, edge_app_zero, h]
+    rw [ι₀, lift_whiskerLeft_assoc, SSet.const_comp, Quasicategories.edge_app_zero, h]
     rfl
   · have h := key coherentIso.x₁
     rw [hH₁, Category.comp_id, ht'', lift_fst_assoc, Category.id_comp] at h
-    rw [ι₁, lift_whiskerLeft_assoc, SSet.const_comp, edge_app_one, h]
+    rw [ι₁, lift_whiskerLeft_assoc, SSet.const_comp, Quasicategories.edge_app_one, h]
   · obtain ⟨I⟩ := (nonempty_invStruct_unop_iff (X := J) ε.edge).1
       ⟨coherentIso.invStructHom.invStructInv.ofEq rfl⟩
     refine ⟨(I.map (lift (SSet.const a) (𝟙 _) ≫ F)).ofEq ?_⟩

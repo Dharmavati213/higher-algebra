@@ -37,7 +37,8 @@ open HigherToposTheory (horn22LeftConeIsoSquare simplicialJoinInl simplicialLeft
   simplicialUndercategoryProjection simplicialUndercategoryProjection_homEquiv
   simplicialJoinStdIso simplicialJoinStdIso_inl simplicialJoinStdIso_inr
   simplicialJoinStdIso_naturality)
-open LeanFormalizations.Quasicategories (leftAnodyneExtensions)
+open LeanFormalizations.Quasicategories (leftAnodyneExtensions
+  leftAnodyneExtensions_initialEndpoint)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open scoped CategoryTheory.Prod Simplicial
 
@@ -450,20 +451,6 @@ private theorem exists_isPushout_option {A : Type u} {B : SSet.{u}} (b : Δ[0] �
     rw [coprod.inl_desc, ← Category.assoc, ← Category.assoc, hr, ← h₁, ← Category.assoc]
     exact (congrArg (· ≫ m) (hk (some a)).symm :)
 
-private theorem leftAnodyneExtensions_δ_one :
-    leftAnodyneExtensions (stdSimplex.δ 1 : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-  have h : (stdSimplex.δ 1 : (Δ[0] : SSet.{u}) ⟶ Δ[1]) =
-      simplicialJoinInl Δ[0] Δ[0] ≫ (simplicialJoinStdIso 0 0).hom := by
-    rw [simplicialJoinStdIso_inl, show AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ =
-      SimplexCategory.δ (1 : Fin 2) by decide]
-    rfl
-  rw [h]
-  have : leftAnodyneExtensions.{u}.RespectsIso := by
-    unfold leftAnodyneExtensions
-    infer_instance
-  exact (leftAnodyneExtensions.cancel_right_of_respectsIso _ _).2
-    (LeanFormalizations.Quasicategories.leftAnodyneExtensions_simplicialJoinInl_point _)
-
 private theorem mono_of_point (v : Δ[0] ⟶ X) : Mono v :=
   (SplitMono.mk (stdSimplex.isTerminalObj₀.from X) (stdSimplex.isTerminalObj₀.hom_ext _ _)).mono
 
@@ -479,7 +466,7 @@ private theorem isRelativelyInitial_discreteConeLeg [S.Quasicategory] (p : X ⟶
     IsRelativelyInitial p (discreteConeLeg j) c := by
   have := mono_discreteConeLeg j
   refine IsRelativelyInitial.of_comp_left (k := stdSimplex.δ 1) ?_
-    (isRelativelyInitial_of_leftAnodyneExtensions p leftAnodyneExtensions_δ_one _)
+    (isRelativelyInitial_of_leftAnodyneExtensions p leftAnodyneExtensions_initialEndpoint _)
   rw [δ_one_discreteConeLeg]
   exact isRelativelyInitial_of_leftAnodyneExtensions p
     (LeanFormalizations.Quasicategories.leftAnodyneExtensions_simplicialJoinInl_point _) _
@@ -566,7 +553,7 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
     .of_isPushout sqΛ (isRelativelyInitial_discreteConeLeg p _ _)
   have h₁ : IsRelativelyInitial p (k ≫ i₁) (simplicialLeftConeDiagram.app P ≫ coneOf F) := by
     refine .comp (.of_isPushout sq₁.flip
-      (isRelativelyInitial_of_leftAnodyneExtensions p leftAnodyneExtensions_δ_one _))
+      (isRelativelyInitial_of_leftAnodyneExtensions p leftAnodyneExtensions_initialEndpoint _))
       (.of_isPushout sqP.flip ?_)
     refine (isRelativeLimitDiagram_iff_isRelativelyInitial _ _).1 (hd _ ?_ ?_)
     · rw [hdiag, ← Category.assoc _ F, hF₂, ← Category.assoc, hC, ← hy', ← hleft,
