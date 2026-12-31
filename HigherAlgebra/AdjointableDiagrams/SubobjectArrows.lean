@@ -26,7 +26,8 @@ private abbrev L : SSet.{u} ⥤ SSet.{u + 1} := SSet.uliftFunctor.{u + 1, u}
 /-- A categorical fibration between small ∞-categories, as an arrow of the simplicial category of
 ∞-categories such that composition with it is a Kan fibration. -/
 @[expose]
-def fibrantArrow {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) (hf : SSet.categoricalFibrations f) :
+def fibrantArrow {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1)
+    (hf : SSet.categoricalFibrations f) :
     FibrantArrow catInfinitySimplicial.{u} where
   src := quasicategoryObj C
   tgt := quasicategoryObj D

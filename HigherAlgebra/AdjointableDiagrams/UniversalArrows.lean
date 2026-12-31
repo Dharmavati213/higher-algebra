@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.Quasicategories.AdjointableSquares
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherToposTheory.Chapter7.LeftAdjointableSquares
-import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 import Mathlib.CategoryTheory.Adjunction.Comma
 
 /-!
@@ -243,6 +242,16 @@ theorem rightAdjointable_iff_isUniversal :
       | mk d =>
         rw [homotopySquareIso_inv_app]
         exact h c d v hv
+
+/-- The identity isomorphism of two equal functors does not change the underlying edge. -/
+theorem exists_edge_eqToHom {C D : SSet.{u}} [D.Quasicategory] {f₁ f₂ : C ⟶ D} (h : f₁ = f₂)
+    (x : C _⦋0⦌) {y : D _⦋0⦌} (v : SSet.Edge y (f₁.app _ x)) :
+    ∃ v' : SSet.Edge y (f₂.app _ x), v'.edge = v.edge ∧
+      SSet.HomotopyCategory.homMk v ≫ natTransComponent
+        (eqToIso (congrArg functorHomotopyObj h)).hom x = SSet.HomotopyCategory.homMk v' := by
+  subst h
+  exact ⟨v, rfl, (congrArg (SSet.HomotopyCategory.homMk v ≫ ·) (natTransComponent_id f₁ x)).trans
+    (Category.comp_id _)⟩
 
 end Quasicategories
 

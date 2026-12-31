@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.CylinderEdges
 import HigherAlgebra.AdjointableDiagrams.EdgeDeterminedSubcomplexes
-import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherToposTheory.Chapter2.JoyalNotRightProper
 import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 import HigherToposTheory.Chapter5.PresentableSubcategories
@@ -57,8 +56,9 @@ private theorem isCocartesianMap_of_categoricalEquivalences {X X' : SSet.{u}} [X
   subst hm
   have h₁ := categoricalFibrations_stdSimplex_of_quasicategory p'
   have h₂ := categoricalFibrations_stdSimplex_of_quasicategory (m ≫ p')
-  exact ⟨hp, (CartesianIntervalCorrespondence.isCocartesianFibration_iff_of_equivalence_over m p' h₁ h₂ h).1 hp,
-    fun e he ↦ (CartesianIntervalCorrespondence.isCocartesianEdge_iff_of_equivalence_over m p' h₁ h₂ h e).1 he⟩
+  open CartesianIntervalCorrespondence in
+  exact ⟨hp, (isCocartesianFibration_iff_of_equivalence_over m p' h₁ h₂ h).1 hp,
+    fun e he ↦ (isCocartesianEdge_iff_of_equivalence_over m p' h₁ h₂ h e).1 he⟩
 
 /-- The forgetful functor from coCartesian fibrations over the interval to ∞-categories over the
 interval is injective on simplices. -/

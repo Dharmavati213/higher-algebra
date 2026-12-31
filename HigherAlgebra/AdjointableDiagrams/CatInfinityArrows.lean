@@ -50,8 +50,10 @@ private theorem exists_factorization {C D : SSet.{u}} [C.Quasicategory] [D.Quasi
 private theorem areHomotopic_of_triangle {X : SSet.{u}} [X.Quasicategory] (τ : X _⦋2⦌)
     (h : IsIso (homMk (Edge.mk' (X.δ 2 τ)))) :
     AreHomotopic (SSet.yonedaEquiv.symm (X.δ 1 τ)) (SSet.yonedaEquiv.symm (X.δ 0 τ)) := by
-  have h₀₁ : X.δ 1 (X.δ 1 τ) = X.δ 1 (X.δ 2 τ) := (SSet.δ_comp_δ_apply (i := 1) (j := 1) le_rfl τ).symm
-  have h₁₂ : X.δ 1 (X.δ 0 τ) = X.δ 0 (X.δ 2 τ) := (SSet.δ_comp_δ_apply (i := 0) (j := 1) (by decide) τ).symm
+  have h₀₁ : X.δ 1 (X.δ 1 τ) = X.δ 1 (X.δ 2 τ) := (SSet.δ_comp_δ_apply (i := 1) (j := 1)
+    le_rfl τ).symm
+  have h₁₂ : X.δ 1 (X.δ 0 τ) = X.δ 0 (X.δ 2 τ) := (SSet.δ_comp_δ_apply (i := 0) (j := 1) (by decide)
+    τ).symm
   have h₀₂ : X.δ 0 (X.δ 1 τ) = X.δ 0 (X.δ 0 τ) := SSet.δ_comp_δ_apply (i := 0) (j := 0) le_rfl τ
   let e₀₂ : Edge (X.δ 1 (X.δ 2 τ)) (X.δ 0 (X.δ 0 τ)) := Edge.mk (X.δ 1 τ) h₀₁ h₀₂
   let e₁₂ : Edge (X.δ 0 (X.δ 2 τ)) (X.δ 0 (X.δ 0 τ)) := Edge.mk (X.δ 0 τ) h₁₂ rfl
@@ -97,7 +99,8 @@ private theorem isTerminal_empty (X : ForgetEnrichment SSet.{u + 1} catInfinityS
   let Z : SmallQuasicategory.{u} := X
   let f : E.1 ⟶ Z.1 := ⟨fun n ↦ TypeCat.ofHom fun x ↦ isEmptyElim x, fun _ _ _ ↦ by
     ext x; exact isEmptyElim x⟩
-  refine ⟨IsTerminal.ofUniqueHom (fun Y ↦ CartesianMonoidalCategory.toUnit Y ≫ homPointEquiv E Z f) fun Y m ↦ ?_⟩
+  refine ⟨IsTerminal.ofUniqueHom (fun Y ↦ CartesianMonoidalCategory.toUnit Y ≫ homPointEquiv E Z f)
+    fun Y m ↦ ?_⟩
   refine (cancel_mono (homInclusion E Z)).1 (MonoidalClosed.uncurry_injective ?_)
   ext n x
   exact isEmptyElim (α := E.1.obj n) x.1.down
@@ -115,7 +118,8 @@ private theorem exists_fibrantArrow {C D : SmallQuasicategory.{u}} (φ : C.1 ⟶
   let E' : SmallQuasicategory.{u} := ⟨E, hE⟩
   let G : FibrantArrow catInfinitySimplicial.{u} := fibrantArrow (C := E') (D := D) q hq
   have hG : G.toFunctor = q := G.toFunctor_eq rfl
-  obtain ⟨σ, h₂, h₀, h₁⟩ := GeometricPresheafFactorization.exists_catInfinity_comparisonTriangle (A := C) (B := E') (C := D)
+  obtain ⟨σ, h₂, h₀, h₁⟩ := GeometricPresheafFactorization.exists_catInfinity_comparisonTriangle
+    (A := C) (B := E') (C := D)
     j q (j ≫ q) (.refl _)
   have h (i : Fin 3) : SSet.yonedaEquiv.symm (catInfinity.{u}.δ i (SSet.yonedaEquiv σ)) =
       stdSimplex.δ i ≫ σ := by

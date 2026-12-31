@@ -11,12 +11,9 @@ import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
 import HigherToposTheory.Chapter4.NecklaceColimit
 import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
-import HigherToposTheory.Chapter1.ProperModelCategories
-import HigherToposTheory.Appendix.TerminalExtension
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.Recognition
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
 # A model structure on marked simplicial sets over a base

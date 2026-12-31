@@ -1,15 +1,11 @@
 module
 
-public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 public import HigherToposTheory.Chapter5.CoherentCollageCylinder
 public import HigherToposTheory.Chapter3.CartesianExponentials
-public import Mathlib.AlgebraicTopology.ModelCategory.Basic
-public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
 import HigherToposTheory.Chapter1.BousfieldLocalEquivalences
 import HigherToposTheory.Chapter1.EnrichedDiagramFree
 public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
-import LeanFormalizations.Quasicategories.CategoricalProducts
 -- The body of `coherentCylinderEndpoint` is not exposed and has no public lemma. We need that it is
 -- the pair of the identity and a constant map.
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
@@ -21,7 +17,8 @@ import HigherToposTheory.Chapter5.LocalObjectLimits
 
 @[expose] public section
 
-open CategoryTheory HomotopicalAlgebra EnrichedCategory Limits MonoidalCategory HigherToposTheory SSet
+open CategoryTheory HomotopicalAlgebra EnrichedCategory Limits MonoidalCategory HigherToposTheory
+  SSet
 open MonoidalClosed Opposite
 open LeanFormalizations.Quasicategories
 open CartesianMonoidalCategory (fst snd lift)
@@ -91,10 +88,12 @@ noncomputable abbrev homSrc (G G' : FibrantArrow C) : Hom G G' ⟶ (G.src ⟶[SS
 noncomputable abbrev homTgt (G G' : FibrantArrow C) : Hom G G' ⟶ (G.tgt ⟶[SSet.{u}] G'.tgt) :=
   pullback.snd _ _
 
+/-- The defining equation of the mapping space between two arrows. -/
 theorem hom_w (G G' : FibrantArrow C) :
     homSrc G G' ≫ eHomWhiskerLeft SSet.{u} G.src G'.hom =
       homTgt G G' ≫ eHomWhiskerRight SSet.{u} G.hom G'.tgt := pullback.condition
 
+/-- The composition on sources and on targets gives a point of the mapping space of squares. -/
 theorem comp_w (G G' G'' : FibrantArrow C) :
     ((homSrc G G' ⊗ₘ homSrc G' G'') ≫ eComp SSet.{u} _ _ _) ≫
         eHomWhiskerLeft SSet.{u} G.src G''.hom =
@@ -106,6 +105,7 @@ theorem comp_w (G G' G'' : FibrantArrow C) :
     hom_w G' G'', ← hom_w G G', ← tensorHom_comp_whiskerRight, ← tensorHom_comp_whiskerLeft,
     Category.assoc, Category.assoc, h]
 
+/-- The identities of source and target give a point of the mapping space of squares. -/
 theorem id_w (G : FibrantArrow C) :
     eId SSet.{u} G.src ≫ eHomWhiskerLeft SSet.{u} G.src G.hom =
       eId SSet.{u} G.tgt ≫ eHomWhiskerRight SSet.{u} G.hom G.tgt := by
@@ -132,17 +132,21 @@ noncomputable instance : EnrichedCategory SSet.{u} (FibrantArrow C) where
 variable (B : SmallSimplicialCategory.{u})
 
 /-- The small simplicial category of arrows. -/
-noncomputable abbrev category : SmallSimplicialCategory.{u} := EnrichedCat.of SSet.{u} (FibrantArrow B)
+noncomputable abbrev category : SmallSimplicialCategory.{u} :=
+  EnrichedCat.of SSet.{u} (FibrantArrow B)
 
 /-- A strictly commutative square as a morphism of the ordinary category of arrows. -/
-noncomputable def homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B} (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
+noncomputable def homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
     (w : a ≫ G'.hom = G.hom ≫ b) :
     @Quiver.Hom (ForgetEnrichment SSet.{u} (category B)) _ G G' :=
   (eHomEquiv SSet.{u}).symm
     (pullback.lift (eHomEquiv SSet.{u} a) (eHomEquiv SSet.{u} b) (by
       rw [← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight, w]))
 
-theorem eHomEquiv_homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B} (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
+/-- The point of the mapping space that belongs to a strictly commutative square. -/
+theorem eHomEquiv_homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
     (w : a ≫ G'.hom = G.hom ≫ b) : eHomEquiv SSet.{u} (homMk a b w) =
       pullback.lift (eHomEquiv SSet.{u} a) (eHomEquiv SSet.{u} b) (by
         rw [← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight, w]) :=
@@ -155,6 +159,7 @@ private theorem comp_aux {H H' K : SSet.{u}} {X Y Z : B} {E : 𝟙_ _ ⟶ H} {E'
     ((λ_ _).inv ≫ (E ⊗ₘ E') ≫ c) ≫ r = (λ_ _).inv ≫ (a ⊗ₘ a') ≫ eComp SSet.{u} X Y Z := by
   rw [Category.assoc, Category.assoc, hc, ← ha, ← ha', ← tensorHom_comp_tensorHom_assoc]
 
+/-- Strictly commutative squares are composed by composing their sources and their targets. -/
 theorem homMk_comp_homMk {B : SmallSimplicialCategory.{u}} {G G' G'' : FibrantArrow B}
     {a : G.src ⟶ G'.src} {b : G.tgt ⟶ G'.tgt} (w : a ≫ G'.hom = G.hom ≫ b)
     {a' : G'.src ⟶ G''.src} {b' : G'.tgt ⟶ G''.tgt} (w' : a' ≫ G''.hom = G'.hom ≫ b')
@@ -182,7 +187,8 @@ private theorem whiskerRight_aux {H H' K : SSet.{u}} {X Y Z : B} (E : 𝟙_ _ �
     Category.assoc, ← leftUnitor_inv_naturality_assoc]
 
 /-- Composition with a square of arrows is composition with its sources on the sources. -/
-theorem eHomWhiskerRight_homSrc {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B} (a : G.src ⟶ G'.src)
+theorem eHomWhiskerRight_homSrc {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src)
     (b : G.tgt ⟶ G'.tgt) (w : a ≫ G'.hom = G.hom ≫ b) (K : FibrantArrow B) :
     eHomWhiskerRight SSet.{u} (homMk a b w) K ≫ homSrc G K =
       homSrc G' K ≫ eHomWhiskerRight SSet.{u} a K.src :=
@@ -190,7 +196,8 @@ theorem eHomWhiskerRight_homSrc {B : SmallSimplicialCategory.{u}} {G G' : Fibran
     (pullback.lift_fst _ _ _)
 
 /-- Composition with a square of arrows is composition with its targets on the targets. -/
-theorem eHomWhiskerRight_homTgt {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B} (a : G.src ⟶ G'.src)
+theorem eHomWhiskerRight_homTgt {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src)
     (b : G.tgt ⟶ G'.tgt) (w : a ≫ G'.hom = G.hom ≫ b) (K : FibrantArrow B) :
     eHomWhiskerRight SSet.{u} (homMk a b w) K ≫ homTgt G K =
       homTgt G' K ≫ eHomWhiskerRight SSet.{u} b K.tgt :=
@@ -233,12 +240,14 @@ noncomputable def toArrows : simplicialNerveFunctor.obj (category B) ⟶
     (ihom (Δ[1] : SSet.{u})).obj (simplicialNerveFunctor.obj B) :=
   curry ((β_ _ _).hom ≫ cylinder B)
 
+/-- The start of the cylinder is the functor that sends an arrow to its source. -/
 theorem cylinder_zero :
     coherentCylinderEndpoint _ 0 ≫ cylinder B = simplicialNerveFunctor.map (srcFunctor B) := by
   rw [cylinder, ← Category.assoc, coherentCollageCylinder_source]
   exact (simplicialNerveFunctor.map_comp _ _).symm.trans (congrArg simplicialNerveFunctor.map
     (SimplicialEnrichedCollage.sourceInclusion_comp_desc ..))
 
+/-- The end of the cylinder is the functor that sends an arrow to its target. -/
 theorem cylinder_one :
     coherentCylinderEndpoint _ 1 ≫ cylinder B = simplicialNerveFunctor.map (tgtFunctor B) := by
   rw [cylinder, ← Category.assoc, coherentCollageCylinder_target, simplicialNerveFunctor.map_id,
@@ -246,11 +255,13 @@ theorem cylinder_one :
   exact (simplicialNerveFunctor.map_comp _ _).symm.trans (congrArg simplicialNerveFunctor.map
     (SimplicialEnrichedCollage.targetInclusion_comp_desc ..))
 
+/-- The comparison functor sends an arrow to an arrow with the same source. -/
 theorem toArrows_evalAtVertex_zero : toArrows B ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) _ =
     simplicialNerveFunctor.map (srcFunctor B) := by
   rw [comp_evalAtVertex, toArrows, uncurry_curry, ← cylinder_zero, ← Category.assoc]
   congr 1
 
+/-- The comparison functor sends an arrow to an arrow with the same target. -/
 theorem toArrows_evalAtVertex_one : toArrows B ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 1) _ =
     simplicialNerveFunctor.map (tgtFunctor B) := by
   rw [comp_evalAtVertex, toArrows, uncurry_curry, ← cylinder_one, ← Category.assoc]

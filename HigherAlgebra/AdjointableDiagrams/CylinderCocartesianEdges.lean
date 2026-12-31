@@ -50,6 +50,7 @@ private theorem fiber_fst (sq : IsPullback j t p one) (f : Y ⟶ cylinder g)
     (sq.isoPullback.hom ≫ fiberMap f hf) ≫ pullback.fst _ _ = j ≫ f := by
   rw [Category.assoc, pullback.lift_fst, ← Category.assoc, IsPullback.isoPullback_hom_fst]
 
+/-- The label of a map to the cylinder is compatible with the projection to `D`. -/
 theorem label_comp (sq : IsPullback j t p one) (f : Y ⟶ cylinder g) (hf : f ≫ projection g = p) :
     label sq f hf ≫ g = j ≫ f ≫ toBase g := by
   rw [label, Category.assoc, Category.assoc, toLabel_comp, ← Category.assoc, ← Category.assoc,
@@ -145,12 +146,14 @@ structure IsCrossEdge (e : (Δ[1] : SSet.{u}) ⟶ cylinder g) {d : D _⦋0⦌} {
   /-- Its target has the label `c`. -/
   label_eq : label isPullback_id e over = SSet.yonedaEquiv.symm c
 
+/-- Every edge `d ⟶ g(c)` gives an edge of the cylinder over the interval. -/
 theorem exists_isCrossEdge {d : D _⦋0⦌} {c : C _⦋0⦌} (u : Edge d (g.app _ c)) :
     ∃ e : (Δ[1] : SSet.{u}) ⟶ cylinder g, IsCrossEdge e u := by
   obtain ⟨e, he, h₀, h₁⟩ := exists_hom_label isPullback_id (g := g) (SSet.yonedaEquiv.symm u.edge)
     (SSet.yonedaEquiv.symm c) (by rw [u.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_comp])
   exact ⟨e, he, h₀, h₁⟩
 
+/-- Every edge of the cylinder over the interval comes from an edge `d ⟶ g(c)`. -/
 theorem exists_isCrossEdge_of_over (e : (Δ[1] : SSet.{u}) ⟶ cylinder g)
     (he : e ≫ projection g = 𝟙 _) :
     ∃ (d : D _⦋0⦌) (c : C _⦋0⦌) (u : Edge d (g.app _ c)), IsCrossEdge e u := by
@@ -168,6 +171,7 @@ section CrossEdge
 variable {e e' : (Δ[1] : SSet.{u}) ⟶ cylinder g} {d : D _⦋0⦌} {c c' : C _⦋0⦌}
   {u : Edge d (g.app _ c)} {u' : Edge d (g.app _ c')}
 
+/-- An edge of the cylinder over the interval is determined by the edge `d ⟶ g(c)`. -/
 theorem IsCrossEdge.eq (h : IsCrossEdge e u) (h' : IsCrossEdge e' u) : e = e' :=
   hom_ext_label isPullback_id h.over h'.over (h.base.trans h'.base.symm)
     (h.label_eq.trans h'.label_eq.symm)
@@ -391,7 +395,8 @@ private theorem isUniversalEdge_iff_of_eq {d : D _⦋0⦌} {c : C _⦋0⦌} {u :
 
 private theorem isUniversalEdge_iff {d : D _⦋0⦌} {c : C _⦋0⦌} (u : Edge d (g.app _ c)) :
     IsUniversalEdge u ↔ ∀ x : C _⦋0⦌, Function.Bijective
-      fun f : HomotopyCategory.mk c ⟶ HomotopyCategory.mk x ↦ homMk u ≫ (mapHomotopyCategory g).map f := by
+      fun f : HomotopyCategory.mk c ⟶ HomotopyCategory.mk x ↦
+        homMk u ≫ (mapHomotopyCategory g).map f := by
   refine (nonempty_isUniversal_mk_iff_bijective _).trans ⟨fun h x ↦ h _, fun h Z ↦ ?_⟩
   induction Z using SSet.HomotopyCategory.rec with
   | mk x => exact h x
@@ -401,7 +406,8 @@ private theorem exists_homMk_eq {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0�
   LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ
 
 /-- The triangle of the cylinder over the interval, as a composition of edges. -/
-private theorem nonempty_compStruct_cylinder {T : (Δ[2] : SSet.{u}) ⟶ cylinder g} {x y z : (cylinder g) _⦋0⦌}
+private theorem nonempty_compStruct_cylinder {T : (Δ[2] : SSet.{u}) ⟶ cylinder g}
+    {x y z : (cylinder g) _⦋0⦌}
     {E : Edge x y} {K : Edge y z} {H : Edge x z}
     (h₂ : stdSimplex.δ 2 ≫ T = SSet.yonedaEquiv.symm E.edge)
     (h₀ : stdSimplex.δ 0 ≫ T = SSet.yonedaEquiv.symm K.edge)
@@ -423,8 +429,10 @@ theorem IsCrossEdge.isUniversalEdge {e : (Δ[1] : SSet.{u}) ⟶ cylinder g} {d :
   · obtain ⟨k, rfl⟩ := exists_homMk_eq φ
     obtain ⟨k', rfl⟩ := exists_homMk_eq φ'
     obtain ⟨v, hv⟩ := exists_homMk_eq (homMk u ≫ (mapHomotopyCategory g).map (homMk k))
-    obtain ⟨s⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hv.symm
-    obtain ⟨s'⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    obtain ⟨s⟩ :=
+      LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hv.symm
+    obtain ⟨s'⟩ :=
+      LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
       (hφ.symm.trans hv.symm)
     obtain ⟨T, hT, h₂, h₁, hk⟩ := exists_triangle_of_edge s
     obtain ⟨T', hT', h₂', h₁', hk'⟩ := exists_triangle_of_edge s'
@@ -432,7 +440,8 @@ theorem IsCrossEdge.isUniversalEdge {e : (Δ[1] : SSet.{u}) ⟶ cylinder g} {d :
       (by rw [← stdSimplex.yonedaEquiv_δ_comp])
       (by rw [← stdSimplex.yonedaEquiv_δ_comp, target_eq hl h, Equiv.apply_symm_apply])
     let e₁ := stdSimplex.δ 1 ≫ T
-    let H : Edge (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ e)) (i.app _ x) := Edge.mk (SSet.yonedaEquiv e₁)
+    let H : Edge (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ e)) (i.app _ x) :=
+      Edge.mk (SSet.yonedaEquiv e₁)
       (by rw [← stdSimplex.yonedaEquiv_δ_comp, h₁.source_eq h])
       (by rw [← stdSimplex.yonedaEquiv_δ_comp, target_eq hl h₁, Equiv.apply_symm_apply])
     have hE : SSet.yonedaEquiv.symm E.edge = e := Equiv.symm_apply_apply _ _
@@ -517,6 +526,8 @@ section Squares
 variable {C' D' : SSet.{u}} {g' : C' ⟶ D'} {a : C ⟶ C'} {b : D ⟶ D'}
   {m : cylinder g ⟶ cylinder g'} {hm : m ≫ projection g' = projection g}
 
+/-- A map of cylinders that is given by a strictly commutative square sends the edge of `u` to the
+edge of the image of `u`. -/
 theorem IsCrossEdge.comp (h₀ : m ≫ toBase g' = toBase g ≫ b)
     (h₁ : fiberMap m hm ≫ toLabel g' = toLabel g ≫ a) {e : (Δ[1] : SSet.{u}) ⟶ cylinder g}
     {d : D _⦋0⦌} {c : C _⦋0⦌} {u : Edge d (g.app _ c)} (h : IsCrossEdge e u)
@@ -533,14 +544,6 @@ theorem IsCrossEdge.comp (h₀ : m ≫ toBase g' = toBase g ≫ b)
     simp only [Category.assoc]
 
 variable [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory] [D'.Quasicategory]
-
-omit [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory] [D'.Quasicategory] in
-private theorem exists_edge_eqToHom [D'.Quasicategory] {f₁ f₂ : C ⟶ D'} (h : f₁ = f₂) (x : C _⦋0⦌)
-    {y : D' _⦋0⦌} (v : Edge y (f₁.app _ x)) :
-    ∃ v' : Edge y (f₂.app _ x), v'.edge = v.edge ∧ homMk v ≫ natTransComponent
-      (eqToIso (congrArg HigherToposTheory.functorHomotopyObj h)).hom x = homMk v' := by
-  subst h
-  exact ⟨v, rfl, (congrArg (homMk v ≫ ·) (natTransComponent_id f₁ x)).trans (Category.comp_id _)⟩
 
 /-- A square of ∞-categories that commutes strictly is left adjointable if and only if the cylinders
 of its horizontal functors are coCartesian fibrations and the map of cylinders preserves coCartesian

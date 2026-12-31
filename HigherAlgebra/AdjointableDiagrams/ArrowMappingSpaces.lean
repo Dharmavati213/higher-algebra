@@ -1,10 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter3.CartesianExponentials
-public import LeanFormalizations.Quasicategories.CoherentMappingSpaceTransport
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Limits.EquivalencesOnMaps
-import HigherAlgebra.Limits.ColimitCones
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter2.NCategories
 import HigherToposTheory.Chapter4.FiniteColimits
@@ -26,7 +24,8 @@ open HigherToposTheory hiding rightMappingSpaceMap rightMappingSpace
 open CartesianMonoidalCategory (lift lift_snd)
 open HigherToposTheory.PointwiseKanExtension HigherToposTheory.CompactGlobalSectionsMate
 open HigherAlgebra.Quasicategories
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpaceMap IsInitial)
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpaceMap
+  IsInitial)
 open scoped Simplicial Prod
 
 universe u
@@ -94,7 +93,8 @@ private theorem isPointwiseLeftKan {F : (Δ[1] : SSet.{u}) ⟶ X}
     (hF : IsInitial X (F.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0))) :
     FullInclusionKanExtension.IsPointwiseLeftKan last F := by
   let : (⊤_ SSet.{u}).Quasicategory :=
-    (SSet.quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨SSet.innerFibrations.id_mem _⟩
+    (SSet.quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨SSet.innerFibrations.id_mem
+      _⟩
   let : SSet.InnerFibration (terminal.from X) :=
     (SSet.quasicategory_iff_innerFibration X).1 inferInstance
   intro x
@@ -151,7 +151,8 @@ theorem hasSimplicialHomotopyInverse_evalAtVertex_zero (x : X _⦋0⦌)
       (rightMappingSpaceMap (evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X)
         (SSet.functionSpaceVertexEquiv _ X (SSet.const x)) G) := by
   have (K : SSet.{u}) := quasicategory_ihom K X
-  have hE : (pre (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom)).app X ≫
+  have hE : (pre (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom)).app X
+    ≫
       evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X =
         evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X := by
     rw [pre_app_comp_evalAtVertex]

@@ -121,10 +121,12 @@ def cylinderMap : (CartesianCylinder.cylinder G.toFunctor) ⟶
     (CartesianCylinder.cylinder G'.toFunctor) :=
   vertexMap (Z := cylinderObj G) (Z' := cylinderObj G') ((cylinderFunctor.map G G').app _ v)
 
+/-- The map of cylinders is a map over the interval. -/
 theorem cylinderMap_projection : cylinderMap v ≫ CartesianCylinder.projection _ =
     CartesianCylinder.projection _ :=
   vertexMap_comp (Z := cylinderObj G) (Z' := cylinderObj G') _
 
+/-- The map of cylinders induces the functor between the targets. -/
 theorem cylinderMap_toBase : cylinderMap v ≫ CartesianCylinder.toBase G'.toFunctor =
     CartesianCylinder.toBase G.toFunctor ≫
       homVertexEquiv G.tgt G'.tgt ((FibrantArrow.homTgt G G').app _ v) := by
@@ -145,6 +147,7 @@ theorem cylinderMap_toBase : cylinderMap v ≫ CartesianCylinder.toBase G'.toFun
     (ConcreteCategory.congr_hom (NatTrans.congr_app h₃ (op ⦋0⦌))
       ((cylinderFunctor.map G G').app _ v)).symm
 
+/-- The map of cylinders induces the functor between the sources on the fibers over `1`. -/
 theorem fiberMap_cylinderMap :
     CartesianCylinder.fiberMap (cylinderMap v) (cylinderMap_projection v) ≫
         CartesianCylinder.toLabel G'.toFunctor =

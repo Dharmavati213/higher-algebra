@@ -30,7 +30,8 @@ abbrev one : (Δ[0] : SSet.{u}) ⟶ Δ[1] := SSet.const (stdSimplex.obj₀Equiv.
 
 /-- The fiber over `1` is the subcomplex of final color. -/
 private theorem exists_iso (A : Over (Δ[1] : SSet.{u})) :
-    ∃ e : pullback A.hom one ≅ (colored A : SSet.{u}), e.hom ≫ (colored A).ι = pullback.fst _ _ := by
+    ∃ e : pullback A.hom one ≅ (colored A : SSet.{u}), e.hom ≫ (colored A).ι = pullback.fst _ _ :=
+      by
   let i : (Δ[0] : SSet.{u}) ≅ (final : SSet.{u}) := stdSimplex.faceSingletonIso (1 : Fin 2)
   have hi : i.hom ≫ final.ι = one :=
     stdSimplex.faceSingletonIso_one_hom_comp_ι_eq_δ.trans stdSimplex.δ_zero_eq_const
@@ -56,6 +57,7 @@ def toBase : cylinder g ⟶ D := (probeEquiv g _ (𝟙 (totalOver g))).base
 def toLabel : pullback (projection g) one ⟶ C :=
   (exists_iso (totalOver g)).choose.hom ≫ (probeEquiv g _ (𝟙 (totalOver g))).label
 
+/-- The base of a point of the cylinder over the vertex `1` is the image of its label under `g`. -/
 theorem toLabel_comp : toLabel g ≫ g = pullback.fst _ _ ≫ toBase g := by
   rw [toLabel, Category.assoc, ← (probeEquiv g _ (𝟙 (totalOver g))).comm, ← Category.assoc,
     (exists_iso (totalOver g)).choose_spec]

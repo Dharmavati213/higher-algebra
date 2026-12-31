@@ -43,7 +43,7 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+attribute [local instance] quasicategory_coe
 
 variable {C D E : SmallQuasicategory.{u}} {n m : SimplexCategoryᵒᵖ}
 
@@ -113,7 +113,7 @@ theorem edgeEquiv_symm_injective {C' D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D
   obtain rfl := h₁.symm.trans h₁'
   rfl
 
-/-- The filler. -/
+/-- The path of a triangle of `Cat∞` in the mapping space is the edge `filler`. -/
 private theorem trianglePath_eq (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) :
     SSet.yonedaEquiv (coherentNerveTrianglePath τ) = filler (SSet.yonedaEquiv τ) := by
   unfold coherentNerveTrianglePath
@@ -575,6 +575,7 @@ theorem IsTriangle.isIso_homMk_homEdge {C₀ C₁ C₂ : SmallQuasicategory.{u}}
   exact isIso_homMk_act (catInfinity.twoSimplexEquiv _ hf hg hk ⟨τ, rfl⟩) x _
     (act_eq_homEdge H x).symm
 
+/-- The homotopy in the interior of a 2-simplex of `Cat∞` is an isomorphism of functors. -/
 theorem IsTriangle.isIso_natTransHom {C₀ C₁ C₂ : SmallQuasicategory.{u}}
     {τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}} {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1}
     {k : C₀.1 ⟶ C₂.1} {h : SSet.Homotopy k (f ≫ g)} (H : IsTriangle τ f g k h) :

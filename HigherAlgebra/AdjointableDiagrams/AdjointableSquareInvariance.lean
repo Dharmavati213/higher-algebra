@@ -1,13 +1,13 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.UniversalArrows
-public import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherToposTheory.Chapter7.LeftAdjointableSquares
 import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
+import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 
 /-!
 # Changing adjointable squares by isomorphisms and equivalences
@@ -115,12 +115,6 @@ private theorem exists_adjoints_of_square
       (isQuasicategoryLeftAdjoint_comp _ _ _ _
         hH (isQuasicategoryLeftAdjoint_of_areHomotopic_id hV hV'))).of_areHomotopic_left h⟩
 
-private theorem isEquivalence_mapHomotopyCategory {K Y : SSet.{u}} [K.Quasicategory]
-    [Y.Quasicategory] {f : K ⟶ Y} (hf : categoricalEquivalences f) :
-    (mapHomotopyCategory f).IsEquivalence :=
-  ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
-    hf).isEquivalence_mapHomotopyCategory
-
 /-- If the vertical functors of a square are equivalences and `G` has a left adjoint, then the
 square is left adjointable. -/
 theorem leftAdjointable_of_categoricalEquivalences
@@ -131,8 +125,8 @@ theorem leftAdjointable_of_categoricalEquivalences
   simp only [isQuasicategoryLeftAdjoint_iff_exists_unitTransformation] at hG
   obtain ⟨F, η, hη⟩ := hG
   obtain ⟨adj, -⟩ := exists_adjunction_natTransComponent hη
-  have := isEquivalence_mapHomotopyCategory hU
-  have := isEquivalence_mapHomotopyCategory hV
+  have := isEquivalence_hoFunctor_map_of_categoricalEquivalences hU
+  have := isEquivalence_hoFunctor_map_of_categoricalEquivalences hV
   exact isLeftAdjointable_of_isEquivalence_vertical_of_adjunction_top adj _
 
 /-- If the vertical functors of a square are equivalences and `G` has a right adjoint, then the
@@ -148,8 +142,8 @@ theorem rightAdjointable_of_categoricalEquivalences
     exact ⟨g, isQuasicategoryLeftAdjoint_of_areHomotopic_id h' h⟩
   refine (leftAdjointable_iff_rightAdjointable_symm (α := α.symm) (key hU) (key hV) hG
     ((exists_adjoints_of_square α hU hV).2 hG)).1 (leftAdjointable_iff.2 ⟨key hU, key hV, ?_⟩)
-  have := isEquivalence_mapHomotopyCategory hU
-  have := isEquivalence_mapHomotopyCategory hV
+  have := isEquivalence_hoFunctor_map_of_categoricalEquivalences hU
+  have := isEquivalence_hoFunctor_map_of_categoricalEquivalences hV
   exact isLeftAdjointable_of_isEquivalence _
 
 end

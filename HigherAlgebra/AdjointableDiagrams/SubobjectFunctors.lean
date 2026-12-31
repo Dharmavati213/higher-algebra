@@ -80,6 +80,7 @@ def map (Z Z' : simplicialCategory T) : (Z ⟶[SSet.{u + 1}] Z') ⟶
   SSet.uliftFunctor.{u + 1, u}.map (W.exists_restriction Z Z').choose ≫
     (catInfinity.homIsoULiftEquivalenceCore (W.obj Z) (W.obj Z')).inv
 
+/-- The map `W.map Z Z'` comes from the restriction of functors to the subobjects. -/
 theorem exists_map_eq (Z Z' : MarkedFibration T) : ∃ κ : (Z.1 ⟶[SSet.{u}] Z'.1) ⟶
     (equivalenceCore ((ihom (W.obj Z).1).obj (W.obj Z').1) : SSet.{u}),
       κ ≫ (equivalenceCore _).ι ≫ (ihom (W.obj Z).1).map (W.ι Z') =
@@ -101,6 +102,7 @@ theorem map_comp_homInclusion (Z Z' : MarkedFibration T) :
   rw [(W.exists_restriction Z Z').choose_spec, Functor.map_comp, Category.assoc]
   exact congrArg (_ ≫ ·) (simplicialULiftExpComparison_pre _ _)
 
+/-- A functor to the subobject `W.obj Z` is determined by its composite with the inclusion. -/
 instance mono_homInclusion_comp_map (C : SmallQuasicategory.{u}) (Z : MarkedFibration T) :
     Mono (catInfinity.homInclusion C (W.obj Z) ≫
       (ihom (SSet.uliftFunctor.{u + 1, u}.obj C.1)).map
@@ -114,6 +116,7 @@ instance mono_homInclusion_comp_map (C : SmallQuasicategory.{u}) (Z : MarkedFibr
     exact NatTrans.mono_of_mono_app _
   exact mono_comp _ _
 
+/-- The maps `W.map` preserve identities. -/
 theorem eId_comp_map (Z : simplicialCategory T) :
     eId SSet.{u + 1} Z ≫ W.map Z Z =
       eId SSet.{u + 1} (W.obj Z : catInfinitySimplicial.{u}) := by
@@ -131,6 +134,7 @@ theorem eId_comp_map (Z : simplicialCategory T) :
   refine Eq.trans ?_ (congrArg (· ≫ (pre (L.map (W.ι Z'))).app _) h₃)
   exact (congrArg (_ ≫ ·) (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm
 
+/-- The maps `W.map` preserve composition. -/
 theorem eComp_comp_map (P Q R : simplicialCategory T) :
     eComp SSet.{u + 1} P Q R ≫ W.map P R = (W.map P Q ⊗ₘ W.map Q R) ≫
       eComp SSet.{u + 1} (W.obj P : catInfinitySimplicial.{u}) (W.obj Q) (W.obj R) := by

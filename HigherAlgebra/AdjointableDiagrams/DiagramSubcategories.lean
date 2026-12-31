@@ -30,7 +30,10 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+/-- The underlying simplicial set of a small ∞-category is an ∞-category. -/
+theorem quasicategory_coe (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+
+attribute [local instance] quasicategory_coe
 
 /-- The 2-simplex `τ` of the ∞-category of small ∞-categories has the edges `f`, `g` and `k`, and
 its interior is the homotopy `h` from `k` to the composite of `f` and `g`. This spells out what a

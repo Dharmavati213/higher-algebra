@@ -23,8 +23,7 @@ The arrows of `Cat∞` that have a left adjoint, together with the left adjointa
 presentable ∞-category, and its inclusion into `Fun(Δ¹, Cat∞)` has a left adjoint. To prove this, we
 replace `Fun(Δ¹, Cat∞)` by the ∞-category of categorical fibrations and strictly commutative
 squares. There the adjointable arrows are the preimage of the coCartesian fibrations over the
-interval under the functor that sends an arrow to its Cartesian cylinder. The case of right adjoints
-follows by passing to opposite ∞-categories.
+interval under the functor that sends an arrow to its Cartesian cylinder.
 -/
 
 public section
@@ -39,7 +38,7 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+attribute [local instance] quasicategory_coe
 
 private theorem leftAdjoint_transfer {N X P A : SSet.{u}} [N.Quasicategory] [X.Quasicategory]
     [P.Quasicategory] [A.Quasicategory] {Θ : N ⟶ X} {e : P ⟶ A} {i : P ⟶ N} {j : A ⟶ X}

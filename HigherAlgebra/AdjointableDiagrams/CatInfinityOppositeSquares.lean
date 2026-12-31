@@ -9,6 +9,18 @@ import all HigherToposTheory.Chapter3.CatInfinityOpposite
 -- The description of the target of the edge `filler` is private.
 import all HigherAlgebra.SimplicialCategory.NerveLowSimplices
 
+/-!
+# Strictly commutative squares and the opposite functor of `Cat∞`
+
+The opposite functor of `Cat∞` is only determined up to homotopy. It corresponds to a strict functor
+on the simplicial category of the singular complexes of the realized mapping spaces. On the edges of
+`Cat∞` this strict functor is the opposite of functors.
+
+A square of `Cat∞` for which the edge `filler` of both triangles is degenerate is determined by its
+four edges. The strict functor preserves such squares. So the opposite functor sends the square of a
+strictly commutative square of functors to the square of the opposite functors, up to homotopy.
+-/
+
 public section
 
 open CategoryTheory EnrichedCategory HigherToposTheory MonoidalCategory MonoidalClosed Opposite SSet
@@ -25,6 +37,7 @@ section Triangles
 
 variable {C D : SmallSimplicialCategory.{u}}
 
+/-- The coherent nerve. -/
 private abbrev N (C : SmallSimplicialCategory.{u}) : SSet.{u} := simplicialNerveFunctor.obj C
 
 private theorem arrow_map {l l' : ℕ} (s : (N C) _⦋l⦌) (θ : ⦋l'⦌ ⟶ ⦋l⦌)
@@ -95,9 +108,12 @@ end Triangles
 
 section Squares
 
-private noncomputable abbrev N₁ : catInfinity.{u} ⟶ simplicialNerveFunctor.obj singularCatInfinitySimplicial.{u} :=
+/-- The equivalence between `Cat∞` and its singular form. -/
+private noncomputable abbrev N₁ : catInfinity.{u} ⟶ simplicialNerveFunctor.obj
+    singularCatInfinitySimplicial.{u} :=
   simplicialNerveFunctor.map catInfinityUnit
 
+/-- The strict opposite functor on the singular form of `Cat∞`. -/
 private noncomputable abbrev N₂ : simplicialNerveFunctor.obj singularCatInfinitySimplicial.{u} ⟶
     simplicialNerveFunctor.obj singularCatInfinitySimplicial.{u} :=
   simplicialNerveFunctor.map singularOpposite
@@ -245,9 +261,11 @@ theorem exists_opposite_square (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInf
         exact (triangle_unit_opposite h₂ t₂ b₁ b₂ d₁ d₂).trans (congrArg (· ≫ N₁) g₂).symm
     obtain ⟨g, hg₁, -⟩ := (categoricalEquivalences_iff_exists_inverse _).1
       catInfinityUnit_equivalence.{u}
-    have h₁ : AreHomotopic (N₁.{u} ≫ g) (𝟙 _) := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hg₁
+    have h₁ : AreHomotopic (N₁.{u} ≫ g) (𝟙 _) :=
+      (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hg₁
     have hk := (catInfinityOpposite_unit.{u}.comp_left σ).comp_right g
-    have hr (e : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) : AreHomotopic ((e ≫ N₁) ≫ g) e := by
+    have hr (e : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) :
+        AreHomotopic ((e ≫ N₁) ≫ g) e := by
       simpa only [Category.assoc, Category.comp_id] using h₁.comp_left e
     refine (hr _).symm.trans (AreHomotopic.trans ?_ (hr _))
     rw [← key]

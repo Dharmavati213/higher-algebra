@@ -1,6 +1,5 @@
 module
 
-public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 import HigherToposTheory.Chapter1.EnrichedDiagramFree
 import HigherToposTheory.Chapter1.BousfieldLocalEquivalences
@@ -46,38 +45,47 @@ private abbrev hom (p : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
     ForgetEnrichment.of SSet.{u} x ⟶ ForgetEnrichment.of SSet.{u} y :=
   ForgetEnrichment.homOf SSet.{u} p
 
+/-- Postcomposition of the identity with `p` is `p`. -/
 theorem eId_postcomp (p : 𝟙_ SSet.{u} ⟶ (y ⟶[SSet.{u}] z)) :
     eId SSet.{u} y ≫ postcomp p y = p := by
   exact (HigherToposTheory.eHomEquiv_comp_eHomWhiskerLeft (V := SSet.{u})
     (𝟙 (ForgetEnrichment.of SSet.{u} y)) (hom p)).symm.trans
       (congrArg (eHomEquiv SSet.{u}) (Category.id_comp (hom p)))
 
+/-- Precomposition of the identity with `p` is `p`. -/
 theorem eId_precomp (p : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
     eId SSet.{u} y ≫ precomp p y = p := by
   exact (HigherToposTheory.eHomEquiv_comp_eHomWhiskerRight (V := SSet.{u})
     (hom p) (𝟙 (ForgetEnrichment.of SSet.{u} y))).symm.trans
       (congrArg (eHomEquiv SSet.{u}) (Category.comp_id (hom p)))
 
+/-- Postcomposition with `p` is compatible with composition. -/
 theorem eComp_postcomp (p : 𝟙_ SSet.{u} ⟶ (y ⟶[SSet.{u}] z)) :
     eComp SSet.{u} w x y ≫ postcomp p w = _ ◁ postcomp p x ≫ eComp SSet.{u} w x z :=
   eComp_eHomWhiskerLeft SSet.{u} (ForgetEnrichment.of SSet.{u} w) (ForgetEnrichment.of SSet.{u} x)
     (hom p)
 
+/-- Precomposition with `p` is compatible with composition. -/
 theorem eComp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x)) :
     eComp SSet.{u} x y z ≫ precomp p z = precomp p y ▷ _ ≫ eComp SSet.{u} w y z :=
   eComp_eHomWhiskerRight SSet.{u} (hom p) (ForgetEnrichment.of SSet.{u} y)
     (ForgetEnrichment.of SSet.{u} z)
 
+/-- A point `p` can be moved from one factor of a composition to the other. -/
 theorem postcomp_whiskerRight_eComp (p : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
     postcomp p w ▷ _ ≫ eComp SSet.{u} w y z = _ ◁ precomp p z ≫ eComp SSet.{u} w x z :=
   eHomWhiskerLeft_whiskerRight_eComp (X := ForgetEnrichment.of SSet.{u} w)
     (Z := ForgetEnrichment.of SSet.{u} z) (hom p)
 
-theorem postcomp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x)) (q : 𝟙_ SSet.{u} ⟶ (y ⟶[SSet.{u}] z)) :
+/-- Precomposition and postcomposition commute. -/
+theorem postcomp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x))
+    (q : 𝟙_ SSet.{u} ⟶ (y ⟶[SSet.{u}] z)) :
     postcomp q x ≫ precomp p z = precomp p y ≫ postcomp q w :=
   eHom_whisker_exchange SSet.{u} (hom p) (hom q)
 
-theorem precomp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x)) (q : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
+/-- Two precompositions are the precomposition with the composite. -/
+theorem precomp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x))
+    (q : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) :
     precomp q z ≫ precomp p z = precomp (p ≫ postcomp q w) z := by
   have h : hom (p ≫ postcomp q w) = hom p ≫ hom q :=
     (eHomEquiv SSet.{u}).injective
@@ -85,6 +93,7 @@ theorem precomp_precomp (p : 𝟙_ SSet.{u} ⟶ (w ⟶[SSet.{u}] x)) (q : 𝟙_ 
   exact (eHomWhiskerRight_comp SSet.{u} (hom p) (hom q) (ForgetEnrichment.of SSet.{u} z)).symm.trans
     (congrArg (fun t ↦ eHomWhiskerRight SSet.{u} t (ForgetEnrichment.of SSet.{u} z)) h.symm)
 
+/-- Precomposition with the identity is the identity. -/
 theorem precomp_eId : precomp (eId SSet.{u} x) z = 𝟙 _ := e_id_comp _ _ _
 
 end
@@ -94,11 +103,13 @@ section
 variable {A B : Type v} [EnrichedCategory SSet.{u} A] [EnrichedCategory SSet.{u} B]
   (F : EnrichedFunctor SSet.{u} A B)
 
+/-- A simplicial functor is compatible with postcomposition. -/
 theorem postcomp_map {y z : A} (p : 𝟙_ SSet.{u} ⟶ (y ⟶[SSet.{u}] z)) (x : A) :
     postcomp p x ≫ F.map x z = F.map x y ≫ postcomp (p ≫ F.map y z) (F.obj x) := by
   simp only [postcomp, Category.assoc, F.map_comp, rightUnitor_inv_naturality_assoc,
     whisker_exchange_assoc, tensorHom_def', MonoidalCategory.whiskerLeft_comp]
 
+/-- A simplicial functor is compatible with precomposition. -/
 theorem precomp_map {x y : A} (p : 𝟙_ SSet.{u} ⟶ (x ⟶[SSet.{u}] y)) (z : A) :
     precomp p z ≫ F.map x z = F.map y z ≫ precomp (p ≫ F.map x y) (F.obj z) := by
   simp only [precomp, Category.assoc, F.map_comp, leftUnitor_inv_naturality_assoc,
@@ -135,6 +146,8 @@ variable [∀ a b, IsIso (comparison F R₀ e a b)]
 def rightAdjointMap (b b' : B) : (b ⟶[SSet.{u}] b') ⟶ (R₀ b ⟶[SSet.{u}] R₀ b') :=
   precomp (e b) b' ≫ inv (comparison F R₀ e (R₀ b) b')
 
+/-- The comparison map sends the image of a morphism under the right adjoint to its precomposition
+with the counit. -/
 theorem rightAdjointMap_comp_comparison (b b' : B) :
     rightAdjointMap F R₀ e b b' ≫ comparison F R₀ e (R₀ b) b' = precomp (e b) b' := by
   rw [rightAdjointMap, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
@@ -183,7 +196,8 @@ theorem exists_isQuasicategoryLeftAdjoint {A B : SmallSimplicialCategory.{u}}
   exact (CocompletionInclusionAdjoint.exists_quasicategoryLeftAdjoint_of_simplicialUniversalUnits
     (A := A) (B := B) (rightAdjoint F R₀ e) F.obj i fun a b ↦
       have := hi a b
-      MorphismProperty.of_isIso _ ((rightAdjoint F R₀ e).map (F.obj a) b ≫ precomp (i a) (R₀ b))).imp
+      MorphismProperty.of_isIso _
+        ((rightAdjoint F R₀ e).map (F.obj a) b ≫ precomp (i a) (R₀ b))).imp
     fun _ h ↦ h.1
 
 end

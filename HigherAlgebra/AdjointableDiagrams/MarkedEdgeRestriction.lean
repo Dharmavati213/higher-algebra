@@ -18,7 +18,8 @@ fibrations. On nerves it is injective and an inner fibration.
 
 public section
 
-open CategoryTheory CartesianMonoidalCategory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
+open CategoryTheory CartesianMonoidalCategory HigherAlgebra.MarkedOver
+  HigherAlgebra.SimplicialCategory
 open HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory (IsCocartesianEdge simplicialEnrichmentULiftMap
   simplicialNerveFunctor)
@@ -44,6 +45,7 @@ def restrictEdges (h₀ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₀) (X : Marked
 
 variable (h : T₀ ⊆ T₁) (h₀ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₀)
 
+/-- The marked edges of `restrictEdges h₀ X` are the marked edges of `X` over edges in `T₀`. -/
 theorem mem_marked_restrictEdges_iff (X : MarkedOver T₁) (e : (Δ[1] : SSet.{u}) ⟶ X.obj.left.obj) :
     e ∈ (restrictEdges h₀ X).obj.left.marked ↔ e ∈ X.obj.left.marked ∧ e ≫ X.obj.hom.hom ∈ T₀ :=
   Iff.rfl
@@ -75,6 +77,7 @@ def extendRestrictIso (X : MarkedOver T₀) (Y : MarkedOver T₁) :
     (extendEdges h X ⟶[SSet.{u}] Y) ≅ (X ⟶[SSet.{u}] restrictEdges h₀ Y) :=
   (exists_hom h h₀ X Y).choose
 
+/-- The isomorphism `extendRestrictIso` does not change the underlying maps. -/
 @[reassoc]
 theorem extendRestrictIso_hom_comp (X : MarkedOver T₀) (Y : MarkedOver T₁) :
     (extendRestrictIso h h₀ X Y).hom ≫ homInclusion X (restrictEdges h₀ Y) =
@@ -85,11 +88,13 @@ theorem extendRestrictIso_hom_comp (X : MarkedOver T₀) (Y : MarkedOver T₁) :
 def extendRestrictHom (X : MarkedOver T₁) : extendEdges h (restrictEdges h₀ X) ⟶ X :=
   ObjectProperty.homMk ((restrictMarkingAdjunction h₀).counit.app X.obj)
 
+/-- The map `extendRestrictHom` is the identity on the underlying simplicial sets. -/
 theorem extendRestrictHom_hom (X : MarkedOver T₁) :
     (extendRestrictHom h h₀ X).hom.left.hom = 𝟙 X.obj.left.obj := by
   rfl
 
-private theorem pre_id_app (A Y : SSet.{u}) : (pre (𝟙 A)).app Y = 𝟙 _ := by
+/-- Precomposition with the identity is the identity of the function space. -/
+theorem pre_id_app (A Y : SSet.{u}) : (pre (𝟙 A)).app Y = 𝟙 _ := by
   rw [MonoidalClosed.pre_id]
   rfl
 
@@ -99,29 +104,34 @@ def restrictMap (X Y : MarkedOver T₁) :
     (X ⟶[SSet.{u}] Y) ⟶ (restrictEdges h₀ X ⟶[SSet.{u}] restrictEdges h₀ Y) :=
   precomp (extendRestrictHom h h₀ X) Y ≫ (extendRestrictIso h h₀ _ _).hom
 
+/-- The map `restrictMap` does not change the underlying maps. -/
 @[reassoc]
 theorem restrictMap_comp_homInclusion (X Y : MarkedOver T₁) :
     restrictMap h h₀ X Y ≫ homInclusion (restrictEdges h₀ X) (restrictEdges h₀ Y) =
       homInclusion X Y := by
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (extendRestrictIso_hom_comp h h₀ _ _)).trans
+  refine (Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (extendRestrictIso_hom_comp h h₀ _ _)).trans
     ((precomp_comp_homInclusion _ _).trans ?_))
   have hp : (pre (extendRestrictHom h h₀ X).hom.left.hom).app Y.obj.left.obj = 𝟙 _ :=
     (congrArg (fun f ↦ (pre f).app Y.obj.left.obj) (extendRestrictHom_hom h h₀ X)).trans
       (pre_id_app _ _)
   exact (congrArg (homInclusion X Y ≫ ·) hp).trans (Category.comp_id _)
 
+/-- The map `restrictMap` between mapping spaces is a monomorphism. -/
 instance (X Y : MarkedOver T₁) : Mono (restrictMap h h₀ X Y) := by
   have : Mono (restrictMap h h₀ X Y ≫ homInclusion (restrictEdges h₀ X) (restrictEdges h₀ Y)) := by
     rw [restrictMap_comp_homInclusion]
     exact inferInstanceAs (Mono (homInclusion X Y))
   exact mono_of_mono _ (homInclusion (restrictEdges h₀ X) (restrictEdges h₀ Y))
 
+/-- The maps `restrictMap` preserve identities. -/
 theorem eId_comp_restrictMap (X : MarkedOver T₁) :
     eId SSet.{u} X ≫ restrictMap h h₀ X X = eId SSet.{u} (restrictEdges h₀ X) := by
   rw [← cancel_mono (homInclusion (restrictEdges h₀ X) (restrictEdges h₀ X)), Category.assoc,
     restrictMap_comp_homInclusion]
   exact (eId_comp_homInclusion X).trans (eId_comp_homInclusion (restrictEdges h₀ X)).symm
 
+/-- The maps `restrictMap` preserve composition. -/
 theorem eComp_comp_restrictMap (X Y Z : MarkedOver T₁) :
     eComp SSet.{u} X Y Z ≫ restrictMap h h₀ X Z =
       (restrictMap h h₀ X Y ⊗ₘ restrictMap h h₀ Y Z) ≫
@@ -134,6 +144,8 @@ theorem eComp_comp_restrictMap (X Y Z : MarkedOver T₁) :
   exact (congrArg₂ (fun a b ↦ (a ⊗ₘ b) ≫ MonoidalClosed.comp _ _ _)
     (restrictMap_comp_homInclusion h h₀ X Y) (restrictMap_comp_homInclusion h h₀ Y Z)).symm
 
+/-- The map `restrictMap` between mapping spaces is a Kan fibration if its target is a marked
+fibration. -/
 theorem fibration_restrictMap (h₁ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₁) (X : MarkedOver T₁)
     (Y : MarkedFibration T₁) : Fibration (restrictMap h h₀ X Y.1) := by
   have := hasTerminal_markedOver h₁
@@ -146,6 +158,7 @@ theorem fibration_restrictMap (h₁ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₁)
   exact inferInstanceAs (Fibration (_ ≫ _))
 
 include h in
+/-- Restriction to fewer marked edges preserves marked fibrations. -/
 theorem isMarkedFibration_restrictEdges {X : MarkedOver T₁} (hX : IsMarkedFibration X) :
     IsMarkedFibration (restrictEdges h₀ X) := by
   refine ⟨hX.1, ?_, fun x e he hx ↦ ?_⟩
@@ -175,6 +188,7 @@ def restrictEnriched : EnrichedFunctor SSet.{u} (MarkedFibration T₁) (MarkedFi
 abbrev restrict : simplicialCategory T₁ ⟶ simplicialCategory T₀ :=
   simplicialEnrichmentULiftMap.{u, u + 1} (MarkedFibration T₁) (restrictEnriched h h₀)
 
+/-- A marked fibration is determined by its underlying map. -/
 theorem ext {Z W : MarkedFibration T₁}
     (h : (⟨Z.1.obj.left.obj, Z.1.obj.hom.hom⟩ : Σ X : SSet.{u}, X ⟶ S) =
       ⟨W.1.obj.left.obj, W.1.obj.hom.hom⟩) : Z = W := by
@@ -185,6 +199,7 @@ theorem ext {Z W : MarkedFibration T₁}
   obtain rfl : m = n := hZ'.2.1.trans hW'.2.1.symm
   rfl
 
+/-- The functor `restrict` is injective on the simplices of the coherent nerves. -/
 theorem injective_nerve_restrict (n : ℕ) :
     Function.Injective ((simplicialNerveFunctor.map (restrict h h₀)).app (op ⦋n⦌)) := by
   refine CoherentNerve.injective_map_app _ (fun Z W hZW ↦ ?_) (fun X Y n ↦ ?_) n
@@ -195,6 +210,7 @@ theorem injective_nerve_restrict (n : ℕ) :
     exact fun a b hab ↦ ULift.down_injective
       ((mono_iff_injective _).1 this (congrArg ULift.down hab))
 
+/-- The functor `restrict` is an inner fibration on the coherent nerves. -/
 theorem innerFibration_nerve_restrict (h₁ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₁) :
     InnerFibration (simplicialNerveFunctor.map (restrict h h₀)) := by
   refine HigherToposTheory.simplicialNerveMap_innerFibration _ fun X Y ↦ ?_

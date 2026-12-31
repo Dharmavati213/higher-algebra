@@ -5,14 +5,12 @@ import HigherAlgebra.AdjointableDiagrams.AdjointableArrows
 import HigherAlgebra.AdjointableDiagrams.AdjointableArrowsPresentable
 import HigherAlgebra.AdjointableDiagrams.CatInfinityArrows
 import HigherAlgebra.AdjointableDiagrams.CatInfinityOppositeSquares
-import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
 import HigherAlgebra.AdjointableDiagrams.CatInfinityStrictSquares
 import HigherAlgebra.AdjointableDiagrams.OppositeAdjointableSquares
 import HigherAlgebra.AdjointableDiagrams.StrictArrowsComparison
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
 import HigherToposTheory.Chapter6.SlicePresentability
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
@@ -45,7 +43,7 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+attribute [local instance] quasicategory_coe
 
 /-- If the inclusion of a subcomplex is a categorical fibration, then the subcomplex contains with
 an edge all edges that are homotopic to it as functors. -/
@@ -82,14 +80,17 @@ private theorem mem_of_areHomotopic {X : SSet.{u}} [X.Quasicategory] {A : X.Subc
   rw [← hg, SSet.yonedaEquiv_comp]
   exact (SSet.yonedaEquiv g').2
 
+/-- The left adjointable arrows and squares. -/
 private abbrev leftArrows : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).Subcomplex :=
   admissibleArrows.{u} (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint F G)
     (fun _ _ _ _ _ _ _ _ β ↦ LeftAdjointable β)
 
+/-- The right adjointable arrows and squares. -/
 private abbrev rightArrows : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).Subcomplex :=
   admissibleArrows.{u} (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint G F)
     (fun _ _ _ _ _ _ _ _ β ↦ RightAdjointable β)
 
+/-- The functor on `Fun(Δ¹, Cat∞)` that is induced by the opposite functor of `Cat∞`. -/
 private noncomputable abbrev oppositeArrows : (ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u} ⟶
     (ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u} :=
   (ihom (Δ[1] : SSet.{u + 1})).map catInfinityOpposite
@@ -138,6 +139,8 @@ private theorem mem_rightArrows_iff (σ : (Δ[1] : SSet.{u + 1}) ⟶
   · rwa [Equiv.symm_apply_apply]
   · rwa [Equiv.symm_apply_apply, MonoidalClosed.uncurry_curry]
 
+/-- The right adjointable arrows are the preimage of the left adjointable arrows under the opposite
+functor. -/
 private theorem rightArrows_eq_preimage :
     rightArrows.{u} = leftArrows.{u}.preimage oppositeArrows := by
   have hedge {n : ℕ} (σ : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}) _⦋n⦌)

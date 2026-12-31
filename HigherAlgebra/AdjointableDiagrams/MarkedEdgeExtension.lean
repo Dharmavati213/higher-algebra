@@ -14,7 +14,8 @@ nerves. It sends an object to a marked fibration that replaces it.
 
 public section
 
-open CategoryTheory MonoidalClosed HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory MonoidalCategory SSet
+open CategoryTheory MonoidalClosed HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
+  MonoidalCategory SSet
 open HigherToposTheory (IsQuasicategoryLeftAdjoint simplicialEnrichmentULift
   simplicialGeometricWeakEquivalences simplicialNerveFunctor)
 open scoped Simplicial
@@ -69,7 +70,8 @@ theorem exists_isQuasicategoryLeftAdjoint_restrict (h : T₀ ⊆ T₁)
   choose Z i hZ hi using fun X : MarkedFibration T₀ ↦ exists_replacement h₁ (extendEdges h X.1)
   let p (X : MarkedFibration T₀) : 𝟙_ SSet.{u} ⟶ (X.1 ⟶[SSet.{u}] restrictEdges h₀ (Z X)) :=
     eHomEquiv SSet.{u} (i X) ≫ (extendRestrictIso h h₀ X.1 (Z X)).hom
-  refine (HigherToposTheory.CocompletionInclusionAdjoint.exists_quasicategoryLeftAdjoint_of_simplicialUniversalUnits
+  open HigherToposTheory.CocompletionInclusionAdjoint in
+  refine (exists_quasicategoryLeftAdjoint_of_simplicialUniversalUnits
     (restrict h h₀) (fun X ↦ (⟨Z X, hZ X⟩ : MarkedFibration T₁))
     (fun X ↦ liftPoint (D := MarkedFibration T₀) (a := X)
       (b := restrictObj h h₀ ⟨Z X, hZ X⟩) (p X)) fun X W ↦ ?_).imp fun F hF ↦ hF.1
@@ -94,8 +96,10 @@ theorem exists_isQuasicategoryLeftAdjoint_restrict (h : T₀ ⊆ T₁)
         (precomp (i X') W'.1 ≫ (extendRestrictIso h h₀ X'.1 W'.1).hom) :=
       MorphismProperty.comp_mem _ _ _ ((hi X').2 _ W'.2) (MorphismProperty.of_isIso _ _)
     rw [← key] at h₂
-    have h₃ := (HigherToposTheory.simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{u, u + 1} _).2 h₂
-    have h₄ := ((L).map_comp (restrictMap h h₀ (Z X') W'.1) _).trans (congrArg (_ ≫ ·) (eHomWhiskerRight_liftPoint
+    have h₃ :=
+      (HigherToposTheory.simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{u, u + 1} _).2 h₂
+    have h₄ := ((L).map_comp (restrictMap h h₀ (Z X') W'.1) _).trans
+      (congrArg (_ ≫ ·) (eHomWhiskerRight_liftPoint
       (D := MarkedFibration T₀) (a := X') (b := restrictObj h h₀ ⟨Z X', hZ X'⟩) (p X')
         (restrictObj h h₀ W')).symm)
     exact h₄ ▸ h₃

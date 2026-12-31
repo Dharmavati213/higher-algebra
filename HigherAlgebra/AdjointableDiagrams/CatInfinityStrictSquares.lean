@@ -42,7 +42,8 @@ private theorem functionSpaceVertexEquiv_eq {B C : SSet.{u}} (g : B ⟶ C) :
     functionSpaceVertexEquiv B C g = SSet.yonedaEquiv (curry (fst B Δ[0] ≫ g)) := by
   simp only [functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply,
     Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry',
-    ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom, CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+    ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom,
+    CartesianMonoidalCategory.whiskerLeft_fst_assoc]
 
 private theorem σ_functionSpaceVertexEquiv {B C : SSet.{u}} (g : B ⟶ C) :
     ((ihom B).obj C).σ 0 (functionSpaceVertexEquiv B C g) =
@@ -236,7 +237,8 @@ theorem FibrantArrow.exists_filler_cylinder (B : SmallSimplicialCategory.{u}) {l
         simplicialNerveFunctor.map (identityCollageCategoryProjection _) = fst _ _ := by
       rw [Iso.inv_comp_eq, coherentIdentityCollageIso_hom_fst]
     exact (ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋2⦌)) z).trans
-      (show NatTrans.app (fst (simplicialNerveFunctor.obj (FibrantArrow.category B)) (Δ[1] : SSet.{u}))
+      (show NatTrans.app (fst (simplicialNerveFunctor.obj (FibrantArrow.category B))
+        (Δ[1] : SSet.{u}))
         (op ⦋2⦌) z = _ from hz)
   obtain ⟨v, hv⟩ := exists_filler_of_mono (identityCollageCategoryProjection _)
     mono_identityCollageFst_map t (ht ▸ exists_filler_σ s θ hθ)
@@ -414,7 +416,8 @@ theorem eq_of_edge {C C' D D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1} {f' : 
 isomorphism. -/
 theorem represents_toArrows :
     ∃ w : (squareSource s).toFunctor ≫ squareTgt s = squareSrc s ≫ (squareTarget s).toFunctor,
-      Represents (uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))
+      Represents
+        (uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))
         (eqToIso (congrArg functorHomotopyObj w)) := by
   obtain ⟨C, D, C', D', G, U, V, G', w, H⟩ := exists_represents_eqToIso _
     (exists_filler_toArrows s 1 0) (exists_filler_toArrows s 0 1)

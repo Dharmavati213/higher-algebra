@@ -2,8 +2,6 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
 public import HigherAlgebra.SimplicialCategory.NerveLowSimplices
-import HigherAlgebra.AdjointableDiagrams.EdgeDeterminedSubcomplexes
-import HigherAlgebra.Quasicategory.EquivalenceEdges
 
 /-!
 # Diagrams of coCartesian fibrations over the interval
@@ -44,6 +42,7 @@ def vertexMap {Z Z' : MarkedFibration T}
     Z.1.obj.left.obj ⟶ Z'.1.obj.left.obj :=
   (vertexHomEquiv Z Z' v).hom.left.hom
 
+/-- The vertex of the function space that belongs to a vertex of the mapping space. -/
 theorem homInclusion_app_down {Z Z' : MarkedFibration T}
     (v : (mappingSpace Z Z') _⦋0⦌) :
     (homInclusion Z.1 Z'.1).app _ v.down = SSet.unitHomEquiv _ (curry' (vertexMap v)) := by
@@ -51,6 +50,7 @@ theorem homInclusion_app_down {Z Z' : MarkedFibration T}
   rw [vertexMap, Equiv.apply_symm_apply, ← eHomEquiv_comp_homInclusion]
   rfl
 
+/-- A vertex of the mapping space is determined by its map. -/
 theorem vertexMap_injective {Z Z' : MarkedFibration T} :
     Function.Injective (vertexMap (Z := Z) (Z' := Z')) := by
   intro v w h
@@ -58,16 +58,19 @@ theorem vertexMap_injective {Z Z' : MarkedFibration T} :
   refine ULift.down_injective ((mono_iff_injective _).1 this ?_)
   rw [homInclusion_app_down, homInclusion_app_down, h]
 
+/-- The map of a vertex of the mapping space is a map over the base. -/
 theorem vertexMap_comp {Z Z' : MarkedFibration T}
     (v : (mappingSpace Z Z') _⦋0⦌) :
     vertexMap v ≫ Z'.1.obj.hom.hom = Z.1.obj.hom.hom :=
   congrArg (·.hom) (Over.w (vertexHomEquiv Z Z' v).hom)
 
+/-- The map of a vertex of the mapping space preserves marked edges. -/
 theorem comp_vertexMap_mem {Z Z' : MarkedFibration T}
     (v : (mappingSpace Z Z') _⦋0⦌) {e : (Δ[1] : SSet.{u}) ⟶ _}
     (he : e ∈ Z.1.obj.left.marked) : e ≫ vertexMap v ∈ Z'.1.obj.left.marked :=
   (vertexHomEquiv Z Z' v).hom.left.map_mem he
 
+/-- Every map over the base that preserves marked edges comes from a vertex of the mapping space. -/
 theorem exists_vertexMap_eq {Z Z' : MarkedFibration T} (m : Z.1.obj.left.obj ⟶ Z'.1.obj.left.obj)
     (hm : m ≫ Z'.1.obj.hom.hom = Z.1.obj.hom.hom)
     (h : ∀ e ∈ Z.1.obj.left.marked, e ≫ m ∈ Z'.1.obj.left.marked) :
@@ -77,6 +80,7 @@ theorem exists_vertexMap_eq {Z Z' : MarkedFibration T} (m : Z.1.obj.left.obj ⟶
       rw [vertexMap, Equiv.apply_symm_apply]
       rfl⟩
 
+/-- Restriction to fewer marked edges does not change the map of a vertex. -/
 theorem vertexMap_restrict (h : T₀ ⊆ T₁) (h₀ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₀)
     {Z Z' : MarkedFibration T₁} (v : (mappingSpace Z Z') _⦋0⦌) :
     vertexMap (Z := restrictObj h h₀ Z) (Z' := restrictObj h h₀ Z')

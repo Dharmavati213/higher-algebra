@@ -31,7 +31,7 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+attribute [local instance] quasicategory_coe
 
 section
 
@@ -42,8 +42,8 @@ private noncomputable abbrev square (σ : ((ihom (Δ[1] : SSet.{u + 1})).obj cat
     (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u} :=
   uncurry (SSet.yonedaEquiv.symm σ)
 
-/-- The condition on a square in the definition of `admissibleArrows` can be checked on one square of
-functors that represents it. -/
+/-- The condition on a square in the definition of `admissibleArrows` can be checked on one square
+of functors that represents it. -/
 theorem Represents.condition_iff {C D C' D' : SmallQuasicategory.{u}}
     {σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}} {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
     {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
@@ -112,8 +112,8 @@ private theorem hom_eq_or_const (θ : (⦋1⦌ : SimplexCategory) ⟶ ⦋1⦌) :
     fin_cases x
     exacts [h₀, h₁]
 
-/-- Let `Q` be a condition on squares that holds for squares with vertical equivalences. Then an edge
-of `Fun(Δ¹, Cat∞)` belongs to `admissibleArrows E Q` if and only if `Q` holds for one square of
+/-- Let `Q` be a condition on squares that holds for squares with vertical equivalences. Then an
+edge of `Fun(Δ¹, Cat∞)` belongs to `admissibleArrows E Q` if and only if `Q` holds for one square of
 functors that represents it. -/
 theorem Represents.mem_admissibleArrows_iff
     (hE : ∀ ⦃C D C' D' : SmallQuasicategory.{u}⦄ (G : C.1 ⟶ D.1) (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1)

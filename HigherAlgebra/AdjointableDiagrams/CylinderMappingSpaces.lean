@@ -6,9 +6,7 @@ import HigherAlgebra.MarkedSimplicialSet.MappingSpaceInclusion
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.EquivalenceCoreInnerFibration
-import LeanFormalizations.Quasicategories.EquivalenceCorePullbacks
 import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
-import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import LeanFormalizations.Quasicategories.KanPullbackCospans
 
 /-!
@@ -16,9 +14,8 @@ import LeanFormalizations.Quasicategories.KanPullbackCospans
 
 Let `g : C ⟶ D` be a functor of ∞-categories, and let `K` be an ∞-category over the
 interval with fiber `K₁` over `1`. The mapping space of `K` and the Cartesian cylinder of `g` over
-the interval is the strict pullback of the mapping spaces of `K₁` and `C` and of `K` and `D`, if this pullback is a Kan
-complex. This holds if `g` is a categorical fibration.
--/
+the interval is the strict pullback of the mapping spaces of `K₁` and `C` and of `K` and `D`, if
+this pullback is a Kan complex. This holds if `g` is a categorical fibration. -/
 
 public section
 
@@ -39,6 +36,7 @@ namespace CartesianCylinder
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (g : C ⟶ D)
 
+/-- The Cartesian cylinder of a functor between ∞-categories is an ∞-category. -/
 instance quasicategory_cylinder : (cylinder g).Quasicategory :=
   have : InnerFibration (projection g) :=
     HigherToposTheory.CartesianIntervalCorrespondence.innerFibration_totalOver g
@@ -62,7 +60,8 @@ theorem edge_mem_equivalenceCore (K : MarkedFibration degenerateEdges.{u})
   obtain ⟨⟨s, hs⟩, ha'⟩ := K.2.2.1.le ha
   refine edge_mem_equivalenceCore_iff.2 (nonempty_invStruct_of_isCocartesianEdge
     (p := K.1.obj.hom.hom) (Edge.mk' (SSet.yonedaEquiv a)) ?_ ?_)
-  · exact ((congrArg (HigherToposTheory.IsCocartesianEdge _) (SSet.yonedaEquiv.symm_apply_apply a)).mpr ha')
+  · exact ((congrArg (HigherToposTheory.IsCocartesianEdge _)
+      (SSet.yonedaEquiv.symm_apply_apply a)).mpr ha')
   · refine ⟨(Edge.InvStruct.invStructId s).ofEq ?_⟩
     refine Eq.trans ?_ (SSet.yonedaEquiv_comp a K.1.obj.hom.hom)
     rw [← hs]

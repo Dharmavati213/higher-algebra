@@ -1,10 +1,9 @@
 module
 
 public import HigherAlgebra.Quasicategories.AdjointableSquares
-public import HigherToposTheory.Chapter3.CatInfinityOpposite
 import HigherAlgebra.AdjointableDiagrams.UniversalArrows
+import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.AdjunctionEquivalences
 -- The functor of `opHomotopyEquiv` and the edge of `edgeOpFlip` are not exposed.
 import all HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafTest
 
@@ -28,32 +27,6 @@ universe u
 namespace HigherAlgebra.AdjointableDiagrams
 
 variable {C D C' D' : SSet.{u}}
-
-private theorem categoricalEquivalences_of_iso {X Y : SSet.{u}} [X.Quasicategory]
-    [Y.Quasicategory] (e : X ≅ Y) : categoricalEquivalences e.hom :=
-  (categoricalEquivalences_iff_exists_inverse _).2 ⟨e.inv, by rw [e.hom_inv_id], by
-    rw [e.inv_hom_id]⟩
-
-/-- A functor `f` is left adjoint to `g` if and only if the opposite of `g` is left adjoint to the
-opposite of `f`. -/
-theorem isQuasicategoryLeftAdjoint_opFunctor_iff [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D}
-    {g : D ⟶ C} : IsQuasicategoryLeftAdjoint (opFunctor.map g) (opFunctor.map f) ↔
-      IsQuasicategoryLeftAdjoint f g := by
-  have : C.op.Quasicategory := quasicategory_op
-  have : D.op.Quasicategory := quasicategory_op
-  have : C.op.op.Quasicategory := quasicategory_op
-  have : D.op.op.Quasicategory := quasicategory_op
-  have : ((𝟭 SSet.{u}).obj C).Quasicategory := ‹C.Quasicategory›
-  have : ((𝟭 SSet.{u}).obj D).Quasicategory := ‹D.Quasicategory›
-  refine ⟨fun h ↦ ?_, fun h ↦ h.op⟩
-  have h' := h.op
-  refine IsQuasicategoryLeftAdjoint.of_categoricalEquivalences h'
-    (a := opFunctorCompOpFunctorIso.inv.app C) (b := opFunctorCompOpFunctorIso.inv.app D)
-    (categoricalEquivalences_of_iso (X := C) (Y := C.op.op) (opFunctorCompOpFunctorIso.app C).symm)
-    (categoricalEquivalences_of_iso (X := D) (Y := D.op.op) (opFunctorCompOpFunctorIso.app D).symm)
-    ?_ ?_
-  · exact (opFunctorCompOpFunctorIso.inv.naturality f).symm ▸ .refl _
-  · exact (opFunctorCompOpFunctorIso.inv.naturality g).symm ▸ .refl _
 
 /-- Suppose that `T` corresponds to the opposite of `S` under equivalences of categories. Then an
 arrow is universal for `T` if and only if the corresponding arrow is couniversal for `S`. -/
@@ -120,18 +93,13 @@ private theorem isUniversal_iff_edgeOpFlip [C.Quasicategory] (G : C ⟶ D)
         (Y := HomotopyCategory.mk (opObjEquiv c)) (homMk (edgeOpFlip u))).IsUniversal := by
   have hC : (opHomotopyToOp C).IsEquivalence := (opHomotopyEquiv C).isEquivalence_functor
   have hD : (opHomotopyToOp D).IsEquivalence := (opHomotopyEquiv D).isEquivalence_functor
-  refine (isUniversal_iff_of_op (opHomotopyIso G) (Y := HomotopyCategory.mk c) (homMk u)).trans (iff_of_eq ?_)
+  refine (isUniversal_iff_of_op (opHomotopyIso G) (Y := HomotopyCategory.mk c) (homMk u)).trans
+    (iff_of_eq ?_)
   refine congrArg (fun v : HomotopyCategory.mk (G.app _ (opObjEquiv c)) ⟶
     HomotopyCategory.mk (opObjEquiv d) ↦ Nonempty (CostructuredArrow.mk
       (S := mapHomotopyCategory G) (Y := HomotopyCategory.mk (opObjEquiv c)) v).IsUniversal) ?_
   refine (Category.id_comp _).trans ?_
   exact congrArg Quiver.Hom.unop (opHomotopyToOp_map_homMk u)
-
-private theorem exists_edge_eqToHom {f₁ f₂ : C ⟶ D'} (h : f₁ = f₂) (x : C _⦋0⦌) {y : D' _⦋0⦌}
-    (v : Edge y (f₁.app _ x)) : ∃ v' : Edge y (f₂.app _ x), v'.edge = v.edge ∧
-      homMk v ≫ natTransComponent (eqToIso (congrArg functorHomotopyObj h)).hom x = homMk v' := by
-  subst h
-  exact ⟨v, rfl, (congrArg (homMk v ≫ ·) (natTransComponent_id f₁ x)).trans (Category.comp_id _)⟩
 
 private theorem exists_edge_eqToHom' {f₁ f₂ : C ⟶ D'} (h : f₁ = f₂) (x : C _⦋0⦌) {y : D' _⦋0⦌}
     (v : Edge (f₁.app _ x) y) : ∃ v' : Edge (f₂.app _ x) y, v'.edge = v.edge ∧
@@ -141,7 +109,7 @@ private theorem exists_edge_eqToHom' {f₁ f₂ : C ⟶ D'} (h : f₁ = f₂) (x
 
 variable [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory] [D'.Quasicategory]
 
-local instance (X : SSet.{u}) [X.Quasicategory] : X.op.Quasicategory := quasicategory_op
+attribute [local instance] quasicategory_op
 
 /-- A strictly commutative square of ∞-categories is right adjointable if and only if the opposite
 square is left adjointable. -/
@@ -160,7 +128,7 @@ theorem rightAdjointable_iff_leftAdjointable_opFunctor {G : C ⟶ D} {U : C ⟶ 
     · rintro ⟨F, hF⟩
       have : opFunctor.{u}.Full := inferInstanceAs opEquivalence.functor.Full
       obtain ⟨H, rfl⟩ := opFunctor.map_surjective (X := Y) (Y := X) F
-      exact ⟨H, isQuasicategoryLeftAdjoint_opFunctor_iff.1 hF⟩
+      exact ⟨H, isQuasicategoryLeftAdjoint_of_op hF⟩
   rw [rightAdjointable_iff_isUniversal, leftAdjointable_iff_isUniversal, hadj, hadj]
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
   have key {d : D.op _⦋0⦌} {c : C.op _⦋0⦌} (u : D.op.Edge d ((opFunctor.map G).app _ c)) :

@@ -1,14 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter3.CatInfinity
-public import HigherToposTheory.Chapter3.CartesianExponentials
-public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
-public import Mathlib.AlgebraicTopology.ModelCategory.Basic
 public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
 import HigherAlgebra.SimplicialSet.InternalHomLift
 import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
 import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
-import LeanFormalizations.InfinityCosmos.LeibnizIsofibrations
 import LeanFormalizations.Quasicategories.EquivalenceCoreKanFibration
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
@@ -46,22 +42,26 @@ def functorHom {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) :
     quasicategoryObj C ⟶ quasicategoryObj D :=
   (eHomEquiv SSet.{u + 1}).symm (catInfinity.homPointEquiv C D f)
 
+/-- The point of the mapping space that belongs to the morphism `functorHom f`. -/
 theorem eHomEquiv_functorHom {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) :
     eHomEquiv SSet.{u + 1} (functorHom f) = catInfinity.homPointEquiv C D f :=
   Equiv.apply_symm_apply _ _
 
+/-- `functorHom` is compatible with composition. -/
 theorem functorHom_comp {C D E : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) (g : D.1 ⟶ E.1) :
     functorHom (C := C) (D := E) (f ≫ g) = functorHom f ≫ functorHom g := by
   apply (eHomEquiv SSet.{u + 1}).injective
   rw [eHomEquiv_functorHom, eHomEquiv_comp, eHomEquiv_functorHom, eHomEquiv_functorHom]
   exact catInfinity.homPointEquiv_comp f g
 
+/-- `functorHom` sends the identity functor to the identity. -/
 theorem functorHom_id (C : SmallQuasicategory.{u}) :
     functorHom (𝟙 C.1) = 𝟙 (quasicategoryObj C) := by
   apply (eHomEquiv SSet.{u + 1}).injective
   rw [eHomEquiv_functorHom, eHomEquiv_id]
   exact catInfinity.homPointEquiv_id C
 
+/-- Every morphism between small ∞-categories comes from a functor. -/
 theorem functorHom_surjective {C D : SmallQuasicategory.{u}}
     (f : quasicategoryObj C ⟶ quasicategoryObj D) : ∃ g, functorHom g = f :=
   ⟨(catInfinity.homPointEquiv C D).symm (eHomEquiv SSet.{u + 1} f),

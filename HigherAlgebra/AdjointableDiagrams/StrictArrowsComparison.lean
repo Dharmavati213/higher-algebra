@@ -2,13 +2,12 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.FibrantArrows
 public import HigherToposTheory.Chapter2.InfinityColimits
-public import LeanFormalizations.Quasicategories.CoherentMappingSpaceTransport
+public import HigherToposTheory.Chapter1.SimplicialCones
 import HigherAlgebra.AdjointableDiagrams.ArrowMappingSpaces
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter1.FibrantSimplicialCategories
 import LeanFormalizations.Quasicategories.KanPullbackCospans
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
-import HigherToposTheory.Chapter4.InitialObjectDuality
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.InfinityToposDescent
 import HigherToposTheory.Chapter6.StrictPushoutSquares
@@ -58,6 +57,7 @@ private theorem equivalence_of_comp {X Y Z : SSet.{u}} [X.Quasicategory] [Y.Quas
   rw [Functor.map_comp] at h
   exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (rightMappingSpaceMap g _ _))
 
+/-- The mapping spaces between fibrant arrows are Kan complexes. -/
 theorem kanComplex_hom (hB : ∀ x y : B, (x ⟶[SSet.{u}] y).KanComplex) (G G' : FibrantArrow B) :
     (Hom G G').KanComplex := by
   have : Fibration (eHomWhiskerLeft SSet.{u} G.src G'.hom) := G'.mem_fibrations G.src
@@ -72,14 +72,17 @@ def idArrow (X : ForgetEnrichment SSet.{u} B) : FibrantArrow B where
   hom := 𝟙 X
   mem_fibrations Y := by rw [eHomWhiskerLeft_id]; infer_instance
 
-private theorem isIso_homSrc (X : ForgetEnrichment SSet.{u} B) (G : FibrantArrow B) : IsIso (homSrc (idArrow X) G) := by
+private theorem isIso_homSrc (X : ForgetEnrichment SSet.{u} B) (G : FibrantArrow B) :
+    IsIso (homSrc (idArrow X) G) := by
   have : IsIso (eHomWhiskerRight SSet.{u} (idArrow X).hom G.tgt) := by
     change IsIso (eHomWhiskerRight SSet.{u} (𝟙 X) G.tgt)
     rw [eHomWhiskerRight_id]; infer_instance
   infer_instance
 
 /-- The arrow from an initial object. -/
-def initArrow {e : ForgetEnrichment SSet.{u} B} (he : ∀ {X Y : ForgetEnrichment SSet.{u} B} (i : e ⟶ Y), Fibration (eHomWhiskerLeft SSet.{u} X i))
+def initArrow {e : ForgetEnrichment SSet.{u} B}
+    (he : ∀ {X Y : ForgetEnrichment SSet.{u} B} (i : e ⟶ Y),
+      Fibration (eHomWhiskerLeft SSet.{u} X i))
     {X : ForgetEnrichment SSet.{u} B} (i : e ⟶ X) : FibrantArrow B where
   src := e
   tgt := X
@@ -87,9 +90,11 @@ def initArrow {e : ForgetEnrichment SSet.{u} B} (he : ∀ {X Y : ForgetEnrichmen
   mem_fibrations _ := he i
 
 private theorem isIso_homTgt {e : ForgetEnrichment SSet.{u} B}
-    (he : ∀ {X Y : ForgetEnrichment SSet.{u} B} (i : e ⟶ Y), Fibration (eHomWhiskerLeft SSet.{u} X i))
+    (he : ∀ {X Y : ForgetEnrichment SSet.{u} B} (i : e ⟶ Y),
+      Fibration (eHomWhiskerLeft SSet.{u} X i))
     (he' : ∀ X : ForgetEnrichment SSet.{u} B, Nonempty (IsTerminal (e ⟶[SSet.{u}] X)))
-    {X : ForgetEnrichment SSet.{u} B} (i : e ⟶ X) (G : FibrantArrow B) : IsIso (homTgt (initArrow he i) G) := by
+    {X : ForgetEnrichment SSet.{u} B} (i : e ⟶ X) (G : FibrantArrow B) :
+    IsIso (homTgt (initArrow he i) G) := by
   have : IsIso (eHomWhiskerLeft SSet.{u} (initArrow he i).src G.hom) :=
     isIso_of_isTerminal (he' _).some (he' _).some _
   infer_instance
@@ -101,8 +106,10 @@ private theorem equivalence_nerve_map {C : SmallSimplicialCategory.{u}}
     (hC : ∀ x y : C, (x ⟶[SSet.{u}] y).KanComplex) (Φ : C ⟶ B) (x y : C) [h : IsIso (Φ.map x y)] :
     HasSimplicialHomotopyInverse (rightMappingSpaceMap (simplicialNerveFunctor.map Φ)
       ((coherentNerveVertexEquiv C).symm x) ((coherentNerveVertexEquiv C).symm y)) := by
-  have : (simplicialNerveFunctor.obj C).Quasicategory := simplicialNerve_quasicategory_of_isFibrant C hC
-  have : (simplicialNerveFunctor.obj B).Quasicategory := simplicialNerve_quasicategory_of_isFibrant B hB
+  have : (simplicialNerveFunctor.obj C).Quasicategory :=
+    simplicialNerve_quasicategory_of_isFibrant C hC
+  have : (simplicialNerveFunctor.obj B).Quasicategory :=
+    simplicialNerve_quasicategory_of_isFibrant B hB
   exact hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_geometric
     ((geometric_enrichedMap_iff_rightMappingSpaceMap hC hB Φ x y).1
       (MorphismProperty.of_isIso _ _))
@@ -183,11 +190,14 @@ private theorem equivalence_initArrow (hB : ∀ x y : B, (x ⟶[SSet.{u}] y).Kan
       ((toArrows B).app (op ⦋0⦌) (vertex B (initArrow he i)))
     rw [← hΦ]
     refine hasSimplicialHomotopyInverse_evalAtVertex_one ?_ _
-    have h := ConcreteCategory.congr_hom (NatTrans.congr_app (toArrows_evalAtVertex_zero B) (op ⦋0⦌))
+    have h := ConcreteCategory.congr_hom
+      (NatTrans.congr_app (toArrows_evalAtVertex_zero B) (op ⦋0⦌))
       (vertex B (initArrow he i))
-    have h' : Φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = (coherentNerveVertexEquiv B).symm e := by
+    have h' : Φ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+        (coherentNerveVertexEquiv B).symm e := by
       rw [← evalAtVertex_app_functionSpaceVertexEquiv, hΦ]
-      refine h.trans ((Equiv.eq_symm_apply _).2 ((coherentNerveVertexEquiv_naturality _ _).trans ?_))
+      refine h.trans ((Equiv.eq_symm_apply _).2
+        ((coherentNerveVertexEquiv_naturality _ _).trans ?_))
       exact congrArg (srcFunctor B).obj (Equiv.apply_symm_apply _ _)
     rw [h']
     exact isInitial_coherentNerve hB he'
@@ -231,7 +241,8 @@ private theorem fibration_of_isTerminal {K L : SSet.{u}} (p : K ⟶ L) (hK : K.K
   have : IsIso (terminal.from L) := isIso_of_isTerminal hL terminalIsTerminal _
   exact fibration_of_comp_isIso this (terminal.comp_from p) ((isFibrant_iff K).1 hK)
 
-private theorem isPullback_of_isIso {P A₁ A₂ A₃ A₁' A₂' A₃' : SSet.{u}} {p₁ : P ⟶ A₁'} {p₂ : P ⟶ A₂'}
+private theorem isPullback_of_isIso {P A₁ A₂ A₃ A₁' A₂' A₃' : SSet.{u}}
+    {p₁ : P ⟶ A₁'} {p₂ : P ⟶ A₂'}
     {q₁ : A₁' ⟶ A₃'} {q₂ : A₂' ⟶ A₃'} {f₁ : P ⟶ A₁} {f₂ : P ⟶ A₂} {g₁ : A₁ ⟶ A₃} {g₂ : A₂ ⟶ A₃}
     (h : IsPullback f₁ f₂ g₁ g₂) (a₁ : A₁' ⟶ A₁) (a₂ : A₂' ⟶ A₂) (a₃ : A₃' ⟶ A₃) (_ : IsIso a₁)
     (_ : IsIso a₂) (_ : IsIso a₃) (h₁ : p₁ ≫ a₁ = f₁) (h₂ : p₂ ≫ a₂ = f₂) (h₃ : q₁ ≫ a₃ = a₁ ≫ g₁)
@@ -263,7 +274,8 @@ private theorem apex_square {X : SSet.{u}} (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] �
     colimitConeApex (horn20RightConeIsoSquare.hom ≫ σ) =
       σ.app (op ⦋0⦌) (squareShapeVertex 1 1) := by
   have h := ConcreteCategory.congr_hom
-    (NatTrans.congr_app horn20RightConeIsoSquare_hom_inr.{u} (op ⦋0⦌)) (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))
+    (NatTrans.congr_app horn20RightConeIsoSquare_hom_inr.{u} (op ⦋0⦌))
+      (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u})))
   have h' : (simplicialJoinInr _ _ ≫ horn20RightConeIsoSquare.hom).app (op ⦋0⦌)
       (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) = squareShapeVertex 1 1 := by
     apply (ConcreteCategory.bijective_of_isIso (squareIsoNerve.{u}.hom.app (op ⦋0⦌))).1
@@ -358,7 +370,8 @@ private noncomputable def square : SquarePoset.{u} ⥤ ForgetEnrichment SSet.{u}
 
 include he' in
 private theorem square_isPullback (K : FibrantArrow B) :
-    IsPullback (eHomWhiskerRight SSet.{u} (right' G) K) (eHomWhiskerRight SSet.{u} (left' he G hij) K)
+    IsPullback (eHomWhiskerRight SSet.{u} (right' G) K)
+      (eHomWhiskerRight SSet.{u} (left' he G hij) K)
       (eHomWhiskerRight SSet.{u} (snd' he G (i := i)) K)
       (eHomWhiskerRight SSet.{u} (fst' he G hij) K) := by
   exact isPullback_of_isIso (IsPullback.of_hasPullback (eHomWhiskerLeft SSet.{u} G.src K.hom)
@@ -379,11 +392,13 @@ private theorem square_fibration (K : FibrantArrow B) :
     Fibration (eHomWhiskerRight SSet.{u} (snd' he G (i := i)) K) := by
   have : Fibration (eHomWhiskerLeft SSet.{u} (idArrow G.src).src K.hom) := K.mem_fibrations G.src
   have : Fibration (homTgt (idArrow G.src) K) := kanFibration_pullback_snd _ _
-  exact fibration_of_comp_isIso (isIso_homTgt he he' i K) ((eHomWhiskerRight_homTgt (G := initArrow he i)
+  exact fibration_of_comp_isIso (isIso_homTgt he he' i K)
+    ((eHomWhiskerRight_homTgt (G := initArrow he i)
     (G' := idArrow G.src) i (𝟙 G.src) rfl K).trans (comp_whiskerRight_id _ _)) this
 
 include he' hB in
-private theorem isPushoutSquare_square : IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (square he G hij) ≫
+private theorem isPushoutSquare_square :
+    IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (square he G hij) ≫
     ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} (category B))) :=
   isPushoutSquare_of_isPullback (fun _ _ ↦ kanComplex_hom hB _ _) (square he G hij)
     (commSquareDiagram_map₂ _ _ _ _ _) (commSquareDiagram_map₁ _ _ _ _ _)
@@ -405,7 +420,8 @@ private theorem square_src : IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (s
 include hB in
 private theorem square_tgt : IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (square he G hij ⋙
     under (tgtFunctor B)) ≫ ordinaryToSimplicialNerve (ForgetEnrichment SSet.{u} B)) := by
-  refine isPushoutSquare_of_isPullback (a₁ := 𝟙 G.src) (a₂ := G.hom) (b₁ := G.hom) (b₂ := 𝟙 G.tgt) hB
+  refine isPushoutSquare_of_isPullback
+    (a₁ := 𝟙 G.src) (a₂ := G.hom) (b₁ := G.hom) (b₂ := 𝟙 G.tgt) hB
     _ (fun h ↦ ?_) (fun h ↦ ?_) (fun h ↦ ?_) (fun h ↦ ?_) (fun z ↦ ?_) (fun z ↦ ?_)
   · exact (congrArg _ (commSquareDiagram_map₂ _ _ _ _ _ h)).trans (under_tgt_homMk _ _ _)
   · exact (congrArg _ (commSquareDiagram_map₁ _ _ _ _ _ h)).trans (under_tgt_homMk _ _ _)
@@ -414,7 +430,8 @@ private theorem square_tgt : IsPushoutSquare (squareIsoNerve.hom ≫ nerveMap (s
   · exact fibration_of_isIso _ (isIso_whiskerRight_id (X := G.src) z)
   · exact isPullback_id_right G.hom z
 
-private theorem isPushoutSquare_arrows [(simplicialNerveFunctor.obj B).Quasicategory] (hP : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B,
+private theorem isPushoutSquare_arrows [(simplicialNerveFunctor.obj B).Quasicategory]
+    (hP : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B,
       ∃ c : simplicialRightCone Λ[2, 0] ⟶ simplicialNerveFunctor.obj B,
         simplicialRightConeDiagram.app Λ[2, 0] ≫ c = d ∧ IsColimitDiagram c)
     (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ simplicialNerveFunctor.obj (category B))
@@ -428,7 +445,8 @@ private theorem isPushoutSquare_arrows [(simplicialNerveFunctor.obj B).Quasicate
     rwa [← toArrows_evalAtVertex_one] at h₁
 
 include he he' hB in
-private theorem equivalence_toArrows (hP : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B,
+private theorem equivalence_toArrows
+    (hP : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B,
       ∃ c : simplicialRightCone Λ[2, 0] ⟶ simplicialNerveFunctor.obj B,
         simplicialRightConeDiagram.app Λ[2, 0] ≫ c = d ∧ IsColimitDiagram c) (K : FibrantArrow B) :
     simplicialGeometricWeakEquivalences
@@ -481,13 +499,15 @@ theorem categoricalEquivalences_toArrows
   have : (simplicialNerveFunctor.obj B).Quasicategory :=
     simplicialNerve_quasicategory_of_isFibrant B hB
   have := quasicategory_ihom (Δ[1] : SSet.{u}) (simplicialNerveFunctor.obj B)
-  refine (LeanFormalizations.Quasicategories.categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse
+  open LeanFormalizations.Quasicategories in
+  refine (categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse
     _).2 ⟨⟨fun F ↦ ?_⟩, fun x y ↦ ?_⟩
   · obtain ⟨G, ⟨g⟩⟩ := hs (SSet.HomotopyCategory.objEquiv F)
     exact ⟨SSet.HomotopyCategory.mk (vertex B G), ⟨g⟩⟩
   · obtain ⟨G, rfl⟩ := (coherentNerveVertexEquiv (category B)).symm.surjective x
     obtain ⟨K, rfl⟩ := (coherentNerveVertexEquiv (category B)).symm.surjective y
-    have h (a b : (simplicialNerveFunctor.obj (category B)) _⦋0⦌) := rightMappingSpace_kanComplex a b
+    have h (a b : (simplicialNerveFunctor.obj (category B)) _⦋0⦌) :=
+      rightMappingSpace_kanComplex a b
     have h' (a b : ((ihom (Δ[1] : SSet.{u})).obj (simplicialNerveFunctor.obj B)) _⦋0⦌) :=
       rightMappingSpace_kanComplex a b
     exact (isIso_toKanHomotopyCategory_map_iff_of_kan _).1
