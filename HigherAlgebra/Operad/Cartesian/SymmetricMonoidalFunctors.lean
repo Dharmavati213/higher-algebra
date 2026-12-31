@@ -10,6 +10,7 @@ public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 import HigherAlgebra.Operad.Cartesian.Algebras
 import HigherAlgebra.Operad.Cartesian.CanonicalStructure
 import HigherAlgebra.Operad.Cartesian.ProductOperad
+import HigherAlgebra.Operad.Cartesian.ProductOperadCartesian
 import HigherAlgebra.Operad.Cartesian.WeakCartesianRestriction
 import HigherAlgebra.Operad.MonoidalFunctorEquivalence
 import HigherAlgebra.Operad.Examples
@@ -207,13 +208,9 @@ theorem IsSubsetDiagramObject.exists_symmetricMonoidal_equivalence
     h.isCocartesianFibration_productObjects (by rwa [Category.comp_id]) hw
     (by rw [Category.comp_id, Category.comp_id, hw]) hF').out 1 3).2 fun N hN ↦ ?_
   obtain rfl : N = ComposableArrows.mk₀ (.obj 1) := hN
-  refine categoricalEquivalences.of_postcomp _ _ (h.categoricalEquivalences_valueAt_univ hC') ?_
-  have hv : nerveFiberι ((fullSubcategory E (productObjects ev)).ι ≫ q) (.obj 1) ≫
-      allInputsSection _ ≫ subsetPairsMap (fullSubcategory E (productObjects ev)).ι rfl ≫ ev =
-        nerveFiberι _ _ ≫ (fullSubcategory E (productObjects ev)).ι ≫ allInputsSection q ≫ ev :=
-    congrArg (nerveFiberι _ _ ≫ ·) ((Category.assoc _ _ _).symm.trans
-      ((congrArg (· ≫ ev) (allInputsSection_comp_subsetPairsMap rfl)).trans (Category.assoc _ _ _)))
-  rw [valueAt_univ, hv, ← Category.assoc, HigherToposTheory.baseChangeMap_fst, Category.assoc]
+  refine categoricalEquivalences.of_postcomp _ _
+    (h.categoricalEquivalences_nerveFiberι_comp hC') ?_
+  rw [← Category.assoc, HigherToposTheory.baseChangeMap_fst, Category.assoc]
   exact (HigherToposTheory.categoricalEquivalences_iff_of_areHomotopic hj).2
     (categoricalEquivalences.id_mem _)
 
