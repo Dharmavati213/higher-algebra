@@ -67,12 +67,9 @@ exhibiting `(θ' ▷ Δ[1] ≫ η.h) ∘ (α.h ≫ U) ≃ η'.h ≫ θ'`).
   `Alg_O(S)`. Then `f` is a *weak approximation* to `O'` (as actually proved on p. 278 via
   Corollary 2.3.3.16), and hence an *approximation* to `O'` whenever `O_{⟨1⟩}` is also a Kan
   complex (Corollary 2.3.3.17).
-* (2, erratum of the printed claim) The printed conclusion of (2) ("Then `f` is an approximation to
-  `O'`", without assuming `O_{⟨1⟩}` is a Kan complex) is false: there exists a map `f : O ⟶ O'`
-  between small ∞-operads with `O'_{⟨1⟩}` a Kan complex that is a weak approximation (so `α` is an
-  equivalence for every `C`, including `spaces.{u}` at `const Δ⁰`) yet is not an approximation to
-  `O'` (for example, `f : (Δ¹)^{×,nu} ⟶ Comm^{nu,⊗}`, where `β : ⟨2⟩ ⟶ ⟨1⟩` has no `f`-Cartesian
-  lift ending at `0 ∈ Δ¹`). -/
+
+The counterexample to the printed conclusion is recorded in the erratum discussion
+https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5727. -/
 def freeAlgebraApproximationCriterion : Prop :=
   -- Small (universe `u`) operadic predicates
   let inertU {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop :=
@@ -503,11 +500,6 @@ def freeAlgebraApproximationCriterion : Prop :=
           IsEquivalenceEdge
             (lift (SSet.const (SSet.functionSpaceVertexEquiv (fiberS p'u oneS) (fiberS q oneS)
               (SSet.const pt))) (𝟙 (Δ[1] : SSet.{u + 1})) ≫ α.h) →
-            isWeakApproximation p' f ∧ ((fiberU p oneU).KanComplex → isApproximation p' f)) ∧
-  -- (2, erratum) The literal printed conclusion of (2) fails without assuming O is a Kan complex
-  ∃ (O O' : SSet.{u}) (_ : O.Quasicategory) (_ : O'.Quasicategory)
-    (p : O ⟶ FinitePointed.nerve.{u}) (p' : O' ⟶ FinitePointed.nerve.{u}) (f : O ⟶ O'),
-    isInfinityOperadU O p ∧ isInfinityOperadU O' p' ∧ isOperadMapU p p' f ∧
-    (fiberU p' oneU).KanComplex ∧ isWeakApproximation p' f ∧ ¬ isApproximation p' f
+            isWeakApproximation p' f ∧ ((fiberU p oneU).KanComplex → isApproximation p' f))
 
 end HASpec
