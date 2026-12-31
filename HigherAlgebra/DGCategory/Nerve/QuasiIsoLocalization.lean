@@ -84,11 +84,11 @@ private theorem ofComposableArrows_includeFamily {n : ℕ}
 
 variable [EnoughProjectives A]
 
-/-- Let `A` have enough projective objects, and consider the inclusion of the bounded below complexes
-of projective objects in all bounded below complexes. There is a localization `L` of the nerve of
-the bounded below complexes at the quasi-isomorphisms, with values in the differential graded nerve
-of the bounded below complexes of projective objects, such that the restriction of `L` along this
-inclusion is homotopic to the strict inclusion. -/
+/-- Let `A` have enough projective objects, and consider the inclusion of the bounded below
+complexes of projective objects in all bounded below complexes. There is a localization `L` of the
+nerve of the bounded below complexes at the quasi-isomorphisms, with values in the differential
+graded nerve of the bounded below complexes of projective objects, such that the restriction of `L`
+along this inclusion is homotopic to the strict inclusion. -/
 theorem exists_isLocalizationAt_quasiIso
     (N : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel)
     (hJ : ∀ K : (boundedBelow (isProjective A).FullSubcategory).FullSubcategory,

@@ -5,7 +5,6 @@ public import HigherToposTheory.Chapter1.BisimplicialDiagonalHomotopyColimit
 public import LeanFormalizations.Quasicategories.PointUndercategoryYoneda
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import HigherAlgebra.SimplicialSet.FibrationBaseChange
-import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerBisimplicialDiagonal
@@ -34,11 +33,6 @@ universe u
 namespace HigherAlgebra.Localization
 
 variable {K : SSet.{u}} {W : Set ((Δ[1] : SSet.{u}) ⟶ K)}
-
-private theorem twoOutOfThree :
-    simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
-  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-  infer_instance
 
 /-- A right anodyne map over `K` is an equivalence after inverting any set of edges. -/
 theorem isEquivalenceAfterInverting_of_rightAnodyneExtensions {S T : Over K} (j : S ⟶ T)
@@ -73,7 +67,7 @@ theorem isEquivalenceAfterInverting_of_fibers [K.Quasicategory] {S T : Over K} (
     (h : ∀ x : K _⦋0⦌, simplicialGeometricWeakEquivalences
       (vertexFiberMap S.hom T.hom j.left (Over.w j) (SSet.const x))) :
     IsEquivalenceAfterInverting W j := by
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   let F := factorizationData rightAnodyneExtensions rightFibrations j.left
   let R : Over K := Over.mk (F.p ≫ T.hom)
   let i : S ⟶ R := Over.homMk F.i (by

@@ -100,11 +100,6 @@ noncomputable abbrev overcategoryBaseChange (θ : K ⟶ M) (y : K _⦋0⦌) : Ov
   Over.homMk (pullback.lift (SSet.const y) (SSet.const (pointOvercategoryIdentity _)) (by
     rw [pointOvercategoryIdentity_comp_projection, SSet.const_comp])) (pullback.lift_fst _ _ _)
 
-private theorem twoOutOfThree :
-    simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
-  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-  infer_instance
-
 /-- The main step of the criterion. The hypothesis on `L` is the property of the replacement in
 `exists_isLocalizationAt_forall_isPullback`. -/
 private theorem weakEquivalence_overMap [D.Quasicategory] [M.Quasicategory] {L : K ⟶ D} {g : D ⟶ M}
@@ -190,7 +185,7 @@ private theorem weakEquivalence_overMap [D.Quasicategory] [M.Quasicategory] {L :
     · rw [Category.assoc, Category.assoc, hk₁, pullback.lift_fst_assoc, Category.assoc,
         const_identity_overMap, Category.assoc, Category.assoc, reassoc_of% hk₃', hι,
         reassoc_of% hk₂'', hs]
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   refine simplicialGeometricWeakEquivalences.of_precomp _ _ hk₁' ?_
   rw [hc]
   exact simplicialGeometricWeakEquivalences.comp_mem _ _ hk₂' hk₃
@@ -272,7 +267,7 @@ private theorem weakEquivalence_rightMappingSpaceMap [D.Quasicategory] [M.Quasic
       rw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, reassoc_of% hj₁,
         reassoc_of% hk₁, hf, hm, ← hi₁, Category.assoc]
       exact congrArg (i ≫ ·) (pullback.lift_snd _ _ _).symm
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   refine simplicialGeometricWeakEquivalences.of_postcomp _ _ hj ?_
   change simplicialGeometricWeakEquivalences (m ≫ j)
   rw [hc]

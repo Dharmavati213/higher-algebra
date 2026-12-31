@@ -27,11 +27,6 @@ universe u
 
 namespace HigherAlgebra.Localization
 
-private theorem twoOutOfThree :
-    simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
-  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
-  infer_instance
-
 /-! ### Ends of cylinders -/
 
 variable {S D A T : SSet.{u}}
@@ -102,7 +97,7 @@ private theorem weakEquivalence_ends [D.Quasicategory] {p : A ⟶ D} (hp : leftF
   have hm₁ : simplicialGeometricWeakEquivalences m₁ :=
     simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne sq₁
       (leftFibrations.of_isPullback sq hp) (rightAnodyneExtensions_terminalCylinderEndpoint S)
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   exact ⟨simplicialGeometricWeakEquivalences.of_postcomp _ _
     (simplicialGeometricWeakEquivalences.of_precomp _ _ hm₁ h₁) h₀, hm₁⟩
 
@@ -120,7 +115,7 @@ public theorem isEquivalenceAfterInverting_ends_iff {T : Over K} {f₀ f₁ : S 
     IsEquivalenceAfterInverting W (Over.homMk f₀ : Over.mk (f₀ ≫ T.hom) ⟶ T) ↔
       IsEquivalenceAfterInverting W (Over.homMk f₁ : Over.mk (f₁ ≫ T.hom) ⟶ T) := by
   subst h₀ h₁
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   have key (D : SSet.{u}) [D.Quasicategory] (L : K ⟶ D)
       (hL : ∀ w ∈ W, IsEquivalenceEdge (w ≫ L)) (A : SSet.{u}) (p : A ⟶ D)
       (hp : leftFibrations p) (i : S ⟶ S ⊗ Δ[1]) (hi : i = ι₀ ∨ i = ι₁) :

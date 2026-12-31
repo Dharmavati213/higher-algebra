@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.DGCategory.Cylinder
 public import HigherAlgebra.DGCategory.Nerve.StrictOvercategories
+import HigherAlgebra.DoldKan.ProductSimplexChains
 import HigherAlgebra.Localization.EquivalenceCylinders
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
@@ -26,7 +27,8 @@ public section
 
 open CategoryTheory Limits Opposite HigherToposTheory CartesianMonoidalCategory
 open HigherAlgebra.DoldKan HigherAlgebra.Localization
-open SSet.Augmented.StandardSimplex (shift shiftFun)
+open HigherAlgebra.DoldKan.ProductChains (δ_zero_shift δ_succ_shift)
+open SSet.Augmented.StandardSimplex (shift)
 open scoped Simplicial MonoidalCategory
 
 universe w v u
@@ -126,18 +128,6 @@ theorem inr_map (f : X ⟶ X') : c.inr U ≫ map U c c' f = f ≫ c'.inr U := by
 section Families
 
 variable {Y : C} {n : ℕ}
-
-private theorem δ_zero_shift {m : ℕ} (σ : ⦋m⦌ ⟶ ⦋n⦌) : SimplexCategory.δ 0 ≫ shift σ = σ := by
-  ext i : 3
-  exact congrArg (shiftFun _) (Fin.succAbove_zero_apply i)
-
-private theorem δ_succ_shift {m : ℕ} (σ : ⦋m + 1⦌ ⟶ ⦋n⦌) (j : Fin (m + 2)) :
-    SimplexCategory.δ j.succ ≫ shift σ = shift (SimplexCategory.δ j ≫ σ) := by
-  ext i : 3
-  change shiftFun σ.toOrderHom (j.succ.succAbove i) = _
-  cases i using Fin.cases with
-  | zero => rw [Fin.succ_succAbove_zero]; rfl
-  | succ i => rw [Fin.succ_succAbove_succ]; rfl
 
 private theorem δ_one_shift (σ : ⦋0⦌ ⟶ ⦋n⦌) : SimplexCategory.δ 1 ≫ shift σ =
     (σ ≫ SimplexCategory.const ⦋n⦌ ⦋0⦌ 0) ≫ SimplexCategory.const ⦋0⦌ ⦋n⦌ 0 := by

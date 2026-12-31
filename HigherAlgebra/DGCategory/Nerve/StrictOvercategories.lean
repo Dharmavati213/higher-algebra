@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.DGCategory.Nerve.StrictCones
 public import HigherAlgebra.Localization.OvercategoryCriterion
 public import HigherAlgebra.SimplicialSet.PresheafElements
+import HigherAlgebra.DGCategory.Nerve.Induced
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherAlgebra.SimplicialSet.OvercategorySimplices
 
@@ -83,16 +84,8 @@ private def IsCone {n : ℕ} (c : Elt U Y n) (s : (overAt U M Y) _⦋n⦌) : Pro
 private theorem last_vertex_eq_iff {n : ℕ} {t : M.toSSet _⦋n + 1⦌} :
     M.toSSet.map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ (Fin.last (n + 1))).op t = vertexAt U M Y ↔
       (M.equiv (n + 1) t).1.1 (Fin.last (n + 1)) = Y := by
-  rw [← (M.equiv 0).injective.eq_iff, Subtype.ext_iff, M.equiv_map]
-  constructor
-  · intro h
-    exact (congrArg (fun F : D.Family 0 => F.1 0) h).trans
-      (congrArg (fun F : D.Family 0 => F.1 0) (M.equiv_ofDiagram U (𝟭 C) (base Y)))
-  · intro h
-    refine family_ext (funext fun i => ?_) fun J a b q hJ =>
-      absurd hJ.2.2.1 (by rw [Subsingleton.elim (α := Fin 1) a b]; exact lt_irrefl _)
-    exact h.trans (congrArg (fun F : D.Family 0 => F.1 i)
-      (M.equiv_ofDiagram U (𝟭 C) (base Y))).symm
+  rw [← M.vertex_bijective.1.eq_iff, M.vertex_map_const]
+  exact Eq.congr_right (M.vertex_ofDiagram U (𝟭 C) (base Y))
 
 private theorem exists_isCone (M : D.NerveModel) {n : ℕ} (c : Elt U Y n) :
     ∃ s : (overAt U M Y) _⦋n⦌, IsCone c s := by

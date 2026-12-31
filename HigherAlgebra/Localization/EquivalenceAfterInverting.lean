@@ -48,14 +48,15 @@ theorem isPullback_baseChange_left {S T : Over K} (j : S ⟶ T) {D A : SSet.{u}}
     exact (IsPullback.of_hasPullback (S.hom ≫ L) p).flip
   exact Eq.mpr (congrArg (fun k ↦ IsPullback k _ p _) (pullback.lift_snd _ _ _)) h₁
 
-namespace IsEquivalenceAfterInverting
-
-variable {S T U : Over K} {i : S ⟶ T} {j : T ⟶ U}
-
-private theorem twoOutOfThree :
+/-- Weak equivalences of simplicial sets have the two-out-of-three property. -/
+theorem hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences :
     simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
   infer_instance
+
+namespace IsEquivalenceAfterInverting
+
+variable {S T U : Over K} {i : S ⟶ T} {j : T ⟶ U}
 
 /-- Isomorphisms are equivalences after inverting `W`. -/
 theorem of_isIso (i : S ⟶ T) [IsIso i] : IsEquivalenceAfterInverting W i := by
@@ -66,7 +67,7 @@ theorem of_isIso (i : S ⟶ T) [IsIso i] : IsEquivalenceAfterInverting W i := by
 /-- Equivalences after inverting `W` are closed under composition. -/
 theorem comp (hi : IsEquivalenceAfterInverting W i) (hj : IsEquivalenceAfterInverting W j) :
     IsEquivalenceAfterInverting W (i ≫ j) := by
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   intro D _ L hL A p hp
   rw [Functor.map_comp, Over.comp_left]
   exact simplicialGeometricWeakEquivalences.comp_mem _ _ (hi L hL p hp) (hj L hL p hp)
@@ -74,7 +75,7 @@ theorem comp (hi : IsEquivalenceAfterInverting W i) (hj : IsEquivalenceAfterInve
 /-- If `i` and `i ≫ j` are equivalences after inverting `W`, then so is `j`. -/
 theorem of_precomp (hi : IsEquivalenceAfterInverting W i)
     (hij : IsEquivalenceAfterInverting W (i ≫ j)) : IsEquivalenceAfterInverting W j := by
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   intro D _ L hL A p hp
   have h := hij L hL p hp
   rw [Functor.map_comp, Over.comp_left] at h
@@ -83,7 +84,7 @@ theorem of_precomp (hi : IsEquivalenceAfterInverting W i)
 /-- If `j` and `i ≫ j` are equivalences after inverting `W`, then so is `i`. -/
 theorem of_postcomp (hj : IsEquivalenceAfterInverting W j)
     (hij : IsEquivalenceAfterInverting W (i ≫ j)) : IsEquivalenceAfterInverting W i := by
-  have := twoOutOfThree.{u}
+  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   intro D _ L hL A p hp
   have h := hij L hL p hp
   rw [Functor.map_comp, Over.comp_left] at h
