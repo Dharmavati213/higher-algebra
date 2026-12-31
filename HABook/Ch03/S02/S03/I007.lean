@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch03.S02.S03.I007
+import HASpec.Ch03.S02.S03.I006
 import HABook.Ch02.S01.S02.I012
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.InertActiveFactorization
@@ -52,22 +53,24 @@ private theorem colimit_of_tensor [A.Quasicategory] [B.Quasicategory]
   exact joint _ ((isColimitDiagram_comp_iff_of_categoricalEquivalences hP c).mpr hc)
 
 /-- HA 3.2.3.7 supplies all coordinates. HA 3.2.3.6 fixes only the others.
-The apex of the input cone supplies the unused coordinate, even for empty fibers. -/
+The apex of the input cone supplies the unused coordinate. The operadic index
+has decidable equality, while the abstract finite family uses classical equality. -/
 private theorem preserve_slice_of_total (G : (∏ᶜ C) ⟶ B) (i : I)
-    (sep : ∀ (x : ∀ j, (C j) _⦋0⦌) (c : simplicialRightCone K ⟶ C i),
+    (dec : DecidableEq I) (sep : ∀ (x : ∀ j, (C j) _⦋0⦌) (c : simplicialRightCone K ⟶ C i),
       IsColimitDiagram c → IsColimitDiagram (c ≫
-        Pi.lift (fun j ↦ if h : j = i then eqToHom (congrArg C h.symm)
-          else SSet.const (x j)) ≫ G))
+        Pi.lift (fun j ↦ @dite (C i ⟶ C j) (j = i) (dec j i)
+          (fun h ↦ eqToHom (congrArg C h.symm)) (fun _ ↦ SSet.const (x j))) ≫ G))
     (x : ∀ j, j ≠ i → (C j) _⦋0⦌) (c : simplicialRightCone K ⟶ C i)
     (hc : IsColimitDiagram c) :
-    IsColimitDiagram (c ≫ Pi.lift (fun j ↦ if h : j = i then eqToHom (congrArg C h.symm)
-      else SSet.const (x j h)) ≫ G) := by
+    IsColimitDiagram (c ≫ Pi.lift (fun j ↦
+      @dite (C i ⟶ C j) (j = i) (Classical.propDecidable _)
+        (fun h ↦ eqToHom (congrArg C h.symm)) (fun h ↦ SSet.const (x j h))) ≫ G) := by
   let y : ∀ j, (C j) _⦋0⦌ := fun j ↦
     if e : j = i then e.symm ▸ c.app (op ⦋0⦌) (simplicialRightConeVertex K) else x j e
-  have eq : (fun j ↦ if h : j = i then eqToHom (congrArg C h.symm)
-      else (SSet.const (x j h) : C i ⟶ C j)) =
-      (fun j ↦ if h : j = i then eqToHom (congrArg C h.symm)
-        else (SSet.const (y j) : C i ⟶ C j)) := by
+  have eq : (fun j ↦ @dite (C i ⟶ C j) (j = i) (Classical.propDecidable _)
+      (fun h ↦ eqToHom (congrArg C h.symm)) (fun h ↦ SSet.const (x j h))) =
+      (fun j ↦ @dite (C i ⟶ C j) (j = i) (dec j i)
+        (fun h ↦ eqToHom (congrArg C h.symm)) (fun _ ↦ SSet.const (y j))) := by
     funext j
     by_cases h : j = i
     · simp only [dite_eq_left h]
@@ -193,5 +196,34 @@ private theorem colimit_of_folds
   apply Eq.mpr (congrArg (fun t : simplicialRightCone K ⟶ strictFiber p (Z i) ↦
     IsColimitDiagram t) (Category.assoc d L (F i)))
   exact colimit_after_inert hr hp hq hv δ hv' (fold N V _ w hw) hb d hd
+
+/-- HA 3.2.3.7, conditional on the finite-family statement of HA 3.2.3.6. -/
+private theorem transport_of_joint (joint : HASpec.jointPreservationOfSiftedColimits.{u}) :
+    HASpec.siftedColimitPreservationOfOperadicTransports.{u} := by
+  intro O X _ _ r p hr hp hq fiber isSum multimorphism induced isTensor sliceMap compatible
+    K hK compat T U f G hG c hc
+  have hr' : IsInfinityOperad r := hr
+  have hq' : IsInfinityOperad (p ≫ r) := hq
+  have := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have qf := quasicategory_strictFiber (p := p)
+  have hG' : ∃ H, IsEdgeTransport p f G H :=
+    by
+      obtain ⟨H, h₀, h₁, h, hco⟩ := hG
+      exact ⟨H, h₀, h₁, h, hco⟩
+  refine colimit_of_folds hr' hp hq' ?_ hG' c hc
+  intro N S V k hk L hL d hd
+  obtain ⟨Z, g, hZ, hs⟩ := hr'.1.exists_isDirectSum hk.source
+  have : (∏ᶜ fun i ↦ strictFiber p (Z i)).Quasicategory :=
+    quasicategory_pi_of_factors fun _ ↦ inferInstance
+  obtain ⟨D, hD⟩ := hr'.exists_isTensorFunctor hp hq' hs k
+  obtain ⟨F, B, hF, hB, e⟩ := hD
+  have sep := compat.2 N Z S V g k D hs hk
+    ⟨F, B, fun i ↦ (hF i).imp fun _ ⟨h₀, h₁, h, hco⟩ ↦ ⟨h₀, h₁, h, hco⟩,
+      hB.imp fun _ ⟨h₀, h₁, h, hco⟩ ↦ ⟨h₀, h₁, h, hco⟩, e⟩
+  refine colimit_of_tensor F (sum_equivalence hr' hp hq' hs hF) D L
+    (e.trans (hB.choose_spec.areHomotopic hp hL.choose_spec)) ?_ d hd
+  exact joint K hK _ (fun i ↦ strictFiber p (Z i)) _ D
+    (fun i ↦ compat.1 _ (hZ i)) (compat.1 _ hk.target)
+    (fun i ↦ preserve_slice_of_total D i inferInstance (sep i))
 
 end HABook
