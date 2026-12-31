@@ -14,6 +14,12 @@ import HigherAlgebra.Additive.MatrixSum
 import HigherAlgebra.Additive.MultiAdditive
 import HigherAlgebra.Additive.MultiAdditiveComposition
 import HigherAlgebra.Additive.PreadditiveOfGroups
+import HigherAlgebra.AdjointableDiagrams.CartesianCylinder
+import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
+import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
+import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
+import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRange
+import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherAlgebra.Adjunction.FiberUniversalArrow
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
@@ -546,10 +552,15 @@ import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.MarkedSimplicialSet.MappingSpaceInclusion
 import HigherAlgebra.MarkedSimplicialSet.MarkedCones
+import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeExtension
+import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeRestriction
+import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 import HigherAlgebra.MarkedSimplicialSet.NaturalMarking
 import HigherAlgebra.MarkedSimplicialSet.PatternAnodyne
+import HigherAlgebra.MarkedSimplicialSet.ProductPattern
 import HigherAlgebra.MarkedSimplicialSet.RestrictedMarking
 import HigherAlgebra.MarkedSimplicialSet.SimplexMarking
+import HigherAlgebra.MarkedSimplicialSet.SubobjectFunctors
 import HigherAlgebra.MarkedSimplicialSet.Tensor
 import HigherAlgebra.MarkedSimplicialSet.TensorCotensor
 import HigherAlgebra.MarkedSimplicialSet.TensorEnrichment
@@ -837,6 +848,7 @@ import HigherAlgebra.PointedObjects.Free
 import HigherAlgebra.PointedObjects.GroupColimits
 import HigherAlgebra.PointedObjects.SiftedLoops
 import HigherAlgebra.Preadditive.FullyFaithful
+import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
@@ -856,6 +868,7 @@ import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherAlgebra.Quasicategories.AdjointableSquares
+import HigherAlgebra.Quasicategories.ArrowMappingSpaces
 import HigherAlgebra.Quasicategories.ArrowsToFinal
 import HigherAlgebra.Quasicategories.CellExtension
 import HigherAlgebra.Quasicategories.CoherentIdempotents
@@ -1085,7 +1098,9 @@ import HigherAlgebra.SimplicialAbelian.HomotopyGroups
 import HigherAlgebra.SimplicialAbelian.KanFibration
 import HigherAlgebra.SimplicialAbelian.NormalizedSimplices
 import HigherAlgebra.SimplicialCategory.AdditiveMappingSpaces
+import HigherAlgebra.SimplicialCategory.CatInfinityFunctorComposition
 import HigherAlgebra.SimplicialCategory.Cotensor
+import HigherAlgebra.SimplicialCategory.FibrantArrows
 import HigherAlgebra.SimplicialCategory.FullyFaithfulLeftAdjoint
 import HigherAlgebra.SimplicialCategory.LocalEquivalences
 import HigherAlgebra.SimplicialCategory.LocalEquivalencesAccessible
@@ -1097,6 +1112,8 @@ import HigherAlgebra.SimplicialCategory.NerveMappingSpaces
 import HigherAlgebra.SimplicialCategory.NerveToOrdinary
 import HigherAlgebra.SimplicialCategory.Recognition
 import HigherAlgebra.SimplicialCategory.SimplicialObjectTensor
+import HigherAlgebra.SimplicialCategory.SimplicialRightAdjoints
+import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
 import HigherAlgebra.SimplicialCategory.ThickeningFunctorEquiv
 import HigherAlgebra.SimplicialCategory.ThickeningPaths
 import HigherAlgebra.SimplicialCategory.TopologicalNerve
