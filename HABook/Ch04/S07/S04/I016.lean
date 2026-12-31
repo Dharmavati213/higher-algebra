@@ -695,15 +695,13 @@ private theorem adjointable_conj_paste (left : Bool)
     (hc : homotopySquareIso γ = Functor.isoWhiskerLeft (mapHomotopyCategory G) b ≪≫
       homotopySquareIso (pasteSquare α β) ≪≫
       Functor.isoWhiskerRight a.symm (mapHomotopyCategory G''))
-    (hα : if left then LeftAdjointable α else RightAdjointable α)
-    (hβ : if left then LeftAdjointable β else RightAdjointable β) :
+    (hp : if left then LeftAdjointable (pasteSquare α β) else RightAdjointable (pasteSquare α β)) :
     if left then LeftAdjointable γ else RightAdjointable γ := by
   cases left
-  · change RightAdjointable α at hα
-    change RightAdjointable β at hβ
+  · change RightAdjointable (pasteSquare α β) at hp
     change RightAdjointable γ
     obtain ⟨hG, hG'', R, R', adj, adj', hm⟩ :=
-      rightAdjointable_iff.1 (hα.pasteSquare hβ)
+      rightAdjointable_iff.1 hp
     refine rightAdjointable_iff.2 ⟨hG, hG'', R, R', adj, adj', ?_⟩
     rw [hc]
     simp only [Iso.trans_inv, Functor.isoWhiskerRight_inv, Iso.symm_inv,
@@ -716,10 +714,9 @@ private theorem adjointable_conj_paste (left : Bool)
         Functor.whiskerRight b.inv R') := by infer_instance
     exact (congrArg (fun f : R ⋙ mapHomotopyCategory U'' ⟶ mapHomotopyCategory V'' ⋙ R' ↦
       IsIso f) hmate).mpr hconj
-  · change LeftAdjointable α at hα
-    change LeftAdjointable β at hβ
+  · change LeftAdjointable (pasteSquare α β) at hp
     change LeftAdjointable γ
-    obtain ⟨hG, hG'', hm⟩ := leftAdjointable_iff.1 (hα.pasteSquare hβ)
+    obtain ⟨hG, hG'', hm⟩ := leftAdjointable_iff.1 hp
     refine leftAdjointable_iff.2 ⟨hG, hG'', ?_⟩
     rw [hc]
     exact isLeftAdjointable_conj _ b a hm
@@ -751,16 +748,6 @@ private theorem adjointableSquare_iff {s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ 
   · rintro ⟨A, B, A', B', F, J, K, F', β, hβ, hb⟩
     exact (represents_adjointable_congr left hβ hα).1 hb
   · exact fun ha ↦ ⟨C, D, C', D', G, U, V, G', α, hα, ha⟩
-
-private theorem adjointableDiagrams_of_prismComparison
-    (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismComparison p) :
-    HASpec.adjointableDiagrams.{u} := by
-  apply adjointableDiagrams_of_squareClosure adjointableSquare_identity
-  intro left p h₁ h₂
-  obtain ⟨C, D, C', D', C'', D'', G, G', G'', U, V, U', V', U'', V'', α, β, γ, a, b,
-    hα, hβ, hγ, hc⟩ := h p
-  exact (adjointableSquare_iff left hγ).2 (adjointable_conj_paste left a b hc
-    ((adjointableSquare_iff left hα).1 h₁) ((adjointableSquare_iff left hβ).1 h₂))
 
 /-- The vertical triangle of a prism at the specified horizontal vertex. -/
 private theorem prism_vertical_triangle
@@ -1170,10 +1157,241 @@ private theorem prism_tetrahedron_classes
     rw [curry_natural_right, SSet.yonedaEquiv_comp]
     rfl
 
-private theorem adjointableDiagrams_of_prismEquation
-    (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismEquation p) :
-    HASpec.adjointableDiagrams.{u} :=
-  adjointableDiagrams_of_prismComparison fun p ↦ prismComparison_of_equation p (h p)
+private theorem prism_vertex_pair {B : (∂Δ[3] : SSet.{u+1}) ⟶ catInfinity.{u}}
+    (i : Fin 4) (j : Fin 3) {A D : SmallQuasicategory.{u}} {f : A.1 ⟶ D.1}
+    (h : boundary.ι j ≫ (boundary 2).ι ≫ boundary.ι i ≫ B =
+      ((catInfinity.edgeEquiv A D).symm f).val) :
+    tetraVertex B (i.succAbove (j.succAbove 0)) = A ∧
+    tetraVertex B (i.succAbove (j.succAbove 1)) = D := by
+  rw [boundary.ι_ι_assoc] at h
+  let e := (catInfinity.edgeEquiv A D).symm f
+  have ht (k : Fin 2) : tetraVertex B (i.succAbove (j.succAbove k)) =
+      (SSet.yonedaEquiv e.val).obj (node k) := by
+    refine (tetraFaceObjEq B i _).symm.trans ?_
+    have q := (SSet.yonedaEquiv_naturality (SimplexCategory.δ j) (boundary.ι i ≫ B)).trans
+      (congrArg SSet.yonedaEquiv h)
+    exact congrArg (fun E : cosimplicialThickening.{u+1}.obj ⦋1⦌ ⟶ catInfinitySimplicial.{u} ↦
+      E.obj (node k)) q
+  exact ⟨(ht 0).trans ((coherentNerveEdge_source e.val).symm.trans e.property.1),
+    (ht 1).trans ((coherentNerveEdge_target e.val).symm.trans e.property.2)⟩
+
+private noncomputable def prismTri
+    (p : (Δ[1] : SSet.{u+1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 3) (j : Fin 4) :
+    (Δ[2] : SSet.{u+1}) ⟶ catInfinity.{u} :=
+  boundary.ι j ≫ (boundary 3).ι ≫ prismSimplex i ≫ (β_ (Δ[2] : SSet.{u+1}) Δ[1]).hom ≫ p
+
+private theorem prism_faces (p : (Δ[1] : SSet.{u+1}) ⊗ Δ[2] ⟶ catInfinity.{u}) :
+    let upper (i : Fin 3) := lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ Δ[1] ◁ stdSimplex.δ i ≫ p
+    let lower (i : Fin 3) := lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ Δ[1] ◁ stdSimplex.δ i ≫ p
+    let side (i : Fin 2) := lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 Δ[2]) ≫ p
+    prismTri p 0 0 = side 1 ∧ prismTri p 0 2 = upper 1 ∧ prismTri p 0 3 = upper 2 ∧
+    prismTri p 1 0 = upper 0 ∧ prismTri p 1 3 = lower 2 ∧
+    prismTri p 2 0 = lower 0 ∧ prismTri p 2 1 = lower 1 ∧ prismTri p 2 3 = side 0 ∧
+    prismTri p 0 1 = prismTri p 1 1 ∧ prismTri p 1 2 = prismTri p 2 2 := by
+  dsimp only [prismTri]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [← Category.assoc] <;>
+    apply congrArg (· ≫ p) <;>
+    apply CartesianMonoidalCategory.hom_ext <;>
+    (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+
+private theorem prism_middle_triangles
+    (p : (Δ[1] : SSet.{u+1}) ⊗ Δ[2] ⟶ catInfinity.{u})
+    {A B C D F : SmallQuasicategory.{u}}
+    {G : A.1 ⟶ B.1} {H : C.1 ⟶ D.1}
+    {U : A.1 ⟶ C.1} {V : B.1 ⟶ D.1} {V' : D.1 ⟶ F.1} {V'' : B.1 ⟶ F.1}
+    {d : A.1 ⟶ D.1} {e : C.1 ⟶ F.1} {k : A.1 ⟶ F.1}
+    {x : SSet.Homotopy d (G ≫ V)} {y : SSet.Homotopy d (U ≫ H)}
+    {z : SSet.Homotopy e (H ≫ V')} {t : SSet.Homotopy k (G ≫ V'')}
+    (hx : Triangle (prismTri p 0 3) G V d x)
+    (hy : Triangle (prismTri p 1 3) U H d y)
+    (hz : Triangle (prismTri p 1 0) H V' e z)
+    (ht : Triangle (prismTri p 0 2) G V'' k t) :
+    (∃ m : SSet.Homotopy k (d ≫ V'), Triangle (prismTri p 0 1) d V' k m) ∧
+    (∃ n : SSet.Homotopy k (U ≫ e), Triangle (prismTri p 1 2) U e k n) := by
+  obtain ⟨_, _, hd, _⟩ := hx
+  obtain ⟨hu, _, _, _⟩ := hy
+  obtain ⟨_, hv, he, _⟩ := hz
+  obtain ⟨_, _, hk, _⟩ := ht
+  constructor
+  · suffices ∃ m : SSet.Homotopy k (d ≫ V'), Triangle (prismTri p 0 1) d V' k m ∧
+        IsIso (natTransHom m) from ⟨this.choose, this.choose_spec.1⟩
+    apply triangle_exists_homotopy
+    · rw [← hd, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+    · rw [← hv, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+    · rw [← hk, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+  · suffices ∃ n : SSet.Homotopy k (U ≫ e), Triangle (prismTri p 1 2) U e k n ∧
+        IsIso (natTransHom n) from ⟨this.choose, this.choose_spec.1⟩
+    apply triangle_exists_homotopy
+    · rw [← hu, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+    · rw [← he, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+    · rw [← hk, boundary.ι_ι_assoc]
+      unfold prismTri
+      simp only [← Category.assoc]
+      apply congrArg (· ≫ p)
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+set_option maxHeartbeats 500000 in
+private theorem prism_face_equation
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 3)
+    {A C D Z : SmallQuasicategory.{u}}
+    {f : A.1 ⟶ C.1} {g : C.1 ⟶ Z.1} {j : A.1 ⟶ D.1} {l : D.1 ⟶ Z.1}
+    {n : C.1 ⟶ D.1} {k : A.1 ⟶ Z.1}
+    (a : SSet.Homotopy k (f ≫ g)) (b : SSet.Homotopy k (j ≫ l))
+    (v : SSet.Homotopy g (n ≫ l)) (w : SSet.Homotopy j (f ≫ n)) :
+    Triangle (prismTri p i 2) f g k a →
+    Triangle (prismTri p i 1) j l k b →
+    Triangle (prismTri p i 0) n l g v →
+    Triangle (prismTri p i 3) f n j w →
+    natTransHom a ≫ natTransWhiskerLeft f rfl rfl (natTransHom v) =
+      natTransHom b ≫ natTransWhiskerRight l rfl (Category.assoc f n l) (natTransHom w) := by
+  intro ha hb hv hw
+  have e := hw
+  obtain ⟨hf, _, _, _⟩ := e
+  have e' := hv
+  obtain ⟨_, hl, _, _⟩ := e'
+  unfold prismTri at hf hl
+  obtain ⟨e₀, e₁⟩ := prism_vertex_pair 3 2 hf
+  obtain ⟨e₂, e₃⟩ := prism_vertex_pair 0 0 hl
+  exact prism_tetrahedron_classes p i a b v w e₀ e₁ e₂ e₃ ha hb hv hw
+
+private theorem triangle_iso {A B D : SmallQuasicategory.{u}}
+    {t : (Δ[2] : SSet.{u+1}) ⟶ catInfinity.{u}}
+    {f : A.1 ⟶ B.1} {g : B.1 ⟶ D.1} {k : A.1 ⟶ D.1}
+    {h : SSet.Homotopy k (f ≫ g)} (ht : Triangle t f g k h) : IsIso (natTransHom h) := by
+  have ht' := ht
+  obtain ⟨hf, hg, hk, -⟩ := ht'
+  rw [boundary.ι_ι_assoc] at hf hg hk
+  obtain ⟨h', ht', hi⟩ := triangle_exists_homotopy t f g k hf hg hk
+  rwa [triangle_class_unique ht ht']
+
+private theorem prism_cancel {X : Type*} [Category* X]
+    {K A B C D E F H : X} (x : K ⟶ A) [IsIso x] (y : K ⟶ B)
+    (m : K ⟶ C) (n : K ⟶ D) (b : A ⟶ E) (a : B ⟶ H)
+    (l : C ⟶ E) (r : C ⟶ F) (s : D ⟶ F) (t : D ⟶ H)
+    (α : E ⟶ F) (β : F ⟶ H) (γ : A ⟶ B)
+    (h₀ : x ≫ b = m ≫ l) (h₁ : n ≫ s = m ≫ r) (h₂ : n ≫ t = y ≫ a)
+    (hα : l ≫ α = r) (hβ : s ≫ β = t) (hγ : x ≫ γ = y) :
+    γ ≫ a = b ≫ α ≫ β := by
+  rw [← cancel_epi x, ← Category.assoc, hγ, ← h₂, ← hβ, ← Category.assoc,
+    h₁, Category.assoc, ← hα, Category.assoc, ← Category.assoc m, ← h₀, Category.assoc]
+
+set_option maxHeartbeats 950000 in
+private theorem prism_equation_of_faces
+    (p : (Δ[1] : SSet.{u+1}) ⊗ Δ[2] ⟶ catInfinity.{u})
+    {A B C D E F : SmallQuasicategory.{u}}
+    (G₀ : A.1 ⟶ B.1) (G₁ : C.1 ⟶ D.1) (G₂ : E.1 ⟶ F.1)
+    (U : A.1 ⟶ C.1) (V : B.1 ⟶ D.1) (U' : C.1 ⟶ E.1) (V' : D.1 ⟶ F.1)
+    (U'' : A.1 ⟶ E.1) (V'' : B.1 ⟶ F.1) :
+  ∀ (α : functorHomotopyObj (G₀ ≫ V) ≅ functorHomotopyObj (U ≫ G₁))
+    (β : functorHomotopyObj (G₁ ≫ V') ≅ functorHomotopyObj (U' ≫ G₂))
+    (γ : functorHomotopyObj (G₀ ≫ V'') ≅ functorHomotopyObj (U'' ≫ G₂))
+    (a : functorHomotopyObj U'' ≅ functorHomotopyObj (U ≫ U'))
+    (b : functorHomotopyObj V'' ≅ functorHomotopyObj (V ≫ V')),
+    Represents (Δ[1] ◁ stdSimplex.δ 2 ≫ p) α →
+    Represents (Δ[1] ◁ stdSimplex.δ 0 ≫ p) β →
+    Represents (Δ[1] ◁ stdSimplex.δ 1 ≫ p) γ →
+    (∃ t, Triangle (lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ p) U U' U'' t ∧
+      natTransHom t = a.hom) →
+    (∃ t, Triangle (lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ p) V V' V'' t ∧
+      natTransHom t = b.hom) →
+    homotopySquareIso γ = Functor.isoWhiskerLeft (mapHomotopyCategory G₀) (homotopyNatIso b) ≪≫
+      homotopySquareIso (pasteSquare α β) ≪≫
+      Functor.isoWhiskerRight (homotopyNatIso a).symm (mapHomotopyCategory G₂) := by
+  intro α β γ a b hα hβ hγ ha hb
+  obtain ⟨d,x,y,hx,hy,hα⟩ := hα
+  obtain ⟨e,z,w,hz,hw,hβ⟩ := hβ
+  obtain ⟨k,t,q,ht,hq,hγ⟩ := hγ
+  obtain ⟨v,hv,ha⟩ := ha
+  obtain ⟨u,hu,hb⟩ := hb
+  obtain ⟨f00,f02,f03,f10,f13,f20,f21,f23,f01,f12⟩ := prism_faces p
+  dsimp only at f00 f02 f03 f10 f13 f20 f21 f23
+  rw [← f00] at hu
+  rw [← f02] at ht
+  rw [← f03] at hx
+  rw [← f10] at hz
+  rw [← f13] at hy
+  rw [← f20] at hw
+  rw [← f21] at hq
+  rw [← f23] at hv
+  obtain ⟨⟨m,hm⟩, ⟨n,hn⟩⟩ := prism_middle_triangles p hx hy hz ht
+  have h0 := prism_face_equation p 0 t m u x ht hm hu hx
+  have h1 := prism_face_equation p 1 n m z y hn (f01 ▸ hm) hz hy
+  have h2 := prism_face_equation p 2 n q w v (f12 ▸ hn) hq hw hv
+  rw [hb] at h0
+  rw [ha] at h2
+  let _ := triangle_iso ht
+  have H : γ.hom ≫ natTransWhiskerRight G₂ rfl (Category.assoc U U' G₂) a.hom =
+      natTransWhiskerLeft G₀ rfl rfl b.hom ≫ (pasteSquare α β).hom := by
+    refine prism_cancel (natTransHom t) (natTransHom q) (natTransHom m) (natTransHom n)
+      _ _ _ _ _ _ (natTransWhiskerRight V' (Category.assoc G₀ V V') (Category.assoc U G₁ V') α.hom)
+      (natTransWhiskerLeft U rfl (Category.assoc U U' G₂).symm β.hom) γ.hom h0 h1 h2 ?_ ?_ hγ
+    · rw [← natTransWhiskerRight_comp, hα]
+    · rw [← natTransWhiskerLeft_comp, hβ]
+  ext X
+  induction X using SSet.HomotopyCategory.rec with
+  | mk X =>
+    have H' := congrArg (fun φ ↦ natTransComponent φ X) H
+    simp only [natTransComponent_comp, natTransComponent_whiskerRight,
+      natTransComponent_whiskerLeft] at H'
+    simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
+      Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+      Iso.symm_hom, homotopySquareIso_hom_app, homotopyNatIso_hom, homotopyNatIso_inv,
+      homotopyNatTrans_app]
+    have cancel {Y : Type u} [Category.{u} Y] {P Q R S : Y}
+        (g : P ⟶ Q) (i : Q ⟶ R) (j : R ⟶ Q) (b : P ⟶ S) (c : S ⟶ R)
+        (hg : g ≫ i = b ≫ c) (hi : i ≫ j = 𝟙 Q) : g = b ≫ c ≫ j := by
+      rw [← Category.assoc, ← hg, Category.assoc, hi, Category.comp_id]
+    have hi : natTransComponent a.hom X ≫ natTransComponent a.inv X = 𝟙 _ := by
+      rw [← natTransComponent_comp, a.hom_inv_id, natTransComponent_id]
+    have hi' := congrArg (mapHomotopyCategory G₂).map hi
+    erw [Functor.map_comp, (mapHomotopyCategory G₂).map_id] at hi'
+    exact cancel _ _ _ _ _ H' hi'
+
+private theorem prism_equation (p : (Δ[1] : SSet.{u+1}) ⊗ Δ[2] ⟶ catInfinity.{u}) :
+    PrismEquation p := by
+  unfold PrismEquation
+  intro h h₀₁ h₁₂ h₀₂ G₀ G₁ G₂ U V U' V' U'' V''
+  exact prism_equation_of_faces p G₀ G₁ G₂ U V U' V' U'' V''
+
+/-- HA 4.7.4.16. Left- and right-adjointable diagrams form the specified subcategories. -/
+public theorem adjointableDiagrams : HASpec.adjointableDiagrams.{u} := by
+  apply adjointableDiagrams_of_squareClosure adjointableSquare_identity
+  intro left p h₁ h₂
+  obtain ⟨C, D, C', D', C'', D'', G, G', G'', U, V, U', V', U'', V'', α, β, γ, a, b,
+    hα, hβ, hγ, hc⟩ := prismComparison_of_equation p (prism_equation p)
+  have h₀₁ := (adjointableSquare_iff left hα).1 h₁
+  have h₁₂ := (adjointableSquare_iff left hβ).1 h₂
+  apply (adjointableSquare_iff left hγ).2
+  apply adjointable_conj_paste left a b hc
+  cases left
+  · exact RightAdjointable.pasteSquare h₀₁ h₁₂
+  · exact LeftAdjointable.pasteSquare h₀₁ h₁₂
 
 end CatInfinity
 
