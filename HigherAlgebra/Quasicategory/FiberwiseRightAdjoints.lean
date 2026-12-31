@@ -62,6 +62,25 @@ adjoint on the fiber over each vertex of `S`. -/
 
 variable {q : E ⟶ S} {p : X ⟶ S} {r : Y ⟶ S}
 
+/-- For a map over `S`, the condition that it lies over `S` can be omitted. -/
+theorem isFiberwiseRightAdjoint_iff {g : E ⟶ X} (w : g ≫ p = q) :
+    IsFiberwiseRightAdjoint q p g ↔
+      (∀ e : (Δ[1] : SSet.{u}) ⟶ E, IsCartesianEdge q e → IsCartesianEdge p (e ≫ g)) ∧
+        ∀ s : S _⦋0⦌, ∃ L : strictFiber p s ⟶ strictFiber q s,
+          IsQuasicategoryLeftAdjoint L (mapOnFibers w s) :=
+  ⟨fun h ↦ h.choose_spec, fun h ↦ ⟨w, h⟩⟩
+
+/-- A description of the simplicial set of the fiberwise right adjoints in which the condition that a
+map lies over `S` is omitted. -/
+theorem mapsOverSubcomplex_isFiberwiseRightAdjoint_eq (q : E ⟶ S) (p : X ⟶ S) :
+    mapsOverSubcomplex q p (IsFiberwiseRightAdjoint q p) =
+      fullSubcategory (overMappingSpace (Over.mk q) (Over.mk p)) fun F ↦
+        let g := overMappingSpaceVertexEquiv (Over.mk q) (Over.mk p) (HomotopyCategory.objEquiv F)
+        (∀ e : (Δ[1] : SSet.{u}) ⟶ E, IsCartesianEdge q e → IsCartesianEdge p (e ≫ g.left)) ∧
+          ∀ s : S _⦋0⦌, ∃ L : strictFiber p s ⟶ strictFiber q s,
+            IsQuasicategoryLeftAdjoint L (mapOnFibers (p := p) (q := q) (Over.w g) s) :=
+  congrArg (fullSubcategory _) (funext fun _ ↦ propext (isFiberwiseRightAdjoint_iff _))
+
 /-- The map on the fibers of a composite. -/
 theorem mapOnFibers_comp {f : E ⟶ X} {g : X ⟶ Y} (hf : f ≫ p = q) (hg : g ≫ r = p)
     (h : (f ≫ g) ≫ r = q) (s : S _⦋0⦌) :
