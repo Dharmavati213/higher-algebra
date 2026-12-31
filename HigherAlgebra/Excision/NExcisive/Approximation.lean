@@ -14,6 +14,7 @@ import HigherAlgebra.Quasicategories.ExchangeVariables
 import HigherAlgebra.Quasicategories.PrecompositionFamilies
 import HigherToposTheory.Chapter1.FinitePosetAttachment
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
@@ -39,6 +40,7 @@ public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (lift)
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Limits HigherAlgebra.Localization HigherAlgebra.Quasicategories
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
@@ -173,7 +175,7 @@ private theorem isClosedUnderIsomorphisms_isNExcisive (n : ℕ) :
     obtain ⟨f, hf⟩ :=
       LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom e.hom
     refine IsCubeExcisive.of_isEquivalenceEdge hx (f := SSet.yonedaEquiv.symm f.edge) ?_
-      ((isEquivalenceEdge_iff_isIso_homMk f).2 (hf ▸ e.isIso_hom))
+      ((isEquivalenceEdge_edge_iff f).2 (hf ▸ e.isIso_hom))
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     exact isArrow_edge f
 

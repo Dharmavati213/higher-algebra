@@ -3,9 +3,9 @@ module
 public import HigherAlgebra.Quasicategories.Triangles
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 public import HigherToposTheory.Chapter5.WellOrderedDiagrams
+import HigherAlgebra.Limits.SequentialDiagrams
 import HigherAlgebra.Quasicategories.PrecompositionFamilies
 import HigherAlgebra.Quasicategory.LocalizationHorns
-import HigherAlgebra.Limits.SequentialDiagrams
 import HigherToposTheory.Chapter4.WeaklyContractibleColimits
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.RepresentedConeLocality

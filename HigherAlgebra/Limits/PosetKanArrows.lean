@@ -7,10 +7,11 @@ public import HigherToposTheory.Chapter4.FiniteColimits
 import HigherAlgebra.Limits.KanExtensionAtObject
 import HigherAlgebra.Limits.KanExtensionGluing
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherAlgebra.Quasicategories.PrecompositionFamilies
 import HigherToposTheory.Chapter1.FinitePosetAttachment
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
-import HigherAlgebra.Quasicategories.PrecompositionFamilies
 -- Reuse the private lemma `exists_extension_right`: homotopies extend into a right Kan extension.
 import all HigherAlgebra.Limits.TransformationsOnSieves
 
@@ -29,6 +30,7 @@ is a left Kan extension from `Q` and the values of its target are final on `Q` o
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Quasicategories
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open LeanFormalizations.Quasicategories (IsFinal simplicialHomotopyOfCylinder)
@@ -164,9 +166,9 @@ theorem isEquivalenceEdge_of_isPointwiseLeftKan {Q : P → Prop} {F G : nerve P 
   let Φ := mapHomotopyCategory ((pre (fullSubcategory (nerve P) (vertexProperty Q)).ι).app C)
   have hΦ : IsIso (Φ.map (homMk e)) := by
     change IsIso (homMk (e.map _))
-    rw [← isEquivalenceEdge_iff_isIso_homMk, yonedaEquiv_symm_edge_map]
+    rw [← isEquivalenceEdge_edge_iff, yonedaEquiv_symm_edge_map]
     exact isEquivalenceEdge_comp_pre hf
-  rw [isEquivalenceEdge_iff_isIso_homMk]
+  rw [isEquivalenceEdge_edge_iff]
   have bij := fun {F G : nerve P ⟶ C} (hF : IsPointwiseLeftKan (vertexProperty Q) F) ↦
     CompactGlobalSectionsMate.bijective_mapHomotopyCategory_pre_of_isPointwiseLeftKan _ _ G hF
   obtain ⟨g, hg⟩ := (bij hG).2 (inv (Φ.map (homMk e)))

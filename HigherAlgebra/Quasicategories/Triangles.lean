@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.TCompleteness
 
 /-!
@@ -24,6 +25,7 @@ source of `f` factors through `f` if the target of `h` inverts `f`.
 public section
 
 open CategoryTheory Opposite SSet HigherToposTheory
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.LocalEquivalences (representedEdge
   isIso_nativePrecomposition_iff_representedEdge)
 open SSet.HomotopyCategory (homMk mk)
@@ -135,19 +137,6 @@ theorem isTriangle_iff_homMk {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} 
       (SSet.yonedaEquiv.symm h.edge) ↔ homMk f ≫ homMk g = homMk h :=
   isTriangle_iff_nonempty_compStruct.trans Quasicategory.nonempty_compStruct_iff
 
-omit [X.Quasicategory] in
-/-- An edge is an equivalence if and only if its class in the homotopy category is invertible. -/
-theorem isEquivalenceEdge_iff_isIso_homMk {x y : X _⦋0⦌} (f : Edge x y) :
-    IsEquivalenceEdge (SSet.yonedaEquiv.symm f.edge) ↔ IsIso (homMk f) := by
-  obtain ⟨x', y', f', hf⟩ : ∃ (x' y' : X _⦋0⦌) (f' : Edge x' y'), f'.edge = f.edge ∧
-      (IsEquivalenceEdge (SSet.yonedaEquiv.symm f.edge) ↔ IsIso (homMk f')) :=
-    ⟨_, _, SSet.Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm f.edge)),
-      Equiv.apply_symm_apply _ _, Iff.rfl⟩
-  obtain rfl : x' = x := f'.src_eq.symm.trans ((congrArg (X.δ 1) hf.1).trans f.src_eq)
-  obtain rfl : y' = y := f'.tgt_eq.symm.trans ((congrArg (X.δ 0) hf.1).trans f.tgt_eq)
-  obtain rfl : f' = f := Edge.ext hf.1
-  exact hf.2
-
 namespace IsTriangle
 
 variable {f g h k : (Δ[1] : SSet.{u}) ⟶ X}
@@ -156,7 +145,7 @@ variable {f g h k : (Δ[1] : SSet.{u}) ⟶ X}
 theorem isEquivalenceEdge_comp (t : IsTriangle f g h) (hf : IsEquivalenceEdge f)
     (hg : IsEquivalenceEdge g) : IsEquivalenceEdge h := by
   obtain ⟨_, _, _, a, b, c, rfl, rfl, rfl, s⟩ := t.exists_edges
-  rw [isEquivalenceEdge_iff_isIso_homMk] at *
+  rw [isEquivalenceEdge_edge_iff] at *
   rw [← Quasicategory.nonempty_compStruct_iff.1 s]
   infer_instance
 
@@ -164,7 +153,7 @@ theorem isEquivalenceEdge_comp (t : IsTriangle f g h) (hf : IsEquivalenceEdge f)
 theorem isEquivalenceEdge_right (t : IsTriangle f g h) (hf : IsEquivalenceEdge f)
     (hh : IsEquivalenceEdge h) : IsEquivalenceEdge g := by
   obtain ⟨_, _, _, a, b, c, rfl, rfl, rfl, s⟩ := t.exists_edges
-  rw [isEquivalenceEdge_iff_isIso_homMk] at *
+  rw [isEquivalenceEdge_edge_iff] at *
   rw [← Quasicategory.nonempty_compStruct_iff.1 s] at hh
   exact IsIso.of_isIso_comp_left (homMk a) _
 
@@ -172,7 +161,7 @@ theorem isEquivalenceEdge_right (t : IsTriangle f g h) (hf : IsEquivalenceEdge f
 theorem isEquivalenceEdge_left (t : IsTriangle f g h) (hg : IsEquivalenceEdge g)
     (hh : IsEquivalenceEdge h) : IsEquivalenceEdge f := by
   obtain ⟨_, _, _, a, b, c, rfl, rfl, rfl, s⟩ := t.exists_edges
-  rw [isEquivalenceEdge_iff_isIso_homMk] at *
+  rw [isEquivalenceEdge_edge_iff] at *
   rw [← Quasicategory.nonempty_compStruct_iff.1 s] at hh
   exact IsIso.of_isIso_comp_right _ (homMk b)
 
@@ -226,7 +215,7 @@ theorem isEquivalenceEdge_of_representedEdge {f : (Δ[1] : SSet.{u}) ⟶ X} {x y
   rw [← isIso_nativePrecomposition_iff_representedEdge] at hx hy
   have b₀ := bijective_homMk_comp_of_isIso_nativePrecomposition a hx
   have b₁ := bijective_homMk_comp_of_isIso_nativePrecomposition a hy
-  rw [isEquivalenceEdge_iff_isIso_homMk]
+  rw [isEquivalenceEdge_edge_iff]
   obtain ⟨g, hg⟩ := b₀.2 (𝟙 _)
   refine ⟨g, hg, b₁.1 ?_⟩
   change homMk a ≫ g ≫ homMk a = homMk a ≫ 𝟙 _
@@ -237,10 +226,10 @@ vertices are. -/
 theorem isEquivalenceEdge_iff_evalAtVertex (f : (Δ[1] : SSet.{u}) ⟶ (ihom K).obj X) :
     IsEquivalenceEdge f ↔ ∀ k : K _⦋0⦌, IsEquivalenceEdge (f ≫ evalAtVertex k X) := by
   obtain ⟨_, _, e, rfl⟩ := exists_edge f
-  rw [isEquivalenceEdge_iff_isIso_homMk,
+  rw [isEquivalenceEdge_edge_iff,
     LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff]
   refine forall_congr' fun k ↦ ?_
-  rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_iff_isIso_homMk]
+  rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_edge_iff]
   rfl
 
 end HigherAlgebra.Quasicategories

@@ -22,9 +22,9 @@ approximation (`IsApproximationStep`) and prove two facts.
   Cartesian cube `G(J)` inverts the first factor, and the second factor is an equivalence at the
   empty set.
 * For every strongly cocartesian cube `X`, the arrow `F(X) ⟶ F'(X)` factors through a Cartesian cube
-  (`IsApproximationStep.exists_isTriangle`). This cube is the Cartesian replacement of `F(X)`. It has
-  an arrow to `F'(X)` because there are arrows `X_{T ∪ U} ⟶ J_T(X_U)` for a strongly cocartesian
-  cube `X`.
+  (`IsApproximationStep.exists_isTriangle`). This cube is the Cartesian replacement of `F(X)`. It
+  has an arrow to `F'(X)` because there are arrows `X_{T ∪ U} ⟶ J_T(X_U)` for a strongly
+  cocartesian cube `X`.
 -/
 
 public section

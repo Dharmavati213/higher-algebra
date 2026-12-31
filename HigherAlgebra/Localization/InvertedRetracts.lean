@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Quasicategories.Triangles
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 -- The naturality of precomposition on the enriched mapping spaces and the comparison of the
 -- composition of edges with the composition in the enriched homotopy category are private.
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -24,6 +25,7 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open HigherToposTheory.LocalEquivalences
 open LeanFormalizations.Quasicategories
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
@@ -127,7 +129,7 @@ theorem isEquivalenceEdge_representedEdge_of_retraction [C.Quasicategory] [D.Qua
   obtain rfl : i.app (op ⦋0⦌) y = y' :=
     (e.map i).tgt_eq.symm.trans ((congrArg (D.δ 0) hc').symm.trans c.tgt_eq)
   obtain rfl : c = e.map i := Edge.ext hc'
-  rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_iff_isIso_homMk] at hk
+  rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_edge_iff] at hk
   exact isEquivalenceEdge_representedEdge_of_edges h e a b
     (SSet.HomotopyCategory.homMk_comp_homMk s) hk hg
 

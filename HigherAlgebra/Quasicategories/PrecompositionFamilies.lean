@@ -3,9 +3,9 @@ module
 public import HigherAlgebra.Quasicategories.Triangles
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
-import HigherAlgebra.Limits.ProductDiagrams
-import LeanFormalizations.Quasicategories.SectionSpaceRestriction
+import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.FunctorFamilies
+import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 
 /-!
 # Precomposition with a family of functors
@@ -16,22 +16,23 @@ composites of `R(T)` and `G`. This gives a map
 
 `precompFamily R D : Fun(C, D) ⟶ Fun(P, Fun(A, D))`.
 
-The lemmas of this file say that this map is compatible with restriction in `A` and `P`, with
-postcomposition in `D`, and with evaluation at the vertices of `P` and `A`. All these identities are
-equalities of maps of simplicial sets.
+The lemmas of this file say that this map is compatible with postcomposition in `D` and with
+evaluation at the vertices of `P` and `A`. All these identities are equalities of maps of simplicial
+sets.
 -/
 
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
   HigherToposTheory
+open HigherToposTheory.LocalEquivalences (functionSpaceVertexEquiv_symm_app)
 open scoped Simplicial
 
 universe u
 
 namespace HigherAlgebra.Quasicategories
 
-variable {A A' P P' C D D' : SSet.{u}}
+variable {A P C D D' : SSet.{u}}
 
 /-- Precomposition with the members of a family `R : P ⟶ Fun(A, C)`. -/
 noncomputable def precompFamily (R : P ⟶ (ihom A).obj C) (D : SSet.{u}) :
@@ -62,18 +63,6 @@ private theorem whiskerLeft_uncurry_ev (R : P ⟶ (ihom A).obj C) (D : SSet.{u})
       (α_ _ _ _).inv ≫ uncurry R ▷ _ ≫ (ihom.ev C).app D :=
   (uncurry_eq _).symm.trans (uncurry_uncurry_precompFamily R D)
 
-/-- The value of a map `P ⟶ Fun(A, C)` at a vertex is a restriction of its transpose. -/
-theorem lift_id_const_comp_uncurry (R : P ⟶ (ihom A).obj C) (t : P _⦋0⦌) :
-    lift (𝟙 A) (SSet.const t) ≫ uncurry R =
-      (functionSpaceVertexEquiv A C).symm (R.app (op ⦋0⦌) t) := by
-  have h := HigherAlgebra.Limits.functionSpaceVertexEquiv_symm_transpose_app
-    ((β_ _ _).hom ≫ uncurry R) t
-  have h' : HigherAlgebra.Limits.transpose ((β_ P A).hom ≫ uncurry R) = R := by
-    unfold HigherAlgebra.Limits.transpose
-    rw [SymmetricCategory.symmetry_assoc, curry_uncurry]
-  rw [h'] at h
-  exact h.symm
-
 /-- An arrow of `Fun(A, C)` goes from `F` to `G` if and only if the corresponding map
 `A ⊗ Δ[1] ⟶ C` restricts to `F` at `0` and to `G` at `1`. -/
 theorem isArrow_functionSpaceVertexEquiv_iff {f : (Δ[1] : SSet.{u}) ⟶ (ihom A).obj C}
@@ -81,22 +70,12 @@ theorem isArrow_functionSpaceVertexEquiv_iff {f : (Δ[1] : SSet.{u}) ⟶ (ihom A
     IsArrow f (functionSpaceVertexEquiv A C F) (functionSpaceVertexEquiv A C G) ↔
       SSet.ι₀ ≫ uncurry f = F ∧ SSet.ι₁ ≫ uncurry f = G := by
   have h (t) : lift (𝟙 A) (SSet.const t) ≫ uncurry f = (functionSpaceVertexEquiv A C).symm
-      (f.app (op ⦋0⦌) t) := lift_id_const_comp_uncurry f t
+      (f.app (op ⦋0⦌) t) := (functionSpaceVertexEquiv_symm_app f t).symm
   have h₀ : SSet.ι₀ = lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp
   have h₁ : SSet.ι₁ = lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp
   rw [h₀, h₁, h, h, Equiv.symm_apply_eq, Equiv.symm_apply_eq]
-  rfl
-
-/-- Restriction in the source of the functors of the family. -/
-theorem precompFamily_map_pre (R : P ⟶ (ihom A).obj C) (a : A' ⟶ A) :
-    precompFamily R D ≫ (ihom P).map ((pre a).app D) = precompFamily (R ≫ (pre a).app C) D := by
-  apply hom_ext₂
-  rw [uncurry_uncurry_map, uncurry_uncurry_precompFamily, uncurry_natural_left]
-  erw [uncurry_pre a D, uncurry_pre a C]
-  change a ▷ _ ≫ A ◁ uncurry (precompFamily R D) ≫ (ihom.ev A).app D = _
-  rw [whiskerLeft_uncurry_ev, uncurry_eq]
   rfl
 
 /-- Postcomposition with a map `D ⟶ D'`. -/
@@ -114,24 +93,13 @@ theorem precompFamily_map_map (R : P ⟶ (ihom A).obj C) (g : D ⟶ D') :
   rw [← h]
   rfl
 
-/-- Restriction in the index of the family. -/
-theorem precompFamily_pre (R : P ⟶ (ihom A).obj C) (g : P' ⟶ P) :
-    precompFamily R D ≫ (pre g).app _ = precompFamily (g ≫ R) D := by
-  apply hom_ext₂
-  rw [uncurry_uncurry_precompFamily, uncurry_natural_left _ ((pre g).app _),
-    uncurry_natural_left _ R]
-  erw [uncurry_pre g ((ihom A).obj D)]
-  change uncurry (g ▷ _ ≫ P ◁ (precompFamily R D) ≫ (ihom.ev P).app _) = _
-  rw [← uncurry_eq, uncurry_natural_left, uncurry_uncurry_precompFamily]
-  rfl
-
 /-- The value of `precompFamily R D` at `T` is precomposition with `R(T)`. -/
 theorem precompFamily_evalAtVertex (R : P ⟶ (ihom A).obj C) (T : P _⦋0⦌) :
     precompFamily R D ≫ evalAtVertex T _ =
       (pre ((functionSpaceVertexEquiv A C).symm (R.app (op ⦋0⦌) T))).app D := by
   apply uncurry_injective
   rw [comp_evalAtVertex, uncurry_natural_left, uncurry_uncurry_precompFamily,
-    ← lift_id_const_comp_uncurry]
+    functionSpaceVertexEquiv_symm_app]
   erw [uncurry_pre _ D]
   rfl
 

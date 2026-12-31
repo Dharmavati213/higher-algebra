@@ -5,6 +5,7 @@ public import HigherAlgebra.Quasicategories.Triangles
 public import HigherToposTheory.Chapter4.NatSpineCofinality
 import HigherToposTheory.Chapter5.KappaContinuity
 import HigherToposTheory.Chapter5.SequentialDiagramComparison
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
@@ -19,6 +20,7 @@ colimits.
 public section
 
 open CategoryTheory Opposite SSet SSet.HomotopyCategory HigherToposTheory
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
@@ -82,7 +84,7 @@ theorem exists_isColimitDiagram_of_interleaving
     congrArg SSet.yonedaEquiv ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ Q)
       ((simplicialRightConePoint.naturality _).symm.trans (Category.id_comp _))))
   refine ⟨i ≫ Q, (hcof.isColimitDiagram_reindex_iff Q).2 hQ', fun n ↦ ?_, _,
-    (isEquivalenceEdge_iff_isIso_homMk e').2 (he' ▸ e.isIso_hom),
+    (isEquivalenceEdge_edge_iff e').2 (he' ▸ e.isIso_hom),
     (isArrow_edge e').1, (isArrow_edge e').2.trans hi'.symm⟩
   rw [hi, ← (d' n).src_eq, hd']
   refine Eq.trans ?_ (Φ.naturality_apply (SimplexCategory.δ (1 : Fin 2)).op _)

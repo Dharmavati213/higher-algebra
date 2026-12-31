@@ -7,7 +7,9 @@ public import LeanFormalizations.Quasicategories.FinalObjects
 import HigherAlgebra.Limits.PosetKanArrows
 import HigherToposTheory.Chapter1.EnrichedFinality
 import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
+import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
@@ -22,8 +24,10 @@ join of `X` with the discrete set `T`.
 public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
+open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Limits HigherAlgebra.Quasicategories
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
+open HigherToposTheory.LocalEquivalences (functionSpaceVertexEquiv_symm_app)
 open HigherToposTheory.UniversalToposSheafMorphisms (isEquivalenceEdge_const
   IsEquivalenceEdge.comp_functor)
 open LeanFormalizations.Quasicategories (IsFinal)
@@ -70,7 +74,7 @@ private theorem isEquivalenceEdge_of_isFinal [C.Quasicategory] {x y : C _⦋0⦌
   obtain ⟨e, rfl⟩ := h.exists_edge
   obtain ⟨tx⟩ := ((SimplicialMap.isHFinal_iff_isFinal x).2 hx).isTerminal_homotopyCategory
   obtain ⟨ty⟩ := ((SimplicialMap.isHFinal_iff_isFinal y).2 hy).isTerminal_homotopyCategory
-  rw [isEquivalenceEdge_iff_isIso_homMk]
+  rw [isEquivalenceEdge_edge_iff]
   exact ⟨tx.from _, tx.hom_ext _ _, ty.hom_ext _ _⟩
 
 /-- An arrow from `x` to a final object. -/
@@ -136,7 +140,7 @@ theorem unionFamily_comp_evalAtVertex (T : Set S) :
 theorem unionFamily_app (T : Set S) :
     (functionSpaceVertexEquiv _ _).symm ((unionFamily S).app (op ⦋0⦌) (nerveVertex T)) =
       nerveMap (unionMap T).monotone.functor := by
-  rw [← lift_id_const_comp_uncurry, unionFamily, uncurry_curry]
+  rw [functionSpaceVertexEquiv_symm_app, unionFamily, uncurry_curry]
   apply SSet.hom_ext
   intro n
   refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
@@ -187,9 +191,9 @@ theorem IsJoinCube.exists_isUnionArrow [Finite S] (hJ : IsJoinCube J)
   have h₀' : (unionFamily S ≫ (ihom _).map R).app (op ⦋0⦌) (nerveVertex ∅) =
       functionSpaceVertexEquiv _ _ R := by
     refine (functionSpaceVertexEquiv _ _).symm.injective ?_
-    rw [Equiv.symm_apply_apply, ← lift_id_const_comp_uncurry, uncurry_natural_right,
-      ← Category.assoc, lift_id_const_comp_uncurry, unionFamily_app, nerveMap_unionMap_empty,
-      Category.id_comp]
+    rw [Equiv.symm_apply_apply, functionSpaceVertexEquiv_symm_app, uncurry_natural_right,
+      ← Category.assoc, ← functionSpaceVertexEquiv_symm_app, unionFamily_app,
+      nerveMap_unionMap_empty, Category.id_comp]
   have hfinal (T : Set S) (hT : T.encard ≤ 1) (hT' : ¬ T = ∅) :
       IsFinal _ ((J ≫ precompFamily R C).app (op ⦋0⦌) (nerveVertex T)) := by
     obtain rfl | ⟨s, rfl⟩ := Set.encard_le_one_iff_eq.1 hT
