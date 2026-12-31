@@ -160,6 +160,7 @@ import HigherAlgebra.Excision.ConstantFinal
 import HigherAlgebra.Excision.Defs
 import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
+import HigherAlgebra.Excision.ExcisiveSuspensionComparison
 import HigherAlgebra.Excision.FilteredColimits
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.Interchange
