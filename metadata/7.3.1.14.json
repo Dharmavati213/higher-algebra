@@ -1,5 +1,9 @@
 {
   "ref": "7.3.1.14",
-  "state": "draft",
-  "spec": "HASpec.tangentBundlePostcomposition"
+  "state": "reviewed",
+  "spec": "HASpec.tangentBundlePostcomposition",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6260#issuecomment-8257258204",
+    "sha256": "e73fd4c9a64d7cd655edcfc2229a8f89570b552b9b9fedd2904c259cc304a164"
+  }
 }
