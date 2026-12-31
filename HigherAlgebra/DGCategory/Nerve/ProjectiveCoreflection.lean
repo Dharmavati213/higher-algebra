@@ -238,6 +238,26 @@ theorem boundedBelow_isProjective_iff (K : ChainComplex (isProjective A).FullSub
   rw [IsZero.iff_id_eq_zero, IsZero.iff_id_eq_zero]
   exact ⟨fun h => congrArg (fun f => f.hom) h, fun h => ObjectProperty.hom_ext _ h⟩
 
+omit [EnoughProjectives A] in
+/-- The inclusion of the bounded below complexes of projective objects into all bounded below
+complexes is fully faithful. -/
+theorem isFullyFaithful_projectiveInclusion
+    {N : (fullChainComplexDGCategory (boundedBelow (isProjective A).FullSubcategory)).NerveModel}
+    {j : N.toSSet ⟶ M.toSSet} (hj : ∀ (n : ℕ) (s : N.toSSet _⦋n⦌),
+      (M.equiv n (j.app (op ⦋n⦌) s)).1 =
+        ⟨fun i => ⟨_, (boundedBelow_isProjective_iff _).1 ((N.equiv n s).1.1 i).property⟩,
+          (mapComplexFamily (isProjective A).ι (ofInduced (N.equiv n s).1)).2⟩) :
+    SimplicialMap.IsFullyFaithful j := by
+  have := M.quasicategory
+  have := N.quasicategory
+  have : (fullSubcategory M.toSSet M.projectiveTerms : SSet.{max u v}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  obtain ⟨e, he⟩ := exists_iso_projectiveTerms boundedBelow_isProjective_iff hj
+  rw [← he]
+  exact isFullyFaithful_comp
+    (isFullyFaithful_of_categoricalEquivalences (MorphismProperty.of_isIso _ e.hom))
+    (isFullyFaithful_fullSubcategory_ι _)
+
 /-- Let `A` have enough projective objects. The inclusion `j` of the bounded below complexes of
 projective objects into all bounded below complexes has a right adjoint. Every right adjoint of `j`
 inverts exactly the quasi-isomorphisms, and it is a localization at the quasi-isomorphisms. If `q`
@@ -262,11 +282,7 @@ theorem exists_rightAdjoint_and_isLocalizationAt_quasiIso
   have : (fullSubcategory M.toSSet M.projectiveTerms : SSet.{max u v}).Quasicategory :=
     fullSubcategory_quasicategory _
   obtain ⟨e, he⟩ := exists_iso_projectiveTerms boundedBelow_isProjective_iff hj
-  have hj₁ : SimplicialMap.IsFullyFaithful j := by
-    rw [← he]
-    exact isFullyFaithful_comp
-      (isFullyFaithful_of_categoricalEquivalences (MorphismProperty.of_isIso _ e.hom))
-      (isFullyFaithful_fullSubcategory_ι _)
+  have hj₁ := isFullyFaithful_projectiveInclusion hj
   have hj₂ (x : M.toSSet _⦋0⦌) :
       M.projectiveTerms (.mk x) ↔ ∃ d, j.app (op ⦋0⦌) d = x := by
     rw [← he]

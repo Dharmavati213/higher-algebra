@@ -12,7 +12,7 @@ Let `M` and `Z` be chain complexes in a preadditive category. Suppose that `Z.X 
 of two copies of `M.X n` and of `M.X (n - 1)`, that the inclusions of the first two summands are
 chain maps `i₀` and `i₁`, and that the differential of an element `x` of the third summand is
 `i₀ x - i₁ x - d x`. Then `Z` is a cylinder of `M` in the differential graded category of chain
-complexes.
+complexes. If the category has binary biproducts, then every chain complex has such a cylinder.
 -/
 
 public section
@@ -139,5 +139,35 @@ theorem nonempty_cylinder_of_biprodIso [HasBinaryBiproducts A]
     · simpa using hw.2.1
     · simpa using hw.1
     · simpa using hw.2.2
+
+/-- The differential of the cylinder, from degree `n` to degree `m = n - 1`. -/
+private noncomputable def cylinderD [HasBinaryBiproducts A] (M : ChainComplex A ℤ) {n m : ℤ}
+    (h : n - 1 = m) : (M.X n ⊞ M.X n) ⊞ M.X (n - 1) ⟶ (M.X m ⊞ M.X m) ⊞ M.X (m - 1) :=
+  biprod.desc (biprod.desc (M.d n m ≫ biprod.inl ≫ biprod.inl)
+    (M.d n m ≫ biprod.inr ≫ biprod.inl))
+      ((M.XIsoOfEq h).hom ≫ (biprod.inr - biprod.inl) ≫ biprod.inl -
+        M.d (n - 1) (m - 1) ≫ biprod.inr)
+
+/-- Every chain complex `M` has a cylinder with terms `(M.X n ⊞ M.X n) ⊞ M.X (n - 1)`. -/
+theorem exists_cylinder_chainComplex [HasBinaryBiproducts A] (M : ChainComplex A ℤ) :
+    ∃ Z : ChainComplex A ℤ, (∀ n, Nonempty (Z.X n ≅ (M.X n ⊞ M.X n) ⊞ M.X (n - 1))) ∧
+      Nonempty ((chainComplexDGCategory A).Cylinder M Z) := by
+  have hr {n m : ℤ} (h : (ComplexShape.down ℤ).Rel n m) : n - 1 = m := by
+    simp only [ComplexShape.down_Rel] at h
+    lia
+  let Z : ChainComplex A ℤ :=
+    { X n := (M.X n ⊞ M.X n) ⊞ M.X (n - 1)
+      d n m := if h : (ComplexShape.down ℤ).Rel n m then cylinderD M (hr h) else 0
+      shape n m h := dite_eq_right h
+      d_comp_d' n m l h h' := by
+        rw [dite_eq_left h, dite_eq_left h']
+        obtain rfl := hr h
+        obtain rfl := hr h'
+        ext <;> simp [cylinderD, Preadditive.sub_comp, Preadditive.comp_sub] }
+  refine ⟨Z, fun n => ⟨Iso.refl _⟩,
+    nonempty_cylinder_of_biprodIso (fun n => Iso.refl _) fun n => ?_⟩
+  refine (Category.id_comp _).trans ((dite_eq_left (by simp)).trans ?_)
+  exact (by simp [cylinderD] : cylinderD M (rfl : n - 1 = n - 1) = _).trans
+    (Category.comp_id _).symm
 
 end HigherAlgebra
