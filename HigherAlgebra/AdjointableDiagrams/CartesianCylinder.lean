@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
+public import HigherToposTheory.Chapter5.AdjunctionIntervalMappingProjection
 import LeanFormalizations.Quasicategories.SimplicialSubcomplexPullbacks
 
 /-!
@@ -51,7 +51,7 @@ abbrev cylinder : SSet.{u} := (totalOver g).left
 abbrev projection : cylinder g ⟶ Δ[1] := (totalOver g).hom
 
 /-- The map from the cylinder to `D`. -/
-def toBase : cylinder g ⟶ D := (probeEquiv g _ (𝟙 (totalOver g))).base
+abbrev toBase : cylinder g ⟶ D := sourceCoordinate g
 
 /-- The map from the fiber of the cylinder over `1` to `C`. -/
 def toLabel : pullback (projection g) one ⟶ C :=
@@ -61,7 +61,8 @@ def toLabel : pullback (projection g) one ⟶ C :=
 theorem toLabel_comp : toLabel g ≫ g = pullback.fst _ _ ≫ toBase g := by
   rw [toLabel, Category.assoc, ← (probeEquiv g _ (𝟙 (totalOver g))).comm, ← Category.assoc,
     (exists_iso (totalOver g)).choose_spec]
-  rfl
+  exact congrArg (_ ≫ ·)
+    ((probeEquiv_base_eq_comp_sourceCoordinate g (𝟙 _)).trans (Category.id_comp _))
 
 variable {g} {Y : SSet.{u}} {p : Y ⟶ Δ[1]}
 
@@ -70,11 +71,6 @@ abbrev fiberMap (f : Y ⟶ cylinder g) (hf : f ≫ projection g = p) :
     pullback p one ⟶ pullback (projection g) one :=
   pullback.lift (pullback.fst _ _ ≫ f) (pullback.snd _ _)
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hf).trans pullback.condition))
-
-private theorem base_eq (f : Y ⟶ cylinder g) (hf : f ≫ projection g = p) :
-    (probeEquiv g (Over.mk p) (Over.homMk f hf)).base = f ≫ toBase g := by
-  have h := probeEquiv_precomp_base g (Over.homMk f hf : Over.mk p ⟶ totalOver g) (𝟙 _)
-  rwa [Category.comp_id] at h
 
 private theorem label_eq (f : Y ⟶ cylinder g) (hf : f ≫ projection g = p) :
     (exists_iso (Over.mk p)).choose.hom ≫ (probeEquiv g (Over.mk p) (Over.homMk f hf)).label =
@@ -93,7 +89,8 @@ theorem hom_ext {f f' : Y ⟶ cylinder g} (hf : f ≫ projection g = p) (hf' : f
     (h₁ : fiberMap f hf ≫ toLabel g = fiberMap f' hf' ≫ toLabel g) : f = f' := by
   have h : (Over.homMk f hf : Over.mk p ⟶ totalOver g) = Over.homMk f' hf' := by
     refine probeEquiv_ext g ?_ ?_
-    · rw [base_eq, base_eq, h₀]
+    · rw [probeEquiv_base_eq_comp_sourceCoordinate, probeEquiv_base_eq_comp_sourceCoordinate]
+      exact h₀
     · rw [← cancel_epi (exists_iso (Over.mk p)).choose.hom, label_eq, label_eq, h₁]
   exact congrArg Over.Hom.left h
 
@@ -111,7 +108,8 @@ theorem exists_hom (b : Y ⟶ D) (l : pullback p one ⟶ C) (h : l ≫ g = pullb
   have hF : probeEquiv g (Over.mk p) (Over.homMk F.left (Over.w F)) = P :=
     (probeEquiv g (Over.mk p)).apply_symm_apply P
   refine ⟨F.left, Over.w F, ?_, ?_⟩
-  · rw [← base_eq (p := p) F.left (Over.w F), hF]
+  · exact (probeEquiv_base_eq_comp_sourceCoordinate g (Over.homMk F.left (Over.w F))).symm.trans
+      (congrArg Probe.base hF)
   · rw [← label_eq, hF]
     exact e.hom_inv_id_assoc l
 

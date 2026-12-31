@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.MarkedSimplicialSet.TensorCotensor
 public import HigherAlgebra.SimplicialCategory.LocalEquivalences
+public import HigherAlgebra.MarkedSimplicialSet.CategoricalPattern
 public import HigherAlgebra.MarkedSimplicialSet.LeftMarkedAnodyneOver
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter6.SlicePresentability
@@ -11,6 +12,7 @@ public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherToposTheory.Chapter4.NecklaceColimit
 import HigherToposTheory.Chapter6.ToposSectionProperties
+import HigherAlgebra.MarkedSimplicialSet.ConstantCategoricalPattern
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.Recognition
@@ -36,10 +38,12 @@ public section
 
 open CategoryTheory HigherAlgebra.SimplicialCategory HomotopicalAlgebra
 open Limits MonoidalCategory MorphismProperty Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsCombinatorialModelCategory IsSimplicialModelCategory
-  bifibrantSimplicialCategory simplicialGeometricWeakEquivalences simplicialNerveFunctor
+open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsCombinatorialModelCategory
+  IsLocallyCocartesianEdge IsSimplicialModelCategory
+  bifibrantSimplicialCategory isCocartesianFibration_iff_exists_isCocartesianEdge
+  isCocartesianFibration_of_isPullback simplicialGeometricWeakEquivalences simplicialNerveFunctor
   trivialKanFibrations)
-open HigherAlgebra.Presentable
+open HigherAlgebra.Presentable HigherAlgebra.Quasicategory
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
@@ -76,7 +80,9 @@ private theorem localizationData [HasTerminal (MarkedOver T)] [HasFiniteColimits
 
 /-- An object of `MarkedOver T` is a marked fibration if its structure map is an inner fibration
 that has coCartesian lifts of the edges in `T`, and its marked edges are the coCartesian edges over
-the edges in `T`. -/
+the edges in `T`. If `T` consists of all edges, then this is the condition
+`HigherAlgebra.HasCocartesianMarking` for all edges and all 2-simplices, see
+`isMarkedFibration_univ_iff`. -/
 @[expose]
 def IsMarkedFibration (Z : MarkedOver T) : Prop :=
   InnerFibration Z.obj.hom.hom ∧
@@ -85,7 +91,35 @@ def IsMarkedFibration (Z : MarkedOver T) : Prop :=
       stdSimplex.δ 1 ≫ e = x ≫ Z.obj.hom.hom →
         ∃ e' ∈ Z.obj.left.marked, stdSimplex.δ 1 ≫ e' = x ∧ e' ≫ Z.obj.hom.hom = e
 
-/-- The marked fibrations are the objects that are local for the left marked anodyne maps. -/
+/-- If all edges of `S` are allowed, then the marked fibrations are the objects with a coCartesian
+marking for all edges and all 2-simplices of `S`. -/
+theorem isMarkedFibration_univ_iff {Z : MarkedOver (Set.univ : Set ((Δ[1] : SSet.{u}) ⟶ S))} :
+    IsMarkedFibration Z ↔ HasCocartesianMarking Set.univ Set.univ Z.obj := by
+  have key (hf : IsCocartesianFibration Z.obj.hom.hom) (e : (Δ[1] : SSet.{u}) ⟶ Z.obj.left.obj) :
+      IsLocallyCocartesianEdge Z.obj.hom.hom e ↔ IsCocartesianEdge Z.obj.hom.hom e :=
+    ⟨isCocartesianEdge_of_isLocallyCocartesianEdge hf, fun h ↦ h.isLocallyCocartesianEdge⟩
+  constructor
+  · rintro ⟨h₁, h₂, h₃⟩
+    have hf := (isCocartesianFibration_iff_exists_isCocartesianEdge _).2 ⟨h₁, fun e x hx ↦
+      have ⟨e', he, h⟩ := h₃ x e trivial hx.symm
+      ⟨e', h.1, h.2, (h₂ ▸ he).2⟩⟩
+    have hp {B : SSet.{u}} (b : B ⟶ S) : IsCocartesianFibration (pullback.snd Z.obj.hom.hom b) :=
+      isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback _ b) hf
+    refine ⟨h₁, fun e _ ↦ hp e, fun e ↦ ?_, fun e he σ _ w ↦
+      .of_isLocallyCocartesianEdge (hp σ) w (h₂ ▸ he).2.isLocallyCocartesianEdge⟩
+    rw [h₂, isCocartesianEdgeOver_id_iff, key hf]
+    rfl
+  · intro h
+    have hf := h.isCocartesianFibration
+    have hm : Z.obj.left.marked = _ := h.marked_eq
+    simp only [key hf] at hm
+    refine ⟨h.1, hm, fun x e _ hx ↦ ?_⟩
+    obtain ⟨e', h₁, h₂, he⟩ :=
+      ((isCocartesianFibration_iff_exists_isCocartesianEdge _).1 hf).2 e x hx.symm
+    exact ⟨e', hm ▸ ⟨trivial, he⟩, h₁, h₂⟩
+
+/-- The marked fibrations are the objects that are local for the left marked anodyne maps. This is
+`isLocal_leftMarkedAnodyneOver_iff_isCocartesianEdge` in terms of `IsMarkedFibration`. -/
 theorem isMarkedFibration_iff_isLocal [HasTerminal (MarkedOver T)]
     (hT : ∀ s : S _⦋0⦌, SSet.const s ∈ T) {Z : MarkedOver T} :
     IsMarkedFibration Z ↔ IsLocal (leftMarkedAnodyneOver T) Z :=

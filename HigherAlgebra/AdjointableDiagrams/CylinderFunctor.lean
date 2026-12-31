@@ -173,7 +173,7 @@ private theorem comparison_homSrc (K' : MarkedFibration degenerateEdges.{u})
       L.map (κ₁ ≫ equivalenceCoreMap
         ((ihom (fiberOne K').1).map (CartesianCylinder.toLabel G'.toFunctor))) ≫
         (catInfinity.homIsoULiftEquivalenceCore (fiberOne K') G'.src).inv := by
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (UniversalCounit.eHomWhiskerLeft_map
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (eHomWhiskerLeft_map
     (FibrantArrow.srcFunctor _) (fiberInclusion.obj K') (cylinderCounit G'))).trans ?_)
   have h₃ : fiberInclusion.map K' (cylinderObj G') ≫ (FibrantArrow.srcFunctor _).map _ _ =
       L.map κ₁ ≫
@@ -193,7 +193,7 @@ private theorem comparison_homTgt (K' : MarkedFibration degenerateEdges.{u})
       L.map (κ₀ ≫ equivalenceCoreMap
         ((ihom (totalObj K').1).map (CartesianCylinder.toBase G'.toFunctor))) ≫
         (catInfinity.homIsoULiftEquivalenceCore (totalObj K') G'.tgt).inv := by
-  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (UniversalCounit.eHomWhiskerLeft_map
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (eHomWhiskerLeft_map
     (FibrantArrow.tgtFunctor _) (fiberInclusion.obj K') (cylinderCounit G'))).trans ?_)
   have h₃ : fiberInclusion.map K' (cylinderObj G') ≫ (FibrantArrow.tgtFunctor _).map _ _ =
       L.map κ₀ ≫ (catInfinity.homIsoULiftEquivalenceCore (totalObj K')

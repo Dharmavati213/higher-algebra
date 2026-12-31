@@ -21,7 +21,7 @@ open CategoryTheory EnrichedCategory HigherToposTheory MonoidalCategory SSet
 
 universe u v
 
-namespace HigherAlgebra.SimplicialCategory.UniversalCounit
+namespace HigherAlgebra.SimplicialCategory
 
 noncomputable section
 
@@ -50,10 +50,14 @@ theorem eHomWhiskerRight_map {x y : A}
   simp only [Category.assoc, F.map_comp, leftUnitor_inv_naturality_assoc,
     ← whisker_exchange_assoc, tensorHom_def, comp_whiskerRight]
 
+namespace UniversalCounit
+
 variable (R₀ : B → A)
   (e : ∀ b : B, ForgetEnrichment.of SSet.{u} (F.obj (R₀ b)) ⟶ ForgetEnrichment.of SSet.{u} b)
 
-/-- Apply `F` and compose with `e b`. -/
+/-- Apply `F` and compose with `e b`. If `R₀` is the map on objects of a simplicial functor, then
+this is the map `HigherToposTheory.SplitUniverseQuillen.counitMate`. Here only the values of the
+right adjoint on objects are given. -/
 @[expose]
 def comparison (a : A) (b : B) : (a ⟶[SSet.{u}] R₀ b) ⟶ (F.obj a ⟶[SSet.{u}] b) :=
   F.map a (R₀ b) ≫ eHomWhiskerLeft SSet.{u} (ForgetEnrichment.of SSet.{u} (F.obj a)) (e b)
@@ -176,6 +180,8 @@ theorem exists_isQuasicategoryLeftAdjoint {A B : SmallSimplicialCategory.{u}}
           (ForgetEnrichment.homOf SSet.{u} (i a)) (ForgetEnrichment.of SSet.{u} (R₀ b)))).imp
     fun _ h ↦ h.1
 
+end UniversalCounit
+
 end
 
-end HigherAlgebra.SimplicialCategory.UniversalCounit
+end HigherAlgebra.SimplicialCategory
