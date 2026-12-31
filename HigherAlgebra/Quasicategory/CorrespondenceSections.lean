@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter3.CartesianExponentials
+public import HigherToposTheory.Chapter5.CocartesianSectionPullback
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
@@ -528,5 +529,42 @@ theorem isCartesianEdge_arrowSections_iff (y : (arrowTargetPullback g) _⦋0⦌)
   rw [sectionEdge_app, sectionsCylinder_arrowSections]
   exact (isCartesianEdge_left_iff g (edgeOver g y) (edgeOver_label g y)).trans
     (iff_of_eq (congrArg _ (edgeOver_base g y)))
+
+omit [D.Quasicategory] in
+/-- The correspondence of a functor `g` determines the functor `g` between its fibers, up to the
+isomorphisms of the fibers with the two categories. -/
+theorem exists_isAssociatedRight_totalOver :
+    ∃ (e : A ≅ correspondenceFiber (totalOver g).hom 0)
+      (e' : correspondenceFiber (totalOver g).hom 1 ≅ D),
+      (strictSectionIntervalCorrespondence (totalOver g).hom).IsAssociatedRight
+        (e'.hom ≫ g ≫ e.hom) := by
+  let H : D ⊗ (Δ[1] : SSet.{u}) ⟶ (totalOver g).left := (cylinderOver g).left
+  have hH : (associatedRightCylinder g).hom = H := associatedRightCylinder_hom g
+  have h₀ : intervalFace D 0 ≫ H = g ≫ (sourceFiberIso g).hom ≫ pullback.fst _ _ :=
+    (congrArg (intervalFace D 0 ≫ ·) hH).symm.trans (associatedRightCylinder g).atSource
+  have h₁ : intervalFace D 1 ≫ H = (targetFiberIso g).hom ≫ pullback.fst _ _ :=
+    (congrArg (intervalFace D 1 ≫ ·) hH).symm.trans (associatedRightCylinder g).atTarget
+  have h (i : Fin 2) : intervalFace _ i ≫ (targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H =
+      (targetFiberIso g).inv ≫ intervalFace D i ≫ H := by
+    rw [← Category.assoc, ← Category.assoc]
+    refine congrArg (· ≫ H) ?_
+    rw [intervalFace, intervalFace, lift_whiskerRight, comp_lift, SSet.comp_const,
+      Category.id_comp, Category.comp_id]
+  refine ⟨sourceFiberIso g, (targetFiberIso g).symm,
+    ⟨(targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H, ?_, (h 0).trans ?_, (h 1).trans ?_⟩,
+    fun y => ?_⟩
+  · exact (Category.assoc _ _ _).trans
+      ((congrArg (_ ≫ ·) (Over.w (cylinderOver g))).trans (whiskerRight_snd _ _))
+  · rw [h₀]
+    change _ = ((targetFiberIso g).inv ≫ g ≫ (sourceFiberIso g).hom) ≫ 𝟙 _ ≫ pullback.fst _ _
+    rw [Category.id_comp, Category.assoc, Category.assoc]
+  · rw [h₁]
+    exact ((targetFiberIso g).inv_hom_id_assoc _).trans (Category.id_comp _).symm
+  · have : intervalEdge y ≫ (targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H =
+        intervalEdge ((targetFiberIso g).inv.app (op ⦋0⦌) y) ≫ (associatedRightCylinder g).hom := by
+      rw [← Category.assoc, intervalEdge_whiskerRight]
+      exact (congrArg (intervalEdge _ ≫ ·) hH).symm
+    exact (congrArg (IsCartesianEdge (totalOver g).hom) this).mpr
+      (associatedRightCylinder_edge_isCartesian g _)
 
 end HigherAlgebra.Quasicategory

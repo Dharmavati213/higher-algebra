@@ -22,6 +22,7 @@ import HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter6.UniversalColimitsClassification
+import HigherToposTheory.Chapter7.ProductFiniteLimits
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
@@ -269,18 +270,6 @@ private theorem preservesFiniteLimitDiagrams_const {d : D _⦋0⦌} (hd : IsFina
   rw [SSet.comp_const]
   exact isLimitDiagram_of_forall_isFinal _ fun z => (const_app_vertex d z).symm ▸ hd
 
-omit [D.Quasicategory] in
-private theorem isFinal_app {F : A ⟶ D} (hF : PreservesFiniteLimitDiagrams F) {a : A _⦋0⦌}
-    (ha : IsFinal A a) : IsFinal D (F.app (op ⦋0⦌) a) := by
-  have : (⊥_ SSet.{u}).Finite := SSet.finite_of_mono (initial.to (Δ[0] : SSet.{u}))
-  have h := isFinal_apex_of_empty_limit _ (hF (⊥_ SSet.{u}) (SSet.const a)
-    (isLimitDiagram_of_forall_isFinal _ fun z => (const_app_vertex a z).symm ▸ ha))
-  have e : simplicialLeftConePoint.app (⊥_ SSet.{u}) ≫ SSet.const a ≫ F =
-      SSet.const (F.app (op ⦋0⦌) a) := by
-    rw [SSet.const_comp]
-    rfl
-  exact ((congrArg SSet.yonedaEquiv e).trans (SSet.yonedaEquiv_const _)) ▸ h
-
 /-- A final object receives a transformation from the identity. -/
 private theorem exists_cylinder_const {d : D _⦋0⦌} (hd : IsFinal D d) :
     ∃ t : D ⊗ (Δ[1] : SSet.{u}) ⟶ D, SSet.ι₀ ≫ t = 𝟙 D ∧ SSet.ι₁ ≫ t = SSet.const d := by
@@ -442,10 +431,12 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
     have h₁ : (pullback.snd (arrowEndpoint A 1) g).app (op ⦋0⦌) z = d :=
       (ConcreteCategory.congr_hom (congr_app hpr₁ (op ⦋0⦌)) _).trans (hd₀ x)
     suffices h : leftExact.Mor (SSet.const z : arrowTargetPullback g ⟶ arrowTargetPullback g) from
-      (congrArg (IsFinal _) (const_app_vertex z y)).mp (isFinal_app (mor_iff.1 h) hy)
+      (congrArg (IsFinal _) (const_app_vertex z y)).mp
+        (isFinal_map_of_preservesFiniteLimitDiagrams (mor_iff.1 h) hy)
     refine hmor.2 ⟨?_, ?_⟩
     · rw [SSet.const_comp, h₀]
-      exact mor_iff.2 (preservesFiniteLimitDiagrams_const (isFinal_app hg hd))
+      exact mor_iff.2 (preservesFiniteLimitDiagrams_const
+        (isFinal_map_of_preservesFiniteLimitDiagrams hg hd))
     · rw [SSet.const_comp, h₁]
       exact mor_iff.2 (preservesFiniteLimitDiagrams_const hd)
   · rw [isEquivalenceEdge_arrowTargetPullback_iff] at hf₀ hf₁ ⊢
