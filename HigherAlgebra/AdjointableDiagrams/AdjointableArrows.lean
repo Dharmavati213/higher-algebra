@@ -112,6 +112,63 @@ private theorem hom_eq_or_const (θ : (⦋1⦌ : SimplexCategory) ⟶ ⦋1⦌) :
     fin_cases x
     exacts [h₀, h₁]
 
+/-- Let `Q` be a condition on squares that holds for squares with vertical equivalences. Then an edge
+of `Fun(Δ¹, Cat∞)` belongs to `admissibleArrows E Q` if and only if `Q` holds for one square of
+functors that represents it. -/
+theorem Represents.mem_admissibleArrows_iff
+    (hE : ∀ ⦃C D C' D' : SmallQuasicategory.{u}⦄ (G : C.1 ⟶ D.1) (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1)
+      (G' : C'.1 ⟶ D'.1) (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')),
+      Q G U V G' α → E _ _ G ∧ E _ _ G')
+    (hequiv : ∀ ⦃C D C' D' : SmallQuasicategory.{u}⦄ (G : C.1 ⟶ D.1) (U : C.1 ⟶ C'.1)
+      (V : D.1 ⟶ D'.1) (G' : C'.1 ⟶ D'.1)
+      (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')),
+      categoricalEquivalences U → categoricalEquivalences V → E _ _ G → Q G U V G' α)
+    {C D C' D' : SmallQuasicategory.{u}}
+    {σ : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}) _⦋1⦌} {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
+    {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
+    {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
+    (H : Represents (uncurry (SSet.yonedaEquiv.symm σ)) α) :
+    σ ∈ (admissibleArrows E Q).obj (op ⦋1⦌) ↔ Q G U V G' α := by
+  refine ⟨fun h ↦ ?_, fun h θ ↦ ?_⟩
+  · have := h (𝟙 _)
+    rw [op_id, Functor.map_id_apply] at this
+    exact ((Represents.condition_iff H).1 this).2.2
+  · obtain ⟨hG, hG'⟩ := hE _ _ _ _ _ h
+    obtain rfl | ⟨i, rfl⟩ := hom_eq_or_const θ
+    · rw [op_id, Functor.map_id_apply]
+      exact (Represents.condition_iff H).2 ⟨hG, hG', h⟩
+    · obtain ⟨_, _, _, _, G₀, U₀, V₀, G₁, β, K⟩ := exists_represents
+        (square (((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
+          ((⦋1⦌ : SimplexCategory).const ⦋1⦌ i).op σ))
+      have hi : catInfinity.EdgeSatisfies E
+          (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ square σ) := by
+        fin_cases i
+        · refine Eq.mpr (congrArg _ H.edges.1) ((catInfinity.edgeSatisfies_iff _).2 ?_)
+          rwa [Equiv.apply_symm_apply]
+        · refine Eq.mpr (congrArg _ H.edges.2.1) ((catInfinity.edgeSatisfies_iff _).2 ?_)
+          rwa [Equiv.apply_symm_apply]
+      have h₀ : E _ _ G₀ := by
+        have := (ι_square_map_const i 0 σ).symm.trans K.edges.1
+        rw [this, catInfinity.edgeSatisfies_iff, Equiv.apply_symm_apply] at hi
+        exact hi
+      have h₁ : E _ _ G₁ := by
+        have := (ι_square_map_const i 1 σ).symm.trans K.edges.2.1
+        rw [this, catInfinity.edgeSatisfies_iff, Equiv.apply_symm_apply] at hi
+        exact hi
+      let x := ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
+          ((⦋0⦌ : SimplexCategory).const ⦋1⦌ i).op σ
+      have hx : (Edge.id x).edge = ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
+          ((⦋1⦌ : SimplexCategory).const ⦋1⦌ i).op σ := by
+        exact (Functor.map_comp_apply ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u})
+          ((⦋0⦌ : SimplexCategory).const ⦋1⦌ i).op (SimplexCategory.σ 0).op σ).symm
+      have hid : IsIso (homMk (Edge.id x)) := by
+        rw [HomotopyCategory.homMk_id]
+        infer_instance
+      rw [← hx] at K
+      obtain ⟨hU, hV⟩ := categoricalEquivalences_of_isIso _ hid K
+      rw [hx] at K
+      exact (Represents.condition_iff K).2 ⟨h₀, h₁, hequiv _ _ _ _ _ hU hV h₀⟩
+
 /-- Let `Q` be a condition on squares that is stable under composition and under changing the
 vertical functors by isomorphisms, and that holds for squares with vertical equivalences. Then the
 arrows and squares with this condition form a quasicategory, and its inclusion into `Fun(Δ¹, Cat∞)`
@@ -142,46 +199,8 @@ theorem quasicategory_and_categoricalFibrations_admissibleArrows
       {σ : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}) _⦋1⦌} {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
       {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
       {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
-      (H : Represents (square σ) α) : σ ∈ (admissibleArrows E Q).obj (op ⦋1⦌) ↔ Q G U V G' α := by
-    refine ⟨fun h ↦ ?_, fun h θ ↦ ?_⟩
-    · have := h (𝟙 _)
-      rw [op_id, Functor.map_id_apply] at this
-      exact ((Represents.condition_iff H).1 this).2.2
-    · obtain ⟨hG, hG'⟩ := hE _ _ _ _ _ h
-      obtain rfl | ⟨i, rfl⟩ := hom_eq_or_const θ
-      · rw [op_id, Functor.map_id_apply]
-        exact (Represents.condition_iff H).2 ⟨hG, hG', h⟩
-      · obtain ⟨_, _, _, _, G₀, U₀, V₀, G₁, β, K⟩ := exists_represents
-          (square (((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
-            ((⦋1⦌ : SimplexCategory).const ⦋1⦌ i).op σ))
-        have hi : catInfinity.EdgeSatisfies E
-            (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ square σ) := by
-          fin_cases i
-          · refine Eq.mpr (congrArg _ H.edges.1) ((catInfinity.edgeSatisfies_iff _).2 ?_)
-            rwa [Equiv.apply_symm_apply]
-          · refine Eq.mpr (congrArg _ H.edges.2.1) ((catInfinity.edgeSatisfies_iff _).2 ?_)
-            rwa [Equiv.apply_symm_apply]
-        have h₀ : E _ _ G₀ := by
-          have := (ι_square_map_const i 0 σ).symm.trans K.edges.1
-          rw [this, catInfinity.edgeSatisfies_iff, Equiv.apply_symm_apply] at hi
-          exact hi
-        have h₁ : E _ _ G₁ := by
-          have := (ι_square_map_const i 1 σ).symm.trans K.edges.2.1
-          rw [this, catInfinity.edgeSatisfies_iff, Equiv.apply_symm_apply] at hi
-          exact hi
-        let x := ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
-            ((⦋0⦌ : SimplexCategory).const ⦋1⦌ i).op σ
-        have hx : (Edge.id x).edge = ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
-            ((⦋1⦌ : SimplexCategory).const ⦋1⦌ i).op σ := by
-          exact (Functor.map_comp_apply ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u})
-            ((⦋0⦌ : SimplexCategory).const ⦋1⦌ i).op (SimplexCategory.σ 0).op σ).symm
-        have hid : IsIso (homMk (Edge.id x)) := by
-          rw [HomotopyCategory.homMk_id]
-          infer_instance
-        rw [← hx] at K
-        obtain ⟨hU, hV⟩ := categoricalEquivalences_of_isIso _ hid K
-        rw [hx] at K
-        exact (Represents.condition_iff K).2 ⟨h₀, h₁, hequiv _ _ _ _ _ hU hV h₀⟩
+      (H : Represents (square σ) α) : σ ∈ (admissibleArrows E Q).obj (op ⦋1⦌) ↔ Q G U V G' α :=
+    H.mem_admissibleArrows_iff hE hequiv
   refine quasicategory_and_categoricalFibrations_ι_of_edges (fun n σ h θ ↦ ?_) (fun τ h₂ h₀ ↦ ?_)
     (fun x y e he hx ↦ ?_)
   · have := h θ (𝟙 _)
@@ -211,6 +230,50 @@ theorem quasicategory_and_categoricalFibrations_admissibleArrows
 
 end
 
+private theorem adjoints_of_leftAdjointable ⦃C D C' D' : SmallQuasicategory.{u}⦄ (G : C.1 ⟶ D.1)
+    (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1) (G' : C'.1 ⟶ D'.1)
+    (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')) (h : LeftAdjointable α) :
+    (∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint F G) ∧
+      ∃ F : D'.1 ⟶ C'.1, IsQuasicategoryLeftAdjoint F G' := by
+  obtain ⟨F, F', η, η', hη, hη', -⟩ := h
+  exact ⟨⟨F, (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η, hη⟩⟩,
+    ⟨F', (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η', hη'⟩⟩⟩
+
+private theorem adjoints_of_rightAdjointable ⦃C D C' D' : SmallQuasicategory.{u}⦄ (G : C.1 ⟶ D.1)
+    (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1) (G' : C'.1 ⟶ D'.1)
+    (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')) (h : RightAdjointable α) :
+    (∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint G F) ∧
+      ∃ F : D'.1 ⟶ C'.1, IsQuasicategoryLeftAdjoint G' F := by
+  obtain ⟨F, F', η, η', hη, hη', -⟩ := h
+  exact ⟨⟨F, (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η, hη⟩⟩,
+    ⟨F', (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η', hη'⟩⟩⟩
+
+section
+
+variable {C D C' D' : SmallQuasicategory.{u}}
+  {σ : ((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}) _⦋1⦌} {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
+  {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1} {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
+
+/-- An edge of `Fun(Δ¹, Cat∞)` is a morphism of left adjointable arrows if and only if a square of
+functors that represents it is left adjointable. -/
+theorem Represents.mem_leftAdjointableArrows_iff
+    (H : Represents (uncurry (SSet.yonedaEquiv.symm σ)) α) :
+    σ ∈ (admissibleArrows.{u} (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint F G)
+      (fun _ _ _ _ _ _ _ _ β ↦ LeftAdjointable β)).obj (op ⦋1⦌) ↔ LeftAdjointable α :=
+  H.mem_admissibleArrows_iff adjoints_of_leftAdjointable
+    (fun _ _ _ _ _ _ _ _ α hU hV hG ↦ leftAdjointable_of_categoricalEquivalences α hU hV hG)
+
+/-- An edge of `Fun(Δ¹, Cat∞)` is a morphism of right adjointable arrows if and only if a square of
+functors that represents it is right adjointable. -/
+theorem Represents.mem_rightAdjointableArrows_iff
+    (H : Represents (uncurry (SSet.yonedaEquiv.symm σ)) α) :
+    σ ∈ (admissibleArrows.{u} (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint G F)
+      (fun _ _ _ _ _ _ _ _ β ↦ RightAdjointable β)).obj (op ⦋1⦌) ↔ RightAdjointable α :=
+  H.mem_admissibleArrows_iff adjoints_of_rightAdjointable
+    (fun _ _ _ _ _ _ _ _ α hU hV hG ↦ rightAdjointable_of_categoricalEquivalences α hU hV hG)
+
+end
+
 /-- The arrows of `Cat∞` that have a left adjoint and the left adjointable squares form a
 quasicategory, and its inclusion into `Fun(Δ¹, Cat∞)` is a categorical fibration. -/
 theorem quasicategory_and_categoricalFibrations_leftAdjointableArrows :
@@ -219,13 +282,10 @@ theorem quasicategory_and_categoricalFibrations_leftAdjointableArrows :
       categoricalFibrations (admissibleArrows.{u}
         (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint F G)
         (fun _ _ _ _ _ _ _ _ β ↦ LeftAdjointable β)).ι := by
-  refine quasicategory_and_categoricalFibrations_admissibleArrows (fun _ _ _ _ _ _ _ _ _ h ↦ ?_)
+  refine quasicategory_and_categoricalFibrations_admissibleArrows adjoints_of_leftAdjointable
     (fun _ _ _ _ _ _ _ _ α hU hV hG ↦ leftAdjointable_of_categoricalEquivalences α hU hV hG)
     (fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ α β γ φ ψ h hα hβ ↦ ?_)
-  · obtain ⟨F, F', η, η', hη, hη', -⟩ := h
-    exact ⟨⟨F, (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η, hη⟩⟩,
-      ⟨F', (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η', hη'⟩⟩⟩
-  · exact LeftAdjointable.of_vertical_iso (hα.pasteSquare hβ) φ ψ h
+  exact LeftAdjointable.of_vertical_iso (hα.pasteSquare hβ) φ ψ h
 
 /-- The arrows of `Cat∞` that have a right adjoint and the right adjointable squares form a
 quasicategory, and its inclusion into `Fun(Δ¹, Cat∞)` is a categorical fibration. -/
@@ -235,12 +295,9 @@ theorem quasicategory_and_categoricalFibrations_rightAdjointableArrows :
       categoricalFibrations (admissibleArrows.{u}
         (fun C D G ↦ ∃ F : D.1 ⟶ C.1, IsQuasicategoryLeftAdjoint G F)
         (fun _ _ _ _ _ _ _ _ β ↦ RightAdjointable β)).ι := by
-  refine quasicategory_and_categoricalFibrations_admissibleArrows (fun _ _ _ _ _ _ _ _ _ h ↦ ?_)
+  refine quasicategory_and_categoricalFibrations_admissibleArrows adjoints_of_rightAdjointable
     (fun _ _ _ _ _ _ _ _ α hU hV hG ↦ rightAdjointable_of_categoricalEquivalences α hU hV hG)
     (fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ α β γ φ ψ h hα hβ ↦ ?_)
-  · obtain ⟨F, F', η, η', hη, hη', -⟩ := h
-    exact ⟨⟨F, (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η, hη⟩⟩,
-      ⟨F', (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2 ⟨η', hη'⟩⟩⟩
-  · exact RightAdjointable.of_vertical_iso (hα.pasteSquare hβ) φ ψ h
+  exact RightAdjointable.of_vertical_iso (hα.pasteSquare hβ) φ ψ h
 
 end HigherAlgebra.AdjointableDiagrams

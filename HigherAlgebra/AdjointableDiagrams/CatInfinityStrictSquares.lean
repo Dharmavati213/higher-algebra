@@ -293,7 +293,9 @@ private theorem exists_homotopy_of_eq {C₀ C₁ C₂ : SmallQuasicategory.{u}}
   subst e
   exact ⟨h, H, hh⟩
 
-private theorem exists_represents_eqToIso (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u})
+/-- If the edge `filler` of both triangles of a square in `Cat∞` is degenerate, then the square is
+represented by the identity isomorphism of a strictly commutative square. -/
+theorem exists_represents_eqToIso (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u})
     (h₁ : ∃ v, filler (SSet.yonedaEquiv (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ)) =
       (obj (SSet.yonedaEquiv (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ)) 0 ⟶[SSet.{u + 1}]
         obj (SSet.yonedaEquiv (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ)) 2).σ 0 v)
@@ -373,7 +375,8 @@ private theorem lift_comp_uncurry_toArrows (x : Fin 2) :
         evalAtVertex (stdSimplex.obj₀Equiv.symm x) _ := by
   rw [← Category.assoc, comp_evalAtVertex]
 
-private theorem exists_filler_square (i j : Fin 2) :
+/-- The edge `filler` of both triangles of a strictly commutative square is degenerate. -/
+theorem exists_filler_toArrows (i j : Fin 2) :
     ∃ v, filler (SSet.yonedaEquiv (lift (stdSimplex.σ i) (stdSimplex.σ j) ≫
         uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))) =
       (obj (SSet.yonedaEquiv (lift (stdSimplex.σ i) (stdSimplex.σ j) ≫
@@ -400,7 +403,8 @@ private theorem exists_filler_square (i j : Fin 2) :
     rw [stdSimplex.σ_comp_yonedaEquiv_symm, Equiv.apply_symm_apply]
     rfl
 
-private theorem eq_of_edge {C C' D D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1} {f' : C'.1 ⟶ D'.1}
+/-- An edge of `Cat∞` determines its functor. -/
+theorem eq_of_edge {C C' D D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1} {f' : C'.1 ⟶ D'.1}
     {e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}} (h : e = ((catInfinity.edgeEquiv C D).symm f).val)
     (h' : e = ((catInfinity.edgeEquiv C' D').symm f').val) : C = C' ∧ D = D' ∧ f ≍ f' := by
   cases edgeEquiv_symm_injective (h.symm.trans h')
@@ -413,7 +417,7 @@ theorem represents_toArrows :
       Represents (uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))
         (eqToIso (congrArg functorHomotopyObj w)) := by
   obtain ⟨C, D, C', D', G, U, V, G', w, H⟩ := exists_represents_eqToIso _
-    (exists_filler_square s 1 0) (exists_filler_square s 0 1)
+    (exists_filler_toArrows s 1 0) (exists_filler_toArrows s 0 1)
   obtain ⟨h₁, h₂, h₃, h₄⟩ := H.edges
   obtain ⟨hC, hD, hG⟩ := eq_of_edge h₁ (ι_comp_uncurry_toArrows s 0 (squareSource s) rfl)
   obtain ⟨hC', hD', hG'⟩ := eq_of_edge h₂ (ι_comp_uncurry_toArrows s 1 (squareTarget s) rfl)
