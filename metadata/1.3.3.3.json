@@ -1,6 +1,6 @@
 {
   "ref": "1.3.3.3",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.derivedUniversalExtension",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5219#issuecomment-8155005623",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.derivedUniversalExtension",
   "implementation": "HigherAlgebra.Stable.IsRightTExactOnProjectives.categoricalEquivalences_and_mem_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5452#issuecomment-8245591309",
+    "sha256": "82478cadf179ed06aa882a0276b5e4b368e2e629dbdbc00a9fb41a34b7d50ac2"
+  }
 }
