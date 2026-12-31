@@ -228,7 +228,7 @@ theorem IsRecollement.exists_categoricalEquivalences_correspondenceSections
   · rw [h.prop_right_iff_isEquivalenceEdge hv]
     refine (iff_of_eq (congrArg IsEquivalenceEdge ?_)).trans
       (isCartesianEdge_arrowSections_iff G ((gluingFunctor hu v).app _ x)).symm
-    rw [← arrowsOfCylinder_app, ← gluingFunctor_fst hu v]
+    rw [← rcurry_app, ← gluingFunctor_fst hu v]
     rfl
 
 end HigherAlgebra.Recollements

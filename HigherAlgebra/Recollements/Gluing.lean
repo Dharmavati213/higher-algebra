@@ -48,6 +48,8 @@ public noncomputable section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite
   HigherToposTheory
+open HigherToposTheory.HypercoverFiniteRefinement (rcurry rcurry_runcurry runcurry
+  runcurry_comp_left runcurry_rcurry)
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open HigherAlgebra.Quasicategory
@@ -79,12 +81,12 @@ abbrev GluingArrows (P₁ : ObjectProperty C.HomotopyCategory)
 /-- The arrows of a cylinder are gluing arrows exactly when they start in `P₁`, end in `P₀` and are
 inverted by `L₀`. -/
 theorem gluingArrows_iff (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) :
-    gluingArrows P₁ L₀ (mk ((arrowsOfCylinder H).app (op ⦋0⦌) k)) ↔
+    gluingArrows P₁ L₀ (mk ((rcurry H).app (op ⦋0⦌) k)) ↔
       P₁ (mk ((SSet.ι₀ ≫ H).app (op ⦋0⦌) k)) ∧ P₀ (mk ((SSet.ι₁ ≫ H).app (op ⦋0⦌) k)) ∧
         IsEquivalenceEdge (intervalEdge k ≫ H ≫ L₀) := by
   have h : (SSet.functionSpaceVertexEquiv _ C).symm (SSet.HomotopyCategory.objEquiv
-      (mk ((arrowsOfCylinder H).app (op ⦋0⦌) k))) = intervalEdge k ≫ H :=
-    arrowsOfCylinder_app H k
+      (mk ((rcurry H).app (op ⦋0⦌) k))) = intervalEdge k ≫ H :=
+    rcurry_app H k
   dsimp only [gluingArrows]
   rw [h, Category.assoc, app_intervalEdge, app_intervalEdge]
   rfl
@@ -117,10 +119,10 @@ private theorem gluingArrows_app (m : K ⟶ GluingArrows P₁ L₀) (k : K _⦋0
       P₀ (mk ((m ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι ≫
         arrowEndpoint C 1).app (op ⦋0⦌) k)) ∧
       IsEquivalenceEdge (intervalEdge k ≫
-        arrowCylinder (m ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι) ≫ L₀) := by
-  have := (gluingArrows_iff (arrowCylinder (m ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι)) k).1
-    (by rw [arrowsOfCylinder_arrowCylinder]; exact prop_fullSubcategory (m.app (op ⦋0⦌) k))
-  rwa [ι₀_arrowCylinder, ι₁_arrowCylinder, Category.assoc, Category.assoc] at this
+        runcurry (m ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι) ≫ L₀) := by
+  have := (gluingArrows_iff (runcurry (m ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι)) k).1
+    (by rw [rcurry_runcurry]; exact prop_fullSubcategory (m.app (op ⦋0⦌) k))
+  rwa [ι₀_runcurry, ι₁_runcurry, Category.assoc, Category.assoc] at this
 
 private theorem exists_gluingTarget : ∃ G : GluingArrows P₁ L₀ ⟶ (fullSubcategory C P₀ : SSet.{u}),
     G ≫ (fullSubcategory C P₀).ι =
@@ -164,7 +166,7 @@ include hu
 
 private theorem exists_gluingUnit : ∃ s : (fullSubcategory C P₁ : SSet.{u}) ⟶ GluingArrows P₁ L₀,
     s ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι =
-      arrowsOfCylinder ((fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h) := by
+      rcurry ((fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h) := by
   refine exists_lift _ _ fun b ↦ (gluingArrows_iff _ b).2 ⟨?_, ?_, ?_⟩
   · have : SSet.ι₀ ≫ (fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h =
         (fullSubcategory C P₁).ι := congrArg ((fullSubcategory C P₁).ι ≫ ·) u.h₀
@@ -188,7 +190,7 @@ def gluingUnit : (fullSubcategory C P₁ : SSet.{u}) ⟶ GluingArrows P₁ L₀ 
 /-- The arrows of the functor `gluingUnit` are the components of the unit. -/
 @[reassoc]
 theorem gluingUnit_ι : gluingUnit P₁ hu ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι =
-    arrowsOfCylinder ((fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h) :=
+    rcurry ((fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h) :=
   (exists_gluingUnit hu).choose_spec
 
 /-- The target of the unit is the reflection. -/
@@ -196,14 +198,14 @@ theorem gluingUnit_ι : gluingUnit P₁ hu ≫ (fullSubcategory _ (gluingArrows 
 theorem gluingUnit_target :
     gluingUnit P₁ hu ≫ gluingTarget P₁ L₀ = (fullSubcategory C P₁).ι ≫ L₀ := by
   rw [← cancel_mono (fullSubcategory C P₀).ι, Category.assoc, gluingTarget_ι, gluingUnit_ι_assoc,
-    arrowsOfCylinder_arrowEndpoint_one]
+    rcurry_arrowEndpoint_one]
   exact congrArg ((fullSubcategory C P₁).ι ≫ ·) u.h₁
 
 /-- The source of the unit at an object is the object. -/
 @[reassoc]
 theorem gluingUnit_source : gluingUnit P₁ hu ≫ gluingSource P₁ L₀ = 𝟙 _ := by
   rw [← cancel_mono (fullSubcategory C P₁).ι, Category.assoc, gluingSource_ι, gluingUnit_ι_assoc,
-    arrowsOfCylinder_arrowEndpoint_zero, Category.id_comp]
+    rcurry_arrowEndpoint_zero, Category.id_comp]
   exact congrArg ((fullSubcategory C P₁).ι ≫ ·) u.h₀
 
 /-- Every gluing arrow is the unit at its source, up to equivalence. -/
@@ -211,12 +213,12 @@ theorem areHomotopic_gluingSource_gluingUnit :
     AreHomotopic (gluingSource P₁ L₀ ≫ gluingUnit P₁ hu) (𝟙 (GluingArrows P₁ L₀)) := by
   refine AreHomotopic.of_comp_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _) ?_
   have := Localization.areHomotopic_whiskerRight_comp_unit hu
-    (arrowCylinder (fullSubcategory _ (gluingArrows P₁ L₀)).ι) (fun k ↦ ?_) (fun k ↦ ?_)
-  · have := areHomotopic_arrowsOfCylinder this.symm
-    rwa [arrowsOfCylinder_arrowCylinder, ι₀_arrowCylinder, ← gluingSource_ι, comp_whiskerRight,
-      Category.assoc, ← comp_arrowsOfCylinder, ← gluingUnit_ι hu, ← Category.assoc,
+    (runcurry (fullSubcategory _ (gluingArrows P₁ L₀)).ι) (fun k ↦ ?_) (fun k ↦ ?_)
+  · have := areHomotopic_rcurry this.symm
+    rwa [rcurry_runcurry, ι₀_runcurry, ← gluingSource_ι, comp_whiskerRight,
+      Category.assoc, ← comp_rcurry, ← gluingUnit_ι hu, ← Category.assoc,
       ← Category.id_comp (fullSubcategory _ (gluingArrows P₁ L₀)).ι] at this
-  · rw [ι₁_arrowCylinder]
+  · rw [ι₁_runcurry]
     exact (gluingArrows_app (𝟙 _) k).2.1
   · exact (gluingArrows_app (𝟙 _) k).2.2
 
@@ -260,32 +262,32 @@ theorem gluingFunctor_snd :
 
 /-- The first part of the gluing functor consists of the images of the unit of `L₁` under `L₀`. -/
 theorem gluingFunctor_fst :
-    gluingFunctor hu v ≫ pullback.fst _ _ = arrowsOfCylinder (v.h ≫ L₀) := by
+    gluingFunctor hu v ≫ pullback.fst _ _ = rcurry (v.h ≫ L₀) := by
   rw [gluingFunctor, liftCylinder_fst]
 
 /-- The lower edges of the fracture squares. -/
 private theorem ι₁_fractureSquares : SSet.ι₁ ≫ v.h ▷ (Δ[1] : SSet.{u}) ≫ u.h =
-    arrowCylinder (gluingFunctor hu v ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
-  rw [gluingFunctor_fst, arrowCylinder_arrowsOfCylinder]
+    runcurry (gluingFunctor hu v ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
+  rw [gluingFunctor_fst, runcurry_rcurry]
   exact congrArg (v.h ≫ ·) u.h₁
 
 /-- The right edges of the fracture squares. -/
 private theorem ι₁_whiskerRight_fractureSquares :
     SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ v.h ▷ (Δ[1] : SSet.{u}) ≫ u.h =
-      arrowCylinder ((gluingFunctor hu v ≫ pullback.snd _ _) ≫
+      runcurry ((gluingFunctor hu v ≫ pullback.snd _ _) ≫
         (fullSubcategory _ (gluingArrows P₁ L₀)).ι) := by
-  rw [gluingFunctor_snd, Category.assoc, gluingUnit_ι, arrowCylinder_comp,
-    arrowCylinder_arrowsOfCylinder, ← Category.assoc, ← comp_whiskerRight, ← Category.assoc,
+  rw [gluingFunctor_snd, Category.assoc, gluingUnit_ι, runcurry_comp_left,
+    runcurry_rcurry, ← Category.assoc, ← comp_whiskerRight, ← Category.assoc,
     ← comp_whiskerRight]
   exact congrArg (fun f ↦ f ▷ (Δ[1] : SSet.{u}) ≫ u.h) v.h₁
 
 omit [C.Quasicategory] [P₀.IsClosedUnderIsomorphisms] hu in
 /-- The two families of arrows of an object of the pullback, as cylinders in `C`. -/
-private theorem ι₁_arrowCylinder_eq (m : K ⟶ arrowTargetPullback (gluingTarget P₁ L₀)) :
-    SSet.ι₁ ≫ arrowCylinder (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι =
-      SSet.ι₁ ≫ arrowCylinder ((m ≫ pullback.snd _ _) ≫
+private theorem ι₁_runcurry_eq (m : K ⟶ arrowTargetPullback (gluingTarget P₁ L₀)) :
+    SSet.ι₁ ≫ runcurry (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι =
+      SSet.ι₁ ≫ runcurry ((m ≫ pullback.snd _ _) ≫
         (fullSubcategory _ (gluingArrows P₁ L₀)).ι) := by
-  rw [← Category.assoc, ι₁_arrowCylinder_fst, Category.assoc, gluingTarget_ι, ι₁_arrowCylinder,
+  rw [← Category.assoc, ι₁_runcurry_fst, Category.assoc, gluingTarget_ι, ι₁_runcurry,
     Category.assoc, Category.assoc]
   rfl
 
@@ -356,10 +358,10 @@ omit [C.Quasicategory] [P₀.IsClosedUnderIsomorphisms] in
 /-- A map to the pullback is determined by its two families of arrows. -/
 private theorem liftCylinder_eq {m : K ⟶ arrowTargetPullback (gluingTarget P₁ L₀)}
     {a : K ⊗ (Δ[1] : SSet.{u}) ⟶ (fullSubcategory C P₀ : SSet.{u})} {b : K ⟶ GluingArrows P₁ L₀}
-    (w : SSet.ι₁ ≫ a = b ≫ gluingTarget P₁ L₀) (h : a = arrowCylinder (m ≫ pullback.fst _ _))
+    (w : SSet.ι₁ ≫ a = b ≫ gluingTarget P₁ L₀) (h : a = runcurry (m ≫ pullback.fst _ _))
     (h' : b = m ≫ pullback.snd _ _) : liftCylinder a b w = m := by
   refine hom_ext_arrowTargetPullback ?_ ?_
-  · rw [liftCylinder_fst, arrowCylinder_arrowsOfCylinder, h]
+  · rw [liftCylinder_fst, runcurry_rcurry, h]
   · rw [liftCylinder_snd, h']
 
 omit [P₀.IsClosedUnderIsomorphisms] in
@@ -367,11 +369,11 @@ omit [P₀.IsClosedUnderIsomorphisms] in
 homotopic families of squares. -/
 private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluingTarget P₁ L₀)}
     {S S' : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ C} (h : AreHomotopic S S')
-    (h₁ : SSet.ι₁ ≫ S = arrowCylinder (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι)
-    (h₂ : SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ S = arrowCylinder ((m ≫ pullback.snd _ _) ≫
+    (h₁ : SSet.ι₁ ≫ S = runcurry (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι)
+    (h₂ : SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ S = runcurry ((m ≫ pullback.snd _ _) ≫
       (fullSubcategory _ (gluingArrows P₁ L₀)).ι))
-    (h₁' : SSet.ι₁ ≫ S' = arrowCylinder (m' ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι)
-    (h₂' : SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ S' = arrowCylinder ((m' ≫ pullback.snd _ _) ≫
+    (h₁' : SSet.ι₁ ≫ S' = runcurry (m' ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι)
+    (h₂' : SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ S' = runcurry ((m' ≫ pullback.snd _ _) ≫
       (fullSubcategory _ (gluingArrows P₁ L₀)).ι)) : AreHomotopic m m' := by
   obtain ⟨H, hβ, h₀, h₀'⟩ : ∃ H : ((K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1]) ⊗ Δ[1] ⟶ C,
       (∀ k, IsEquivalenceEdge (intervalEdge k ≫ H)) ∧ SSet.ι₀ ≫ H = S ∧ SSet.ι₁ ≫ H = S' := by
@@ -384,23 +386,23 @@ private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluin
   let A : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ C := SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ H
   let B : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ C :=
     SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ▷ (Δ[1] : SSet.{u}) ≫ H
-  have eA₀ : SSet.ι₀ ≫ A = arrowCylinder (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
+  have eA₀ : SSet.ι₀ ≫ A = runcurry (m ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
     rw [← h₁, ← h₀, ← ι₀_lower]
-  have eA₁ : SSet.ι₁ ≫ A = arrowCylinder (m' ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
+  have eA₁ : SSet.ι₁ ≫ A = runcurry (m' ≫ pullback.fst _ _) ≫ (fullSubcategory C P₀).ι := by
     rw [← h₁', ← h₀', ← ι₁_lower]
-  have eB₀ : SSet.ι₀ ≫ arrowsOfCylinder (exchangeCylinders K ≫ B) =
+  have eB₀ : SSet.ι₀ ≫ rcurry (exchangeCylinders K ≫ B) =
       (m ≫ pullback.snd _ _) ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι := by
-    rw [comp_arrowsOfCylinder, ← arrowsOfCylinder_arrowCylinder ((m ≫ _) ≫ _), ← h₂, ← h₀,
+    rw [comp_rcurry, ← rcurry_runcurry ((m ≫ _) ≫ _), ← h₂, ← h₀,
       ← ι₀_right]
-  have eB₁ : SSet.ι₁ ≫ arrowsOfCylinder (exchangeCylinders K ≫ B) =
+  have eB₁ : SSet.ι₁ ≫ rcurry (exchangeCylinders K ≫ B) =
       (m' ≫ pullback.snd _ _) ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι := by
-    rw [comp_arrowsOfCylinder, ← arrowsOfCylinder_arrowCylinder ((m' ≫ _) ≫ _), ← h₂', ← h₀',
+    rw [comp_rcurry, ← rcurry_runcurry ((m' ≫ _) ≫ _), ← h₂', ← h₀',
       ← ι₁_right]
   obtain ⟨A', hA', a₀, a₁⟩ := exists_lift_cylinder A _ _ eA₀ eA₁
   obtain ⟨B', hB', b₀, b₁⟩ := exists_lift_cylinder _ _ _ eB₀ eB₁
   have w : SSet.ι₁ ≫ exchangeCylinders K ≫ A' = B' ≫ gluingTarget P₁ L₀ := by
     rw [← cancel_mono (fullSubcategory C P₀).ι, Category.assoc, Category.assoc, Category.assoc,
-      hA', gluingTarget_ι, ← Category.assoc B', hB', arrowsOfCylinder_arrowEndpoint_one,
+      hA', gluingTarget_ι, ← Category.assoc B', hB', rcurry_arrowEndpoint_one,
       ← ι₁_lower_right]
   have := areHomotopic_liftCylinder _ w (fun k ↦ ?_) (fun k ↦ ?_)
   · rwa [comp_liftCylinder, comp_liftCylinder,
@@ -412,7 +414,7 @@ private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluin
     exact hβ _
   · rw [← isEquivalenceEdge_comp_iff_of_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _),
       Category.assoc, hB']
-    refine isEquivalenceEdge_comp_arrowsOfCylinder (fun k ↦ ?_) k
+    refine isEquivalenceEdge_comp_rcurry (fun k ↦ ?_) k
     rw [← Category.assoc, intervalEdge_whiskerRight]
     exact hβ _
 
@@ -424,7 +426,7 @@ private theorem areHomotopic_fractureSquares (h : IsRecollementWith L₀ L₁)
     (S : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ C)
     (hS : ∀ k, IsPullbackSquare (intervalEdge k ▷ (Δ[1] : SSet.{u}) ≫ S))
     (h₀ : ∀ k, P₀ (mk ((SSet.ι₁ ≫ S).app (op ⦋0⦌) k)))
-    (h₁ : ∀ k, gluingArrows P₁ L₀ (mk ((arrowsOfCylinder
+    (h₁ : ∀ k, gluingArrows P₁ L₀ (mk ((rcurry
       (SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ S)).app (op ⦋0⦌) k))) :
     AreHomotopic S (((SSet.ι₀ ≫ SSet.ι₀ ≫ S) ▷ (Δ[1] : SSet.{u}) ≫ v.h) ▷ (Δ[1] : SSet.{u}) ≫
       u.h) := by
@@ -470,7 +472,7 @@ theorem IsRecollementWith.categoricalEquivalences_gluingFunctor (h : IsRecolleme
   -- The family of the pullback squares of all cospans.
   obtain ⟨S, hα, hβ, hS⟩ := Limits.exists_family_isPullbackSquare
     (isCartesianFibration_arrowTarget_of_admitsFiniteColimits_op h.admitsFiniteLimits)
-    _ _ (ι₁_arrowCylinder_eq (𝟙 T))
+    _ _ (ι₁_runcurry_eq (𝟙 T))
   refine (SSet.categoricalEquivalences_iff_exists_inverse _).2 ⟨SSet.ι₀ ≫ SSet.ι₀ ≫ S,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 ?_,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 ?_⟩
@@ -478,12 +480,12 @@ theorem IsRecollementWith.categoricalEquivalences_gluingFunctor (h : IsRecolleme
     have e₁ : SSet.ι₁ ≫ (gluingFunctor hu v) ▷ (Δ[1] : SSet.{u}) ▷ (Δ[1] : SSet.{u}) ≫ S =
         SSet.ι₁ ≫ F := by
       refine (congrArg ((gluingFunctor hu v) ▷ (Δ[1] : SSet.{u}) ≫ ·) hα).trans ?_
-      rw [ι₁_fractureSquares hu, Category.id_comp, ← Category.assoc, ← arrowCylinder_comp]
+      rw [ι₁_fractureSquares hu, Category.id_comp, ← Category.assoc, ← runcurry_comp_left]
     have e₂ : SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫
         (gluingFunctor hu v) ▷ (Δ[1] : SSet.{u}) ▷ (Δ[1] : SSet.{u}) ≫ S =
           SSet.ι₁ ▷ (Δ[1] : SSet.{u}) ≫ F := by
       refine (congrArg ((gluingFunctor hu v) ▷ (Δ[1] : SSet.{u}) ≫ ·) hβ).trans ?_
-      rw [ι₁_whiskerRight_fractureSquares hu, Category.id_comp, ← arrowCylinder_comp,
+      rw [ι₁_whiskerRight_fractureSquares hu, Category.id_comp, ← runcurry_comp_left,
         Category.assoc]
     have := Limits.areHomotopic_of_family_isPullbackSquare e₁ e₂ (fun x ↦ ?_)
       fun x ↦ ?_
@@ -499,13 +501,13 @@ theorem IsRecollementWith.categoricalEquivalences_gluingFunctor (h : IsRecolleme
       fun k ↦ ?_) hα hβ ?_ ?_).symm
     · rw [hα]
       exact prop_fullSubcategory _
-    · rw [hβ, arrowsOfCylinder_arrowCylinder]
+    · rw [hβ, rcurry_runcurry]
       exact prop_fullSubcategory _
-    · rw [comp_whiskerRight, Category.assoc, Category.assoc, arrowCylinder_comp, Category.assoc,
+    · rw [comp_whiskerRight, Category.assoc, Category.assoc, runcurry_comp_left, Category.assoc,
         ← ι₁_fractureSquares hu]
       rfl
     · rw [comp_whiskerRight, Category.assoc, ι₁_whiskerRight_whiskerRight,
-        ι₁_whiskerRight_fractureSquares hu, ← arrowCylinder_comp]
+        ι₁_whiskerRight_fractureSquares hu, ← runcurry_comp_left]
       simp only [Category.assoc]
 
 end HigherAlgebra.Recollements

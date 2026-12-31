@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
+public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
@@ -19,6 +20,9 @@ Let `g : D ⟶ A` be a functor of quasicategories. The pullback of `Fun(Δ¹, A)
 at the target, along `g` has as objects the pairs of an object `d` of `D` and an arrow `a ⟶ g(d)`
 of `A`. HigherToposTheory calls it `arrowTargetPullback g`.
 
+A cylinder `K ⊗ Δ[1] ⟶ A` is the same as a family of arrows of `A` that is parametrized by `K`. The
+maps `rcurry` and `runcurry` of HigherToposTheory give this correspondence.
+
 A map from `K` to this pullback is a map `b : K ⟶ D` together with a cylinder `K ⊗ Δ[1] ⟶ A` that
 ends at `b ≫ g`. The map is `liftCylinder`. An edge of the pullback is an equivalence if and only if
 the edge of its sources and its edge in `D` are equivalences. So a homotopy between two maps to the
@@ -29,6 +33,8 @@ pullback can be given by a compatible pair of cylinders.
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite
   HigherToposTheory
+open HigherToposTheory.HypercoverFiniteRefinement (rcurry rcurry_runcurry runcurry
+  runcurry_comp_left runcurry_rcurry)
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open SSet.HomotopyCategory (homMk mk)
@@ -40,68 +46,40 @@ namespace HigherAlgebra.Quasicategory
 
 variable {A D K K' : SSet.{u}}
 
-/-- The cylinder of a family of arrows. -/
-def arrowCylinder (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
-    K ⊗ (Δ[1] : SSet.{u}) ⟶ A :=
-  (β_ K (Δ[1] : SSet.{u})).hom ≫ uncurry m
-
-/-- The family of arrows of a cylinder. -/
-def arrowsOfCylinder (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
-    K ⟶ (ihom (Δ[1] : SSet.{u})).obj A :=
-  curry ((β_ (Δ[1] : SSet.{u}) K).hom ≫ H)
-
-/-- The cylinder of the family of arrows of a cylinder is the cylinder. -/
-@[simp]
-theorem arrowCylinder_arrowsOfCylinder (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
-    arrowCylinder (arrowsOfCylinder H) = H := by
-  rw [arrowCylinder, arrowsOfCylinder, uncurry_curry, SymmetricCategory.symmetry_assoc]
-
-/-- The family of arrows of the cylinder of a family of arrows is the family. -/
-@[simp]
-theorem arrowsOfCylinder_arrowCylinder (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
-    arrowsOfCylinder (arrowCylinder m) = m := by
-  rw [arrowCylinder, arrowsOfCylinder, SymmetricCategory.symmetry_assoc, curry_uncurry]
-
-/-- The cylinder of a family of arrows is natural in the parameter. -/
-theorem arrowCylinder_comp (f : K' ⟶ K) (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
-    arrowCylinder (f ≫ m) = f ▷ (Δ[1] : SSet.{u}) ≫ arrowCylinder m := by
-  rw [arrowCylinder, arrowCylinder, uncurry_natural_left,
-    BraidedCategory.braiding_naturality_left_assoc]
-
 /-- The family of arrows of a cylinder is natural in the parameter. -/
-theorem comp_arrowsOfCylinder (f : K' ⟶ K) (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
-    f ≫ arrowsOfCylinder H = arrowsOfCylinder (f ▷ (Δ[1] : SSet.{u}) ≫ H) := by
-  rw [← arrowsOfCylinder_arrowCylinder (f ≫ _), arrowCylinder_comp, arrowCylinder_arrowsOfCylinder]
+theorem comp_rcurry (f : K' ⟶ K) (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
+    f ≫ rcurry H = rcurry (f ▷ (Δ[1] : SSet.{u}) ≫ H) := by
+  rw [← rcurry_runcurry (f ≫ _), runcurry_comp_left, runcurry_rcurry]
 
 /-- The cylinder of a family of arrows starts at the sources of the arrows. -/
-theorem ι₀_arrowCylinder (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
-    SSet.ι₀ ≫ arrowCylinder m = m ≫ arrowEndpoint A 0 := by
+theorem ι₀_runcurry (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
+    SSet.ι₀ ≫ runcurry m = m ≫ arrowEndpoint A 0 := by
   refine Eq.trans ?_ (comp_evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) m).symm
-  rw [arrowCylinder, ← Category.assoc]
+  rw [runcurry, ← Category.assoc]
   rfl
 
 /-- The cylinder of a family of arrows ends at the targets of the arrows. -/
-theorem ι₁_arrowCylinder (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
-    SSet.ι₁ ≫ arrowCylinder m = m ≫ arrowEndpoint A 1 := by
+theorem ι₁_runcurry (m : K ⟶ (ihom (Δ[1] : SSet.{u})).obj A) :
+    SSet.ι₁ ≫ runcurry m = m ≫ arrowEndpoint A 1 := by
   refine Eq.trans ?_ (comp_evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 1) m).symm
-  rw [arrowCylinder, ← Category.assoc]
+  rw [runcurry, ← Category.assoc]
   rfl
 
 /-- The sources of the arrows of a cylinder are the start of the cylinder. -/
-theorem arrowsOfCylinder_arrowEndpoint_zero (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
-    arrowsOfCylinder H ≫ arrowEndpoint A 0 = SSet.ι₀ ≫ H := by
-  rw [← ι₀_arrowCylinder, arrowCylinder_arrowsOfCylinder]
+theorem rcurry_arrowEndpoint_zero (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
+    rcurry H ≫ arrowEndpoint A 0 = SSet.ι₀ ≫ H := by
+  rw [← ι₀_runcurry, runcurry_rcurry]
 
 /-- The targets of the arrows of a cylinder are the end of the cylinder. -/
-theorem arrowsOfCylinder_arrowEndpoint_one (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
-    arrowsOfCylinder H ≫ arrowEndpoint A 1 = SSet.ι₁ ≫ H := by
-  rw [← ι₁_arrowCylinder, arrowCylinder_arrowsOfCylinder]
+theorem rcurry_arrowEndpoint_one (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) :
+    rcurry H ≫ arrowEndpoint A 1 = SSet.ι₁ ≫ H := by
+  rw [← ι₁_runcurry, runcurry_rcurry]
 
 /-- The arrow of a cylinder at a vertex is the component of the cylinder at this vertex. -/
-theorem arrowsOfCylinder_app (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (k : K _⦋0⦌) :
-    (SSet.functionSpaceVertexEquiv _ A).symm ((arrowsOfCylinder H).app (op ⦋0⦌) k) =
+theorem rcurry_app (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (k : K _⦋0⦌) :
+    (SSet.functionSpaceVertexEquiv _ A).symm ((rcurry H).app (op ⦋0⦌) k) =
       intervalEdge k ≫ H := by
-  rw [arrowsOfCylinder, curry_vertex, ← Category.assoc]
+  rw [rcurry, curry_vertex, ← Category.assoc]
   rfl
 
 /-- The endpoints of a component of a cylinder are the values of the ends of the cylinder. -/
@@ -176,28 +154,28 @@ def exchangeCylinders (K : SSet.{u}) :
 
 /-- A cylinder of families of arrows has equivalences as components if the corresponding cylinder of
 cylinders has. -/
-theorem isEquivalenceEdge_comp_arrowsOfCylinder {H : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ A}
+theorem isEquivalenceEdge_comp_rcurry {H : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ A}
     (h : ∀ k, IsEquivalenceEdge (intervalEdge k ≫ H)) (k : K _⦋0⦌) :
-    IsEquivalenceEdge (intervalEdge k ≫ arrowsOfCylinder (exchangeCylinders K ≫ H)) := by
+    IsEquivalenceEdge (intervalEdge k ≫ rcurry (exchangeCylinders K ≫ H)) := by
   refine (isEquivalenceEdge_iff_pointwise _).2 fun s ↦ ?_
   have := h (k, s)
-  rw [comp_arrowsOfCylinder, arrowsOfCylinder, uncurry_curry]
+  rw [comp_rcurry, rcurry, uncurry_curry]
   simp only [← Category.assoc] at this ⊢
   exact this
 
 /-- Homotopic cylinders give homotopic families of arrows. -/
-theorem areHomotopic_arrowsOfCylinder {a b : K ⊗ (Δ[1] : SSet.{u}) ⟶ A} (h : AreHomotopic a b) :
-    AreHomotopic (arrowsOfCylinder a) (arrowsOfCylinder b) := by
+theorem areHomotopic_rcurry {a b : K ⊗ (Δ[1] : SSet.{u}) ⟶ A} (h : AreHomotopic a b) :
+    AreHomotopic (rcurry a) (rcurry b) := by
   obtain ⟨β, hβ⟩ := h.exists_homotopy
   have := functorSimplicialSet_quasicategory (Δ[1] : SSet.{u}) A
-  have e₀ : SSet.ι₀ ≫ arrowsOfCylinder (exchangeCylinders K ≫ β.h) = arrowsOfCylinder a := by
-    rw [comp_arrowsOfCylinder, ← Category.assoc]
-    exact congrArg arrowsOfCylinder β.h₀
-  have e₁ : SSet.ι₁ ≫ arrowsOfCylinder (exchangeCylinders K ≫ β.h) = arrowsOfCylinder b := by
-    rw [comp_arrowsOfCylinder, ← Category.assoc]
-    exact congrArg arrowsOfCylinder β.h₁
+  have e₀ : SSet.ι₀ ≫ rcurry (exchangeCylinders K ≫ β.h) = rcurry a := by
+    rw [comp_rcurry, ← Category.assoc]
+    exact congrArg rcurry β.h₀
+  have e₁ : SSet.ι₁ ≫ rcurry (exchangeCylinders K ≫ β.h) = rcurry b := by
+    rw [comp_rcurry, ← Category.assoc]
+    exact congrArg rcurry β.h₁
   rw [← e₀, ← e₁]
-  exact areHomotopic_of_isEquivalenceEdge _ (isEquivalenceEdge_comp_arrowsOfCylinder fun k ↦
+  exact areHomotopic_of_isEquivalenceEdge _ (isEquivalenceEdge_comp_rcurry fun k ↦
     (Localization.isEquivalenceEdge_iff_homEdge β k).2 (hβ k))
 
 section
@@ -208,13 +186,13 @@ variable {g}
 /-- The map to the pullback that is given by a cylinder in `A` and a map to `D`. -/
 def liftCylinder (a : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (b : K ⟶ D) (w : SSet.ι₁ ≫ a = b ≫ g) :
     K ⟶ arrowTargetPullback g :=
-  pullback.lift (arrowsOfCylinder a) b ((arrowsOfCylinder_arrowEndpoint_one a).trans w)
+  pullback.lift (rcurry a) b ((rcurry_arrowEndpoint_one a).trans w)
 
 variable {a : K ⊗ (Δ[1] : SSet.{u}) ⟶ A} {b : K ⟶ D} (w : SSet.ι₁ ≫ a = b ≫ g)
 
 /-- The arrows of the map that is given by a cylinder. -/
 @[reassoc]
-theorem liftCylinder_fst : liftCylinder a b w ≫ pullback.fst _ _ = arrowsOfCylinder a :=
+theorem liftCylinder_fst : liftCylinder a b w ≫ pullback.fst _ _ = rcurry a :=
   pullback.lift_fst _ _ _
 
 /-- The part in `D` of the map that is given by a cylinder. -/
@@ -225,25 +203,25 @@ theorem liftCylinder_snd : liftCylinder a b w ≫ pullback.snd _ _ = b :=
 /-- The sources of the arrows of the map that is given by a cylinder. -/
 @[reassoc]
 theorem liftCylinder_source : liftCylinder a b w ≫ arrowTargetPullbackSource g = SSet.ι₀ ≫ a := by
-  rw [arrowTargetPullbackSource, liftCylinder_fst_assoc, arrowsOfCylinder_arrowEndpoint_zero]
+  rw [arrowTargetPullbackSource, liftCylinder_fst_assoc, rcurry_arrowEndpoint_zero]
 
 /-- Two maps to the pullback are equal if they have the same cylinder and the same part in `D`. -/
 theorem hom_ext_arrowTargetPullback {m m' : K ⟶ arrowTargetPullback g}
-    (h : arrowCylinder (m ≫ pullback.fst _ _) = arrowCylinder (m' ≫ pullback.fst _ _))
+    (h : runcurry (m ≫ pullback.fst _ _) = runcurry (m' ≫ pullback.fst _ _))
     (h' : m ≫ pullback.snd _ _ = m' ≫ pullback.snd _ _) : m = m' := by
   refine pullback.hom_ext ?_ h'
-  rw [← arrowsOfCylinder_arrowCylinder (m ≫ _), h, arrowsOfCylinder_arrowCylinder]
+  rw [← rcurry_runcurry (m ≫ _), h, rcurry_runcurry]
 
 /-- The cylinder of a map to the pullback ends at the image of its part in `D`. -/
-theorem ι₁_arrowCylinder_fst (m : K ⟶ arrowTargetPullback g) :
-    SSet.ι₁ ≫ arrowCylinder (m ≫ pullback.fst _ _) = (m ≫ pullback.snd _ _) ≫ g := by
-  rw [ι₁_arrowCylinder, Category.assoc, pullback.condition, Category.assoc]
+theorem ι₁_runcurry_fst (m : K ⟶ arrowTargetPullback g) :
+    SSet.ι₁ ≫ runcurry (m ≫ pullback.fst _ _) = (m ≫ pullback.snd _ _) ≫ g := by
+  rw [ι₁_runcurry, Category.assoc, pullback.condition, Category.assoc]
 
 /-- Every map to the pullback is given by its cylinder and its part in `D`. -/
-theorem liftCylinder_arrowCylinder (m : K ⟶ arrowTargetPullback g) :
-    liftCylinder (arrowCylinder (m ≫ pullback.fst _ _)) (m ≫ pullback.snd _ _)
-      (ι₁_arrowCylinder_fst m) = m :=
-  pullback.hom_ext ((liftCylinder_fst _).trans (arrowsOfCylinder_arrowCylinder _))
+theorem liftCylinder_runcurry (m : K ⟶ arrowTargetPullback g) :
+    liftCylinder (runcurry (m ≫ pullback.fst _ _)) (m ≫ pullback.snd _ _)
+      (ι₁_runcurry_fst m) = m :=
+  pullback.hom_ext ((liftCylinder_fst _).trans (rcurry_runcurry _))
     (liftCylinder_snd _)
 
 /-- Precomposition of the map that is given by a cylinder. -/
@@ -251,7 +229,7 @@ theorem comp_liftCylinder (f : K' ⟶ K) :
     f ≫ liftCylinder a b w = liftCylinder (f ▷ (Δ[1] : SSet.{u}) ≫ a) (f ≫ b) (by
       rw [Category.assoc, ← w]; rfl) := by
   apply pullback.hom_ext
-  · rw [Category.assoc, liftCylinder_fst, liftCylinder_fst, comp_arrowsOfCylinder]
+  · rw [Category.assoc, liftCylinder_fst, liftCylinder_fst, comp_rcurry]
   · rw [Category.assoc, liftCylinder_snd, liftCylinder_snd]
 
 end

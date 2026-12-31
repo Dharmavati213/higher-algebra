@@ -49,6 +49,8 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite
   HigherToposTheory
+open HigherToposTheory.HypercoverFiniteRefinement (rcurry_runcurry runcurry runcurry_comp_left
+  runcurry_rcurry)
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
@@ -319,12 +321,12 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
   obtain ⟨hY, hmor⟩ := finiteLimits hA hD hg
   replace hmor {H : arrowTargetPullback g ⟶ arrowTargetPullback g} := hmor hY H
   let pr : arrowTargetPullback g ⟶ D := pullback.snd _ _
-  let α : arrowTargetPullback g ⊗ (Δ[1] : SSet.{u}) ⟶ A := arrowCylinder (pullback.fst _ _)
-  have hα₁ : SSet.ι₁ ≫ α = pr ≫ g := (ι₁_arrowCylinder _).trans pullback.condition
-  have hα₀ : SSet.ι₀ ≫ α = arrowTargetPullbackSource g := ι₀_arrowCylinder _
+  let α : arrowTargetPullback g ⊗ (Δ[1] : SSet.{u}) ⟶ A := runcurry (pullback.fst _ _)
+  have hα₁ : SSet.ι₁ ≫ α = pr ≫ g := (ι₁_runcurry _).trans pullback.condition
+  have hα₀ : SSet.ι₀ ≫ α = arrowTargetPullbackSource g := ι₀_runcurry _
   have hα (x) : intervalEdge x ≫ α = (SSet.functionSpaceVertexEquiv _ A).symm
       ((pullback.fst (arrowEndpoint A 1) g).app (op ⦋0⦌) x) := by
-    rw [← arrowsOfCylinder_app, arrowsOfCylinder_arrowCylinder]
+    rw [← rcurry_app, rcurry_runcurry]
   obtain ⟨d, hd⟩ : ∃ d : D _⦋0⦌, IsFinal D d := exists_isFinal hD
   obtain ⟨t, ht₀, ht₁⟩ : ∃ t : D ⊗ (Δ[1] : SSet.{u}) ⟶ D, SSet.ι₀ ≫ t = 𝟙 D ∧
       SSet.ι₁ ≫ t = SSet.const d := exists_cylinder_const hd
@@ -357,7 +359,7 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
       SSet.ι₀ ≫ liftCylinder S T w = 𝟙 _ := by
     rw [comp_liftCylinder]
     refine hom_ext_arrowTargetPullback ?_ ?_
-    · rw [liftCylinder_fst, arrowCylinder_arrowsOfCylinder, hS, Category.id_comp]
+    · rw [liftCylinder_fst, runcurry_rcurry, hS, Category.id_comp]
     · rw [liftCylinder_snd, hT, Category.id_comp]
   have hsrc₀ : (SSet.ι₁ ≫ H₀) ≫ arrowTargetPullbackSource g = arrowTargetPullbackSource g := by
     rw [Category.assoc, liftCylinder_source, hS₀'', hα₀]
@@ -396,8 +398,8 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
       exact ⟨hc x _, hc x _⟩) (fun x => by
       rw [key₁]
       refine ⟨?_, hc _ _⟩
-      rw [← intervalEdge_whiskerRight, Category.assoc, ← arrowCylinder_comp, Category.assoc,
-        liftCylinder_fst, comp_arrowsOfCylinder, arrowCylinder_arrowsOfCylinder, hS₁α]
+      rw [← intervalEdge_whiskerRight, Category.assoc, ← runcurry_comp_left, Category.assoc,
+        liftCylinder_fst, comp_rcurry, runcurry_rcurry, hS₁α]
       exact hc x _)
   have e₀ : essentialImageProperty (SSet.ι₁ ≫ H₀) = P₀ := by
     ext x

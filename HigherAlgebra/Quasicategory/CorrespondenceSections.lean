@@ -41,6 +41,8 @@ open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalCl
   HigherToposTheory
 open HigherToposTheory.CartesianIntervalCorrespondence
 open HigherToposTheory.UniversalToposSheafMorphisms (IsEquivalenceEdge.comp_functor)
+open HigherToposTheory.HypercoverFiniteRefinement (rcurry rcurry_runcurry runcurry
+  runcurry_comp_left runcurry_rcurry)
 open HigherToposTheory.IntervalCorrespondence (intervalEdge intervalFace)
 open LeanFormalizations.Quasicategories (arrowEndpoint functionSpaceDiagramPoint
   sectionSpaceHomEquiv_comp_postcompose sectionSpacePostcompose stdSimplex_hom_ext_on_vertices)
@@ -62,13 +64,13 @@ variable {M : SSet.{u}} (p : M ⟶ (Δ[1] : SSet.{u}))
   (SSet.functionSpaceVertexEquiv _ M).symm ((pullback.fst ((ihom (Δ[1] : SSet.{u})).map p)
     (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u})))).app (op ⦋0⦌) s)
 
-private theorem arrowCylinder_comp_fst (a : K ⟶ correspondenceSections p) :
-    arrowCylinder (a ≫ pullback.fst _ _) = sectionsCylinder a := rfl
+private theorem runcurry_comp_fst (a : K ⟶ correspondenceSections p) :
+    runcurry (a ≫ pullback.fst _ _) = sectionsCylinder a := rfl
 
 /-- The edge of a member of a family of sections is a component of the cylinder of the family. -/
 theorem sectionEdge_app (a : K ⟶ correspondenceSections p) (k : K _⦋0⦌) :
     sectionEdge p (a.app (op ⦋0⦌) k) = intervalEdge k ≫ sectionsCylinder a := by
-  rw [← arrowsOfCylinder_app, ← arrowCylinder_comp_fst, arrowsOfCylinder_arrowCylinder]
+  rw [← rcurry_app, ← runcurry_comp_fst, rcurry_runcurry]
   rfl
 
 variable {p} {N : SSet.{u}} {q : N ⟶ (Δ[1] : SSet.{u})} (s : N ⟶ M) (hs : s ≫ p = q)
@@ -198,15 +200,15 @@ variable (g : D ⟶ A)
 of `g`. -/
 private def familyOver : prism (arrowTargetPullback g) ⟶ totalOver g :=
   (probeEquiv g _).symm
-    { base := arrowCylinder (pullback.fst (arrowEndpoint A 1) g)
+    { base := runcurry (pullback.fst (arrowEndpoint A 1) g)
       label := (colored (prism _)).ι ≫ fst _ _ ≫ pullback.snd (arrowEndpoint A 1) g
       comm := by
-        rw [colored_prism_ι, Category.assoc, ι₁_arrowCylinder, pullback.condition,
+        rw [colored_prism_ι, Category.assoc, ι₁_runcurry, pullback.condition,
           ← colored_prism_ι]
         simp only [Category.assoc] }
 
 private theorem familyOver_base :
-    (probeEquiv g _ (familyOver g)).base = arrowCylinder (pullback.fst (arrowEndpoint A 1) g) :=
+    (probeEquiv g _ (familyOver g)).base = runcurry (pullback.fst (arrowEndpoint A 1) g) :=
   congrArg Probe.base (Equiv.apply_symm_apply _ _)
 
 private theorem familyOver_label : (probeEquiv g _ (familyOver g)).label =
@@ -240,26 +242,26 @@ theorem isIso_arrowSections : IsIso (arrowSections g) := by
     simp only [probeEquiv_precomp_base, probeEquiv_precomp_label, familyOver_base,
       familyOver_label, coloredMap_ι_assoc] at hb hl
     apply pullback.hom_ext
-    · have := congrArg arrowsOfCylinder hb
-      change arrowsOfCylinder (a ▷ _ ≫ _) = arrowsOfCylinder (b ▷ _ ≫ _) at this
-      rwa [← arrowCylinder_comp, ← arrowCylinder_comp, arrowsOfCylinder_arrowCylinder,
-        arrowsOfCylinder_arrowCylinder] at this
+    · have := congrArg rcurry hb
+      change rcurry (a ▷ _ ≫ _) = rcurry (b ▷ _ ≫ _) at this
+      rwa [← runcurry_comp_left, ← runcurry_comp_left, rcurry_runcurry,
+        rcurry_runcurry] at this
     · have := congrArg (finalEnd K ≫ ·) hl
       simp only [← Category.assoc, finalEnd_ι] at this
       exact this
   · let t : prism K ⟶ totalOver g := Over.homMk (sectionsCylinder s) (sectionsCylinder_comp s)
     let P := probeEquiv g _ t
     let a : K ⟶ arrowTargetPullback g :=
-      pullback.lift (arrowsOfCylinder P.base) (finalEnd K ≫ P.label) (by
-        rw [arrowsOfCylinder_arrowEndpoint_one, Category.assoc, ← P.comm, ← Category.assoc,
+      pullback.lift (rcurry P.base) (finalEnd K ≫ P.label) (by
+        rw [rcurry_arrowEndpoint_one, Category.assoc, ← P.comm, ← Category.assoc,
           finalEnd_ι])
     refine ⟨a, sectionsCylinder_injective ?_⟩
     rw [sectionsCylinder_naturality, sectionsCylinder_arrowSections]
     suffices h : prismMap a ≫ familyOver g = t from congrArg Over.Hom.left h
     apply probeEquiv_ext g
     · rw [probeEquiv_precomp_base, familyOver_base]
-      change a ▷ _ ≫ arrowCylinder _ = P.base
-      rw [← arrowCylinder_comp, pullback.lift_fst, arrowCylinder_arrowsOfCylinder]
+      change a ▷ _ ≫ runcurry _ = P.base
+      rw [← runcurry_comp_left, pullback.lift_fst, runcurry_rcurry]
     · rw [probeEquiv_precomp_label, familyOver_label, coloredMap_ι_assoc]
       change (colored (prism K)).ι ≫ a ▷ _ ≫ fst _ _ ≫ _ = P.label
       rw [whiskerRight_fst_assoc, pullback.lift_snd]
@@ -285,7 +287,7 @@ theorem arrowSections_evaluation_one : arrowSections g ≫ correspondenceEvaluat
   have hab : a ≫ familyOver g = b ≫ cylinderOver g := by
     apply probeEquiv_ext g
     · rw [probeEquiv_precomp_base, probeEquiv_precomp_base, familyOver_base, cylinderOver_base]
-      refine (ι₁_arrowCylinder _).trans (pullback.condition.trans ?_)
+      refine (ι₁_runcurry _).trans (pullback.condition.trans ?_)
       exact (lift_fst_assoc _ _ _).symm
     · rw [probeEquiv_precomp_label, probeEquiv_precomp_label, familyOver_label, cylinderOver_label,
         coloredMap_ι_assoc, coloredMap_ι_assoc]
@@ -363,7 +365,7 @@ theorem exists_iso_arrowSections_evaluation_zero :
       rw [comp_correspondenceEvaluation_fst, sectionsCylinder_arrowSections]
       rfl
     rw [this, probeEquiv_precomp_base, familyOver_base]
-    exact ι₀_arrowCylinder _
+    exact ι₀_runcurry _
 
 /-- The arrow of an object of the pullback. -/
 private abbrev arrowAt (y : (arrowTargetPullback g) _⦋0⦌) : (Δ[1] : SSet.{u}) ⟶ A :=
@@ -376,7 +378,7 @@ private def edgeOver (y : (arrowTargetPullback g) _⦋0⦌) :
 private theorem edgeOver_base (y : (arrowTargetPullback g) _⦋0⦌) :
     (probeEquiv g _ (edgeOver g y)).base = arrowAt g y := by
   rw [edgeOver, probeEquiv_precomp_base, familyOver_base, arrowAt]
-  exact (arrowsOfCylinder_app _ y).symm.trans (by rw [arrowsOfCylinder_arrowCylinder])
+  exact (rcurry_app _ y).symm.trans (by rw [rcurry_runcurry])
 
 private theorem edgeOver_label (y : (arrowTargetPullback g) _⦋0⦌) :
     (probeEquiv g _ (edgeOver g y)).label = (colored (Over.mk (𝟙 (Δ[1] : SSet.{u})))).ι ≫
