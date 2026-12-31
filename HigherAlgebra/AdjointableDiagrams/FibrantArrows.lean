@@ -13,6 +13,7 @@ import LeanFormalizations.Quasicategories.CategoricalProducts
 -- The body of `coherentCylinderEndpoint` is not exposed and has no public lemma. We need that it is
 -- the pair of the identity and a constant map.
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
+import HigherToposTheory.Chapter5.LocalObjectLimits
 
 /-!
 # The simplicial category of arrows
@@ -260,25 +261,12 @@ noncomputable abbrev vertex (G : FibrantArrow B) :
     (simplicialNerveFunctor.obj (category B)) _⦋0⦌ :=
   (coherentNerveVertexEquiv (category B)).symm G
 
-private theorem functionSpaceVertexEquiv_symm_app {A T X : SSet.{u}} (F : T ⟶ (ihom A).obj X)
-    (t : T _⦋0⦌) : (SSet.functionSpaceVertexEquiv A X).symm (F.app (op ⦋0⦌) t) =
-      lift (𝟙 A) (SSet.const t) ≫ uncurry F := by
-  apply (SSet.functionSpaceVertexEquiv A X).injective
-  apply SSet.yonedaEquiv.symm.injective
-  simp only [SSet.functionSpaceVertexEquiv, Equiv.apply_symm_apply, Equiv.trans_apply,
-    curryHomEquiv'_apply, Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry',
-    ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom,
-    CartesianMonoidalCategory.whiskerLeft_fst_assoc, Equiv.symm_apply_apply]
-  rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero]
-  apply uncurry_injective
-  rw [uncurry_natural_left, uncurry_curry, ← Category.assoc]
-  congr 1
-
 /-- The functor to the arrows of the nerve sends an arrow to the edge given by its morphism. -/
 theorem toArrows_vertex (G : FibrantArrow B) :
     (functionSpaceVertexEquiv _ _).symm ((toArrows B).app _ (vertex B G)) =
       (coherentNerveEdgeOfPoint (eHomEquiv SSet.{u} G.hom)).val := by
-  rw [functionSpaceVertexEquiv_symm_app, toArrows, uncurry_curry]
+  refine (LocalEquivalences.functionSpaceVertexEquiv_symm_app _ _).trans ?_
+  rw [toArrows, uncurry_curry]
   have h : lift (𝟙 (Δ[1] : SSet.{u})) (SSet.const (vertex B G)) ≫ (β_ _ _).hom =
       lift (SSet.const (vertex B G)) (𝟙 _) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp

@@ -2,9 +2,9 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 public import HigherAlgebra.Quasicategories.AdjointableSquarePasting
+public import HigherAlgebra.SimplicialCategory.NerveLowSimplices
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherAlgebra.SimplicialCategory.NerveLowSimplices
 import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 -- The interval path that belongs to a triangle of a coherent nerve is not exposed.
@@ -96,7 +96,8 @@ private theorem act_vertex (f : C.1 ⟶ D.1) (x : C.1.obj n) :
 
 open HigherAlgebra.CoherentNerve
 
-private theorem edgeEquiv_symm_injective {C' D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1}
+/-- An edge of `Cat∞` determines its source, its target and its functor. -/
+theorem edgeEquiv_symm_injective {C' D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1}
     {f' : C'.1 ⟶ D'.1}
     (h : ((catInfinity.edgeEquiv C D).symm f).val = ((catInfinity.edgeEquiv C' D').symm f').val) :
     (⟨C, D, f⟩ : Σ C D : SmallQuasicategory.{u}, C.1 ⟶ D.1) = ⟨C', D', f'⟩ := by
@@ -120,7 +121,8 @@ private theorem trianglePath_eq (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}
   exact nerve.ext_of_isThin (C := SimplicialThickening.Path _ _) (funext fun i ↦ by
     fin_cases i <;> rfl)
 
-private theorem twoSimplexEquiv_edge_heq {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+/-- The interior edge of a 2-simplex of `Cat∞` is the edge `filler` of the coherent nerve. -/
+theorem twoSimplexEquiv_edge_heq_filler {C₀ C₁ C₂ : SmallQuasicategory.{u}}
     {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {k : C₀.1 ⟶ C₂.1}
     (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) (hf hg hk) :
     (catInfinity.twoSimplexEquiv (f := f) (g := g) (h := k) ((boundary 2).ι ≫ τ) hf hg hk
@@ -185,7 +187,9 @@ private theorem act_eq_homEdge {t : (C ⟶[SSet.{u + 1}] D) _⦋1⦌} {k l : C.1
   refine Eq.trans ?_ h'
   rfl
 
-private theorem edge_of_simplex {l : ℕ} (s : catInfinity.{u} _⦋l⦌) (θ : ⦋1⦌ ⟶ ⦋l⦌)
+/-- The functor that belongs to an edge of a simplex of `Cat∞` is the vertex `arrow` of the mapping
+space. -/
+theorem heq_arrow_of_edgeEquiv_symm {l : ℕ} (s : catInfinity.{u} _⦋l⦌) (θ : ⦋1⦌ ⟶ ⦋l⦌)
     {e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}} {f : C.1 ⟶ D.1}
     (he : e = ((catInfinity.edgeEquiv C D).symm f).val)
     (hs : SSet.yonedaEquiv e = catInfinity.{u}.map θ.op s) :
@@ -223,10 +227,10 @@ private theorem IsTriangle.exists_filler {C₀ C₁ C₂ : SmallQuasicategory.{u
       catInfinity.{u}.map (SimplexCategory.δ i).op (SSet.yonedaEquiv τ) := by
     rw [← Category.assoc, boundary.ι_ι]
     exact (SSet.yonedaEquiv_naturality _ _).symm
-  obtain ⟨h₀, h₁, hf'⟩ := edge_of_simplex _ _ hf (hι 2)
-  obtain ⟨-, h₂, hg'⟩ := edge_of_simplex _ _ hg (hι 0)
-  obtain ⟨-, -, hk'⟩ := edge_of_simplex _ _ hk (hι 1)
-  refine ⟨h₀, h₁, h₂, hf', hg', hk', _, twoSimplexEquiv_edge_heq τ hf hg hk, fun x ↦ ?_⟩
+  obtain ⟨h₀, h₁, hf'⟩ := heq_arrow_of_edgeEquiv_symm _ _ hf (hι 2)
+  obtain ⟨-, h₂, hg'⟩ := heq_arrow_of_edgeEquiv_symm _ _ hg (hι 0)
+  obtain ⟨-, -, hk'⟩ := heq_arrow_of_edgeEquiv_symm _ _ hk (hι 1)
+  refine ⟨h₀, h₁, h₂, hf', hg', hk', _, twoSimplexEquiv_edge_heq_filler τ hf hg hk, fun x ↦ ?_⟩
   exact act_eq_homEdge H x
 
 private abbrev Th (l : ℕ) := SimplicialThickening (ULift.{u + 1} (Fin (l + 1)))
@@ -450,9 +454,9 @@ theorem exists_isTriangle (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}) :
   obtain ⟨C₀, C₁, f, hf⟩ := exists_edge_functor (boundary.ι 2 ≫ (boundary 2).ι ≫ τ)
   obtain ⟨C₁', C₂, g, hg⟩ := exists_edge_functor (boundary.ι 0 ≫ (boundary 2).ι ≫ τ)
   obtain ⟨C₀', C₂', k, hk⟩ := exists_edge_functor (boundary.ι 1 ≫ (boundary 2).ι ≫ τ)
-  obtain ⟨h₀, h₁, -⟩ := edge_of_simplex _ _ hf (hι 2)
-  obtain ⟨h₁', h₂, -⟩ := edge_of_simplex _ _ hg (hι 0)
-  obtain ⟨h₀', h₂', -⟩ := edge_of_simplex _ _ hk (hι 1)
+  obtain ⟨h₀, h₁, -⟩ := heq_arrow_of_edgeEquiv_symm _ _ hf (hι 2)
+  obtain ⟨h₁', h₂, -⟩ := heq_arrow_of_edgeEquiv_symm _ _ hg (hι 0)
+  obtain ⟨h₀', h₂', -⟩ := heq_arrow_of_edgeEquiv_symm _ _ hk (hι 1)
   obtain rfl : C₁ = C₁' := h₁.trans h₁'.symm
   obtain rfl : C₀ = C₀' := h₀.trans h₀'.symm
   obtain rfl : C₂ = C₂' := h₂.trans h₂'.symm
@@ -632,7 +636,8 @@ theorem Represents.sigma_eq {C D C' D' : SmallQuasicategory.{u}}
   obtain rfl : α = α₁ := Iso.ext ((cancel_epi (natTransHom h₁)).1 (hα.trans hα'.symm))
   rfl
 
-private theorem IsTriangle.edges {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+/-- The edges of a 2-simplex of `Cat∞`. -/
+theorem IsTriangle.edges {C₀ C₁ C₂ : SmallQuasicategory.{u}}
     {τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}} {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1}
     {k : C₀.1 ⟶ C₂.1} {h : SSet.Homotopy k (f ≫ g)} (H : IsTriangle τ f g k h) :
     stdSimplex.δ 2 ≫ τ = ((catInfinity.edgeEquiv C₀ C₁).symm f).val ∧
