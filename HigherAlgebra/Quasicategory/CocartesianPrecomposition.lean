@@ -6,7 +6,6 @@ import HigherAlgebra.Quasicategory.NerveCocartesianEdges
 import HigherToposTheory.Chapter1.LocalizedKanMaps
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
-import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
 import LeanFormalizations.Quasicategories.CocartesianBaseChange
 import LeanFormalizations.Quasicategories.CocartesianComposition
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks

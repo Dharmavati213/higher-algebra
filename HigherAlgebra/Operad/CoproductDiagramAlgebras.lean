@@ -4,9 +4,6 @@ public import HigherAlgebra.Operad.ChosenInputColocalization
 public import HigherAlgebra.Operad.CoproductDiagramOperad
 public import HigherAlgebra.Operad.OperadMap
 public import HigherAlgebra.Quasicategory.ColocalizationFunctors
-import HigherAlgebra.Operad.ChosenInputSections
-import HigherAlgebra.Operad.CoproductDiagramEdges
-import HigherAlgebra.Operad.CoproductDiagramLifting
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
@@ -183,7 +180,7 @@ theorem isOperadMap_iff_invertsColocalizing (hr : IsInfinityOperad r)
   have sq := IsPullback.of_hasPullback r (nerveMap projection.{u})
   have hC : IsInfinityOperad (family C).hom := isInfinityOperad_family
   have hF : F.left ≫ (family C).hom = r := Over.w F
-  refine ⟨fun h d w s₀ hd hs₀ ↦ ?_, fun h ↦ ⟨hF, ?_⟩⟩
+  refine ⟨fun h d w s₀ ⟨hd, hs₀⟩ ↦ ?_, fun h ↦ ⟨hF, ?_⟩⟩
   · obtain ⟨A, d', π, s, hπ', he, hs, hsc⟩ := hr.exists_edge_isColocalizing h₀ sq w
     obtain ⟨g, _, hg⟩ := hs₀.exists_isIso hsc hd hπ'.target
     have : IsIso ((mapHomotopyCategory (classify r C F)).map (homMk π)) :=
@@ -222,7 +219,7 @@ theorem isOperadMap_iff_invertsColocalizing (hr : IsInfinityOperad r)
     have h₃ : IsCocartesianLift r (π.map (pullback.fst r (nerveMap projection))) (ρ N i') :=
       ⟨(symm_edge_comp_eq_nerveEdge_iff _ _).1 (h₁.symm ▸ he), h₁.symm ▸ hi.2⟩
     obtain ⟨s, hs, hsc⟩ := hr.exists_isColocalizing h₀ sq h₂ h₃
-    have h₄ : IsIso ((mapHomotopyCategory (classify r C F)).map (homMk s)) := h s h₂.target hsc
+    have h₄ : IsIso ((mapHomotopyCategory (classify r C F)).map (homMk s)) := h s ⟨h₂.target, hsc⟩
     have h₅ := congrArg (mapHomotopyCategory (classify r C F)).map hs
     replace h₅ := (Functor.map_comp _ _ _).symm.trans
       (h₅.trans (CategoryTheory.Functor.map_id _ _))

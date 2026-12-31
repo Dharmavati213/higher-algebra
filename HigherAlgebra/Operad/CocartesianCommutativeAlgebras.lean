@@ -9,7 +9,6 @@ import HigherAlgebra.Operad.CocartesianOperadAlgebras
 import HigherAlgebra.Operad.CoproductDiagramAlgebras
 import HigherAlgebra.Operad.CoproductDiagramEdges
 import HigherAlgebra.Operad.CoproductDiagramFibers
-import HigherAlgebra.Operad.CoproductDiagramInitial
 import HigherAlgebra.Operad.CoproductDiagramOperad
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Quasicategory.MapsOverFamilies
@@ -118,7 +117,7 @@ private theorem exists_lift_algebra (e : ∀ K : Over FinitePointed.nerve.{u},
     have h' : IsOperadMap (𝟙 _) (family C).hom ((α ≫ γ) ≫ θ.hom).left := by
       refine (isOperadMap_iff_invertsColocalizing isInfinityOperad_id isInitial_zero _).2 ?_
       rw [h]
-      intro d x k _ _
+      intro d x k _
       refine (HigherToposTheory.EdgeClass.isEquivalenceEdge_edge_iff _).1 ?_
       have hk : SSet.yonedaEquiv.symm (k.map (SSet.const c)).edge =
           stdSimplex.σ 0 ≫ (SSet.const c : (Δ[0] : SSet.{u}) ⟶ C) := by

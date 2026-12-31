@@ -108,10 +108,6 @@ private theorem exists_iso_overUnit (r : O ⟶ FinitePointed.nerve.{u}) :
     rw [hj, reassoc_of% hi, fiberInclusion_fst, Category.id_comp]
   · rw [← cancel_mono T.ι, Category.assoc, hi, hj', Category.id_comp]
 
-private theorem isIso_pre_app {A B : SSet.{u}} (θ : A ≅ B) (C : SSet.{u}) :
-    IsIso ((pre θ.hom).app C) :=
-  inferInstanceAs (IsIso ((internalHom.map θ.hom.op).app C))
-
 private theorem mono_nerveFiberι {X : SSet.{u}} (q : X ⟶ FinitePointed.nerve.{u})
     (M : FinitePointed.{u}) : Mono (nerveFiberι q M) := by
   have : Mono (SSet.const (ComposableArrows.mk₀ M) : (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve) :=
@@ -193,7 +189,8 @@ theorem isCategoricalEquivalence_restriction_family (hr : IsInfinityOperad r)
   refine hr' (MorphismProperty.of_postcomp _ _ _ (categoricalEquivalences.of_isIso
     ((ihom _).map (fiberProjection C (FinitePointed.obj 1) ⟨0⟩))) ?_)
   rw [h₂]
-  have := isIso_pre_app θ C
+  have : IsIso ((pre θ.hom).app C) :=
+    inferInstanceAs (IsIso ((internalHom.map θ.hom.op).app C))
   exact MorphismProperty.comp_mem _ _ _ hΨ' (MorphismProperty.comp_mem _ _ _
     ((isCategoricalEquivalence_iff_categoricalEquivalences _).1 h₁)
       (categoricalEquivalences.of_isIso _))

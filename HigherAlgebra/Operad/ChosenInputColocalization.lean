@@ -5,7 +5,6 @@ public import HigherAlgebra.Operad.UnitalInclusions
 public import HigherAlgebra.Quasicategory.ColocalizingEdge
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Quasicategory.CocartesianPrecomposition
-import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherAlgebra.SimplicialSet.FullSubcomplexHomotopy
 import HigherToposTheory.Chapter1.LocalizedKanMaps

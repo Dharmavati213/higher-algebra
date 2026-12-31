@@ -1,11 +1,13 @@
 module
 
 public import HigherAlgebra.Quasicategory.ColocalizingEdge
+public import HigherToposTheory.Chapter5.LocalizationAtMorphisms
 public import HigherToposTheory.Chapter6.FiniteLimitColimitRelations
 import HigherAlgebra.Quasicategory.ColocalizingSquare
 import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Quasicategory.FunctorSubcategories
+import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
@@ -31,10 +33,11 @@ public section
 
 open CategoryTheory HomotopicalAlgebra MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
-open HigherToposTheory (AreHomotopic areHomotopic_curry_iff fullSubcategory
+open HigherToposTheory (AreHomotopic InvertsMorphisms areHomotopic_curry_iff fullSubcategory
   functorSimplicialSet_quasicategory fullSubcategory_quasicategory)
 open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.FiniteLimitColimit (functorSubcategory)
+open HigherToposTheory.LocalEquivalences (functionSpaceVertexEquiv_symm_app)
 open HigherToposTheory.PresheafToposCotensors (areHomotopic_of_comp_fullSubcategory_ι)
 open HigherToposTheory.SimplicialMap (IsCategoricalEquivalence)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda areHomotopic_of_homotopy
@@ -52,8 +55,7 @@ variable {X K : SSet.{u}} [X.Quasicategory]
 property `P` and that is colocalizing for `P` to an equivalence. -/
 @[expose] def InvertsColocalizing (P : ObjectProperty X.HomotopyCategory) [K.Quasicategory]
     (F : X ⟶ K) : Prop :=
-  ∀ ⦃d x : X _⦋0⦌⦄ (e : Edge d x), P (HomotopyCategory.mk d) → IsColocalizing P e →
-    IsIso (homMk (e.map F))
+  InvertsMorphisms (fun d _ e ↦ P (HomotopyCategory.mk d) ∧ IsColocalizing P e) F
 
 variable [K.Quasicategory] {P : ObjectProperty X.HomotopyCategory}
 
@@ -83,14 +85,6 @@ private noncomputable def cylinder {l : X ⟶ X} (ε : SSet.Homotopy l (𝟙 X))
           Category.id_comp])
 
 omit [X.Quasicategory] [K.Quasicategory] in
-private theorem lift_const_uncurry (g : T ⟶ (ihom X).obj K) (t : T _⦋0⦌) :
-    lift (𝟙 X) (SSet.const t) ≫ uncurry g =
-      (functionSpaceVertexEquiv X K).symm (g.app (op ⦋0⦌) t) := by
-  have h := HigherToposTheory.PresheafToposCotensors.curry_app_vertex (uncurry g) t
-  rw [curry_uncurry] at h
-  rw [h, Equiv.symm_apply_apply]
-
-omit [X.Quasicategory] [K.Quasicategory] in
 private theorem homEdge_cylinder {l : X ⟶ X} (ε : SSet.Homotopy l (𝟙 X))
     (g : T ⟶ (ihom X).obj K)
     (z : (X ⊗ T : SSet.{u}) _⦋0⦌) :
@@ -99,7 +93,7 @@ private theorem homEdge_cylinder {l : X ⟶ X} (ε : SSet.Homotopy l (𝟙 X))
         ((functionSpaceVertexEquiv X K).symm (g.app (op ⦋0⦌) ((snd X T).app _ z)))).edge := by
   apply SSet.yonedaEquiv.symm.injective
   rw [homEdge_yoneda, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, homEdge_yoneda,
-    ← lift_const_uncurry]
+    functionSpaceVertexEquiv_symm_app]
   refine Eq.trans (Category.assoc _ _ _).symm
     (Eq.trans (congrArg (· ≫ uncurry g) ?_) (Category.assoc _ _ _))
   apply CartesianMonoidalCategory.hom_ext
@@ -138,7 +132,7 @@ theorem isCategoricalEquivalence_restrict_invertsColocalizing
     have : IsIso ((mapHomotopyCategory ι).map (homMk e)) := he
     exact h.isIso_of_isIso_map (homMk e)
   have hRT (G : (fullSubcategory X P : SSet.{u}) ⟶ K) : InvertsColocalizing P (R ≫ G) := by
-    intro d x e hd he
+    intro d x e ⟨hd, he⟩
     have h₁ := hι (e.map R) (he.isIso_homMk_map ε hε)
     exact inferInstanceAs (IsIso ((mapHomotopyCategory G).map (homMk (e.map R))))
   let r : ((ihom (fullSubcategory X P : SSet.{u})).obj K) ⟶ (T : SSet.{u}) :=
@@ -175,7 +169,7 @@ theorem isCategoricalEquivalence_restrict_invertsColocalizing
     refine areHomotopic_of_homotopy (cylinder ε T.ι) fun z ↦ ?_
     have hF : InvertsColocalizing P ((functionSpaceVertexEquiv X K).symm
         (T.ι.app (op ⦋0⦌) ((snd X (T : SSet.{u})).app _ z))) := property_of_hom (𝟙 _) _
-    have := hF (homEdge ε ((fst X (T : SSet.{u})).app _ z)) (hP _) (hε _)
+    have := hF (homEdge ε ((fst X (T : SSet.{u})).app _ z)) ⟨hP _, hε _⟩
     rw [← isEquivalenceEdge_edge_iff] at this ⊢
     rwa [homEdge_cylinder]
   exact (HigherToposTheory.SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2

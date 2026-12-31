@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.Quasicategory.MappingSpaceProduct
 import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import LeanFormalizations.Quasicategories.HomotopyPullbackFullness
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
