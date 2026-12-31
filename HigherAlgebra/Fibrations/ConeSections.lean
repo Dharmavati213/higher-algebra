@@ -9,6 +9,7 @@ import HigherAlgebra.Fibrations.IntervalExtension
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.TransportFamilies
 import HigherAlgebra.SimplicialSet.HomOfRelation
+import HigherAlgebra.SimplicialSet.StandardSimplexVertices
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 
 /-!
@@ -31,7 +32,7 @@ open CartesianMonoidalCategory (lift fst snd)
 open HigherAlgebra.Quasicategories (edge_app_one edge_app_zero)
 open HigherAlgebra.Quasicategory (IsCocartesianFamily IsEdgeTransport
   exists_extension_of_categoricalEquivalences)
-open HigherAlgebra.SimplicialSet (IsLeftConeOnTargets exists_hom_of_relation)
+open HigherAlgebra.SimplicialSet (IsLeftConeOnTargets exists_hom_of_relation yonedaEquiv_apply)
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open scoped Simplicial
 
@@ -341,7 +342,6 @@ theorem exists_extension_of_isLeftConeOnTargets [L.Quasicategory] (hp : IsCocart
   · rw [← hc₁ s, comp_whiskerRight_assoc, hTG, hG₂]
   · have : InnerFibration q := ((isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq).1
     have : InnerFibration p := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
-    have : X.Quasicategory := quasicategory_of_innerFibration p
     have const (h : SSet.yonedaEquiv (e ≫ p) = (SSet.const v : Δ[1] ⟶ L).app _
         (SSet.yonedaEquiv (𝟙 _))) :
         IsCocartesianEdge q (e ≫ lift (𝟙 _) (SSet.const m) ≫ T) := by

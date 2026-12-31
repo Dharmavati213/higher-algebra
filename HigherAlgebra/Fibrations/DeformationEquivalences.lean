@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.Fibrations.EdgeHomotopies
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
-import HigherToposTheory.Chapter5.CompactFilteredLifts
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -28,8 +27,8 @@ namespace HigherAlgebra.Fibrations
 
 variable {B : SSet.{u}}
 
-/-- If `B` deforms into `A` and the deformation is constant at the last vertex of each simplex
-outside `A`, then each map from `A` to a quasicategory extends to `B`. -/
+/-- Let `H` be a deformation of `B` into `A` that preserves `A`. If `H` is constant at the last
+vertex of each simplex outside `A`, then each map from `A` to a quasicategory extends to `B`. -/
 theorem exists_extension_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ B) (h₀ : ι₀ ≫ H = 𝟙 B)
     (h₁ : Subcomplex.range (ι₁ ≫ H) ≤ A) (hA : Subcomplex.range (A.ι ▷ _ ≫ H) ≤ A)
     (hσ : ∀ (n : ℕ) (σ : Δ[n + 1] ⟶ B), SSet.yonedaEquiv σ ∉ A.obj (op ⦋n + 1⦌) →
@@ -51,7 +50,7 @@ theorem exists_extension_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ 
         exact hσ n σ hn v.1 hv
       rw [← Category.assoc, this, SSet.const_comp]
       exact isPCartesianEdge_const p _) (fun v _ ↦
-      ⟨SSet.const ((r ≫ f).app _ v), constMap_app_vertex _ _, hT.hom_ext _ _,
+      ⟨SSet.const ((r ≫ f).app _ v), by simp, hT.hom_ext _ _,
         isPCartesianEdge_const p _⟩)
   refine ⟨ι₀ ≫ G, ?_⟩
   rw [← ι₀_comp_assoc, hG, ← Category.assoc]
@@ -60,8 +59,8 @@ theorem exists_extension_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ 
       Category.id_comp]
   rw [this, Category.id_comp]
 
-/-- If `B` deforms into `A` and the deformation is constant at the last vertex of each simplex
-outside `A`, then the inclusion `A ⟶ B` is a categorical equivalence. -/
+/-- Let `H` be a deformation of `B` into `A` that preserves `A`. If `H` is constant at the last
+vertex of each simplex outside `A`, then the inclusion `A ⟶ B` is a categorical equivalence. -/
 theorem categoricalEquivalences_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ B)
     (h₀ : ι₀ ≫ H = 𝟙 B)
     (h₁ : Subcomplex.range (ι₁ ≫ H) ≤ A) (hA : Subcomplex.range (A.ι ▷ _ ≫ H) ≤ A)

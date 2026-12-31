@@ -4,8 +4,8 @@ public import HigherAlgebra.Fibrations.InnerHornPreimages
 public import HigherAlgebra.Fibrations.DeformationExtension
 public import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherAlgebra.Fibrations.HomotopyEdges
+import HigherAlgebra.SimplicialSet.StandardSimplexVertices
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
-import HigherToposTheory.Chapter5.CompactFilteredLifts
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
@@ -20,6 +20,7 @@ The members of the extended family preserve coCartesian edges with target over `
 
 open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
+open HigherAlgebra.SimplicialSet (yonedaEquiv_apply)
 open scoped Simplicial
 
 public section
@@ -44,7 +45,8 @@ private theorem fin_two (a : Fin 2) : a = 0 ∨ a = 1 := by
 /-- The homotopy at a vertex starts at this vertex. -/
 private theorem advanceHomotopy_const_zero (y : (Δ[1] : SSet.{u}) _⦋0⦌) :
     (lift (SSet.const y) (𝟙 _) ≫ advanceHomotopy 1).app _ (stdSimplex.obj₀Equiv.symm 0) = y := by
-  refine Eq.trans ?_ (constMap_app_vertex y (stdSimplex.obj₀Equiv.symm (0 : Fin 2)))
+  refine Eq.trans (b := (SSet.const y : Δ[1] ⟶ Δ[1]).app _ (stdSimplex.obj₀Equiv.symm 0)) ?_
+    (by simp)
   apply stdSimplex.ext
   intro k
   exact ite_eq_right fun h ↦ Fin.zero_ne_one h.2

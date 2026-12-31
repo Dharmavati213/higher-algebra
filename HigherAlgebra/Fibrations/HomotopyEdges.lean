@@ -84,8 +84,8 @@ theorem isCocartesianEdge_iff_of_cylinder [S.Quasicategory] {q : Y ⟶ S}
     exact (isCocartesianEdge_iff_of_compStruct ρ h).1 (isCocartesianEdge_of_isIso_homMk q I.inv)
 
 /-- Every map sends a coCartesian edge over a constant edge to a coCartesian edge. -/
-theorem isCocartesianEdge_comp_of_comp_eq_const [X.Quasicategory] [S.Quasicategory]
-    [T.Quasicategory] {p : X ⟶ S} [InnerFibration p] {q : Y ⟶ T} [InnerFibration q]
+theorem isCocartesianEdge_comp_of_comp_eq_const [S.Quasicategory] [T.Quasicategory]
+    {p : X ⟶ S} [InnerFibration p] {q : Y ⟶ T} [InnerFibration q]
     {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsCocartesianEdge p e) {s : S _⦋0⦌}
     (h : e ≫ p = SSet.const s) (g : X ⟶ Y) : IsCocartesianEdge q (e ≫ g) := by
   obtain ⟨x₀, x₁, d, rfl⟩ : ∃ (x y : X _⦋0⦌) (d : Edge x y), e = SSet.yonedaEquiv.symm d.edge :=

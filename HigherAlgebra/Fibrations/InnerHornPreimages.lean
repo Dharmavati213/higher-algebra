@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Fibrations.EdgeHomotopies
 public import HigherAlgebra.Fibrations.DeformationEquivalences
+import HigherAlgebra.SimplicialSet.StandardSimplexVertices
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -18,6 +19,7 @@ simplices without vertices over `i - 1`.
 
 open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
+open HigherAlgebra.SimplicialSet (yonedaEquiv_apply)
 open scoped Simplicial
 
 public section
@@ -52,7 +54,7 @@ theorem exists_cocartesian_push {C S : SSet.{u}} (p : C ⟶ S) [InnerFibration p
       rw [hep, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerRight, SSet.const_comp]
 
 /-- The map `(j, t) ↦ j` with the exception `(i - 1, 1) ↦ i`. -/
-@[expose] def advance {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) × Fin 2 →o Fin (n + 1) where
+@[expose] def advanceVertex {n : ℕ} (i : Fin (n + 1)) : Fin (n + 1) × Fin 2 →o Fin (n + 1) where
   toFun x := if x.1.val + 1 = i.val ∧ x.2 = 1 then i else x.1
   monotone' x y h := by
     obtain ⟨h₁, h₂⟩ := Prod.le_def.1 h
@@ -64,7 +66,7 @@ theorem exists_cocartesian_push {C S : SSet.{u}} (p : C ⟶ S) [InnerFibration p
 other vertices. -/
 @[expose] def advanceHomotopy {n : ℕ} (i : Fin (n + 1)) : (Δ[n] : SSet.{u}) ⊗ Δ[1] ⟶ Δ[n] where
   app m := ↾fun x ↦ stdSimplex.objEquiv.symm
-    (SimplexCategory.Hom.mk ((advance i).comp
+    (SimplexCategory.Hom.mk ((advanceVertex i).comp
       ((stdSimplex.asOrderHom x.1).prod (stdSimplex.asOrderHom x.2))))
 
 /-- The value of the homotopy on the vertices of a simplex. -/
@@ -107,14 +109,6 @@ theorem advanceHomotopy_mem_horn {n : ℕ} (i : Fin (n + 1)) {m : ℕ}
   split_ifs at hk with h
   · exact hl hk.symm
   · exact hl' ⟨k, hk⟩
-
-/-- The value of a map of simplices at a vertex. -/
-theorem yonedaEquiv_apply {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (k : Fin (m + 1)) :
-    SSet.yonedaEquiv f k = stdSimplex.obj₀Equiv (f.app _ (stdSimplex.obj₀Equiv.symm k)) := by
-  have := SSet.yonedaEquiv_symm_app_objEquiv_symm (SSet.yonedaEquiv f)
-    (SimplexCategory.const ⦋0⦌ ⦋m⦌ k)
-  rw [Equiv.symm_apply_apply] at this
-  exact congrArg (fun z ↦ stdSimplex.obj₀Equiv z) this.symm
 
 /-- An edge with source `x` over `i - 1` and target over `i` lies over the homotopy at `x`. -/
 theorem comp_eq_advanceHomotopy {n : ℕ} {C : SSet.{u}} {p : C ⟶ Δ[n]} {i : Fin (n + 1)}
