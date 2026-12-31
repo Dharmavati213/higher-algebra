@@ -6,6 +6,7 @@ import HigherAlgebra.Fibrations.InnerHornPreimages
 import HigherAlgebra.Fibrations.PartialLifts
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
+import HigherToposTheory.Chapter5.CompactFilteredLifts
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
@@ -55,7 +56,7 @@ private theorem isCocartesianEdge_const_horn (p : C ⟶ (horn 3 (2 : Fin 4) : SS
       rw [Category.assoc, P.lift_fst, hd]
     rw [← cancel_mono (pullback.fst p (horn.ι.{u} (2 : Fin 4) j hj)), SSet.const_comp, h]
     refine congrArg _ (Eq.trans ?_ congr($(h).app _ (stdSimplex.obj₀Equiv.symm 0)).symm)
-    exact (const_app_zero _ _).symm
+    exact (constMap_app_vertex _ _).symm
   have : (Δ[2] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 2
   have : InnerFibration (pullback.snd p (horn.ι.{u} (2 : Fin 4) j hj)) := inferInstance
   have hc := (isCocartesianEdge_iff_shared (pullback.snd p (horn.ι.{u} (2 : Fin 4) j hj)) _).2
@@ -218,9 +219,9 @@ theorem exists_quasicategory_horn_extension (p : C ⟶ (horn 3 (2 : Fin 4) : SSe
     rfl)
   let x := a.app _ (stdSimplex.obj₀Equiv.symm 0)
   have hx : i.app _ x = y :=
-    congr($(P.lift_fst _ _ _).app _ (stdSimplex.obj₀Equiv.symm 0)).trans (const_app_zero _ _)
+    congr($(P.lift_fst _ _ _).app _ (stdSimplex.obj₀Equiv.symm 0)).trans (constMap_app_vertex _ _)
   have hx' : p.app _ x = z :=
-    congr($(P.lift_snd _ _ _).app _ (stdSimplex.obj₀Equiv.symm 0)).trans (const_app_zero _ _)
+    congr($(P.lift_snd _ _ _).app _ (stdSimplex.obj₀Equiv.symm 0)).trans (constMap_app_vertex _ _)
   obtain ⟨f, hf, hf', hfc⟩ := he x (by rw [hx']; exact hy)
   refine ⟨f ≫ i, isCocartesianEdge_comp_of_isPullback P hfc fun n c hc ↦ ?_,
     (congrArg (i.app _) hf).trans hx, ?_⟩

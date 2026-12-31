@@ -6,6 +6,7 @@ import HigherAlgebra.Fibrations.InnerHornPreimages
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherToposTheory.Chapter1.SimplicialJoinStructure
+import HigherToposTheory.Chapter5.CompactFilteredLifts
 import HigherToposTheory.Chapter6.ToposSectionProperties
 
 /-!
@@ -21,7 +22,7 @@ open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
 open HigherAlgebra.Quasicategories (edge_app_one edge_app_zero)
 open HigherAlgebra.Quasicategory (discreteConeLeg discreteVertex δ_one_discreteConeLeg
   δ_zero_discreteConeLeg existsUnique_discreteCone)
-open HigherAlgebra.Fibrations (const_app_zero yonedaEquiv_apply)
+open HigherAlgebra.Fibrations (yonedaEquiv_apply)
 open scoped Simplicial
 
 public section
@@ -166,7 +167,7 @@ theorem isLeftConeOnTargets_simplicialLeftCone
       rintro n _ ⟨y, rfl⟩
       exact .inr ⟨s, y, rfl⟩
     obtain ⟨c, ⟨hc, hc'⟩, -⟩ := hℓ (X := A) ⟨simplicialLeftConeVertex _,
-      .inl (const_app_zero _ _).symm⟩ (fun s ↦ Subcomplex.lift (ℓ s) (hA s))
+      .inl (constMap_app_vertex _ _).symm⟩ (fun s ↦ Subcomplex.lift (ℓ s) (hA s))
       fun s ↦ Subtype.ext (hv s)
     have h : c ≫ A.ι = 𝟙 _ := (hℓ (simplicialLeftConeVertex _) ℓ hv).unique
       ⟨congrArg Subtype.val hc, fun s ↦ by rw [← Category.assoc, hc']; rfl⟩
@@ -176,7 +177,7 @@ theorem isLeftConeOnTargets_simplicialLeftCone
     (fun s' ↦ if s' = s then 𝟙 _ else SSet.const (stdSimplex.obj₀Equiv.symm 0)) fun s' ↦ by
       split_ifs
       · rfl
-      · exact const_app_zero _ _).exists
+      · exact constMap_app_vertex _ _).exists
   have hc₁ (s) : ℓ s ≫ c s = 𝟙 _ := ((hc s).2 s).trans (ite_eq_left rfl)
   have hc₂ (s s') (h : s' ≠ s) : ℓ s' ≫ c s = SSet.const (stdSimplex.obj₀Equiv.symm 0) :=
     ((hc s).2 s').trans (ite_eq_right h)
@@ -186,7 +187,7 @@ theorem isLeftConeOnTargets_simplicialLeftCone
         ((Functor.const SimplexCategoryᵒᵖ).obj I)).app (op ⦋0⦌) s) : e = ℓ s := by
     have hne : e ≠ SSet.const (simplicialLeftConeVertex _) := by
       rintro rfl
-      rw [const_app_zero] at h₁
+      rw [constMap_app_vertex] at h₁
       have := (hc s).1.symm.trans ((congrArg ((c s).app _) (h₁.trans (ht s).symm)).trans
         congr($(hc₁ s).app _ (stdSimplex.obj₀Equiv.symm 1)))
       exact Fin.zero_ne_one (stdSimplex.obj₀Equiv.symm.injective this)
@@ -207,10 +208,10 @@ theorem isLeftConeOnTargets_simplicialLeftCone
     · subst hs
       rw [hc₁] at e₁
       rw [hom_ext_vertices (y := 𝟙 _) e₀ e₁, Category.id_comp]
-    · rw [hc₂ s' s hs, const_app_zero] at e₁
+    · rw [hc₂ s' s hs, constMap_app_vertex] at e₁
       refine (hne ?_).elim
       rw [hom_ext_vertices (y := SSet.const (stdSimplex.obj₀Equiv.symm 0))
-        (e₀.trans (const_app_zero _ _).symm) (e₁.trans (const_app_zero _ _).symm),
+        (e₀.trans (constMap_app_vertex _ _).symm) (e₁.trans (constMap_app_vertex _ _).symm),
         SSet.const_comp, hv]
   have hg (s) : SSet.yonedaEquiv.symm (g s).edge = ℓ s := uniq s _
     (edge_app_zero (g s))

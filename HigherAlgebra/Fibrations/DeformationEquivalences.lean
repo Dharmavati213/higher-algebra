@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Fibrations.EdgeHomotopies
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
+import HigherToposTheory.Chapter5.CompactFilteredLifts
 import LeanFormalizations.Quasicategories.CategoricalAnodyneRestriction
 import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
@@ -27,13 +28,6 @@ namespace HigherAlgebra.Fibrations
 
 variable {B : SSet.{u}}
 
-/-- A constant map takes its value at each vertex. -/
-theorem const_app_zero {X Y : SSet.{u}} (y : Y _⦋0⦌) (x : X _⦋0⦌) :
-    (SSet.const y : X ⟶ Y).app _ x = y := by
-  change Y.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op y = y
-  rw [show SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ by decide, op_id, Y.map_id]
-  rfl
-
 /-- If `B` deforms into `A` and the deformation is constant at the last vertex of each simplex
 outside `A`, then each map from `A` to a quasicategory extends to `B`. -/
 theorem exists_extension_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ B) (h₀ : ι₀ ≫ H = 𝟙 B)
@@ -57,7 +51,7 @@ theorem exists_extension_of_deformation (A : B.Subcomplex) (H : B ⊗ Δ[1] ⟶ 
         exact hσ n σ hn v.1 hv
       rw [← Category.assoc, this, SSet.const_comp]
       exact isPCartesianEdge_const p _) (fun v _ ↦
-      ⟨SSet.const ((r ≫ f).app _ v), const_app_zero _ _, hT.hom_ext _ _,
+      ⟨SSet.const ((r ≫ f).app _ v), constMap_app_vertex _ _, hT.hom_ext _ _,
         isPCartesianEdge_const p _⟩)
   refine ⟨ι₀ ≫ G, ?_⟩
   rw [← ι₀_comp_assoc, hG, ← Category.assoc]
