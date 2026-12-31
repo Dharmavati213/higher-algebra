@@ -2,8 +2,11 @@ module
 
 public import HASpec.Ch04.S07.S04.I016
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
+import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
+import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
+import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
-open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
+open CategoryTheory EnrichedCategory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
 open CartesianMonoidalCategory (fst lift)
 open LeanFormalizations.Quasicategories HigherAlgebra.Quasicategories
 open scoped Simplicial
@@ -274,6 +277,63 @@ private theorem adjointableDiagrams_of_squareClosure
       (hidentity true) (hpaste true)
   · exact existsUnique_diagramSubcategory (AdjointableEdge false) (AdjointableSquare false)
       (hidentity false) (hpaste false)
+
+private theorem triangle_exists_homotopy {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+    (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
+    (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1) (k : C₀.1 ⟶ C₂.1)
+    (hf : stdSimplex.δ 2 ≫ τ = ((catInfinity.edgeEquiv C₀ C₁).symm f).val)
+    (hg : stdSimplex.δ 0 ≫ τ = ((catInfinity.edgeEquiv C₁ C₂).symm g).val)
+    (hk : stdSimplex.δ 1 ≫ τ = ((catInfinity.edgeEquiv C₀ C₂).symm k).val) :
+    ∃ h : SSet.Homotopy k (f ≫ g), Triangle τ f g k h ∧ IsIso (natTransHom h) := by
+  let b := (boundary 2).ι ≫ τ
+  have hf' : boundary.ι 2 ≫ b = ((catInfinity.edgeEquiv C₀ C₁).symm f).val := by
+    simpa only [b, ← Category.assoc, boundary.ι_ι] using hf
+  have hg' : boundary.ι 0 ≫ b = ((catInfinity.edgeEquiv C₁ C₂).symm g).val := by
+    simpa only [b, ← Category.assoc, boundary.ι_ι] using hg
+  have hk' : boundary.ι 1 ≫ b = ((catInfinity.edgeEquiv C₀ C₂).symm k).val := by
+    simpa only [b, ← Category.assoc, boundary.ι_ι] using hk
+  let t := catInfinity.twoSimplexEquiv b hf' hg' hk' ⟨τ, rfl⟩
+  let A := (ihom C₀.1).obj C₂.1
+  let E := (catInfinity.homIsoULiftEquivalenceCore C₀ C₂).hom ≫
+      SSet.uliftFunctor.map (equivalenceCore A).ι
+  let L := simplicialULiftExpComparison.{u, u + 1} C₀.1 C₂.1
+  have hE : E ≫ L = catInfinity.homInclusion C₀ C₂ := by
+    rw [Category.assoc]
+    exact catInfinity.homIsoULiftEquivalenceCore_hom_comp C₀ C₂
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  have hinj : Function.Injective (L.app (op ⦋0⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance _)
+  have hv (f' : C₀.1 ⟶ C₂.1) :
+      E.app (op ⦋0⦌) ((catInfinity.homVertexEquiv C₀ C₂).symm f') =
+        ULift.up (functionSpaceVertexEquiv C₀.1 C₂.1 f') := by
+    apply hinj
+    rw [simplicialULiftExpComparison_vertex]
+    rw [← NatTrans.comp_app_apply, hE, catInfinity.homInclusion_app_vertex, Equiv.apply_symm_apply]
+    rfl
+  let e : A.Edge (functionSpaceVertexEquiv _ _ k) (functionSpaceVertexEquiv _ _ (f ≫ g)) :=
+    ⟨(E.app _ t.edge).down,
+      congrArg ULift.down (((t.map E).src_eq).trans (hv k)),
+      congrArg ULift.down (((t.map E).tgt_eq).trans (hv (f ≫ g)))⟩
+  let e' := e.ofEq
+    (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ k).symm
+    (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ (f ≫ g)).symm
+  let h := functorSimplicialSetEdgeEquiv k (f ≫ g) e'
+  have hh : SSet.yonedaEquiv (curry h.h) = e.edge := by
+    change SSet.yonedaEquiv (curry (uncurry (SSet.yonedaEquiv.symm e.edge))) = e.edge
+    rw [curry_uncurry, Equiv.apply_symm_apply]
+  refine ⟨h, ⟨hf', hg', hk', ?_⟩, ?_⟩
+  · change (catInfinity.homInclusion C₀ C₂).app (op ⦋1⦌) t.edge = L.app _ _
+    rw [hh, ← hE]
+    rfl
+  · have he : IsIso (SSet.HomotopyCategory.homMk e) :=
+      (edge_mem_equivalenceCore_iff_isIso_homMk e).1
+        ((catInfinity.homIsoULiftEquivalenceCore C₀ C₂).hom.app (op ⦋1⦌) t.edge).down.prop
+    have hhom : natTransHom h = SSet.HomotopyCategory.homMk e := by
+      unfold natTransHom
+      apply congrArg SSet.HomotopyCategory.homMk
+      apply Edge.ext
+      exact hh
+    rwa [hhom]
 
 end CatInfinity
 
