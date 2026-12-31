@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 
 /-!
-# Composition of maps over a base with a map
+# Composition of maps over a base with a trivial Kan fibration
 
 Let `b : P ⟶ B` and `r : X ⟶ B` be maps of simplicial sets. Composition with a map `g : E ⟶ X` goes
 from the maps `P ⟶ E` over `B` to the maps `P ⟶ X` over `B`.

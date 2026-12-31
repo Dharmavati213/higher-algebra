@@ -16,7 +16,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
-import HigherAlgebra.Quasicategory.MapsOverPostcomposition
+import HigherAlgebra.Quasicategory.MapsOverTrivialFibrations
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
