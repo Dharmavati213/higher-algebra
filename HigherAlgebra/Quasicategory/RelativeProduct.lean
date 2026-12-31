@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 import HigherToposTheory.Chapter6.SquareShapeCharts
 import HigherToposTheory.Chapter6.ArrowPullbacks
+import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
@@ -338,6 +339,81 @@ theorem isRelativeProduct_iff_sigma [S.Quasicategory] {p : X ⟶ S} [InnerFibrat
     isRelativeLimitDiagram_map_iff h₁, isRelativeLimitDiagram_map_iff h₂]
   · rw [← Category.assoc, hk, Category.assoc, Category.assoc, hF, hC₁]
   · rw [← Category.assoc, hi, Category.assoc, hF, hC₀, hv]
+
+/-- A triangle given by composition data for edges with fixed vertices. -/
+theorem isTriangle_of_compStruct {x y z : X _⦋0⦌} {a : Edge x y} {b : Edge y z} {c : Edge x z}
+    (τ : Edge.CompStruct a b c) : IsTriangle (SSet.yonedaEquiv.symm a.edge)
+      (SSet.yonedaEquiv.symm b.edge) (SSet.yonedaEquiv.symm c.edge) :=
+  ⟨SSet.yonedaEquiv.symm τ.simplex, τ.δ_two_yonedaEquiv_symm, τ.δ_zero_yonedaEquiv_symm,
+    τ.δ_one_yonedaEquiv_symm⟩
+
+private theorem isRelativelyInitial_of_isIso (p : X ⟶ S) [InnerFibration p] {A B : SSet.{u}}
+    (k : A ⟶ B) [IsIso k] (d : B ⟶ X) : IsRelativelyInitial p k d := by
+  refine isRelativelyInitial_of_leftAnodyneExtensions p ?_ d
+  unfold leftAnodyneExtensions
+  exact MorphismProperty.of_isIso _ _
+
+/-- Relative products do not depend on the way in which the edges are indexed. -/
+theorem isRelativeProduct_equiv [S.Quasicategory] {p : X ⟶ S} [InnerFibration p] {J' : Type u}
+    (α : J' ≃ J) {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} (hf : ∀ j, stdSimplex.δ 1 ≫ f j = SSet.const x) :
+    IsRelativeProduct p x (fun j ↦ f (α j)) ↔ IsRelativeProduct p x f := by
+  choose v hv using fun j ↦ exists_vertex (f j) (hf j)
+  obtain ⟨F, hF⟩ := exists_discreteMap v
+  obtain ⟨a, ha⟩ := exists_discreteMap fun j ↦ discreteVertex (α j)
+  obtain ⟨b, hb⟩ := exists_discreteMap fun j ↦ discreteVertex (α.symm j)
+  have : IsIso a := ⟨b, discreteMap_ext fun j ↦ by
+      rw [← Category.assoc, ha, hb, Equiv.symm_apply_apply, Category.comp_id],
+    discreteMap_ext fun j ↦ by
+      rw [← Category.assoc, hb, ha, Equiv.apply_symm_apply, Category.comp_id]⟩
+  rw [isRelativeProduct_iff_coneOf (F := a ≫ F) fun j ↦ ?_, isRelativeProduct_iff_coneOf (F := F)
+    fun j ↦ ?_, ← map_coneOf, isRelativeLimitDiagram_map_iff (isRelativelyInitial_of_isIso p a _)]
+  · rw [hF, hv]
+  · rw [← Category.assoc, ha, hF, hv]
+
+/-- A single edge that is Cartesian relative to `p` is a relative product. -/
+theorem isRelativeProduct_of_isCartesianEdge {p : X ⟶ S} [Unique J]
+    {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} (hf : HigherToposTheory.IsCartesianEdge p (f default)) :
+    IsRelativeProduct p x f := by
+  intro c _ hc
+  have : IsIso (discreteVertex (default : J)) := by
+    refine ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _,
+      discreteMap_ext fun j ↦ ?_⟩
+    obtain rfl := Unique.eq_default j
+    rw [← Category.assoc, Category.comp_id]
+    exact (congrArg (· ≫ _) (stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _))).trans (Category.id_comp _)
+  have h : IsIso (simplicialLeftConeFunctor.map (discreteVertex (default : J))) := inferInstance
+  have : IsIso (discreteConeLeg (default : J)) := @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance h
+  rw [isRelativeLimitDiagram_iff_isRelativelyInitial]
+  refine .of_isPushout (IsPushout.of_vert_isIso ⟨δ_zero_discreteConeLeg (default : J)⟩) ?_
+  rw [hc]
+  exact (isCartesianEdge_iff_isRelativelyInitial p _).1 hf
+
+/-- An invertible edge is Cartesian for every inner fibration. -/
+theorem isCartesianEdge_of_invStruct [S.Quasicategory] (p : X ⟶ S) [InnerFibration p]
+    {x y : X _⦋0⦌} {e : Edge x y} (he : Nonempty e.InvStruct) :
+    HigherToposTheory.IsCartesianEdge p (SSet.yonedaEquiv.symm e.edge) :=
+  (HigherToposTheory.isCartesianEdge_iff_shared _ _).2
+    (LeanFormalizations.Quasicategories.isCartesianEdge_of_invStruct p _
+      ⟨he.some.ofEq (Equiv.apply_symm_apply SSet.yonedaEquiv _).symm⟩)
+
+/-- Relative products do not change if each edge is composed with an invertible edge. -/
+theorem isRelativeProduct_iff_of_invStruct [S.Quasicategory] {p : X ⟶ S} [InnerFibration p]
+    {y z : J → X _⦋0⦌} {f : ∀ j, Edge x (y j)} {k : ∀ j, Edge (y j) (z j)}
+    {g : ∀ j, Edge x (z j)} (hk : ∀ j, Nonempty (k j).InvStruct)
+    (τ : ∀ j, Edge.CompStruct (f j) (k j) (g j)) :
+    IsRelativeProduct p x (fun j ↦ SSet.yonedaEquiv.symm (f j).edge) ↔
+      IsRelativeProduct p x fun j ↦ SSet.yonedaEquiv.symm (g j).edge := by
+  have h₁ {x y : X _⦋0⦌} (e : Edge x y) :
+      stdSimplex.δ 1 ≫ SSet.yonedaEquiv.symm e.edge = SSet.const x := by
+    rw [e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  rw [isRelativeProduct_iff_sigma (L := fun _ ↦ PUnit.{u + 1}) (y := y)
+    (g := fun j _ ↦ SSet.yonedaEquiv.symm (k j).edge)
+    (h := fun j _ ↦ SSet.yonedaEquiv.symm (g j).edge) (fun j ↦ h₁ _) (fun j ↦ ?_)
+    (fun j _ ↦ isTriangle_of_compStruct (τ j)) fun j ↦
+      isRelativeProduct_of_isCartesianEdge (isCartesianEdge_of_invStruct p (hk j))]
+  · exact isRelativeProduct_equiv (Equiv.sigmaPUnit J)
+      (f := fun j ↦ SSet.yonedaEquiv.symm (g j).edge) fun j ↦ h₁ _
+  · rw [(f j).δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
 
 end Discrete
 

@@ -39,7 +39,7 @@ The predicate `IsGeneralizedOperad q` is the conjunction of three conditions.
 * `HasInertLifts q`: inert morphisms have coCartesian lifts with given source.
 * `HasPullbackFibers q`: over an inert pushout square, the fibers of `q` form a pullback square of
   ∞-categories.
-* `HasRelativeLimitSquares q`: a square in `X` over an inert pushout square, all of whose edges are
+* `HasRelativeLimitSquares q q`: a square in `X` over an inert pushout square, all of whose edges are
   coCartesian, is a limit diagram relative to `q`.
 
 We show that the identity of `N(Fin∗)` is a generalized ∞-operad (`isGeneralizedOperad_id`), that
@@ -128,22 +128,22 @@ def HasPullbackFibers : Prop :=
     ∀ σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ FinitePointed.nerve.{u}, IsSquareOf f g h k σ →
       Quasicategory.IsClassifiedByPullbackSquare (pullback.snd q σ)
 
-/-- A square in `X` over an inert pushout square is a limit diagram relative to `q` if its four
-edges are coCartesian. -/
-def HasRelativeLimitSquares : Prop :=
+/-- A square in `X` over an inert pushout square is a limit diagram relative to `p` if its four
+edges are coCartesian for `q`. In the definition of a generalized ∞-operad, `p` is `q`. -/
+def HasRelativeLimitSquares {S : SSet.{u}} (p : X ⟶ S) (q : X ⟶ FinitePointed.nerve.{u}) : Prop :=
   ∀ (M N M' N' : FinitePointed.{u}) (f : M ⟶ N) (g : M ⟶ M') (h : N ⟶ N') (k : M' ⟶ N'),
     IsInertPushoutSquare f g h k →
     ∀ (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ FinitePointed.nerve.{u})
       (σ' : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X), IsSquareOf f g h k σ → σ' ≫ q = σ →
       IsCocartesianEdge q (squareTopEdge σ') → IsCocartesianEdge q (squareLeftEdge σ') →
       IsCocartesianEdge q (squareRightEdge σ') → IsCocartesianEdge q (squareBottomEdge σ') →
-      IsRelativeLimitDiagram q (horn22LeftConeIsoSquare.hom ≫ σ')
+      IsRelativeLimitDiagram p (horn22LeftConeIsoSquare.hom ≫ σ')
 
 /-- A map `q : X ⟶ N(Fin∗)` is a **generalized ∞-operad** if inert morphisms have coCartesian lifts,
 inert pushout squares give pullback squares of fibers, and coCartesian squares over inert pushout
 squares are limit diagrams relative to `q`. -/
 def IsGeneralizedOperad : Prop :=
-  HasInertLifts q ∧ HasPullbackFibers q ∧ HasRelativeLimitSquares q
+  HasInertLifts q ∧ HasPullbackFibers q ∧ HasRelativeLimitSquares q q
 
 /-- The identity of `N(Fin∗)` is a generalized ∞-operad. -/
 theorem isGeneralizedOperad_id : IsGeneralizedOperad (𝟙 FinitePointed.nerve.{u}) :=
