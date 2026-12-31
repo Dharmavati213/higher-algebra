@@ -125,12 +125,12 @@ namespace Operad
 
 open FinitePointed (toZero zeroHomotopy)
 
-variable {X C : SSet.{u}} [X.Quasicategory]
+variable {X C : SSet.{u}}
 
 /-- Let `q : X ⟶ N(Fin∗)` have coCartesian lifts of inert morphisms. If the fiber over `⟨0⟩` is a
 contractible Kan complex, then the objects over `⟨0⟩` are final relative to `q`. -/
-theorem HasInertLifts.isRelativelyFinal {q : X ⟶ FinitePointed.nerve.{u}} (hq : HasInertLifts q)
-    (h : (nerveFiber q (FinitePointed.obj 0)).KanComplex ∧
+theorem HasInertLifts.isRelativelyFinal [X.Quasicategory] {q : X ⟶ FinitePointed.nerve.{u}}
+    (hq : HasInertLifts q) (h : (nerveFiber q (FinitePointed.obj 0)).KanComplex ∧
       IsWeaklyContractible (nerveFiber q (FinitePointed.obj 0)))
     {w : X _⦋0⦌} (hw : q.app (op ⦋0⦌) w = ComposableArrows.mk₀ (FinitePointed.obj 0)) :
     IsRelativelyFinal q w := by

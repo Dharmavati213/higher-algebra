@@ -50,7 +50,7 @@ variable [X.Quasicategory]
 
 /-- If the objects over `⟨0⟩` are final relative to `q` and there is such an object, then the square
 extension property allows to glue objects over `⟨n⟩` and `⟨1⟩`. -/
-theorem HasInertSquareExtensions.hasInertGluing (h : HasInertSquareExtensions q)
+private theorem HasInertSquareExtensions.hasInertGluing (h : HasInertSquareExtensions q)
     (hq : HasInertLifts q) (h₀ : ∀ w : X _⦋0⦌,
       q.app (op ⦋0⦌) w = ComposableArrows.mk₀ (FinitePointed.obj 0) → IsRelativelyFinal q w) :
     HasInertGluing q := by

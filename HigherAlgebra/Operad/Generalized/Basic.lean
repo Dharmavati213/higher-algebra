@@ -90,8 +90,8 @@ def IsClassifiedByPullbackSquare {E : SSet.{u}} (p : E ⟶ (Δ[1] : SSet.{u}) �
     ClassifiesCocartesianFibration p χ ∧ IsPullbackSquare (squareULiftIso.hom ≫ χ)
 
 /-- An isomorphism to the square is classified by a pullback square. -/
-theorem isClassifiedByPullbackSquare_of_isIso {E : SSet.{u}} (p : E ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1])
-    [IsIso p] : IsClassifiedByPullbackSquare p := by
+private theorem isClassifiedByPullbackSquare_of_isIso {E : SSet.{u}}
+    (p : E ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) [IsIso p] : IsClassifiedByPullbackSquare p := by
   let C : HigherToposTheory.SmallQuasicategory.{u} := ⟨Δ[0], inferInstance⟩
   have hC := (HigherToposTheory.classifiesCocartesianFibration_point_iff (Δ[0] : SSet.{u}) C).2
     ⟨𝟙 _, .of_categoricalEquivalences _ (MorphismProperty.id_mem _ _)⟩

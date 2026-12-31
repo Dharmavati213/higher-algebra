@@ -3,11 +3,11 @@ module
 public import HigherAlgebra.Operad.Generalized.Families
 public import HigherAlgebra.Operad.Generalized.InertProducts
 public import HigherAlgebra.Operad.OperadMap
+import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.Operad.OperadFibrationCriterion
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.ProductProjection
 import HigherToposTheory.Chapter5.FactorizationLocalization
-import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 
 /-!
 # Inert edges in families of ∞-operads
@@ -29,10 +29,10 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory HigherAlgebra.Quasicategory Limits
   MonoidalCategory Opposite SSet
+open HigherAlgebra.Localization (isEquivalenceEdge_yonedaEquiv_symm_comp_iff)
 open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge horn22LeftConeIsoSquare nerveEdge)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open HigherToposTheory.StronglySaturatedClasses (squareBottomEdge squareTopEdge)
-open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open scoped Simplicial
@@ -77,11 +77,6 @@ private theorem exists_edge_eq (f : (Δ[1] : SSet.{u}) ⟶ O) :
     ∃ (x y : O _⦋0⦌) (e : Edge x y), SSet.yonedaEquiv.symm e.edge = f :=
   ⟨_, _, Edge.mk' (SSet.yonedaEquiv f), by rw [Edge.mk'_edge, Equiv.symm_apply_apply]⟩
 
-private theorem isEquivalenceEdge_comp_iff {x y : O _⦋0⦌} (e : Edge x y) (F : O ⟶ C) :
-    IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫ F) ↔ IsIso (homMk (e.map F)) := by
-  rw [SSet.yonedaEquiv_symm_comp]
-  exact isEquivalenceEdge_edge_iff (e.map F)
-
 /-- Inert morphisms have coCartesian lifts inside the fibers over `C`, considered as edges. -/
 theorem HasFiberwiseInertLifts.exists_edge [InnerFibration p] (h : HasFiberwiseInertLifts p)
     {M N : FinitePointed.{u}} {α : M ⟶ N} (hα : IsInert α) {x : O _⦋0⦌}
@@ -121,8 +116,9 @@ theorem hasFiberwiseInertLifts_iff (hp : IsCategoricalFibration p) : HasFiberwis
       obtain ⟨k, hk, ⟨τ⟩, -⟩ := hd.exists_invStruct he
       refine (isInertEdge_snd_iff _).2 ⟨⟨M, N, f, (symm_edge_comp_eq_nerveEdge_iff _ _).2 he.1, hf⟩,
         ?_⟩
-      rw [Category.assoc, isEquivalenceEdge_comp_iff, ← homMk_comp_homMk (τ.map _)]
-      have h₁ := (isEquivalenceEdge_comp_iff d (p ≫ fst C FinitePointed.nerve.{u})).1 (by
+      rw [Category.assoc, isEquivalenceEdge_yonedaEquiv_symm_comp_iff, ← homMk_comp_homMk (τ.map _)]
+      have h₁ := (isEquivalenceEdge_yonedaEquiv_symm_comp_iff d
+        (p ≫ fst C FinitePointed.nerve.{u})).1 (by
         rw [hdC]
         exact HigherToposTheory.isEquivalenceEdge_const _)
       have h₂ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct

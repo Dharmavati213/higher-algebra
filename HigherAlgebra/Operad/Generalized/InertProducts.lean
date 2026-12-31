@@ -1,13 +1,15 @@
 module
 
-public import HigherAlgebra.Limits.SquareEdges
+import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Operad.Examples
 public import HigherAlgebra.Operad.InfinityOperad
 public import HigherAlgebra.Operad.Generalized.Basic
 public import HigherAlgebra.Quasicategory.RelativeProduct
+public import HigherToposTheory.Chapter7.PullbackSquareFibres
 import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherToposTheory.Chapter6.SliceCounitSquares
 
 /-!
 # Relative products along inert morphisms
@@ -38,7 +40,7 @@ only if it is a product relative to `p` with the edges `x ⟶ y j`
 
 open CategoryTheory HigherAlgebra.Quasicategory HomotopicalAlgebra Limits
   MonoidalCategory Opposite SSet
-open HigherAlgebra.Limits (HasEdges exists_hasEdges exists_square_hasEdges)
+open HigherToposTheory (IsCocartesianEdge IsSquareWithSides)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open scoped Simplicial
 
@@ -60,7 +62,7 @@ variable {N : FinitePointed.{u}} {J : Type u} {K : J → FinitePointed.{u}} {g :
 
 /-- For an inert partition of `N`, the ordinary elements of `N` are the disjoint union of the
 ordinary elements of the targets. -/
-theorem IsInertPartition.exists_equiv (h : IsInertPartition g) :
+private theorem IsInertPartition.exists_equiv (h : IsInertPartition g) :
     ∃ α : (Σ j, ULift.{u} (Fin (K j).arity)) ≃ ULift.{u} (Fin N.arity),
       ∀ s, (g s.1).toFun (some (α s)) = some s.2 := by
   have key (s : Σ j, ULift.{u} (Fin (K j).arity)) : ∃ m, (g s.1).toFun (some m) = some s.2 := by
@@ -95,19 +97,20 @@ private theorem ρ_ne_none_iff (i j : ULift.{u} (Fin N.arity)) :
   · exact iff_of_false (fun h ↦ h rfl) fun h' ↦ h (congrArg some h')
 
 /-- The targets of the inert partition `inertComplement k`. -/
-def inertComplementObj {M N : FinitePointed.{u}} (k : M ⟶ N)
+private def inertComplementObj {M N : FinitePointed.{u}} (k : M ⟶ N)
     (o : Option {j : ULift.{u} (Fin M.arity) // k.toFun (some j) = none}) : FinitePointed.{u} :=
   o.elim N fun _ ↦ obj 1
 
 /-- An inert morphism `k` together with the morphisms `ρ M j` for the ordinary elements `j` that `k`
 sends to the base point. -/
-def inertComplement {M N : FinitePointed.{u}} (k : M ⟶ N) (o) : M ⟶ inertComplementObj k o :=
+private def inertComplement {M N : FinitePointed.{u}} (k : M ⟶ N) (o) :
+    M ⟶ inertComplementObj k o :=
   match o with
   | none => k
   | some j => ρ M j.1
 
-theorem isInertPartition_inertComplement {M N : FinitePointed.{u}} {k : M ⟶ N} (hk : IsInert k) :
-    IsInertPartition (inertComplement k) := by
+private theorem isInertPartition_inertComplement {M N : FinitePointed.{u}} {k : M ⟶ N}
+    (hk : IsInert k) : IsInertPartition (inertComplement k) := by
   refine ⟨fun o ↦ ?_, fun m ↦ ?_⟩
   · cases o with
     | none => exact hk
@@ -124,14 +127,14 @@ theorem isInertPartition_inertComplement {M N : FinitePointed.{u}} {k : M ⟶ N}
 
 /-- The morphisms with source the corner `M` of an inert pushout square: the morphism `f`, and the
 composites of `g` with the morphisms `ρ M' j` for the elements `j` that are not kept by `k`. -/
-def inertSquarePartition {M N M' N' : FinitePointed.{u}} (f : M ⟶ N) (g : M ⟶ M') (k : M' ⟶ N')
-    (o : Option {j : ULift.{u} (Fin M'.arity) // k.toFun (some j) = none}) :
+private def inertSquarePartition {M N M' N' : FinitePointed.{u}} (f : M ⟶ N) (g : M ⟶ M')
+    (k : M' ⟶ N') (o : Option {j : ULift.{u} (Fin M'.arity) // k.toFun (some j) = none}) :
     M ⟶ o.elim N fun _ ↦ obj 1 :=
   match o with
   | none => f
   | some j => g ≫ ρ M' j.1
 
-theorem IsInertPushoutSquare.isInertPartition {M N M' N' : FinitePointed.{u}} {f : M ⟶ N}
+private theorem IsInertPushoutSquare.isInertPartition {M N M' N' : FinitePointed.{u}} {f : M ⟶ N}
     {g : M ⟶ M'} {h : N ⟶ N'} {k : M' ⟶ N'} (H : IsInertPushoutSquare f g h k) :
     IsInertPartition (inertSquarePartition f g k) := by
   obtain ⟨w, hf, hg, -, -, H⟩ := H
@@ -247,7 +250,7 @@ private theorem ρ_one (i : ULift.{u} (Fin (FinitePointed.obj.{u} 1).arity)) :
 end
 
 /-- Every object over `⟨1⟩` is a product along its edge over the identity. -/
-theorem isInertProduct_one {x : X _⦋0⦌} : IsInertProduct p q (FinitePointed.obj 1) x := by
+private theorem isInertProduct_one {x : X _⦋0⦌} : IsInertProduct p q (FinitePointed.obj 1) x := by
   intro z e he
   have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
   let _ : Unique (ULift.{u} (Fin (FinitePointed.obj.{u} 1).arity)) :=
@@ -266,7 +269,7 @@ theorem isRelativeLimitDiagram_square_iff_isInertProduct (hq : HasInertLifts q)
     {M N M' N' : FinitePointed.{u}} {f : M ⟶ N} {g : M ⟶ M'} {h : N ⟶ N'} {k : M' ⟶ N'}
     (H : FinitePointed.IsInertPushoutSquare f g h k) {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X}
     {x y y' w : X _⦋0⦌} {a : Edge x y} {b : Edge x y'} {d : Edge y w} {e : Edge y' w}
-    (hσ : HasEdges σ a b d e) (ha : IsCocartesianLift q a f) (hb : IsCocartesianLift q b g)
+    (hσ : IsSquareWithSides σ a b d e) (ha : IsCocartesianLift q a f) (hb : IsCocartesianLift q b g)
     (he : IsCocartesianLift q e k) (hy : IsInertProduct p q N y) (hy' : IsInertProduct p q M' y')
     (hw : IsInertProduct p q N' w) :
     IsRelativeLimitDiagram p (HigherToposTheory.horn22LeftConeIsoSquare.hom ≫ σ) ↔
@@ -304,11 +307,12 @@ theorem isRelativeLimitDiagram_square_iff_isInertProduct (hq : HasInertLifts q)
       | none => exact hy
       | some j => exact isInertProduct_one
   rw [← h₂]
-  refine isRelativeLimitDiagram_square_iff σ (y' := y') ?_ ?_ hσ.2.2.2.symm h₁ hσ.1.symm fun j ↦ ?_
-  · rw [hσ.1, a.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  · rw [hσ.2.1, b.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  · rw [hσ.2.1]
-    exact isTriangle_of_compStruct (τ j).some
+  refine isRelativeLimitDiagram_square_iff σ (y' := y') ?_ ?_ hσ.right h₁ hσ.left fun j ↦ ?_
+  · refine (congrArg (stdSimplex.δ 1 ≫ ·) hσ.left.symm).trans ?_
+    rw [a.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  · refine (congrArg (stdSimplex.δ 0 ≫ ·) hσ.top.symm).trans ?_
+    rw [b.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  · exact (congrArg (IsTriangle · _ _) hσ.top).mp (isTriangle_of_compStruct (τ j).some)
 
 /-! ### CoCartesian squares -/
 
@@ -320,7 +324,7 @@ theorem exists_isCocartesianSquare (hq : HasInertLifts q) {M N M' N' : FinitePoi
     {x y y' w : X _⦋0⦌} {a : Edge x y} {b : Edge x y'} {d : Edge y w}
     (ha : IsCocartesianLift q a f) (hb : IsCocartesianLift q b g) (hd : IsCocartesianLift q d h) :
     ∃ (e : Edge y' w) (σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X), IsCocartesianLift q e k ∧
-      HasEdges σ a b d e := by
+      IsSquareWithSides σ a b d e := by
   have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
   obtain ⟨w', e₀, he₀⟩ := hq M' N' k hk y' hb.1.target
   obtain ⟨c, ⟨s⟩⟩ := exists_compStruct a d
@@ -334,7 +338,8 @@ theorem exists_isCocartesianSquare (hq : HasInertLifts q) {M N M' N' : FinitePoi
   have t' : Nonempty (Edge.CompStruct b e c) := by
     rw [nonempty_compStruct_iff, ← HomotopyCategory.homMk_comp_homMk v, ← Category.assoc,
       HomotopyCategory.homMk_comp_homMk t₀, HomotopyCategory.homMk_comp_homMk t]
-  obtain ⟨σ, hσ⟩ := exists_square_hasEdges s t'.some
+  obtain ⟨σ, hσ⟩ := HigherToposTheory.SliceClassification.exists_square_of_comp_eq a b d e
+    ((HomotopyCategory.homMk_comp_homMk s).trans (HomotopyCategory.homMk_comp_homMk t'.some).symm)
   refine ⟨e, σ, ⟨by simpa using he₀.1.comp v hr, ?_⟩, hσ⟩
   exact (isCocartesianEdge_iff_of_compStruct t'.some hb.2).2 hc.2
 
@@ -342,12 +347,12 @@ omit [X.Quasicategory] in
 /-- A square lies over a square of `N(Fin∗)` with given edges if and only if its edges do. -/
 theorem isSquareOf_comp_iff {M N M' N' : FinitePointed.{u}} {f : M ⟶ N} {g : M ⟶ M'}
     {h : N ⟶ N'} {k : M' ⟶ N'} {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X} {x y y' w : X _⦋0⦌}
-    {a : Edge x y} {b : Edge x y'} {d : Edge y w} {e : Edge y' w} (hσ : HasEdges σ a b d e) :
-    IsSquareOf f g h k (σ ≫ q) ↔
+    {a : Edge x y} {b : Edge x y'} {d : Edge y w} {e : Edge y' w}
+    (hσ : IsSquareWithSides σ a b d e) : IsSquareOf f g h k (σ ≫ q) ↔
       EdgeOver q a f ∧ EdgeOver q b g ∧ EdgeOver q d h ∧ EdgeOver q e k := by
   rw [← symm_edge_comp_eq_nerveEdge_iff, ← symm_edge_comp_eq_nerveEdge_iff,
-    ← symm_edge_comp_eq_nerveEdge_iff, ← symm_edge_comp_eq_nerveEdge_iff, ← hσ.1, ← hσ.2.1,
-    ← hσ.2.2.1, ← hσ.2.2.2]
+    ← symm_edge_comp_eq_nerveEdge_iff, ← symm_edge_comp_eq_nerveEdge_iff, hσ.left, hσ.top,
+    hσ.bottom, hσ.right]
   exact Iff.rfl
 
 variable (p q) in
@@ -361,12 +366,10 @@ coCartesian squares over inert pushout squares are limits relative to `p`. -/
 theorem HasInertProducts.hasRelativeLimitSquares (hq : HasInertLifts q)
     (hp : HasInertProducts p q) : HasRelativeLimitSquares p q := by
   rintro M N M' N' f g h k H _ σ hσ rfl ha hb hd he
-  obtain ⟨x, y, y', w, a, b, c, d, e, hσ', -, -⟩ := exists_hasEdges σ
+  obtain ⟨a, b, d, e, hσ'⟩ := Limits.exists_isSquareWithSides σ
   obtain ⟨ha', hb', hd', he'⟩ := (isSquareOf_comp_iff hσ').1 hσ
-  rw [hσ'.1] at ha
-  rw [hσ'.2.1] at hb
-  rw [hσ'.2.2.2] at he
-  exact (isRelativeLimitDiagram_square_iff_isInertProduct hq H hσ' ⟨ha', ha⟩ ⟨hb', hb⟩ ⟨he', he⟩
+  exact (isRelativeLimitDiagram_square_iff_isInertProduct hq H hσ' ⟨ha', hσ'.left ▸ ha⟩
+    ⟨hb', hσ'.top ▸ hb⟩ ⟨he', hσ'.right ▸ he⟩
     (hp _ _ ha'.target) (hp _ _ hb'.target) (hp _ _ he'.target)).2 (hp _ _ ha'.source)
 
 end Operad
@@ -449,10 +452,10 @@ theorem HasRelativeLimitSquares.hasInertProducts (hq : HasInertLifts q)
     refine (isRelativeLimitDiagram_square_iff_isInertProduct hq H hσ ha hb he (ih y ha.1.target)
       isInertProduct_one (h₀ w hd.1.target)).1 (h _ _ _ _ _ _ _ _ H _ σ
         ((isSquareOf_comp_iff hσ).2 ⟨ha.1, hb.1, hd.1, he.1⟩) rfl ?_ ?_ ?_ ?_)
-    · exact hσ.1 ▸ ha.2
-    · exact hσ.2.1 ▸ hb.2
-    · exact hσ.2.2.1 ▸ hd.2
-    · exact hσ.2.2.2 ▸ he.2
+    · exact (congrArg (IsCocartesianEdge q) hσ.left).mp ha.2
+    · exact (congrArg (IsCocartesianEdge q) hσ.top).mp hb.2
+    · exact (congrArg (IsCocartesianEdge q) hσ.bottom).mp hd.2
+    · exact (congrArg (IsCocartesianEdge q) hσ.right).mp he.2
 
 end Operad
 
