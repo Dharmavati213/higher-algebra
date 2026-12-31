@@ -1,6 +1,6 @@
 {
   "ref": "2.3.2.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.generalizedInfinityOperad",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.generalizedInfinityOperad",
   "implementation": "HigherAlgebra.Operad.isGeneralizedOperad_id",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6043#issuecomment-8247628789",
+    "sha256": "5daed4ab97fb5f2fa356d49b0936b19e5a2228fbbcbaeac063328e21c8b41acb"
+  }
 }
