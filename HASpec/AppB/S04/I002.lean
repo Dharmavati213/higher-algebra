@@ -32,6 +32,8 @@ The condition `flat` uses the inner horn test on each 2-simplex of `C` from Defi
 B.3.8. Closure of a marking under composition means that a triangle whose edges 01 and 12 are
 marked has marked edge 02. In (6), a target diagram is identified with the composite of the
 section by an isomorphism of the indexing simplicial sets inducing the identification of cones.
+In (7), taking the first edge of the triangle to be an identity gives the stated consequence
+for locally Cartesian edges, since `π` preserves marked edges.
 
 The model structures are supplied with the cofibration and fibrant-object characterizations of
 Theorem B.0.20. They are on `MarkedOver`, as in the statement of B.0.20. The equivalences
@@ -88,7 +90,6 @@ def markedCorrespondenceLeftQuillen : Prop :=
       let h := stdSimplex.δ (1 : Fin 3) ≫ σ
       IsLocallyCartesianEdge π.hom g → g ≫ π.hom ∈ C.marked → IsEquivalenceEdge (f ≫ π.hom) →
         (f ∈ K.marked ↔ h ∈ K.marked)) →
-    (∀ g, IsLocallyCartesianEdge π.hom g → (g ∈ K.marked ↔ g ≫ π.hom ∈ C.marked)) →
     -- (8) Marking in a triangle with coCartesian edge 01 over a source diagram.
     (∀ a (σ : (Δ[2] : SSet.{u}) ⟶ pullback π.hom (d a)),
       let f := stdSimplex.δ (2 : Fin 3) ≫ σ
