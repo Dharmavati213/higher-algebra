@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.22",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.excisiveSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/296#issuecomment-8189986246",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.excisiveSpectrumObjects",
   "implementation": "HigherAlgebra.Spectra.exists_categoricalEquivalence_reducedExcisive_spectrumObjects",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6034#issuecomment-8247541269",
+    "sha256": "c31ffc6e4d8a6c8f8f9a36a007b22815f7cf9bb228ed318133321e6d00e130eb"
+  }
 }
