@@ -5,7 +5,6 @@ public import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherToposTheory.Chapter2.JoyalNotRightProper
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
-import LeanFormalizations.Quasicategories.EquivalenceCoreUniversalProperty
 
 /-!
 # Marked fibrations over the interval
@@ -68,11 +67,6 @@ def cocartesianMarking {X : SSet.{u}} [X.Quasicategory] (p : X ⟶ Δ[1]) : Mark
           (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
             (LeanFormalizations.Quasicategories.isCocartesianEdge_const p x)⟩ } p, fun _ h ↦ h.1⟩
 
-/-- The total space of a marked fibration over the interval is an ∞-category. -/
-theorem quasicategory_total (Z : MarkedFibration T) : Z.1.obj.left.obj.Quasicategory :=
-  have : InnerFibration Z.1.obj.hom.hom := Z.2.1
-  quasicategory_of_innerFibration Z.1.obj.hom.hom
-
 /-- An ∞-category with a map to the interval, as a marked fibration for the degenerate edges. -/
 @[expose]
 def ofMap {X : SSet.{u}} [X.Quasicategory] (p : X ⟶ Δ[1]) :
@@ -120,42 +114,6 @@ theorem restrictObj_ofCocartesianFibration {X : SSet.{u}} [X.Quasicategory] (p :
 theorem ofMap_eq (Z : MarkedFibration degenerateEdges.{u}) :
     have := Z.quasicategory_total; ofMap Z.1.obj.hom.hom = Z :=
   ext rfl
-
-/-- The total spaces of the marked fibrations over the interval. -/
-@[expose]
-def total (T : Set ((Δ[1] : SSet.{u}) ⟶ Δ[1]))
-    (hT : ∀ s : (Δ[1] : SSet.{u}) _⦋0⦌, SSet.const s ∈ T) :
-    SubobjectFamily T where
-  obj Z := ⟨Z.1.obj.left.obj, Z.quasicategory_total⟩
-  ι _ := 𝟙 _
-  mono_ι _ := inferInstance
-  exists_restriction Z Z' := by
-    have := kanComplex_hom_markedOver hT Z.1 Z'
-    refine ⟨(SSet.equivalenceCoreLiftEquiv _ _).symm
-      (homInclusion Z.1 Z'.1), ?_⟩
-    have h := (SSet.equivalenceCoreLiftEquiv _ _).apply_symm_apply
-      (homInclusion Z.1 Z'.1)
-    refine (congrArg (fun t ↦ _ ≫ _ ≫ t) (CategoryTheory.Functor.map_id _ _)).trans ?_
-    refine (congrArg (_ ≫ ·) (Category.comp_id _)).trans (h.trans ?_)
-    exact ((congrArg (_ ≫ ·) (pre_id_app _ _)).trans (Category.comp_id _)).symm
-
-/-- The fibers of a marked fibration over the interval are ∞-categories. -/
-theorem quasicategory_fiber (s : (Δ[1] : SSet.{u}) _⦋0⦌) (Z : MarkedFibration T) :
-    (fiberObj s Z.1).obj.Quasicategory := by
-  have : InnerFibration Z.1.obj.hom.hom := Z.2.1
-  exact quasicategory_of_innerFibration
-    (pullback.snd Z.1.obj.hom.hom (SSet.const s : Δ[0] ⟶ Δ[1]))
-
-/-- The fibers of the marked fibrations over a vertex of the interval. -/
-@[expose]
-def fiber (T : Set ((Δ[1] : SSet.{u}) ⟶ Δ[1])) (hT : ∀ s : (Δ[1] : SSet.{u}) _⦋0⦌, SSet.const s ∈ T)
-    (s : (Δ[1] : SSet.{u}) _⦋0⦌) : SubobjectFamily T where
-  obj Z := ⟨(fiberObj s Z.1).obj, Z.quasicategory_fiber s⟩
-  ι Z := fiberι s Z.1
-  mono_ι _ := inferInstance
-  exists_restriction Z Z' :=
-    have := kanComplex_hom_markedOver hT Z.1 Z'
-    exists_fiberRestriction (fiberι s Z.1) (fiberι_comp s Z.1) Z'.1
 
 /-- The inclusion of a fiber of a marked fibration over the interval is a categorical fibration. -/
 theorem categoricalFibrations_fiberι (s : (Δ[1] : SSet.{u}) _⦋0⦌) (Z : MarkedFibration T) :

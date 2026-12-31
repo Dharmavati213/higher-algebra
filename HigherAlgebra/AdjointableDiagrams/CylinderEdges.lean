@@ -18,7 +18,7 @@ coCartesian fibrations exactly when the square is left adjointable.
 
 public section
 
-open CategoryTheory EnrichedCategory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
+open CategoryTheory EnrichedCategory HigherAlgebra.SimplicialCategory
 open HigherAlgebra.Quasicategories (LeftAdjointable)
 open HigherAlgebra.CoherentNerve HigherToposTheory Limits MonoidalCategory MonoidalClosed Opposite
 open HigherToposTheory.catInfinity (homPointEquiv homVertexEquiv)
@@ -78,7 +78,8 @@ private theorem rightAdjoint_map_comp (b b' : B) :
       P.map b b' ≫ eHomWhiskerRight SSet.{u} (P.forget.map (e b))
         (ForgetEnrichment.of SSet.{u} (P.obj b')) := by
   refine Eq.trans ?_ (UniversalCounit.eHomWhiskerRight_map P (e b) b')
-  refine Eq.trans ?_ (congrArg (· ≫ _) (UniversalCounit.rightAdjointMap_comp_comparison F R₀ e b b'))
+  refine Eq.trans ?_ (congrArg (· ≫ _)
+    (UniversalCounit.rightAdjointMap_comp_comparison F R₀ e b b'))
   refine Eq.trans (congrArg (_ ≫ _ ≫ ·) (UniversalCounit.eHomWhiskerLeft_map P _ (e b')).symm) ?_
   exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm
 
@@ -107,7 +108,8 @@ private theorem comp_eq_comp {f : A.1 ⟶ C.1} {f' : A'.1 ⟶ C'.1} {v : (A ⟶[
     (h : (eHomWhiskerLeft SSet.{u + 1} (quasicategoryObj A) (functorHom f')).app _ v =
       (eHomWhiskerRight SSet.{u + 1} (functorHom f) (quasicategoryObj C')).app _ w) :
     homVertexEquiv A A' v ≫ f' = f ≫ homVertexEquiv C C' w :=
-  (homVertexEquiv A C').symm.injective ((whiskerLeft_app f' v).symm.trans (h.trans (whiskerRight_app f w)))
+  (homVertexEquiv A C').symm.injective ((whiskerLeft_app f' v).symm.trans
+    (h.trans (whiskerRight_app f w)))
 
 end
 

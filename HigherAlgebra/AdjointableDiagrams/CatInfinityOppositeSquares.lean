@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.CatInfinityStrictSquares
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
-import LeanFormalizations.Quasicategories.SimplicialSquareGluing
 -- The equivalence between `Cat∞` and its singular form, and the strict opposite functor on the
 -- singular form, are not exposed.
 import all HigherToposTheory.Chapter3.CatInfinityOpposite
@@ -14,8 +13,9 @@ The opposite functor of `Cat∞` is only determined up to homotopy. It correspon
 on the simplicial category of the singular complexes of the realized mapping spaces. On the edges of
 `Cat∞` this strict functor is the opposite of functors.
 
-A square of `Cat∞` with two strict triangles is determined by its four edges. The strict functor preserves such squares. So the opposite functor sends the square of a
-strictly commutative square of functors to the square of the opposite functors, up to homotopy.
+A square of `Cat∞` with two strict triangles is determined by its four edges. The strict functor
+preserves such squares. So the opposite functor sends the square of a strictly commutative square of
+functors to the square of the opposite functors, up to homotopy.
 -/
 
 public section

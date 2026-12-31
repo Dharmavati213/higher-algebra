@@ -6,7 +6,6 @@ public import HigherAlgebra.SimplicialCategory.FibrantArrows
 public import HigherAlgebra.SimplicialCategory.StrictTriangles
 import HigherAlgebra.SimplicialCategory.CylinderTriangles
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
-import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter5.LocalObjectLimits
 -- The edge that belongs to a homotopy is not exposed.
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison

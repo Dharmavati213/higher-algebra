@@ -6,6 +6,13 @@ public import HigherAlgebra.MarkedSimplicialSet.SubobjectFunctors
 
 /-!
 # Arrows of ∞-categories from marked fibrations
+
+Let `W` and `W'` be two families of subobjects of the marked fibrations over `S`, and let
+`i : W Z ⟶ W' Z` be inclusions of subobjects that are categorical fibrations. Then `Z ↦ i` is a
+simplicial functor from the marked fibrations to the simplicial category of arrows of ∞-categories
+(`SubobjectFamily.arrowFunctor`). For this we show that a categorical fibration between small
+∞-categories is a fibrant arrow (`fibrantArrow`): composition with it is a Kan fibration of mapping
+spaces. The main example is the inclusion of a fiber into the total space.
 -/
 
 public section

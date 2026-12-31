@@ -24,7 +24,6 @@ statements follow from the description of adjointable squares by universal arrow
 public section
 
 open CategoryTheory HigherToposTheory Limits Opposite SSet
-open HigherAlgebra.Quasicategories
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 

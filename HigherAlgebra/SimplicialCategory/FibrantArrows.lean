@@ -3,16 +3,25 @@ module
 public import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 public import HigherToposTheory.Chapter5.CoherentCollageCylinder
 public import HigherToposTheory.Chapter3.CartesianExponentials
+public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
 import HigherToposTheory.Chapter1.BousfieldLocalEquivalences
 import HigherToposTheory.Chapter1.EnrichedDiagramFree
-public import Mathlib.CategoryTheory.Enriched.Ordinary.Basic
+import HigherToposTheory.Chapter5.LocalObjectLimits
 -- The body of `coherentCylinderEndpoint` is not exposed and has no public lemma. We need that it is
 -- the pair of the identity and a constant map.
 import all HigherToposTheory.Chapter5.CoherentCollageCylinder
-import HigherToposTheory.Chapter5.LocalObjectLimits
 
 /-!
 # The simplicial category of arrows
+
+Let `C` be a simplicial category. A fibrant arrow of `C` is a morphism `G` such that composition
+with `G` is a Kan fibration of mapping spaces (`FibrantArrow`). The fibrant arrows form a simplicial
+category `FibrantArrow.category C`. The mapping space from `G` to `G'` is the strict pullback of the
+mapping spaces of the sources and of the targets, so its points are strictly commutative squares.
+
+The source and the target of an arrow are simplicial functors, and `G ↦ G.hom` is a transformation
+between them. It gives a functor `FibrantArrow.toArrows` from the coherent nerve of
+`FibrantArrow.category C` to the simplicial set of arrows of the coherent nerve of `C`.
 -/
 
 @[expose] public section

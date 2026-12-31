@@ -17,7 +17,7 @@ equivalence over the interval preserves and reflects coCartesian fibrations and 
 
 public section
 
-open CategoryTheory EnrichedCategory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
+open CategoryTheory EnrichedCategory HigherAlgebra.SimplicialCategory
 open HigherAlgebra.CoherentNerve HigherToposTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory.catInfinity (homVertexEquiv)
 open SSet.HomotopyCategory (homMk)

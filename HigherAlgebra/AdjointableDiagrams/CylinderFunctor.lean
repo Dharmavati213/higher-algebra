@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
 public import HigherAlgebra.SimplicialCategory.SimplicialRightAdjoints
 import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
-import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
 # The Cartesian cylinder as a right adjoint

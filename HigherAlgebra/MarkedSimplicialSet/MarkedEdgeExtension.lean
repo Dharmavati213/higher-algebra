@@ -14,8 +14,7 @@ nerves. It sends an object to a marked fibration that replaces it.
 
 public section
 
-open CategoryTheory MonoidalClosed HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
-  MonoidalCategory SSet
+open CategoryTheory MonoidalClosed HigherAlgebra.SimplicialCategory MonoidalCategory SSet
 open HigherToposTheory (IsQuasicategoryLeftAdjoint simplicialEnrichmentULift
   simplicialGeometricWeakEquivalences simplicialNerveFunctor)
 open scoped Simplicial

@@ -7,10 +7,10 @@ public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
+public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherToposTheory.Chapter4.NecklaceColimit
 import HigherToposTheory.Chapter6.ToposSectionProperties
-public import HigherToposTheory.Chapter1.SimplicialModelCriterion
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.Recognition
@@ -24,11 +24,17 @@ It has a combinatorial simplicial model structure in which the cofibrations are 
 simplicial sets and the fibrant objects are the objects that are local for the left marked anodyne
 maps (`exists_modelCategory`). These are the inner fibrations with coCartesian lifts of the edges in
 `T`, in which the marked edges are the coCartesian edges over `T`.
+
+The model structure for ∞-preoperads (`HigherAlgebra.Operad.exists_modelCategory`) is constructed in
+the same way for the inert edges of finite pointed sets, but it localizes also at a family of cones,
+so it is not a special case of this one. If `T` consists of all edges, then the dual statement for
+Cartesian fibrations is
+`HigherToposTheory.MarkedSSet.exists_leftProper_combinatorialCartesianModelCategory`.
 -/
 
 public section
 
-open CategoryTheory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory HomotopicalAlgebra
+open CategoryTheory HigherAlgebra.SimplicialCategory HomotopicalAlgebra
 open Limits MonoidalCategory MorphismProperty Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsCombinatorialModelCategory IsSimplicialModelCategory
   bifibrantSimplicialCategory simplicialGeometricWeakEquivalences simplicialNerveFunctor

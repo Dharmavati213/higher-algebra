@@ -4,7 +4,6 @@ public import HigherAlgebra.Quasicategories.AdjointableSquares
 import HigherAlgebra.CategoryTheory.UniversalArrows
 import HigherAlgebra.Quasicategories.UniversalArrows
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
 -- The functor of `opHomotopyEquiv` and the edge of `edgeOpFlip` are not exposed.
 import all HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafTest
 
@@ -20,7 +19,6 @@ homotopy category of the opposite of an ∞-category is the opposite of its homo
 public section
 
 open CategoryTheory HigherToposTheory Opposite SSet SSet.HomotopyCategory
-open HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 

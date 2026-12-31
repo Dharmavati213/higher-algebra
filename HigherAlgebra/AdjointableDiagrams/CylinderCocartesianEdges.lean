@@ -6,10 +6,8 @@ import HigherAlgebra.CategoryTheory.UniversalArrows
 import HigherAlgebra.Quasicategory.CocartesianEdgeUnique
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
-import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # CoCartesian edges of the Cartesian cylinder
@@ -18,6 +16,13 @@ Let `g : C ⟶ D` be a functor of ∞-categories. An edge of the Cartesian cylin
 interval is an edge `u : d ⟶ g(c)` of `D`. We show that the cylinder is a coCartesian fibration over
 the interval if and only if `g` has a left adjoint, and that in this case the edge is coCartesian if
 and only if `u` is a universal arrow from `d` to `g`.
+
+For a square of ∞-categories that commutes strictly, this gives a description of left adjointable
+squares by the map between the two cylinders (`leftAdjointable_iff_of_comp_eq`). The theorem
+`HigherToposTheory.isLeftAdjointable_correspondence_iff_preservesCocartesian` is a similar statement
+for arbitrary Cartesian and coCartesian fibrations over the interval. There the square is the one
+that is constructed from a map of such fibrations. Here the square is given and commutes by an
+equality, and the existence of the left adjoints is part of the equivalence.
 -/
 
 public section
@@ -384,7 +389,8 @@ private theorem nonempty_compStruct {x y z : C _⦋0⦌} {k : Edge x y} {l : Edg
   · rw [← stdSimplex.yonedaEquiv_δ_comp, key _ _ h₁, Equiv.apply_symm_apply]
 
 /-- An edge `u : d ⟶ g(c)` is universal if its class in the homotopy category is a universal arrow
-from `d` to `g`. -/
+from `d` to `g`. In general this is weaker than `HigherToposTheory.IsUniversalArrow`, which asks for
+equivalences of mapping spaces and not only for bijections between the sets of homotopy classes. -/
 def IsUniversalEdge {d : D _⦋0⦌} {c : C _⦋0⦌} (u : Edge d (g.app _ c)) : Prop :=
   Nonempty (StructuredArrow.mk (T := mapHomotopyCategory g) (Y := HomotopyCategory.mk c)
     (homMk u)).IsUniversal

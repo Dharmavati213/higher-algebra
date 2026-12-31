@@ -2,8 +2,6 @@ module
 
 public import HigherAlgebra.Quasicategories.AdjointableSquares
 import HigherAlgebra.CategoryTheory.UniversalArrows
-import HigherAlgebra.Quasicategories.TransformationComponents
-import HigherToposTheory.Chapter7.LeftAdjointableSquares
 
 /-!
 # Adjointable squares and universal arrows
@@ -18,7 +16,6 @@ appears in these conditions.
 public section
 
 open CategoryTheory HigherToposTheory Limits Opposite
-open HigherAlgebra.Quasicategories
 open SSet (mapHomotopyCategory)
 open SSet.HomotopyCategory (mk)
 open scoped Simplicial

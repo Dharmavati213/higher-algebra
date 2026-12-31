@@ -5,14 +5,9 @@ public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter1.SimplicialCones
 import HigherAlgebra.Quasicategories.ArrowMappingSpaces
 import HigherAlgebra.Quasicategories.ConstantArrows
-import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter1.FibrantSimplicialCategories
-import LeanFormalizations.Quasicategories.KanPullbackCospans
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
-import HigherToposTheory.Chapter6.InfinityToposDescent
 import HigherToposTheory.Chapter6.StrictPushoutSquares
-import HigherToposTheory.Chapter6.SquareShapeCharts
 import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCocone
 import HigherAlgebra.SimplicialCategory.NerveMappingSpaces
 -- `spanInclusion_cases` is private.
@@ -24,6 +19,23 @@ import all HigherToposTheory.Chapter5.FullyFaithfulPresheafFunctors
 
 /-!
 # Arrows of a simplicial category and arrows of its nerve
+
+Let `B` be a simplicial category whose mapping spaces are Kan complexes. We compare the coherent
+nerve of the simplicial category of fibrant arrows of `B` with the arrows of the coherent nerve
+of `B`. The functor `FibrantArrow.toArrows` is a categorical equivalence under the following
+conditions (`FibrantArrow.categoricalEquivalences_toArrows`).
+
+* There is an object `e` with trivial mapping spaces to all objects, and composition with a map out
+  of `e` is a Kan fibration of mapping spaces.
+* The coherent nerve of `B` has pushouts.
+* Every arrow of the coherent nerve is equivalent to a fibrant arrow.
+
+The theorem is conditional: nothing here says which simplicial categories satisfy these conditions.
+They are proved for the simplicial category of small ∞-categories in
+`HigherAlgebra.AdjointableDiagrams.CatInfinityArrows`.
+
+The proof uses that a fibrant arrow `G : X ⟶ Y` is the pushout of `e ⟶ Y` and `𝟙 X` along `e ⟶ X`.
+So it is enough to compare the mapping spaces out of identities and out of arrows with source `e`.
 -/
 
 public section
@@ -484,10 +496,10 @@ private theorem equivalence_toArrows
         equivalence_idArrow hB G.src K
 
 include he he' hB in
-/-- Suppose that `B` has a strictly initial object `e` such that the maps out of `e` are fibrant
-arrows, and that the nerve of `B` has pushouts. Then the functor from the fibrant arrows of `B` to
-the arrows of the nerve is fully faithful. It is a categorical equivalence if every arrow of the
-nerve is equivalent to a fibrant arrow. -/
+/-- Suppose that `B` has an object `e` with trivial mapping spaces to all objects such that the maps
+out of `e` are fibrant arrows. Suppose also that the nerve of `B` has pushouts and that every arrow
+of the nerve is equivalent to a fibrant arrow. Then the functor from the fibrant arrows of `B` to
+the arrows of the nerve is a categorical equivalence. -/
 theorem categoricalEquivalences_toArrows
     (hP : ∀ d : (Λ[2, 0] : SSet.{u}) ⟶ simplicialNerveFunctor.obj B,
       ∃ c : simplicialRightCone Λ[2, 0] ⟶ simplicialNerveFunctor.obj B,

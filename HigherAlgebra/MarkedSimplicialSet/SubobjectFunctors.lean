@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 public import HigherAlgebra.MarkedSimplicialSet.FiberRestriction
 public import HigherToposTheory.Chapter3.CatInfinity
+import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeRestriction
 import HigherAlgebra.Monoidal.InternalHomComposition
 import HigherAlgebra.SimplicialSet.InternalHomLift
 
@@ -11,13 +12,18 @@ import HigherAlgebra.SimplicialSet.InternalHomLift
 
 Let `W Z ⟶ Z` be a family of subobjects of the marked fibrations over `S`, where `W Z` is an
 ∞-category. Suppose that every map of marked fibrations maps `W Z` to `W Z'`. Then `Z ↦ W Z` is a
-simplicial functor `subobjectFunctor` to the simplicial category of ∞-categories. Two examples are
-the total space and the fiber over a vertex of `S`.
+simplicial functor `SubobjectFamily.functor` to the simplicial category of ∞-categories. Two
+examples are the fiber over a vertex of `S` (`fiber`) and, if `S` is an ∞-category, the total space
+(`total`).
+
+The functor `HigherAlgebra.Operad.SmallInfinityOperad.underlyingFunctor` from ∞-operads to
+∞-categories has the same construction for the inert edges and the fiber over `⟨1⟩`. It is defined
+there directly and is not derived from this file.
 -/
 
 public section
 
-open CategoryTheory HigherAlgebra.MarkedOver HigherAlgebra.InternalHom MonoidalCategory
+open CategoryTheory HigherAlgebra.InternalHom MonoidalCategory
 open MonoidalClosed SSet
 open HigherToposTheory (SmallQuasicategory catInfinity catInfinitySimplicial
   simplicialULiftExpComparison simplicialULiftExpComparison_pre)
@@ -185,6 +191,47 @@ def functor : simplicialCategory T ⟶ catInfinitySimplicial.{u} :=
   ⟨fun Z ↦ W.obj Z, W.map, W.eId_comp_map, W.eComp_comp_map⟩
 
 end SubobjectFamily
+
+/-! ### Total spaces and fibers -/
+
+/-- The total space of a marked fibration is an ∞-category if the base is an ∞-category. -/
+theorem quasicategory_total [S.Quasicategory] (Z : MarkedFibration T) :
+    Z.1.obj.left.obj.Quasicategory :=
+  have : InnerFibration Z.1.obj.hom.hom := Z.2.1
+  quasicategory_of_innerFibration Z.1.obj.hom.hom
+
+/-- The total spaces of the marked fibrations. -/
+@[expose]
+def total [S.Quasicategory] (T : Set ((Δ[1] : SSet.{u}) ⟶ S))
+    (hT : ∀ s : S _⦋0⦌, SSet.const s ∈ T) : SubobjectFamily T where
+  obj Z := ⟨Z.1.obj.left.obj, Z.quasicategory_total⟩
+  ι _ := 𝟙 _
+  mono_ι _ := inferInstance
+  exists_restriction Z Z' := by
+    have := kanComplex_hom_markedOver hT Z.1 Z'
+    refine ⟨(SSet.equivalenceCoreLiftEquiv _ _).symm (homInclusion Z.1 Z'.1), ?_⟩
+    have h := (SSet.equivalenceCoreLiftEquiv _ _).apply_symm_apply (homInclusion Z.1 Z'.1)
+    refine (congrArg (fun t ↦ _ ≫ _ ≫ t) (CategoryTheory.Functor.map_id _ _)).trans ?_
+    refine (congrArg (_ ≫ ·) (Category.comp_id _)).trans (h.trans ?_)
+    exact ((congrArg (_ ≫ ·) (pre_id_app _ _)).trans (Category.comp_id _)).symm
+
+/-- The fibers of a marked fibration are ∞-categories. -/
+theorem quasicategory_fiber (s : S _⦋0⦌) (Z : MarkedFibration T) :
+    (fiberObj s Z.1).obj.Quasicategory := by
+  have : InnerFibration Z.1.obj.hom.hom := Z.2.1
+  exact quasicategory_of_innerFibration
+    (Limits.pullback.snd Z.1.obj.hom.hom (SSet.const s : Δ[0] ⟶ S))
+
+/-- The fibers of the marked fibrations over a vertex of `S`. -/
+@[expose]
+def fiber (T : Set ((Δ[1] : SSet.{u}) ⟶ S)) (hT : ∀ s : S _⦋0⦌, SSet.const s ∈ T)
+    (s : S _⦋0⦌) : SubobjectFamily T where
+  obj Z := ⟨(fiberObj s Z.1).obj, Z.quasicategory_fiber s⟩
+  ι Z := fiberι s Z.1
+  mono_ι _ := inferInstance
+  exists_restriction Z Z' :=
+    have := kanComplex_hom_markedOver hT Z.1 Z'
+    exists_fiberRestriction (fiberι s Z.1) (fiberι_comp s Z.1) Z'.1
 
 end
 

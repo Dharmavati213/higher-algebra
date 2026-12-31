@@ -18,8 +18,7 @@ fibrations. On nerves it is injective and an inner fibration.
 
 public section
 
-open CategoryTheory CartesianMonoidalCategory HigherAlgebra.MarkedOver
-  HigherAlgebra.SimplicialCategory
+open CategoryTheory CartesianMonoidalCategory HigherAlgebra.SimplicialCategory
 open HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory (IsCocartesianEdge simplicialEnrichmentULiftMap
   simplicialNerveFunctor)

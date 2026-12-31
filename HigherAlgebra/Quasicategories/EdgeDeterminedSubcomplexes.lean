@@ -16,11 +16,13 @@ import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 The library HigherToposTheory calls a subcomplex `A` of a simplicial set `X` edge-determined
 (`HigherToposTheory.IsEdgeDeterminedSubcomplex`) if a map to `X` factors through `A` as soon as it
 sends all edges to `A`. This means that `A` contains a simplex as soon as it contains all its edges
-(`isEdgeDeterminedSubcomplex_iff`). Suppose that `A` is edge-determined. If the edges of `A` are closed under composition, then `A` has the lifting
-property for inner horns in `X` (`innerFibration_ι_of_edges`), because every inner horn of dimension
-at least 3 contains all edges. If `X` is a quasicategory and `A` contains all equivalences whose
-source lies in `A`, then equivalences lift as well, so that the inclusion is a categorical fibration
-(`quasicategory_and_categoricalFibrations_ι_of_edges`).
+(`isEdgeDeterminedSubcomplex_iff`).
+
+Suppose that `A` is edge-determined. If the edges of `A` are closed under composition, then `A` has
+the lifting property for inner horns in `X` (`innerFibration_ι_of_edges`), because every inner horn
+of dimension at least 3 contains all edges. If `X` is a quasicategory and `A` contains all
+equivalences whose source lies in `A`, then equivalences lift as well, so that the inclusion is a
+categorical fibration (`quasicategory_and_categoricalFibrations_ι_of_edges`).
 
 Conversely, a subcomplex whose inclusion is an inner fibration is edge-determined
 (`isEdgeDeterminedSubcomplex_of_innerFibration`).
@@ -145,8 +147,8 @@ theorem quasicategory_and_categoricalFibrations_ι_of_edges [S.Quasicategory]
       homMk (f.toSubcomplex A hf) ≫ homMk (f'.toSubcomplex A hf') = 𝟙 _ := by
     rw [← HomotopyCategory.homMk_id] at h ⊢
     obtain ⟨τ⟩ := Quasicategory.nonempty_compStruct_iff.2 h
-    refine HomotopyCategory.homMk_comp_homMk (τ.toSubcomplex A (isEdgeDeterminedSubcomplex_iff.1 hA _ _
-      fun θ ↦ ?_))
+    refine HomotopyCategory.homMk_comp_homMk
+      (τ.toSubcomplex A (isEdgeDeterminedSubcomplex_iff.1 hA _ _ fun θ ↦ ?_))
     obtain ⟨j, hj⟩ : ∃ j, ∀ k, θ.toOrderHom k ≠ j := by
       obtain ⟨j, hj⟩ : ∃ j, j ≠ θ.toOrderHom 0 ∧ j ≠ θ.toOrderHom 1 := by
         generalize θ.toOrderHom 0 = a, θ.toOrderHom 1 = b

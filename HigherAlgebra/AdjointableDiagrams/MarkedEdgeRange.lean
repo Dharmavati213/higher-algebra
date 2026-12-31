@@ -13,7 +13,7 @@ fibrations over the interval.
 
 public section
 
-open CategoryTheory HigherAlgebra.MarkedOver HigherAlgebra.SimplicialCategory
+open CategoryTheory HigherAlgebra.SimplicialCategory
 open HigherAlgebra.CoherentNerve Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration simplicialNerveFunctor)
 open scoped Simplicial

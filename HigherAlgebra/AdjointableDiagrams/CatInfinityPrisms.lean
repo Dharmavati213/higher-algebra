@@ -4,11 +4,8 @@ public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 public import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 public import HigherAlgebra.SimplicialCategory.NerveLowSimplices
 import HigherAlgebra.Limits.KanExtensionHomotopies
-import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.SimplicialCategory.StrictTriangles
-import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 -- The interval path that belongs to a triangle of a coherent nerve is not exposed.
 import all HigherToposTheory.Chapter4.IdempotentCoherence
 

@@ -8,7 +8,15 @@ import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.PresheafProductTopoi
 
 /-!
-# Mapping spaces of arrows
+# Maps out of an arrow with initial source
+
+Let `X` be an ∞-category, and let `F` be an arrow of `X` whose source is an initial object.
+Evaluation at the target gives an equivalence from the maps `F ⟶ G` in the ∞-category of arrows to
+the maps between the targets (`hasSimplicialHomotopyInverse_evalAtVertex_one`). The reason is that
+`F` is a left Kan extension of its restriction to the vertex `1` of the interval.
+
+The corresponding statement for evaluation at the source, where `F` is a constant arrow, is
+`hasSimplicialHomotopyInverse_cylinderMappingFiberMap_evalAtVertex_zero`.
 -/
 
 public section
@@ -18,7 +26,6 @@ open Limits (terminal terminalIsTerminal)
 open HigherToposTheory hiding rightMappingSpaceMap rightMappingSpace
 open CartesianMonoidalCategory (lift lift_snd)
 open HigherToposTheory.PointwiseKanExtension HigherToposTheory.CompactGlobalSectionsMate
-open HigherAlgebra.Quasicategories
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpaceMap
   IsInitial)
 open scoped Simplicial Prod
