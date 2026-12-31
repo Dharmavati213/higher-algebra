@@ -101,7 +101,6 @@ end Existence
 /-- There is a map from a semisimplicial object to the freely generated simplicial object for which
 the comparison of the unnormalized complex with the normalized complex is an isomorphism. -/
 theorem exists_unit_isIso_normalizedComparison {C : SSet.{u}} [C.Quasicategory]
-    
     {L : smallNerve.{u} MixedSimplexCategoryᵒᵖ ⟶ C}
     (hL : IsPointwiseLeftKan (smallProperty semiObjects) L) :
     ∃ η : homotopyDiagram (smallNerveMap semiInclusion.op ≫ L) ⟶
