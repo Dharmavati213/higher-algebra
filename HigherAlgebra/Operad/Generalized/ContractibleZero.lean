@@ -26,7 +26,6 @@ public section
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits Opposite SSet
 open HigherToposTheory (IsWeaklyContractible)
-open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
 universe u

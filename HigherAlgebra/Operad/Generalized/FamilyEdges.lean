@@ -5,6 +5,7 @@ public import HigherAlgebra.Operad.Generalized.InertProducts
 public import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.Operad.OperadFibrationCriterion
+import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.ProductProjection
 import HigherToposTheory.Chapter5.FactorizationLocalization
@@ -21,8 +22,9 @@ definition of a `C`-family of ∞-operads through the projection `q : O ⟶ N(Fi
 * The condition on relative products of a family says that every object is a product relative to `p`
   along its `q`-coCartesian edges over the morphisms `ρ N i`
   (`hasInertRelativeProducts_iff_hasInertProducts`).
-* Squares of `q`-coCartesian edges over inert squares are limits relative to `p` if and only if they
-  are limits relative to `q` (`hasRelativeLimitSquares_iff_of_isOperadMap`).
+* If `p` preserves inert edges, then squares of `q`-coCartesian edges over inert squares are limits
+  relative to `p` if and only if they are limits relative to `q`
+  (`hasRelativeLimitSquares_iff_of_isOperadMap`).
 -/
 
 public section
@@ -34,7 +36,7 @@ open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge horn22LeftConeIsoSqu
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open HigherToposTheory.StronglySaturatedClasses (squareBottomEdge squareTopEdge)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
-open SSet.HomotopyCategory (homMk homMk_comp_homMk)
+open SSet.HomotopyCategory (homMk_comp_homMk)
 open scoped Simplicial
 
 universe u
@@ -61,7 +63,8 @@ theorem IsFamilyInertEdge.isInertEdge [InnerFibration p] {e : (Δ[1] : SSet.{u})
     rw [Category.assoc]; exact h.2.2))).2 h.1⟩
 
 /-- If `p` preserves inert edges, then the inert edges of the family are the edges that are inert
-for the projection to `N(Fin∗)`. -/
+for the projection to `N(Fin∗)`. For fibrations of ∞-operads there is a similar statement,
+`IsOperadFibration.isInertEdge_iff`. -/
 theorem isFamilyInertEdge_iff [InnerFibration p] (hp : IsOperadMap
     (p ≫ snd C FinitePointed.nerve.{u}) (snd C FinitePointed.nerve.{u}) p)
     {e : (Δ[1] : SSet.{u}) ⟶ O} :
@@ -75,7 +78,7 @@ theorem isFamilyInertEdge_iff [InnerFibration p] (hp : IsOperadMap
 omit [C.Quasicategory] in
 private theorem exists_edge_eq (f : (Δ[1] : SSet.{u}) ⟶ O) :
     ∃ (x y : O _⦋0⦌) (e : Edge x y), SSet.yonedaEquiv.symm e.edge = f :=
-  ⟨_, _, Edge.mk' (SSet.yonedaEquiv f), by rw [Edge.mk'_edge, Equiv.symm_apply_apply]⟩
+  ⟨_, _, Quasicategories.exists_edge_yonedaEquiv_symm f rfl rfl⟩
 
 /-- Inert morphisms have coCartesian lifts inside the fibers over `C`, considered as edges. -/
 theorem HasFiberwiseInertLifts.exists_edge [InnerFibration p] (h : HasFiberwiseInertLifts p)

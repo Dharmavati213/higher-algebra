@@ -96,7 +96,8 @@ def HasInertRelativeProducts : Prop :=
       (simplicialLeftConePoint.app _ ≫ c = SSet.const x ∧ ∀ i, discreteConeLeg i ≫ c = f i) →
       IsRelativeLimitDiagram p c
 
-/-- The fiber of a simplicial set over `C ⊗ N(Fin∗)` over an object of `C`. -/
+/-- The fiber of a simplicial set over `C ⊗ N(Fin∗)` over an object of `C`. It is reducibly equal to
+`HigherToposTheory.vertexFibre (p ≫ fst C _) c₀`, so lemmas for either form apply to both. -/
 noncomputable abbrev familyFiber (c₀ : C _⦋0⦌) : SSet.{u} :=
   pullback (p ≫ fst C FinitePointed.nerve.{u}) (SSet.const c₀ : (Δ[0] : SSet.{u}) ⟶ C)
 
@@ -128,9 +129,11 @@ theorem hasInertRelativeProducts_iff : HasInertRelativeProducts p ↔
       f i ≫ p ≫ fst C FinitePointed.nerve.{u} = SSet.const c₀ ∧
       f i ≫ p ≫ snd C FinitePointed.nerve.{u} = nerveEdge (ρ N i) ∧
       IsFamilyInertEdge p (f i)) → IsRelativeProduct p x f :=
-  ⟨fun h c₀ N x f hx hN hf c hc hc' ↦ (h c₀ N x f hx hN hf).2 c ⟨hc, hc'⟩,
+  ⟨fun h c₀ N x f hx hN hf ↦ by
+      obtain ⟨⟨c, hc, -⟩, h⟩ := h c₀ N x f hx hN hf
+      exact ⟨c, hc.1, hc.2, h c hc⟩,
     fun h c₀ N x f hx hN hf ↦ ⟨existsUnique_discreteCone x f fun i ↦ (hf i).1,
-      fun c hc ↦ h c₀ N x f hx hN hf c hc.1 hc.2⟩⟩
+      fun _ hc ↦ (isRelativeProduct_iff hc.1 hc.2).1 (h c₀ N x f hx hN hf)⟩⟩
 
 private theorem isCocartesianEdge_id (e : (Δ[1] : SSet.{u}) ⟶ X) : IsCocartesianEdge (𝟙 X) e :=
   (HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2
@@ -140,8 +143,7 @@ variable (C) in
 /-- The identity of `C ⊗ N(Fin∗)` is a `C`-family of ∞-operads. -/
 theorem isOperadFamily_id : IsOperadFamily (𝟙 (C ⊗ FinitePointed.nerve.{u})) := by
   refine ⟨fun _ _ _ ↦ inferInstance, fun c₀ M N α _ x hx hM ↦ ?_,
-    hasInertRelativeProducts_iff.2 fun _ _ _ _ _ _ _ _ _ _ ↦ isRelativeLimitDiagram_id _,
-    fun c₀ ↦ ?_⟩
+    hasInertRelativeProducts_iff.2 fun _ _ x f _ _ hf ↦ ?_, fun c₀ ↦ ?_⟩
   · refine ⟨lift (SSet.const c₀) (nerveEdge α), ?_, ?_, ?_, ?_⟩
     · obtain ⟨a, b⟩ := x
       obtain rfl : a = c₀ := hx
@@ -154,6 +156,8 @@ theorem isOperadFamily_id : IsOperadFamily (𝟙 (C ⊗ FinitePointed.nerve.{u})
     · rw [Category.id_comp, lift_fst]
     · rw [Category.id_comp, lift_snd]
     · exact isCocartesianEdge_id _
+  · obtain ⟨c, hc, -⟩ := existsUnique_discreteCone x f fun i ↦ (hf i).1
+    exact ⟨c, hc.1, hc.2, isRelativeLimitDiagram_id _⟩
   · have h : pullback.fst (𝟙 (C ⊗ FinitePointed.nerve.{u}) ≫ fst C FinitePointed.nerve.{u})
         (SSet.const c₀ : (Δ[0] : SSet.{u}) ⟶ C) ≫ fst C FinitePointed.nerve.{u} =
           SSet.const c₀ := by

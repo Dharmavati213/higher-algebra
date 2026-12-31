@@ -6,6 +6,7 @@ public import HigherAlgebra.Quasicategory.RelativelyFinal
 public import HigherToposTheory.Chapter1.WeakContractibility
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.InertEdge
+import HigherToposTheory.Chapter6.CartesianConeTransport
 
 /-!
 # Objects over `⟨0⟩`
@@ -28,7 +29,8 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory HigherAlgebra.Quasicategory Limits MonoidalCategory
   Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsWeaklyContractible nerveEdge nerveVertex)
+open HigherToposTheory (IsCocartesianEdge IsWeaklyContractible nerveEdge nerveVertex
+  trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex)
 open scoped Simplicial
 
 universe u
@@ -40,30 +42,13 @@ open SSet.modelCategoryQuillen in
 lifting property against the inclusions `∂Δ[n] ⟶ Δ[n]`. -/
 theorem Quasicategory.kanComplex_and_isWeaklyContractible_iff {K : SSet.{u}} (t : K ⟶ Δ[0]) :
     K.KanComplex ∧ IsWeaklyContractible K ↔ ∀ n, HasLiftingProperty (boundary.{u} n).ι t := by
-  have key (n : ℕ) : HasLiftingProperty (boundary.{u} n).ι (terminal.from K) ↔
-      HasLiftingProperty (boundary.{u} n).ι t := by
-    let e : (Δ[0] : SSet.{u}) ≅ ⊤_ SSet.{u} :=
-      stdSimplex.isTerminalObj₀.uniqueUpToIso terminalIsTerminal
-    rw [terminal.hom_ext (terminal.from K) (t ≫ e.hom)]
-    exact HasLiftingProperty.iff_of_arrow_iso_right _
-      (Arrow.isoMk (Iso.refl _) e.symm (by simp))
-  constructor
-  · rintro ⟨_, h⟩ n
-    exact (key n).1 ((HigherToposTheory.trivialKanFibrations_iff _).1
-      ((HigherToposTheory.simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations K).1
-        h) n)
-  · intro h
-    have h' : HigherToposTheory.trivialKanFibrations (terminal.from K) :=
-      (HigherToposTheory.trivialKanFibrations_iff _).2 fun n ↦ (key n).2 (h n)
-    have : HomotopicalAlgebra.Fibration t :=
-      HigherToposTheory.fibration_of_trivialKanFibrations
-        ((HigherToposTheory.trivialKanFibrations_iff _).2 h)
-    have : (Δ[0] : SSet.{u}).KanComplex :=
-      LeanFormalizations.Quasicategories.kanComplex_standardPoint
-    have : K.KanComplex := HomotopicalAlgebra.isFibrant_of_fibration t
-    refine ⟨this, ?_⟩
-    exact (HigherToposTheory.simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations
-      K).2 h'
+  rw [← HigherToposTheory.trivialKanFibrations_iff, stdSimplex.isTerminalObj₀.hom_ext t
+    (stdSimplex.isTerminalObj₀.from K)]
+  refine ⟨fun ⟨_, h⟩ ↦
+    (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex K).2 h, fun h ↦ ?_⟩
+  have := LeanFormalizations.Quasicategories.kanComplex_standardPoint.{u}
+  have := HigherToposTheory.CartesianConeTransport.kanComplex_of_trivialKanFibrations h
+  exact ⟨this, (trivialKanFibrations_terminal_iff_isWeaklyContractible_of_kanComplex K).1 h⟩
 
 namespace FinitePointed
 
@@ -99,9 +84,9 @@ private theorem lift_zeroHomotopy (M : FinitePointed.{u}) :
     rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, hc,
       SSet.yonedaEquiv_symm_zero]
   have h₁ := h 1 (c := M) (by
-    rw [reassoc_of% δ_one_lift_const, ι₀_zeroHomotopy, Category.comp_id])
+    rw [reassoc_of% δ_one_comp_lift_const_id, ι₀_zeroHomotopy, Category.comp_id])
   have h₀ := h 0 (c := obj 0) (by
-    rw [reassoc_of% δ_zero_lift_const, ι₁_zeroHomotopy, SSet.comp_const])
+    rw [reassoc_of% δ_zero_comp_lift_const_id, ι₁_zeroHomotopy, SSet.comp_const])
   obtain ⟨f, hf⟩ := nerve.edgeMk_surjective (Edge.mk (SSet.yonedaEquiv e) h₁ h₀)
   rw [zero_isZero_obj.isTerminal.hom_ext f (toZero M)] at hf
   exact SSet.yonedaEquiv.injective

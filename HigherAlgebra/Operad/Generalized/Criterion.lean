@@ -22,7 +22,6 @@ always come from one object over `⟨n + 1⟩`, then `q` is an ∞-operad
 @[expose] public section
 
 open CategoryTheory HigherAlgebra.Quasicategory Limits Opposite SSet
-open HigherToposTheory (simplicialLeftConePoint)
 open scoped Simplicial
 
 universe u
@@ -35,7 +34,9 @@ variable {X : SSet.{u}} {q : X ⟶ FinitePointed.nerve.{u}}
 
 variable (q) in
 /-- An object over `⟨n⟩` and an object over `⟨1⟩` are the targets of coCartesian edges with a common
-source over `⟨n + 1⟩`. -/
+source over `⟨n + 1⟩`. The edges lie over the morphisms `dropLast n : ⟨n + 1⟩ ⟶ ⟨n⟩`, which sends
+the last element to the base point, and `ρ (last n) : ⟨n + 1⟩ ⟶ ⟨1⟩`, which keeps only the last
+element. -/
 def HasInertGluing : Prop :=
   ∀ (n : ℕ) (y y' : X _⦋0⦌), q.app (op ⦋0⦌) y = ComposableArrows.mk₀ (FinitePointed.obj n) →
     q.app (op ⦋0⦌) y' = ComposableArrows.mk₀ (FinitePointed.obj 1) →

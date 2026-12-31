@@ -11,6 +11,7 @@ import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.SourceTransport
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import LeanFormalizations.Quasicategories.HomotopyPullbackFullness
 
@@ -39,7 +40,7 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory HigherAlgebra.Quasicategory Limits
   MonoidalCategory Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge nerveEdge)
+open HigherToposTheory (IsCocartesianEdge)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open scoped Simplicial
@@ -48,7 +49,7 @@ universe u
 
 namespace HigherAlgebra.Operad
 
-open FinitePointed (IsInert ρ)
+open FinitePointed (IsInert)
 
 variable {C O : SSet.{u}} {p : O ⟶ C ⊗ FinitePointed.nerve.{u}} {c : C _⦋0⦌}
 
@@ -63,7 +64,8 @@ private theorem fiberι_comp_fst : fiberι p c ≫ p ≫ fst C FinitePointed.ner
 
 variable (p c) in
 /-- The fiber of `p : O ⟶ C ⊗ N(Fin∗)` over an object `c` of `C` is the base change of `p` along
-the inclusion of `{c} ⊗ N(Fin∗)`. -/
+the inclusion of `{c} ⊗ N(Fin∗)`. For fibers over the second factor this is
+`HigherToposTheory.isPullback_bifibrationFiberProj`. -/
 theorem isPullback_familyFiber : IsPullback
     (pullback.fst (p ≫ fst C FinitePointed.nerve.{u}) (SSet.const c : (Δ[0] : SSet.{u}) ⟶ C))
     (familyFiberMap p c) p (lift (SSet.const c) (𝟙 FinitePointed.nerve.{u})) := by
@@ -187,10 +189,14 @@ over `C`. -/
 theorem HasInertProducts.familyFiberMap (h : HasFiberwiseInertLifts p)
     (h' : HasInertProducts p (p ≫ snd C FinitePointed.nerve.{u})) :
     HasInertProducts (familyFiberMap p c) (familyFiberMap p c) := by
-  intro N x hx z e he a ha ha'
-  refine isRelativeLimitDiagram_of_isPullback (isPullback_familyFiber p c)
-    (h' N ((fiberι p c).app _ x) hx _ (fun i ↦ (e i).map (fiberι p c))
-      (fun i ↦ isCocartesianLift_map_fiberι h (FinitePointed.isInert_ρ N i) (he i)) _ ?_ fun j ↦ ?_)
+  intro N x hx z e he
+  obtain ⟨a, ⟨ha, ha'⟩, -⟩ := existsUnique_discreteCone x
+    (fun i ↦ SSet.yonedaEquiv.symm (e i).edge) fun i ↦ by
+      rw [(e i).δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
+  refine ⟨a, ha, ha', isRelativeLimitDiagram_of_isPullback (isPullback_familyFiber p c)
+    ((isRelativeProduct_iff ?_ fun j ↦ ?_).1 (h' N ((fiberι p c).app _ x) hx _
+      (fun i ↦ (e i).map (fiberι p c))
+      fun i ↦ isCocartesianLift_map_fiberι h (FinitePointed.isInert_ρ N i) (he i)))⟩
   · rw [← Category.assoc, ha, SSet.const_comp]
   · rw [← Category.assoc, ha', SSet.yonedaEquiv_symm_comp]
     rfl
@@ -200,10 +206,8 @@ theorem HasInertProducts.familyFiberMap (h : HasFiberwiseInertLifts p)
 omit [C.Quasicategory] [O.Quasicategory] [InnerFibration p] in
 private theorem symm_edge_comp_eq_const_iff {x y : O _⦋0⦌} (e : Edge x y) (F : O ⟶ C) :
     SSet.yonedaEquiv.symm e.edge ≫ F = SSet.const c ↔ F.app _ e.edge = C.σ 0 c := by
-  have h : SSet.yonedaEquiv (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) = C.σ 0 c := by
-    rw [← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
-      SSet.yonedaEquiv_const]
-  rw [SSet.yonedaEquiv_symm_comp, Equiv.symm_apply_eq, h]
+  rw [SSet.yonedaEquiv_symm_comp, ← HigherToposTheory.yonedaEquiv_symm_σ_zero,
+    EmbeddingLike.apply_eq_iff_eq]
 
 omit [C.Quasicategory] [O.Quasicategory] [InnerFibration p] in
 private theorem map_fiberι_edge {x y : (familyFiber p c) _⦋0⦌} (l : Edge x y) :

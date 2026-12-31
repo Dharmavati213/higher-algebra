@@ -87,8 +87,7 @@ theorem IsInert.comp {L M N : FinitePointed.{u}} {f : L ⟶ M} {g : M ⟶ N} (hf
     (hg : IsInert g) : IsInert (f ≫ g) :=
   inert.comp_mem f g hf hg
 
-/-- The value of an inert morphism that is not the base point is the value of an ordinary
-element. -/
+/-- The morphism `ρ N i` keeps an ordinary element `j` if and only if `j = i`. -/
 private theorem ρ_ne_none_iff (i j : ULift.{u} (Fin N.arity)) :
     (ρ N i).toFun (some j) ≠ none ↔ j = i := by
   rw [ρ_toFun]
@@ -222,13 +221,13 @@ theorem isRelativeProduct_iff_isInertProduct (hq : HasInertLifts q) (hg : IsIner
     (g := fun j i ↦ SSet.yonedaEquiv.symm (d j i).edge)
     (h := fun j i ↦ SSet.yonedaEquiv.symm (c j i).edge) (fun j ↦ h₁ _)
     (fun j ↦ by rw [(e j).δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero])
-    (fun j i ↦ isTriangle_of_compStruct (τ j i).some) fun j ↦ hy j _ _ (hd j)]
+    (fun j i ↦ isCompositeTriangle_of_compStruct (τ j i).some) fun j ↦ hy j _ _ (hd j)]
   have key {z : ULift.{u} (Fin N.arity) → X _⦋0⦌} {b : ∀ i, Edge x (z i)}
       (hb : ∀ i, IsCocartesianLift q (b i) (ρ N i)) :
       IsRelativeProduct p x (fun s : Σ j, ULift.{u} (Fin (K j).arity) ↦
         SSet.yonedaEquiv.symm (c s.1 s.2).edge) ↔
           IsRelativeProduct p x fun i ↦ SSet.yonedaEquiv.symm (b i).edge := by
-    rw [← isRelativeProduct_equiv α fun i ↦ h₁ (b i)]
+    rw [← isRelativeProduct_equiv α]
     exact isRelativeProduct_iff_of_isCocartesianLift hc fun s ↦ hb (α s)
   refine ⟨fun h z b hb ↦ (key hb).1 h, fun h ↦ ?_⟩
   choose z b hb using fun i ↦ hq N _ (ρ N i) (FinitePointed.isInert_ρ N i) x hx
@@ -255,7 +254,9 @@ private theorem isInertProduct_one {x : X _⦋0⦌} : IsInertProduct p q (Finite
   have : InnerFibration q := (HigherToposTheory.innerFibration_nerve_iff_quasicategory q).2 ‹_›
   let _ : Unique (ULift.{u} (Fin (FinitePointed.obj.{u} 1).arity)) :=
     ⟨⟨⟨0⟩⟩, fun a ↦ ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)⟩
-  refine isRelativeProduct_of_isCartesianEdge (isCartesianEdge_of_invStruct p ?_)
+  refine isRelativeProduct_of_isCartesianEdge
+    (by rw [(e _).δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero])
+    (isCartesianEdge_of_invStruct p ?_)
   obtain ⟨h₁, h₂⟩ := he default
   refine nonempty_invStruct_of_isCocartesianEdge (p := q) _ h₂ ?_
   exact ⟨(Edge.InvStruct.invStructId _).ofEq (ρ_one default ▸ h₁ |>.trans
@@ -312,7 +313,8 @@ theorem isRelativeLimitDiagram_square_iff_isInertProduct (hq : HasInertLifts q)
     rw [a.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
   · refine (congrArg (stdSimplex.δ 0 ≫ ·) hσ.top.symm).trans ?_
     rw [b.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
-  · exact (congrArg (IsTriangle · _ _) hσ.top).mp (isTriangle_of_compStruct (τ j).some)
+  · exact (congrArg (HigherToposTheory.PullbackStableSaturation.IsCompositeTriangle · _ _)
+      hσ.top).mp (isCompositeTriangle_of_compStruct (τ j).some)
 
 /-! ### CoCartesian squares -/
 
@@ -433,8 +435,8 @@ variable {X S : SSet.{u}} {p : X ⟶ S} {q : X ⟶ FinitePointed.nerve.{u}} [X.Q
   [S.Quasicategory] [InnerFibration p]
 
 /-- Suppose that coCartesian squares over inert pushout squares are limits relative to `p`, and that
-objects over `⟨0⟩` are final relative to `p`. Then every object is a product relative to `p` along
-its edges over the morphisms `ρ N i`. -/
+the objects over `⟨0⟩` are products relative to `p` of the empty family. Then every object is a
+product relative to `p` along its edges over the morphisms `ρ N i`. -/
 theorem HasRelativeLimitSquares.hasInertProducts (hq : HasInertLifts q)
     (h : HasRelativeLimitSquares p q) (h₀ : ∀ w : X _⦋0⦌,
       q.app (op ⦋0⦌) w = ComposableArrows.mk₀ (FinitePointed.obj 0) →

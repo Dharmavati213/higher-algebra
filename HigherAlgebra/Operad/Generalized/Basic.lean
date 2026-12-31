@@ -7,11 +7,11 @@ public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
+public import HigherToposTheory.Chapter6.OriginalHemisphereUniverseLiftCore
 import HigherAlgebra.Operad.FiberProducts
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Quasicategory.RelativelyInitial
 import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
-import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import HigherToposTheory.Chapter7.PostnikovDiagonalTower
 
 /-!
@@ -41,9 +41,9 @@ The predicate `IsGeneralizedOperad q` is the conjunction of three conditions.
 * `HasRelativeLimitSquares q q`: a square in `X` over an inert pushout square, all of whose edges
   are coCartesian, is a limit diagram relative to `q`.
 
-We show that the identity of `N(Fin∗)` is a generalized ∞-operad (`isGeneralizedOperad_id`), that
-the structure map of a generalized ∞-operad is a categorical fibration
-(`IsGeneralizedOperad.isCategoricalFibration`), and that its fibers are quasicategories.
+We show that the identity of `N(Fin∗)` is a generalized ∞-operad (`isGeneralizedOperad_id`), and
+that the structure map of a generalized ∞-operad is a categorical fibration
+(`IsGeneralizedOperad.isCategoricalFibration`).
 -/
 
 @[expose] public section
@@ -52,6 +52,7 @@ open CategoryTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory (ClassifiesCocartesianFibration IsCocartesianEdge IsPullbackSquare
   catInfinity horn22LeftConeIsoSquare nerveEdge)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherToposTheory.RelativeHomotopyBoundary (uliftSquareIso)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open HigherToposTheory.StronglySaturatedClasses (squareBottomEdge squareLeftEdge
   squareRightEdge squareTopEdge)
@@ -74,20 +75,11 @@ def FinitePointed.IsInertPushoutSquare {M N M' N' : FinitePointed.{u}} (f : M �
 
 namespace Quasicategory
 
-/-- The simplicial square is compatible with the change of universe. -/
-def squareULiftIso : ((Δ[1] : SSet.{u + 1}) ⊗ Δ[1]) ≅
-    (SSet.uliftFunctor.{u + 1, u}).obj ((Δ[1] : SSet.{u}) ⊗ Δ[1]) :=
-  NatIso.ofComponents (fun _ ↦ Equiv.toIso
-    { toFun := fun p ↦ ULift.up (ULift.up p.1.down, ULift.up p.2.down)
-      invFun := fun p ↦ (ULift.up p.down.1.down, ULift.up p.down.2.down)
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }) (by intros; rfl)
-
 /-- The map `p : E ⟶ Δ[1] ⊗ Δ[1]` is a coCartesian fibration that is classified by a pullback square
 in the ∞-category of small ∞-categories. -/
 def IsClassifiedByPullbackSquare {E : SSet.{u}} (p : E ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) : Prop :=
   ∃ χ : (SSet.uliftFunctor.{u + 1, u}).obj ((Δ[1] : SSet.{u}) ⊗ Δ[1]) ⟶ catInfinity.{u},
-    ClassifiesCocartesianFibration p χ ∧ IsPullbackSquare (squareULiftIso.hom ≫ χ)
+    ClassifiesCocartesianFibration p χ ∧ IsPullbackSquare (uliftSquareIso.{u, u + 1}.hom ≫ χ)
 
 /-- An isomorphism to the square is classified by a pullback square. -/
 private theorem isClassifiedByPullbackSquare_of_isIso {E : SSet.{u}}
@@ -138,9 +130,9 @@ def HasRelativeLimitSquares {S : SSet.{u}} (p : X ⟶ S) (q : X ⟶ FinitePointe
       IsCocartesianEdge q (squareRightEdge σ') → IsCocartesianEdge q (squareBottomEdge σ') →
       IsRelativeLimitDiagram p (horn22LeftConeIsoSquare.hom ≫ σ')
 
-/-- A map `q : X ⟶ N(Fin∗)` is a **generalized ∞-operad** if inert morphisms have coCartesian lifts,
-inert pushout squares give pullback squares of fibers, and coCartesian squares over inert pushout
-squares are limit diagrams relative to `q`. -/
+/-- A map `q : X ⟶ N(Fin∗)` from a quasicategory is a **generalized ∞-operad** if inert morphisms
+have coCartesian lifts, inert pushout squares give pullback squares of fibers, and coCartesian
+squares over inert pushout squares are limit diagrams relative to `q`. -/
 def IsGeneralizedOperad : Prop :=
   HasInertLifts q ∧ HasPullbackFibers q ∧ HasRelativeLimitSquares q q
 
@@ -161,16 +153,6 @@ theorem IsGeneralizedOperad.isCategoricalFibration (h : IsGeneralizedOperad q) :
     IsCategoricalFibration q :=
   (HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations q).2
     h.1.categoricalFibrations
-
-/-- If inert morphisms have coCartesian lifts to `X`, then the fibers of `X` over `N(Fin∗)` are
-quasicategories. -/
-theorem HasInertLifts.quasicategory_fiber (h : HasInertLifts q) (M : FinitePointed.{u}) :
-    (pullback q (SSet.const (ComposableArrows.mk₀ M) :
-      (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u})).Quasicategory := by
-  have : InnerFibration q := IsCategoricalFibration.innerFibration
-    ((HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations q).2
-      h.categoricalFibrations)
-  exact quasicategory_of_innerFibration (pullback.snd q _)
 
 end
 

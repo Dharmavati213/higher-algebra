@@ -7,6 +7,7 @@ public import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.Generalized.ContractibleZero
 import HigherAlgebra.Operad.Generalized.FamilyFibers
+import HigherToposTheory.Chapter2.BifibrationStrictFibers
 
 /-!
 # Families of ∞-operads and generalized ∞-operads
@@ -45,20 +46,8 @@ private theorem isPullback_zero : IsPullback
     (nerveFiberι (p ≫ snd C FinitePointed.nerve.{u}) (FinitePointed.obj 0))
     (nerveFiberι (p ≫ snd C FinitePointed.nerve.{u}) (FinitePointed.obj 0) ≫
       p ≫ fst C FinitePointed.nerve.{u}) p
-    (lift (𝟙 C) (SSet.const (nerveVertex (FinitePointed.obj.{u} 0)))) := by
-  refine ⟨⟨CartesianMonoidalCategory.hom_ext _ _ ?_ ?_⟩, ⟨PullbackCone.IsLimit.mk _
-    (fun s ↦ pullback.lift s.fst (stdSimplex.isTerminalObj₀.from _) ?_) (fun s ↦ ?_) (fun s ↦ ?_)
-    fun s m h _ ↦ ?_⟩⟩
-  · simp only [Category.assoc, lift_fst, Category.comp_id]
-  · rw [Category.assoc, Category.assoc, lift_snd, SSet.comp_const]
-    exact pullback.condition.trans (SSet.comp_const _ _)
-  · rw [← Category.assoc, s.condition, Category.assoc, lift_snd, SSet.comp_const]
-    exact (SSet.comp_const _ _).symm
-  · exact pullback.lift_fst _ _ _
-  · rw [pullback.lift_fst_assoc, ← Category.assoc, s.condition, Category.assoc, lift_fst,
-      Category.comp_id]
-  · exact pullback.hom_ext (h.trans (pullback.lift_fst _ _ _).symm)
-      (stdSimplex.isTerminalObj₀.hom_ext _ _)
+    (lift (𝟙 C) (SSet.const (nerveVertex (FinitePointed.obj.{u} 0)))) :=
+  HigherToposTheory.isPullback_bifibrationFiberProj p _
 
 variable [C.Quasicategory]
 

@@ -24,7 +24,7 @@ universe u
 
 namespace HigherAlgebra.Operad
 
-open FinitePointed (IsInert IsInertPushoutSquare isInert_ρ ρ)
+open FinitePointed (IsInert isInert_ρ ρ)
 
 variable {X : SSet.{u}} {q : X ⟶ FinitePointed.nerve.{u}}
 

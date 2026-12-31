@@ -2,6 +2,7 @@ module
 
 public import HASpec.Ch02.S03.S02.I001
 import HigherAlgebra.Operad.Generalized.Basic
+import HigherAlgebra.Quasicategory.NerveFiber
 
 public section
 
@@ -13,6 +14,6 @@ namespace HABook
 theorem generalizedInfinityOperad : HASpec.generalizedInfinityOperad.{u} :=
   ⟨HigherAlgebra.Operad.isGeneralizedOperad_id, fun _ _ _ h ↦
     ⟨HigherAlgebra.Operad.IsGeneralizedOperad.isCategoricalFibration h,
-      HigherAlgebra.Operad.HasInertLifts.quasicategory_fiber h.1⟩⟩
+      HigherAlgebra.Quasicategory.quasicategory_nerveFiber _⟩⟩
 
 end HABook
