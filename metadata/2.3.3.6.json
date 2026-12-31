@@ -1,6 +1,6 @@
 {
   "ref": "2.3.3.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.operadApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8190973225",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.operadApproximation",
   "implementation": "HigherAlgebra.Quasicategory.isWeaklyContractible_fullSubcategory_of_contains_identity",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6272#issuecomment-8258762086",
+    "sha256": "ac9ac03d8ed360e21f27f0f629e2e6c939e662df78f1e181735544ebef96fbd8"
+  }
 }
