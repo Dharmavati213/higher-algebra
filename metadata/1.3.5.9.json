@@ -1,9 +1,12 @@
 {
   "ref": "1.3.5.9",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.grothendieckDerivedStable",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/291#issuecomment-8189675542",
     "sha256": "d46a0b9c661c0270a70852dedc3f2f41ad55ad59220a546e1d9c58d890f25cfc"
-  }
+  },
+  "proof": "HABook.grothendieckDerivedStable",
+  "implementation": "HigherAlgebra.GrothendieckAbelian.quasicategory_and_isStable_of_fibrant",
+  "mode": "derived"
 }
