@@ -231,6 +231,7 @@ import HigherAlgebra.FactorizationSystems.CocartesianLift
 import HigherAlgebra.FactorizationSystems.CorepresentableLifting
 import HigherAlgebra.FactorizationSystems.Nerve
 import HigherAlgebra.Fibrations.AssociatedFunctor
+import HigherAlgebra.Fibrations.BicartesianColimits
 import HigherAlgebra.Fibrations.CartesianPostcomposition
 import HigherAlgebra.Fibrations.ClassifierBaseChange
 import HigherAlgebra.Fibrations.CocartesianEdgesOver
@@ -777,6 +778,7 @@ import HigherAlgebra.Preadditive.FullyFaithful
 import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
+import HigherAlgebra.Presentable.FibrationLimits
 import HigherAlgebra.Presentable.PullbackRightAdjoints
 import HigherAlgebra.Presentable.RightAdjointsFromOpposite
 import HigherAlgebra.Presentable.SmallGenerators

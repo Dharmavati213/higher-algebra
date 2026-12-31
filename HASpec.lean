@@ -557,6 +557,7 @@ import HASpec.Ch07.S03.S01.I001
 import HASpec.Ch07.S03.S01.I007
 import HASpec.Ch07.S03.S01.I010
 import HASpec.Ch07.S03.S01.I011
+import HASpec.Ch07.S03.S01.I012
 import HASpec.Ch07.S03.S02.I001
 import HASpec.Ch07.S03.S02.I006
 import HASpec.AppA.S08.I001
