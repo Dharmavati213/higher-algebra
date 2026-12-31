@@ -532,6 +532,11 @@ import HigherAlgebra.Nerve.StructuredArrowCones
 import HigherAlgebra.Operad.AlgebraCategory
 import HigherAlgebra.Operad.AlgebraColocalization
 import HigherAlgebra.Operad.AlgebraCore
+import HigherAlgebra.Operad.AlgebraLimits.Assembly
+import HigherAlgebra.Operad.AlgebraLimits.ConePoint
+import HigherAlgebra.Operad.AlgebraLimits.InertLift
+import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
+import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
@@ -834,6 +839,7 @@ import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
 import HigherAlgebra.Quasicategory.RelativeLimitExtension
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
+import HigherAlgebra.Quasicategory.RelativeLimitRestriction
 import HigherAlgebra.Quasicategory.RelativeNerveCylinder
 import HigherAlgebra.Quasicategory.RelativeRightKanExtension
 import HigherAlgebra.Quasicategory.RightFibrationTransport
