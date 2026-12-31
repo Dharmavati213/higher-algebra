@@ -381,6 +381,25 @@ theorem empty_iff [IsEmpty J] : ExhibitsProduct φ ↔ IsFinal D (objEquiv X) :=
     change IsFinal D (SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫ g))
     rwa [hg, SSet.yonedaEquiv_const]
 
+/-- Final factors of a product can be left out. The factors that remain are indexed by an injective
+map `ε`. -/
+theorem comp_iff_of_isFinal {J' : Type u} {ε : J' → J} (hε : Function.Injective ε)
+    (h : ∀ j, j ∉ Set.range ε → IsFinal D (objEquiv (Z j))) :
+    ExhibitsProduct (fun j ↦ φ (ε j)) ↔ ExhibitsProduct φ := by
+  have h₁ (j : J) : ExhibitsProduct fun _ : {l // ε l = j} ↦ 𝟙 (Z j) := by
+    by_cases hj : j ∈ Set.range ε
+    · obtain ⟨l, hl⟩ := hj
+      let : Unique {l // ε l = j} := ⟨⟨⟨l, hl⟩⟩, fun l' ↦ Subtype.ext (hε (l'.2.trans hl.symm))⟩
+      exact unique_iff.2 inferInstance
+    · have : IsEmpty {l // ε l = j} := ⟨fun l ↦ hj ⟨l.1, l.2⟩⟩
+      exact empty_iff.2 (h j hj)
+  have h₂ : ExhibitsProduct (fun j ↦ φ (ε j)) ↔
+      ExhibitsProduct fun s : Σ j, {l // ε l = j} ↦ φ s.1 ≫ 𝟙 (Z s.1) := by
+    refine Iff.trans ?_ (equiv_comp_iff (φ := fun s : Σ j, {l // ε l = j} ↦ φ s.1 ≫ 𝟙 (Z s.1))
+      (Equiv.sigmaFiberEquiv ε).symm)
+    exact iff_of_eq (congrArg ExhibitsProduct (funext fun j ↦ (Category.comp_id (φ (ε j))).symm))
+  exact h₂.trans ⟨of_sigma h₁, fun h ↦ h.sigma h₁⟩
+
 /-- Two products of the same objects are isomorphic, compatibly with their legs. -/
 theorem exists_iso (h : ExhibitsProduct φ) {φ' : ∀ j, Y ⟶ Z j} (h' : ExhibitsProduct φ') :
     ∃ i : X ≅ Y, ∀ j, i.hom ≫ φ' j = φ j := by
