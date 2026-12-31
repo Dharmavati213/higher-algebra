@@ -134,7 +134,8 @@ variable [X.Quasicategory] (hq : IsCocartesianFibration q)
   (hX : IsInfinityOperad (q ≫ leftModuleOperad))
 
 omit [X.Quasicategory] in
-private theorem target_comp : cocartesianArrows.target q unitHomotopy.{u} ≫ pullback.snd _ _ =
+/-- The target map lies over the left module operad. -/
+theorem target_comp : cocartesianArrows.target q unitHomotopy.{u} ≫ pullback.snd _ _ =
     cocartesianArrows.base q unitHomotopy := cocartesianArrows.target_snd _ _
 
 omit [X.Quasicategory] in
@@ -398,11 +399,20 @@ end Legs
 
 variable {A : nerve FiberOrderedOperators.{u} ⟶ X}
 
-private noncomputable def algebraSection (hA : A ≫ q = associativeInclusion) :
+/-- The value of `A` at the reflection of each object, as a section of the base change of `q`. -/
+noncomputable def algebraSection (hA : A ≫ q = associativeInclusion) :
     nerve LeftModuleOperators.{u} ⟶ pullback q (ι₁ ≫ unitHomotopy) :=
   pullback.lift (algebraRetraction ≫ A) (𝟙 _) (by
     rw [Category.assoc, hA, Category.id_comp]
     exact reflection.reflectionHomotopy.ι₁_homotopy.symm)
+
+/-- The section `algebraSection hA` is a section. -/
+theorem algebraSection_snd (hA : A ≫ q = associativeInclusion) :
+    algebraSection hA ≫ pullback.snd _ _ = 𝟙 _ := pullback.lift_snd _ _ _
+
+/-- The section `algebraSection hA` is given by the values of `A`. -/
+theorem algebraSection_fst (hA : A ≫ q = associativeInclusion) :
+    algebraSection hA ≫ pullback.fst _ _ = algebraRetraction ≫ A := pullback.lift_fst _ _ _
 
 /-- Let `A` be an algebra in `X`. An object of this simplicial set over an object `x` of the left
 module operad is an object of `X` over `x` with a coCartesian arrow to the value of `A` at the
@@ -414,16 +424,19 @@ namespace FixedAlgebra
 
 variable (hA : A ≫ q = associativeInclusion)
 
-private noncomputable def toArrows : FixedAlgebra hA ⟶ cocartesianArrows q unitHomotopy :=
+/-- The underlying map to the coCartesian arrows over the universal morphisms. -/
+noncomputable def toArrows : FixedAlgebra hA ⟶ cocartesianArrows q unitHomotopy :=
   pullback.fst _ _
 
 /-- The projection to the left module operad. -/
 noncomputable def base : FixedAlgebra hA ⟶ nerve LeftModuleOperators.{u} := pullback.snd _ _
 
-private theorem isPullback : IsPullback (toArrows hA) (base hA)
+/-- `FixedAlgebra hA` is the base change of the target map along the section given by `A`. -/
+theorem isPullback : IsPullback (toArrows hA) (base hA)
     (cocartesianArrows.target q unitHomotopy) (algebraSection hA) := .of_hasPullback _ _
 
-private theorem toArrows_base :
+/-- The map to the coCartesian arrows lies over the left module operad. -/
+theorem toArrows_base :
     toArrows hA ≫ cocartesianArrows.base q unitHomotopy = base hA := by
   rw [← target_comp, ← Category.assoc, (isPullback hA).w, Category.assoc, algebraSection,
     pullback.lift_snd, Category.comp_id]
@@ -481,6 +494,11 @@ noncomputable def object : FixedAlgebra hA ⟶ X := ι₀ ≫ arrow hA
 
 /-- The arrows start at the underlying objects. -/
 theorem ι₀_arrow : ι₀ ≫ arrow hA = object hA := by rw [object]
+
+/-- The underlying object is the source of the arrow. -/
+theorem toArrows_arrow :
+    toArrows hA ≫ ι₀ ≫ cocartesianArrows.arrow q unitHomotopy = object hA := by
+  rw [object, arrow, ι₀_comp_assoc]
 
 private theorem toArrows_source : toArrows hA ≫ arrowSource = object hA := by
   rw [object, arrow, arrowSource, ι₀_comp_assoc]

@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Module.LeftModuleOperad
 public import HigherAlgebra.Nerve.ReflectionHomotopy
 public import HigherAlgebra.Quasicategory.EdgeTransport
+public import HigherAlgebra.Operad.InertEdge
 public import HigherAlgebra.Operad.InfinityOperad
 import HigherAlgebra.FinitePointed.DisjointMaps
 -- Use the private strict reflection onto the associative operad. The public theorem of this module
@@ -228,6 +229,69 @@ open LeftModuleOperators
 abbrev operatorEdge {x y : LeftModuleOperators.{u}} (f : x ⟶ y) :
     (nerve LeftModuleOperators.{u}).Edge (ComposableArrows.mk₀ x) (ComposableArrows.mk₀ y) :=
   nerve.edgeMk f
+
+/-- Every edge of the nerve is given by an operation. -/
+theorem exists_operatorEdge_eq (e : (Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :
+    ∃ (s t : LeftModuleOperators.{u}) (g : s ⟶ t),
+      SSet.yonedaEquiv.symm (operatorEdge g).edge = e := by
+  obtain ⟨a, ha⟩ := SSet.yonedaEquiv.symm.surjective e
+  exact ⟨a.obj 0, a.obj 1, a.hom,
+    (congrArg SSet.yonedaEquiv.symm (ComposableArrows.mk₁_hom a)).trans ha⟩
+
+/-- An edge over an inert morphism is given by an inert operation. If it lies over `ρ N i`, then its
+target is one of the two colors. -/
+theorem exists_operatorEdge_eq_of_isInertEdge
+    (e : (Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u})
+    (he : IsInertEdge (nerveMap.{u, u} projection) e) {N : FinitePointed.{u}} (i)
+    (he' : e ≫ (nerveMap.{u, u} projection) = HigherToposTheory.nerveEdge (FinitePointed.ρ N i)) :
+    ∃ (s : LeftModuleOperators.{u}), (∃ g : s ⟶ ofAssociative.obj ⟨1⟩,
+        FinitePointed.IsInert (projection.map g) ∧
+          SSet.yonedaEquiv.symm (operatorEdge g).edge = e) ∨
+      ∃ g : s ⟶ moduleColor, FinitePointed.IsInert (projection.map g) ∧
+          SSet.yonedaEquiv.symm (operatorEdge g).edge = e := by
+  obtain ⟨s, t, g, rfl⟩ := exists_operatorEdge_eq e
+  have hg : SSet.yonedaEquiv.symm (operatorEdge g).edge ≫ (nerveMap.{u, u} projection) =
+      HigherToposTheory.nerveEdge (projection.map g) :=
+    (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg SSet.yonedaEquiv.symm
+      (nerveMap_app_mk₁ projection g))
+  obtain ⟨M, N', f, hf, hf'⟩ := he.1
+  have h₁ : Arrow.mk (projection.map g) = Arrow.mk f :=
+    ComposableArrows.arrowEquiv.symm.injective (SSet.yonedaEquiv.symm.injective (hg.symm.trans hf))
+  have h₂ : Arrow.mk (projection.map g) = Arrow.mk (FinitePointed.ρ N i) :=
+    ComposableArrows.arrowEquiv.symm.injective (SSet.yonedaEquiv.symm.injective (hg.symm.trans he'))
+  have hg' : FinitePointed.IsInert (projection.map g) := by
+    cases h₁
+    exact hf'
+  have ht : (projection.obj t).arity = 1 := congrArg (fun a ↦ a.right.arity) h₂
+  obtain ⟨⟨n⟩, S⟩ := t
+  obtain rfl : n = 1 := ht
+  refine ⟨s, ?_⟩
+  by_cases hS : point.{u} ∈ S
+  · obtain rfl : S = Set.univ := Set.eq_univ_of_forall fun a ↦ by
+      obtain rfl : a = point := ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)
+      exact hS
+    exact .inr ⟨g, hg', rfl⟩
+  · obtain rfl : S = ∅ := Set.eq_empty_of_forall_notMem fun a ha ↦ hS (by
+      obtain rfl : a = point := ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)
+      exact ha)
+    exact .inl ⟨g, hg', rfl⟩
+
+/-- An operation with an inert underlying map is an inert edge. -/
+theorem isInertEdge_operatorEdge {x y : LeftModuleOperators.{u}} (g : x ⟶ y)
+    (hg : FinitePointed.IsInert (projection.map g)) :
+    IsInertEdge (nerveMap.{u, u} projection) (SSet.yonedaEquiv.symm (operatorEdge g).edge) := by
+  have := isStronglyCocartesian_of_isInert g hg
+  exact isInertEdge_iff.2 ⟨_, _, _, hg, isCocartesianLift_nerveMap g _⟩
+
+/-- An operation of the associative operad with an inert underlying map is an inert edge. -/
+theorem isInertEdge_ofAssociative {x y : FiberOrderedOperators.{u}} (g : x ⟶ y)
+    (hg : FinitePointed.IsInert (projection.map (ofAssociative.map g))) :
+    IsInertEdge (nerveMap.{u, u} ofAssociative ≫ nerveMap.{u, u} projection)
+      (SSet.yonedaEquiv.symm (nerve.edgeMk g).edge) := by
+  have := isStronglyCocartesian_comp g (isStronglyCocartesian_of_isInert _ hg)
+  have h : IsCocartesianLift (nerveMap.{u, u} (ofAssociative ⋙ projection)) (nerve.edgeMk g)
+      ((ofAssociative ⋙ projection).map g) := isCocartesianLift_nerveMap g _
+  exact isInertEdge_iff.2 ⟨_, _, _, hg, h⟩
 
 /-- The homotopy given by the reflection is the universal morphism at each object. -/
 theorem reflectionHomotopy_unit (x : LeftModuleOperators.{u}) :
