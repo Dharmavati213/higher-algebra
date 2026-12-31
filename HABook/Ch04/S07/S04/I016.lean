@@ -808,6 +808,87 @@ private theorem prism_square_exists_comparison
   change a.hom ≫ a.inv ≫ b.hom = b.hom
   exact a.hom_inv_id_assoc _
 
+/-- The coherence equation for the actual three squares and two vertical triangles of a prism. -/
+private def PrismEquation (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) : Prop :=
+  let h : (0 : Fin 2) ≤ 1 := by decide
+  let h₀₁ : (0 : Fin 3) ≤ 1 := by decide
+  let h₁₂ : (1 : Fin 3) ≤ 2 := by decide
+  let h₀₂ : (0 : Fin 3) ≤ 2 := by decide
+  let G₀ := gridFunctor p h (le_refl 0)
+  let G₁ := gridFunctor p h (le_refl 1)
+  let G₂ := gridFunctor p h (le_refl 2)
+  let U₀₁ := gridFunctor p (le_refl 0) h₀₁
+  let V₀₁ := gridFunctor p (le_refl 1) h₀₁
+  let U₁₂ := gridFunctor p (le_refl 0) h₁₂
+  let V₁₂ := gridFunctor p (le_refl 1) h₁₂
+  let U₀₂ := gridFunctor p (le_refl 0) h₀₂
+  let V₀₂ := gridFunctor p (le_refl 1) h₀₂
+  ∀ (α : functorHomotopyObj (G₀ ≫ V₀₁) ≅ functorHomotopyObj (U₀₁ ≫ G₁))
+    (β : functorHomotopyObj (G₁ ≫ V₁₂) ≅ functorHomotopyObj (U₁₂ ≫ G₂))
+    (γ : functorHomotopyObj (G₀ ≫ V₀₂) ≅ functorHomotopyObj (U₀₂ ≫ G₂))
+    (a : functorHomotopyObj U₀₂ ≅ functorHomotopyObj (U₀₁ ≫ U₁₂))
+    (b : functorHomotopyObj V₀₂ ≅ functorHomotopyObj (V₀₁ ≫ V₁₂)),
+    Represents (Δ[1] ◁ stdSimplex.δ 2 ≫ p) α →
+    Represents (Δ[1] ◁ stdSimplex.δ 0 ≫ p) β →
+    Represents (Δ[1] ◁ stdSimplex.δ 1 ≫ p) γ →
+    (∃ t, Triangle (lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) ≫ p) U₀₁ U₁₂ U₀₂ t ∧
+      natTransHom t = a.hom) →
+    (∃ t, Triangle (lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ p) V₀₁ V₁₂ V₀₂ t ∧
+      natTransHom t = b.hom) →
+    homotopySquareIso γ = Functor.isoWhiskerLeft (mapHomotopyCategory G₀) (homotopyNatIso b) ≪≫
+      homotopySquareIso (pasteSquare α β) ≪≫
+      Functor.isoWhiskerRight (homotopyNatIso a).symm (mapHomotopyCategory G₂)
+
+set_option maxHeartbeats 650000 in
+private theorem prismComparison_of_equation
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (hc : PrismEquation p) :
+    PrismComparison p := by
+  obtain ⟨α, hα⟩ := prism_square_exists_comparison p (by decide : (0 : Fin 3) ≤ 1)
+  obtain ⟨β, hβ⟩ := prism_square_exists_comparison p (by decide : (1 : Fin 3) ≤ 2)
+  obtain ⟨γ, hγ⟩ := prism_square_exists_comparison p (by decide : (0 : Fin 3) ≤ 2)
+  have d₂ : (stdSimplex.map (SimplexCategory.mkOfLe 0 1 (by decide)) :
+      (Δ[1] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ 2 := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> rfl
+  have d₀ : (stdSimplex.map (SimplexCategory.mkOfLe 1 2 (by decide)) :
+      (Δ[1] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ 0 := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> rfl
+  have d₁ : (stdSimplex.map (SimplexCategory.mkOfLe 0 2 (by decide)) :
+      (Δ[1] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ 1 := by
+    apply SSet.yonedaEquiv.injective
+    apply stdSimplex.ext
+    intro i
+    fin_cases i <;> rfl
+  rw [d₂] at hα
+  rw [d₀] at hβ
+  rw [d₁] at hγ
+  obtain ⟨a, ha, hnₐ⟩ := prism_vertical_triangle p 0
+  obtain ⟨b, hb, hnᵦ⟩ := prism_vertical_triangle p 1
+  let a' := asIso (natTransHom a)
+  let b' := asIso (natTransHom b)
+  have h := hc α β γ a' b' hα hβ hγ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
+  exact ⟨gridObj p 0 0, gridObj p 1 0, gridObj p 0 1, gridObj p 1 1, gridObj p 0 2, gridObj p 1 2,
+    gridFunctor p (by decide : (0 : Fin 2) ≤ 1) (le_refl 0),
+    gridFunctor p (by decide : (0 : Fin 2) ≤ 1) (le_refl 1),
+    gridFunctor p (by decide : (0 : Fin 2) ≤ 1) (le_refl 2),
+    gridFunctor p (le_refl 0) (by decide : (0 : Fin 3) ≤ 1),
+    gridFunctor p (le_refl 1) (by decide : (0 : Fin 3) ≤ 1),
+    gridFunctor p (le_refl 0) (by decide : (1 : Fin 3) ≤ 2),
+    gridFunctor p (le_refl 1) (by decide : (1 : Fin 3) ≤ 2),
+    gridFunctor p (le_refl 0) (by decide : (0 : Fin 3) ≤ 2),
+    gridFunctor p (le_refl 1) (by decide : (0 : Fin 3) ≤ 2),
+    α, β, γ, homotopyNatIso a', homotopyNatIso b', hα, hβ, hγ, h⟩
+
+private theorem adjointableDiagrams_of_prismEquation
+    (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismEquation p) :
+    HASpec.adjointableDiagrams.{u} :=
+  adjointableDiagrams_of_prismComparison fun p ↦ prismComparison_of_equation p (h p)
+
 end CatInfinity
 
 end HABook
