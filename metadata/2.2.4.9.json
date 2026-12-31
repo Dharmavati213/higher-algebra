@@ -1,6 +1,6 @@
 {
   "ref": "2.2.4.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.monoidalEnvelopeUniversalProperty",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/299#issuecomment-8190172857",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.monoidalEnvelopeUniversalProperty",
   "implementation": "HigherAlgebra.Operad.RelativeEnvelope.exists_monoidalRestriction",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6130#issuecomment-8253005786",
+    "sha256": "00075856990e79ee7646a006e6f25cc61cd65c527b7a49fcf4cc0ec4cc0333ac"
+  }
 }
