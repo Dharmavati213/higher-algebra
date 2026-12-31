@@ -104,8 +104,8 @@ theorem exists_iso_projectiveTerms
 
 end Inclusion
 
-/-- The chain map of an edge `s` of the nerve is a quasi-isomorphism if and only if the entry for the
-whole interval in the family of `s` is given by a quasi-isomorphism. -/
+/-- The chain map of an edge `s` of the nerve is a quasi-isomorphism if and only if the entry
+for the whole interval in the family of `s` is given by a quasi-isomorphism. -/
 theorem exists_quasiIso_iff_edgeEquivFullChainMap {A : Type u} [Category.{v} A] [Preadditive A]
     [CategoryWithHomology A] {Q : ObjectProperty (ChainComplex A ℤ)}
     {M : (fullChainComplexDGCategory Q).NerveModel} {x y : M.toSSet _⦋0⦌} (E : M.toSSet.Edge x y)
