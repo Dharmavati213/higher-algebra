@@ -1,10 +1,12 @@
 module
 
 public import HigherAlgebra.SimplicialCategory.NerveLowSimplices
--- The description of the target of the edge `filler` is private. So are the statement that a
--- triangle is determined by its objects, its short edges and its edge `filler`, and the lemma that
--- compares the data of two triangles.
+public import HigherToposTheory.Chapter1.StrictNerveSimplices
+-- The description of the maps of a triangle on mapping spaces in terms of the edge `filler` is
+-- private. So are the description of the target of this edge and the statement that a triangle is
+-- determined by its objects, its short edges and its edge `filler`.
 import all HigherAlgebra.SimplicialCategory.NerveLowSimplices
+import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCocone
 
 /-!
 # Strict triangles in the nerve of a simplicial category
@@ -14,6 +16,9 @@ long edge, and an edge `filler` of a mapping space from the long edge to the com
 edges. The triangle is strict if the edge `filler` is degenerate (`IsStrictTriangle`). Then its long
 edge is the composite of the short edges.
 
+* The strict triangles are the triangles `HigherToposTheory.ordinaryChainSimplex c` for a chain `c`
+  of two composable morphisms (`isStrictTriangle_iff_exists_ordinaryChainSimplex`). This uses the
+  description of these simplices in `HigherToposTheory.Chapter1.StrictNerveSimplices`.
 * The edge `filler` and the morphisms `arrow` are natural in the simplex (`filler_map`,
   `arrow_map`). It follows that degenerate triangles are strict (`isStrictTriangle_map`).
 * Simplicial functors preserve strict triangles. They reflect them if they are injective on mapping
@@ -81,6 +86,36 @@ the short edges, is degenerate. -/
 def IsStrictTriangle (s : (simplicialNerveFunctor.obj C) _⦋2⦌) : Prop :=
   ∃ v, filler s = (obj s 0 ⟶[SSet.{u}] obj s 2).σ 0 v
 
+/-- A triangle of the nerve is strict if and only if it is the simplex of a chain of two composable
+morphisms. -/
+theorem isStrictTriangle_iff_exists_ordinaryChainSimplex
+    {s : (simplicialNerveFunctor.obj C) _⦋2⦌} : IsStrictTriangle s ↔
+      ∃ c : ComposableArrows (ForgetEnrichment SSet.{u} C) 2, ordinaryChainSimplex c = s := by
+  constructor
+  · rintro ⟨v, hv⟩
+    refine exists_ordinaryChainSimplex_eq (C := ForgetEnrichment SSet.{u} C) s ?_
+    rintro ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ m p q
+    have h : i ≤ j := le_of_simplex p
+    by_cases h' : ∀ k, i < k → ¬ k < j
+    · exact (map_app_eq_arrow s h h' p).trans (map_app_eq_arrow s h h' q).symm
+    · obtain ⟨rfl, rfl⟩ : i = 0 ∧ j = 2 := by
+        clear p q
+        decide +revert
+      refine (map_app_eq_filler s p).trans (Eq.trans ?_ (map_app_eq_filler s q).symm)
+      rw [hv]
+      refine (Functor.map_comp_apply (obj s 0 ⟶[SSet.{u}] obj s 2) (SimplexCategory.σ 0).op
+        (characteristicMap p).op v).symm.trans (Eq.trans ?_ (Functor.map_comp_apply
+          (obj s 0 ⟶[SSet.{u}] obj s 2) (SimplexCategory.σ 0).op (characteristicMap q).op v))
+      have : characteristicMap p ≫ SimplexCategory.σ (0 : Fin 1) =
+          characteristicMap q ≫ SimplexCategory.σ (0 : Fin 1) := Subsingleton.elim _ _
+      exact congrArg (fun a ↦ (obj s 0 ⟶[SSet.{u}] obj s 2).map (Quiver.Hom.op a) v) this
+  · rintro ⟨c, rfl⟩
+    let f := eHomEquiv SSet.{u} (c.map (homOfLE (show (0 : Fin 3) ≤ 2 by decide)))
+    refine ⟨f.app _ PUnit.unit, ?_⟩
+    refine (ConcreteCategory.congr_hom (NatTrans.congr_app
+      (ordinaryChainSimplex_map c ⟨⟨0⟩⟩ ⟨⟨2⟩⟩ (by decide)) (op ⦋1⦌)) _).trans ?_
+    exact SSet.σ_naturality_apply f 0 _
+
 private theorem mk₁_detour_eq (i j k : Fin (l + 1)) (h : i ≤ j) (h' : j ≤ k)
     (hj : j = i ∨ j = k) :
     (show (nerve ((⟨.up i⟩ : SimplicialThickening (ULift.{u} (Fin (l + 1)))) ⟶ ⟨.up k⟩)) _⦋1⦌ from
@@ -101,12 +136,6 @@ theorem isStrictTriangle_map (s : (simplicialNerveFunctor.obj C) _⦋l⦌) (θ :
   ⟨_, (filler_map s θ).trans ((congrArg ((s.map _ _).app (op ⦋1⦌))
     (mk₁_detour_eq _ _ _ _ _ hθ)).trans (SSet.σ_naturality_apply (s.map _ _) 0 _))⟩
 
-private theorem exists_σ_of_heq {A B A' B' : C} (hA : A = A') (hB : B = B')
-    {t : (A ⟶[SSet.{u}] B) _⦋1⦌} {t' : (A' ⟶[SSet.{u}] B') _⦋1⦌} (h : t ≍ t')
-    (h' : ∃ v, t' = (A' ⟶[SSet.{u}] B').σ 0 v) : ∃ v, t = (A ⟶[SSet.{u}] B).σ 0 v := by
-  subst hA hB
-  exact eq_of_heq h ▸ h'
-
 private theorem eq_σ_δ {K : SSet.{u}} {x : K _⦋1⦌} (h : ∃ v, x = K.σ 0 v) :
     x = K.σ 0 (K.δ 0 x) := by
   obtain ⟨v, rfl⟩ := h
@@ -117,9 +146,9 @@ namespace IsStrictTriangle
 /-- A simplicial functor sends strict triangles to strict triangles. -/
 theorem map (F : C ⟶ D) {s : (simplicialNerveFunctor.obj C) _⦋2⦌} (hs : IsStrictTriangle s) :
     IsStrictTriangle ((simplicialNerveFunctor.map F).app _ s) := by
-  obtain ⟨v, hv⟩ := hs
-  exact ⟨(F.map _ _).app _ v, (congrArg ((F.map _ _).app (op ⦋1⦌)) hv).trans
-    (SSet.σ_naturality_apply (F.map (obj s 0) (obj s 2)) 0 v)⟩
+  obtain ⟨c, rfl⟩ := isStrictTriangle_iff_exists_ordinaryChainSimplex.1 hs
+  exact isStrictTriangle_iff_exists_ordinaryChainSimplex.2 ⟨_, (ordinaryChainSimplex_comp
+    (C₁ := ForgetEnrichment SSet.{u} C) (C₂ := ForgetEnrichment SSet.{u} D) F c).symm⟩
 
 /-- A simplicial functor that is injective on mapping spaces reflects strict triangles. -/
 theorem of_map (F : C ⟶ D) (hF : ∀ x y, Mono (F.map x y))
@@ -178,8 +207,9 @@ theorem ext {s t : (simplicialNerveFunctor.obj C) _⦋2⦌} (hs : IsStrictTriang
 equalities of the two objects, is degenerate. -/
 theorem exists_eq_σ_of_heq {s : (simplicialNerveFunctor.obj C) _⦋2⦌} (hs : IsStrictTriangle s)
     {A B : C} (hA : A = obj s 0) (hB : B = obj s 2) {t : (A ⟶[SSet.{u}] B) _⦋1⦌}
-    (h : t ≍ filler s) : ∃ v, t = (A ⟶[SSet.{u}] B).σ 0 v :=
-  exists_σ_of_heq hA hB h hs
+    (h : t ≍ filler s) : ∃ v, t = (A ⟶[SSet.{u}] B).σ 0 v := by
+  subst hA hB
+  exact eq_of_heq h ▸ hs
 
 end IsStrictTriangle
 
@@ -188,11 +218,14 @@ theorem exists_isStrictTriangle {A B D : C} (f : (A ⟶[SSet.{u}] B) _⦋0⦌)
     (g : (B ⟶[SSet.{u}] D) _⦋0⦌) :
     ∃ s : (simplicialNerveFunctor.obj C) _⦋2⦌, IsStrictTriangle s ∧ obj s 0 = A ∧ obj s 1 = B ∧
       obj s 2 = D ∧ arrow s 0 1 (by decide) ≍ f ∧ arrow s 1 2 (by decide) ≍ g := by
-  let c := (eComp SSet.{u} A B D).app (op ⦋0⦌) (f, g)
-  obtain ⟨s, hs⟩ := exists_triangle f g ((A ⟶[SSet.{u}] D).σ 0 c)
-    (SSet.δ_comp_σ_self_apply (0 : Fin 1) c)
-  obtain ⟨e₀, e₁, e₂, e₃, e₄, e₅⟩ := sigma_heq₃ (P := fun A B : C ↦ (A ⟶[SSet.{u}] B) _⦋0⦌)
-    (Q := fun A B : C ↦ (A ⟶[SSet.{u}] B) _⦋0⦌) (R := fun A B : C ↦ (A ⟶[SSet.{u}] B) _⦋1⦌) hs
-  exact ⟨s, exists_σ_of_heq e₀ e₂ e₅ ⟨c, rfl⟩, e₀, e₁, e₂, e₃, e₄⟩
+  let hom {A B : C} (f : (A ⟶[SSet.{u}] B) _⦋0⦌) :
+      ForgetEnrichment.of SSet.{u} A ⟶ ForgetEnrichment.of SSet.{u} B :=
+    ForgetEnrichment.homOf SSet.{u} (SSet.const f)
+  let c : ComposableArrows (ForgetEnrichment SSet.{u} C) 2 := ComposableArrows.mk₂ (hom f) (hom g)
+  have h (i j : Fin 3) (h : i ≤ j) := ConcreteCategory.congr_hom (NatTrans.congr_app
+    (ordinaryChainSimplex_map c ⟨⟨i⟩⟩ ⟨⟨j⟩⟩ h) (op ⦋0⦌)) (ComposableArrows.mk₀ (path i j h))
+  exact ⟨ordinaryChainSimplex c, isStrictTriangle_iff_exists_ordinaryChainSimplex.2 ⟨c, rfl⟩, rfl,
+    rfl, rfl, heq_of_eq ((h 0 1 (by decide)).trans (map_const_zero _ f)),
+    heq_of_eq ((h 1 2 (by decide)).trans (map_const_zero _ g))⟩
 
 end HigherAlgebra.CoherentNerve

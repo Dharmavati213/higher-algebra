@@ -32,7 +32,7 @@ universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
 
-/-! ### Triangles with a constant homotopy -/
+/-! ### The homotopy of a strict triangle -/
 
 section Triangles
 
@@ -101,7 +101,7 @@ private theorem natTransHom_eq_id {K Y : SSet.{u}} {f : K ⟶ Y} (H : SSet.Homot
     ((congrArg (fun t ↦ SSet.yonedaEquiv (curry t)) h).trans (σ_functionSpaceVertexEquiv f).symm)
   exact (congrArg HomotopyCategory.homMk e).trans (HomotopyCategory.homMk_id _)
 
-/-- The homotopy of a strict triangle of `Cat∞` is constant. -/
+/-- The homotopy of a strict triangle of `Cat∞` represents the identity transformation. -/
 theorem exists_isTriangle_of_isStrictTriangle (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
     (hτ : IsStrictTriangle (SSet.yonedaEquiv τ)) :
     ∃ (C₀ C₁ C₂ : SmallQuasicategory.{u}) (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1)
