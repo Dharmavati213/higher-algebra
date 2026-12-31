@@ -154,18 +154,6 @@ theorem nerveMap_unionMap_empty :
 
 variable [C.Quasicategory] {J : nerve (Set S) ⟶ (ihom C).obj C}
 
-omit [C.Quasicategory] in
-/-- The value of `J ≫ precompFamily R C` at `T` in the inner cube and at `a`. -/
-private theorem comp_precompFamily_evalAtVertex (J : nerve (Set S) ⟶ (ihom C).obj C)
-    (R : nerve (Set S) ⟶ (ihom A).obj C) (T : (nerve (Set S)) _⦋0⦌) (a : A _⦋0⦌) :
-    (J ≫ precompFamily R C) ≫ evalAtVertex T _ ≫ evalAtVertex a C =
-      J ≫ evalAtVertex ((R ≫ evalAtVertex a C).app _ T) C := by
-  rw [Category.assoc, ← Category.assoc (precompFamily R C), precompFamily_evalAtVertex,
-    SliceClassification.pre_evaluation]
-  congr 2
-  rw [← evalAtVertex_app_functionSpaceVertexEquiv, Equiv.apply_symm_apply]
-  rfl
-
 /-- An arrow `f` between cubes of cubes whose values are maps `R_{T ∪ U} ⟶ J_U(R_T)`, and which is
 the identity for `U = ∅`. -/
 structure IsUnionArrow (J : nerve (Set S) ⟶ (ihom C).obj C) (R : nerve (Set S) ⟶ (ihom A).obj C)
@@ -191,7 +179,7 @@ theorem IsJoinCube.exists_isUnionArrow [Finite S] (hJ : IsJoinCube J)
     refine SliceClassification.isFinal_functor_of_pointwise fun T ↦
       SliceClassification.isFinal_functor_of_pointwise fun a ↦ ?_
     have h := hJ.singleton s ((R ≫ evalAtVertex a C).app _ T)
-    rwa [← comp_precompFamily_evalAtVertex] at h
+    rwa [← precompFamily_evalAtVertex_evalAtVertex, ← Category.assoc] at h
   have h₀ : (J ≫ precompFamily R C).app (op ⦋0⦌) (nerveVertex ∅) = functionSpaceVertexEquiv _ _ R := by
     change (precompFamily R C).app _ (J.app _ _) = _
     rw [hJ.empty, precompFamily_app, CategoryTheory.Functor.map_id, Category.comp_id]

@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter3.CartesianExponentials
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import HigherAlgebra.Limits.ProductDiagrams
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
+import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
 # Precomposition with a family of functors
@@ -182,5 +183,14 @@ theorem precompFamily_app (R : P ⟶ (ihom A).obj C) (F : C ⟶ D) :
   rw [← precompFamily_map_map]
   change ((ihom P).map _).app (op ⦋0⦌) ((precompFamily R C).app (op ⦋0⦌) _) = _
   rw [precompFamily_app_id, functionSpaceVertexEquiv_post]
+
+/-- The value of `precompFamily R D` at `T` and `a` is evaluation at the object `R(T)(a)`. -/
+theorem precompFamily_evalAtVertex_evalAtVertex (R : P ⟶ (ihom A).obj C) (T : P _⦋0⦌)
+    (a : A _⦋0⦌) : precompFamily R D ≫ evalAtVertex T _ ≫ evalAtVertex a D =
+      evalAtVertex ((R ≫ evalAtVertex a C).app _ T) D := by
+  rw [← Category.assoc, precompFamily_evalAtVertex, SliceClassification.pre_evaluation]
+  congr 1
+  rw [← evalAtVertex_app_functionSpaceVertexEquiv, Equiv.apply_symm_apply]
+  rfl
 
 end HigherAlgebra.Quasicategories
