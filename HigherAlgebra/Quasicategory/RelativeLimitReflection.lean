@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.Quasicategory.RelativeLimitArrows
 import HigherAlgebra.Operad.AlgebraLimits.Families
-import HigherToposTheory.Chapter2.CartesianFiberSequences
 
 /-!
 # Relative limits of families with a prescribed value on a reflective subobject

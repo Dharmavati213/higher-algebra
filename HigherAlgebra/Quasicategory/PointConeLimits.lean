@@ -1,8 +1,8 @@
 module
 
 public import HigherToposTheory.Chapter2.CartesianEdges
-public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
+public import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
 import HigherToposTheory.Chapter6.SmallLimitReduction

@@ -4,7 +4,6 @@ public import HigherAlgebra.Module.LeftModuleObjects
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Operad.AlgebraLimits.Families
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
-import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
 # Limits of left modules relative to the algebra

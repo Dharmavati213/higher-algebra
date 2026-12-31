@@ -5,14 +5,10 @@ public import HigherToposTheory.Chapter2.CategoricalFibrationInnerFibration
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundary
-import HigherAlgebra.Quasicategory.RelativeLimit
-import HigherAlgebra.Quasicategory.RelativeLimitExtension
-import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
--- The criteria with joined boundaries and with last vertices are private in these files.
+-- The criterion with joined boundaries, `of_boundary_lifts`, is private in this file, and it gives
+-- access to the private lemma `boundary_last_vertex`.
 import all HigherAlgebra.Quasicategory.FunctorRelativeLimits
-import all HigherAlgebra.Operad.SmashWeakEquivalences
-import all HigherToposTheory.Chapter5.DiagramsIntoTruncated
 
 /-!
 # Relative limits of families with a prescribed restriction

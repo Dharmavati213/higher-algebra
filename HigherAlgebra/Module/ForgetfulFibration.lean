@@ -10,7 +10,6 @@ import HigherAlgebra.Quasicategory.RelativeLimitFiber
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.SmallLimitReduction
-import HigherToposTheory.Chapter6.UniversalColimits
 
 /-!
 # Restriction of scalars and limits of modules over a fixed algebra

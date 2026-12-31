@@ -2,11 +2,7 @@ module
 
 public import HigherAlgebra.Quasicategory.RelativeLimitExponent
 import HigherAlgebra.Fibrations.EdgeHomotopies
-import HigherAlgebra.Operad.AlgebraLimits.Assembly
 import HigherAlgebra.Operad.AlgebraLimits.Families
-import HigherAlgebra.Quasicategory.RelativeLimitProductCones
-import HigherToposTheory.Chapter2.CartesianFiberSequences
-import HigherToposTheory.Chapter2.CartesianFibrations
 -- `boundary_last_vertex` and the simplicial set with two points are private in these files.
 import all HigherAlgebra.Operad.SmashWeakEquivalences
 import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses

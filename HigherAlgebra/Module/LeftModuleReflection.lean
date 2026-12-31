@@ -4,9 +4,7 @@ public import HigherAlgebra.Module.LeftModuleOperad
 public import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.FinitePointed.DisjointMaps
 import HigherAlgebra.Nerve.ReflectionHomotopy
-import HigherAlgebra.Operad.InertCones
 import HigherAlgebra.Quasicategory.NerveCommaObject
-import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherToposTheory.Chapter2.NerveSimplices
 -- Use the private descriptions of inert morphisms and of lifts in the associative operad.
 import all HigherAlgebra.Operad.Associative

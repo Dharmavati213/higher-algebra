@@ -1,8 +1,6 @@
 module
 
 public import HigherAlgebra.Operad.AssociativeFiberOrders
-import HigherAlgebra.Operad.NerveCriterion
-import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 -- Use the private descriptions of inert morphisms and of lifts in the associative operad.
 import all HigherAlgebra.Operad.Associative
 

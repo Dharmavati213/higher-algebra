@@ -2,14 +2,11 @@ module
 
 public import HigherAlgebra.Operad.AlgebraLimits.Assembly
 public import HigherToposTheory.Chapter5.HomotopicCones
-import HigherAlgebra.Limits.ProductDiagrams
+-- The comparison with relative colimits, `isRelativeLimitDiagram_iff_op`, is private in this file.
 import all HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
-import HigherToposTheory.Chapter2.CartesianFiberSequences
-import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
-import HigherToposTheory.Chapter4.PointwiseKanExtensionBoundary
-import HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
+-- The endpoints of the walking isomorphism, `coherentEndpoints`, are private in this file.
 import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
 /-!

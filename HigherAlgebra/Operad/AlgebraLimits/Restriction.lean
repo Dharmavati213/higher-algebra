@@ -2,10 +2,8 @@ module
 
 public import HigherAlgebra.Operad.AlgebraLimits.Reflection
 public import HigherAlgebra.Operad.RelativeAlgebras
-import HigherAlgebra.Limits.ProductDiagrams
+-- The criterion with joined boundaries, `of_boundary_lifts`, is private in this file.
 import all HigherAlgebra.Quasicategory.FunctorRelativeLimits
-import all HigherAlgebra.Operad.SmashWeakEquivalences
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 
 /-!
 # Restriction of relative algebras to a reflective suboperad

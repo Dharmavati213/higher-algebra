@@ -4,19 +4,10 @@ public import HigherAlgebra.Operad.InertCones
 public import HigherAlgebra.Operad.OperadFibration
 public import HigherAlgebra.Quasicategory.RelativeLimitReflection
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
-import HigherAlgebra.Limits.ProductDiagrams
--- Use the leg and vertex formulas for the fixed cone of projections.
-import all HigherAlgebra.Operad.InertCones
-import HigherAlgebra.Operad.AlgebraLimits.Families
-import HigherAlgebra.Operad.AlgebraLimits.InertLift
-import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
--- Complete an inert edge to an inert decomposition.
+-- Use the vertex formulas for the cone of projections and the completion of an inert edge to an
+-- inert decomposition. These lemmas are private.
 import all HigherAlgebra.Operad.AlgebraLimits.ConePoint
 import HigherAlgebra.Operad.FinalObjects
-import HigherAlgebra.Operad.InertLimit
-import HigherAlgebra.Quasicategory.RelativeLimit
-import HigherAlgebra.Quasicategory.RelativeLimitProductCones
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter3.LeftConeCartesianRestriction
 
 /-!
