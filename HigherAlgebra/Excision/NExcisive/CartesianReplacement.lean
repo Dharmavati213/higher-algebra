@@ -9,6 +9,7 @@ import HigherAlgebra.Quasicategories.PrecompositionFamilies
 import HigherToposTheory.Chapter1.FinitePosetAttachment
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.RightKanExtensionLocality
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 
 /-!
 # Cartesian replacement of cubes
@@ -38,7 +39,7 @@ namespace HigherAlgebra.Excision
 variable {S : Type u} {C : SSet.{u}}
 
 /-- A Cartesian cube is the right Kan extension of its restriction to the nonempty subsets. -/
-theorem IsCartesianCube.isPointwiseRightKan [C.Quasicategory] {X : nerve (Set S) ⟶ C}
+private theorem IsCartesianCube.isPointwiseRightKan [C.Quasicategory] {X : nerve (Set S) ⟶ C}
     (h : IsCartesianCube X) :
     IsPointwiseRightKan (vertexProperty fun T : Set S ↦ T.Nonempty) X := by
   refine (isPointwiseRightKan_iff_isLimitOver _ X).2 fun T ↦ ?_

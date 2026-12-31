@@ -16,6 +16,9 @@ import HigherToposTheory.Chapter1.FinitePosetAttachment
 import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
+import HigherToposTheory.Chapter7.CoefficientSheafIntersection
+import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
@@ -42,6 +45,8 @@ open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposThe
 open CartesianMonoidalCategory (lift)
 open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherAlgebra.Limits HigherAlgebra.Localization HigherAlgebra.Quasicategories
+open HigherToposTheory.CoefficientSheafIntersection (functorSwapHom functorSwapIso_hom_evalAtVertex)
+open HigherToposTheory.FilteredDiagonalBaseChange (admitsFiniteColimits_op_ihom)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
 open HigherToposTheory.SliceClassification (swapFamily swapFamily_swapFamily swapFamily_app
@@ -124,7 +129,7 @@ private theorem exists_approximation [Finite S] [C.Quasicategory] (hC : AdmitsFi
       (hq : IsColimitDiagram q) (G) : IsColimitDiagram (q ≫ evalAtVertex G D) :=
     (isColimitDiagram_functorSimplicialSet_iff (K := nerve (ULift.{u} ℕ)) q
       fun _ ↦ hD₂ _).1 hq G
-  obtain ⟨X, hX, hX₀⟩ := hJ.exists_isApproximationTower (admitsFiniteLimits_functors hD₁ E) hE U
+  obtain ⟨X, hX, hX₀⟩ := hJ.exists_isApproximationTower (admitsFiniteColimits_op_ihom E D hD₁) hE U
   let M : C ⟶ (ihom E).obj D := (functionSpaceVertexEquiv C _).symm (X.app _ (nerveVertex ⊤))
   have hM : functionSpaceVertexEquiv C _ M = X.app _ (nerveVertex ⊤) :=
     Equiv.apply_symm_apply _ _
@@ -132,22 +137,23 @@ private theorem exists_approximation [Finite S] [C.Quasicategory] (hC : AdmitsFi
   have hα : IsArrow α (functionSpaceVertexEquiv C _ U) (functionSpaceVertexEquiv C _ M) := by
     rw [hM, ← hX₀]
     exact (isArrow_nerveLEEdge _).map X
-  have hβ := hα.map (exchangeVariables C E D)
-  rw [exchangeVariables_app, exchangeVariables_app, swapFamily_swapFamily] at hβ
+  have hβ := hα.map (functorSwapHom C E D)
+  rw [functorSwapHom_app, functorSwapHom_app, swapFamily_swapFamily] at hβ
   have tower (G : E _⦋0⦌) : IsApproximationTower J (X ≫ (ihom C).map (evalAtVertex G D)) :=
-    hX.postcomp (admitsFiniteLimits_functors hD₁ E) (fun Z hZ ↦ hZ.comp_evalAtVertex hD₁ G)
+    hX.postcomp (admitsFiniteColimits_op_ihom E D hD₁) (fun Z hZ ↦ hZ.comp_evalAtVertex hD₁ G)
       fun q hq ↦ hE' hq G
-  refine ⟨swapFamily M, α ≫ exchangeVariables C E D, hβ, fun G ↦ ?_, fun G G' hG' ↦ ?_,
+  refine ⟨swapFamily M, α ≫ functorSwapHom C E D, hβ, fun G ↦ ?_, fun G G' hG' ↦ ?_,
     fun K _ q hq ↦ isLimitDiagram_functor_of_pointwise _ fun c ↦ ?_⟩
   · have h := (tower G).isCubeExcisive hJ hD
     rw [swapFamily_app, Equiv.symm_apply_apply]
     refine (congrArg (IsCubeExcisive S) ?_).mp h
     rw [Equiv.symm_apply_eq, ← functionSpaceVertexEquiv_post, hM]
     rfl
-  · rw [Category.assoc, exchangeVariables_evalAtVertex, Category.assoc]
+  · rw [Category.assoc, show functorSwapHom C E D ≫ evalAtVertex G _ = _ from
+      functorSwapIso_hom_evalAtVertex C E D G, Category.assoc]
     exact (tower G).isEquivalenceEdge_representedEdge hJ hD₁ hG'
   · rw [Category.assoc, swapFamily_evaluation, ← evalAtVertex_app_functionSpaceVertexEquiv, hM]
-    refine hX.value_mem (admitsFiniteLimits_functors hD₁ E)
+    refine hX.value_mem (admitsFiniteColimits_op_ihom E D hD₁)
       (R := fun v ↦ IsLimitDiagram (q ≫ (functionSpaceVertexEquiv E D).symm v))
       isLimitDiagram_comp_of_isEquivalenceEdge
       (fun Z hZ ↦ isLimitDiagram_comp_of_isCartesianCube hD₁ q hZ)
@@ -157,7 +163,7 @@ private theorem exists_approximation [Finite S] [C.Quasicategory] (hC : AdmitsFi
     exact isLimitDiagram_comp_evalAtVertex hD₁ hq c
 
 /-- A functor that is equivalent to an excisive functor is excisive. -/
-theorem IsCubeExcisive.of_isEquivalenceEdge {F G : C ⟶ D} (hF : IsCubeExcisive S F)
+private theorem IsCubeExcisive.of_isEquivalenceEdge {F G : C ⟶ D} (hF : IsCubeExcisive S F)
     {f : (Δ[1] : SSet.{u}) ⟶ (ihom C).obj D}
     (h : IsArrow f (functionSpaceVertexEquiv C D F) (functionSpaceVertexEquiv C D G))
     (hf : IsEquivalenceEdge f) : IsCubeExcisive S G := by

@@ -1,8 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.ArrowsInvertedByObjects
-public import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
@@ -35,7 +33,7 @@ universe u
 
 namespace HigherAlgebra.Quasicategories
 
-variable {X Y K : SSet.{u}}
+variable {X Y : SSet.{u}}
 
 /-- The arrow `f` goes from `x` to `y`. -/
 @[expose] def IsArrow (f : (Δ[1] : SSet.{u}) ⟶ X) (x y : X _⦋0⦌) : Prop :=
@@ -64,7 +62,9 @@ theorem isArrow_edge {x y : X _⦋0⦌} (e : Edge x y) :
   · rw [← stdSimplex.δ_zero_eq_const, e.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
 
 /-- The arrows `f`, `g` and `h` are the faces of a `2`-simplex, with `h` as the composite of `f`
-and `g`. -/
+and `g`. This is the same condition as
+`HigherToposTheory.PullbackStableSaturation.IsCompositeTriangle`. We give our own definition because
+the body of the other one is not exposed and its basic lemmas are private. -/
 @[expose] def IsTriangle (f g h : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
   ∃ σ : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ 2 ≫ σ = f ∧ stdSimplex.δ 0 ≫ σ = g ∧
     stdSimplex.δ 1 ≫ σ = h
@@ -74,10 +74,6 @@ theorem IsTriangle.map {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTriangle f g h)
     IsTriangle (f ≫ F) (g ≫ F) (h ≫ F) := by
   obtain ⟨σ, rfl, rfl, rfl⟩ := t
   exact ⟨σ ≫ F, rfl, rfl, rfl⟩
-
-private theorem exists_edge (f : (Δ[1] : SSet.{u}) ⟶ X) :
-    ∃ (x y : X _⦋0⦌) (e : Edge x y), SSet.yonedaEquiv.symm e.edge = f :=
-  ⟨_, _, exists_edge_yonedaEquiv_symm f rfl rfl⟩
 
 /-- Three arrows form a triangle if and only if the corresponding edges bound a `2`-simplex. -/
 theorem isTriangle_iff_nonempty_compStruct {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z}
@@ -114,13 +110,6 @@ theorem IsTriangle.exists_edges {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTriang
 theorem IsArrow.exists_edge {f : (Δ[1] : SSet.{u}) ⟶ X} {x y : X _⦋0⦌} (h : IsArrow f x y) :
     ∃ e : Edge x y, SSet.yonedaEquiv.symm e.edge = f :=
   exists_edge_yonedaEquiv_symm f h.1 h.2
-
-/-- The endpoints of the sides of a triangle. -/
-theorem IsTriangle.isArrow_right {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTriangle f g h)
-    {x y z : X _⦋0⦌} (hf : IsArrow f x y) (hh : IsArrow h x z) : IsArrow g y z := by
-  obtain ⟨_, _, _, a, b, c, rfl, rfl, rfl, -⟩ := t.exists_edges
-  exact ⟨(isArrow_edge b).1.trans ((isArrow_edge a).2.symm.trans hf.2),
-    (isArrow_edge b).2.trans ((isArrow_edge c).2.symm.trans hh.2)⟩
 
 /-- The endpoints of the third side of a triangle. -/
 theorem IsTriangle.isArrow_comp {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTriangle f g h)
@@ -220,16 +209,5 @@ theorem isEquivalenceEdge_of_representedEdge {f : (Δ[1] : SSet.{u}) ⟶ X} {x y
   refine ⟨g, hg, b₁.1 ?_⟩
   change homMk a ≫ g ≫ homMk a = homMk a ≫ 𝟙 _
   rw [← Category.assoc, show homMk a ≫ g = 𝟙 _ from hg, Category.id_comp, Category.comp_id]
-
-/-- An arrow of a functor quasicategory is an equivalence if and only if its values at all the
-vertices are. -/
-theorem isEquivalenceEdge_iff_evalAtVertex (f : (Δ[1] : SSet.{u}) ⟶ (ihom K).obj X) :
-    IsEquivalenceEdge f ↔ ∀ k : K _⦋0⦌, IsEquivalenceEdge (f ≫ evalAtVertex k X) := by
-  obtain ⟨_, _, e, rfl⟩ := exists_edge f
-  rw [isEquivalenceEdge_edge_iff,
-    LeanFormalizations.Quasicategories.PointwiseIsomorphisms.isIso_homMk_iff]
-  refine forall_congr' fun k ↦ ?_
-  rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_edge_iff]
-  rfl
 
 end HigherAlgebra.Quasicategories

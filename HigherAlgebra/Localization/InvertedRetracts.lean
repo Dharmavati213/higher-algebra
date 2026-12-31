@@ -3,8 +3,9 @@ module
 public import HigherAlgebra.Quasicategories.Triangles
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
--- The naturality of precomposition on the enriched mapping spaces and the comparison of the
--- composition of edges with the composition in the enriched homotopy category are private.
+-- Reuse the private morphism `eEdge` of the enriched homotopy category and the private lemmas
+-- `eEdge_comp`, `isIso_eEdge_iff`, `isIso_preHom`, `preHom_map`, `hMap_id` and
+-- `homotopyHomMap_comp`.
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 /-!
@@ -87,20 +88,14 @@ private theorem isIso_homMap_comp {i : C ⟶ D} {r : D ⟶ C} (h : i ≫ r = �
     infer_instance
   refine (homotopyHomMap_comp i r _ rfl rfl rfl rfl rfl rfl rfl).symm ▸ aux _ h
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem precomp_comp {x y w : C _⦋0⦌} {f : Edge x y} {g : Edge y w} {k : Edge x w}
-    (h : ho f ≫ ho g = ho k) (z : C _⦋0⦌) : precomp g z ≫ precomp f z = precomp k z := by
-  have hk : eEdge f ≫ eEdge g = eEdge k := by
-    rw [eEdge_eq f, eEdge_eq g, eEdge_eq k, ← h]
-    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-      ← Functor.map_comp_assoc]
-  exact (eHomWhiskerRight_comp ..).symm.trans (congrArg (preHom · _) hk)
+    (t : f.CompStruct g k) (z : C _⦋0⦌) : precomp g z ≫ precomp f z = precomp k z :=
+  (eHomWhiskerRight_comp ..).symm.trans (congrArg (preHom · _) (eEdge_comp t))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem isEquivalenceEdge_representedEdge_of_edges [C.Quasicategory] [D.Quasicategory]
     {i : C ⟶ D} {r : D ⟶ C} (h : i ≫ r = 𝟙 C) {x y z : C _⦋0⦌} {w : D _⦋0⦌} (f : Edge x y)
     (g : Edge (i.app (op ⦋0⦌) x) w) (k : Edge w (i.app (op ⦋0⦌) y))
-    (hgk : ho g ≫ ho k = ho (f.map i)) (hk : IsIso (ho (k.map r)))
+    (hgk : g.CompStruct k (f.map i)) (hk : IsIso (ho (k.map r)))
     (hg : IsEquivalenceEdge (representedEdge (i.app (op ⦋0⦌) z) (SSet.yonedaEquiv.symm g.edge))) :
     IsEquivalenceEdge (representedEdge z (SSet.yonedaEquiv.symm f.edge)) := by
   rw [← isIso_precomp_iff] at hg ⊢
@@ -130,7 +125,6 @@ theorem isEquivalenceEdge_representedEdge_of_retraction [C.Quasicategory] [D.Qua
     (e.map i).tgt_eq.symm.trans ((congrArg (D.δ 0) hc').symm.trans c.tgt_eq)
   obtain rfl : c = e.map i := Edge.ext hc'
   rw [← yonedaEquiv_symm_edge_map, isEquivalenceEdge_edge_iff] at hk
-  exact isEquivalenceEdge_representedEdge_of_edges h e a b
-    (SSet.HomotopyCategory.homMk_comp_homMk s) hk hg
+  exact isEquivalenceEdge_representedEdge_of_edges h e a b s hk hg
 
 end HigherAlgebra.Localization

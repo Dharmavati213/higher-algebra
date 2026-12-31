@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.Excision.NExcisive.ApproximationTower
 import HigherAlgebra.Excision.NExcisive.FunctorCubes
+import HigherToposTheory.Chapter5.FactorizationHelpers
 
 /-!
 # The values of an excisive approximation
@@ -41,7 +42,9 @@ theorem IsApproximationStep.value_mem [Finite S] (hD : AdmitsFiniteLimits D) {R 
   have hZ' := hR' _ (hZ.comp_evalAtVertex hD c) fun T hT ↦ by
     have h := (hη.map (evalAtVertex (nerveVertex T) _)).map (evalAtVertex c D)
     rw [evalAtVertex_app_functionSpaceVertexEquiv, evalAtVertex_app_functionSpaceVertexEquiv] at h
-    exact hR h ((isEquivalenceEdge_iff_evalAtVertex _).1 (hη' T hT) c) (hF _)
+    refine hR h ?_ (hF _)
+    rw [comp_evalAtVertex]
+    exact (isEquivalenceEdge_iff_pointwise _).1 (hη' T hT) c
   have hw : w = Z.app (op ⦋0⦌) (nerveVertex ∅) := by
     have h := hη.map (evalAtVertex (nerveVertex ∅) _)
     rw [evalAtVertex_app_functionSpaceVertexEquiv, evalAtVertex_app_functionSpaceVertexEquiv] at h

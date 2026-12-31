@@ -86,7 +86,7 @@ theorem isArrow_nerveLEEdge {P : Type u} [PartialOrder P] {a b : P} (h : a ≤ b
   ⟨ComposableArrows.ext₀ rfl, ComposableArrows.ext₀ rfl⟩
 
 /-- For `a ≤ b ≤ c` the arrows of the nerve form a triangle. -/
-theorem isTriangle_nerveLEEdge {P : Type u} [PartialOrder P] {a b c : P} (hab : a ≤ b)
+private theorem isTriangle_nerveLEEdge {P : Type u} [PartialOrder P] {a b c : P} (hab : a ≤ b)
     (hbc : b ≤ c) :
     IsTriangle (nerveLEEdge hab) (nerveLEEdge hbc) (nerveLEEdge (hab.trans hbc)) := by
   refine ⟨nerveOrderHom ⟨![a, b, c], ?_⟩, ?_, ?_, ?_⟩

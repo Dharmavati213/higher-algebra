@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.FunctorFamilies
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 
 /-!
 # The cube of joins with finite sets

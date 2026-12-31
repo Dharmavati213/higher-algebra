@@ -9,6 +9,7 @@ import HigherAlgebra.Limits.KanExtensionGluing
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.PrecompositionFamilies
 import HigherToposTheory.Chapter1.FinitePosetAttachment
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
@@ -56,7 +57,7 @@ private theorem isFullInclusion_of_le_iff {A : Type u} [PartialOrder A] {j : A �
   property_iff := h
 
 /-- The inclusion of a subset of a partially ordered set. -/
-theorem isFullInclusion_subset (Q : P → Prop) :
+private theorem isFullInclusion_subset (Q : P → Prop) :
     IsFullInclusion (Subtype.mono_coe Q).functor (vertexProperty Q) :=
   isFullInclusion_of_le_iff (Subtype.mono_coe Q) (fun h ↦ h) fun x ↦ ⟨fun h ↦ ⟨⟨x, h⟩, rfl⟩, by
     rintro ⟨a, rfl⟩
@@ -148,10 +149,10 @@ values on the subset are equivalences. -/
 theorem isEquivalenceEdge_comp_pre {Q : P → Prop} {f : (Δ[1] : SSet.{u}) ⟶ (ihom (nerve P)).obj C}
     (hf : ∀ x, Q x → IsEquivalenceEdge (f ≫ evalAtVertex (nerveVertex x) C)) :
     IsEquivalenceEdge (f ≫ (pre (fullSubcategory (nerve P) (vertexProperty Q)).ι).app C) := by
-  rw [isEquivalenceEdge_iff_evalAtVertex]
+  rw [isEquivalenceEdge_iff_pointwise]
   rintro ⟨x, hx⟩
   obtain ⟨x, rfl⟩ := nerveVertex_surjective x
-  rw [Category.assoc, SliceClassification.pre_evaluation]
+  rw [← comp_evalAtVertex, Category.assoc, SliceClassification.pre_evaluation]
   exact hf x ((mem_fullSubcategory_obj_zero _ _).1 hx)
 
 /-- Let `F` and `G` be left Kan extensions from the subset given by `Q`. An arrow from `F` to `G` is

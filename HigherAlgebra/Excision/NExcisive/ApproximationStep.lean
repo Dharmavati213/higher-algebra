@@ -4,8 +4,11 @@ public import HigherAlgebra.Excision.NExcisive
 public import HigherAlgebra.Excision.NExcisive.JoinCubes
 import HigherAlgebra.Excision.NExcisive.CartesianReplacement
 import HigherAlgebra.Localization.InvertedRetracts
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.FunctorFamilies
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
+import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 
 /-!
 # One step of the excisive approximation
@@ -31,6 +34,7 @@ public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open HigherAlgebra.Limits HigherAlgebra.Localization HigherAlgebra.Quasicategories
+open HigherToposTheory.FilteredDiagonalBaseChange (admitsFiniteColimits_op_ihom)
 open HigherToposTheory.LocalEquivalences (representedEdge)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
@@ -65,14 +69,6 @@ subsets. So `F'` is the limit of the functors `F(J_T)` over the nonempty subsets
 
 variable [D.Quasicategory]
 
-/-- If `D` has finite limits, then so do the quasicategories of functors to `D`. -/
-theorem admitsFiniteLimits_functors (hD : AdmitsFiniteLimits D) (A : SSet.{u}) :
-    AdmitsFiniteLimits ((ihom A).obj D) := by
-  rw [admitsFiniteLimits_iff_exists_isLimitDiagram] at hD ⊢
-  intro K _ p
-  obtain ⟨c, hc, hc', -⟩ := exists_pointwiseLimitDiagram p fun _ ↦ hD K _
-  exact ⟨c, hc, hc'⟩
-
 omit [D.Quasicategory] in
 private theorem comp_ihom_map_app_empty (hJ : IsJoinCube J) (F : C ⟶ D) :
     (J ≫ (ihom C).map F).app (op ⦋0⦌) (nerveVertex ∅) = functionSpaceVertexEquiv C D F := by
@@ -84,7 +80,7 @@ theorem IsJoinCube.exists_isApproximationStep [Finite S] (hJ : IsJoinCube J)
     (hD : AdmitsFiniteLimits D) (F : C ⟶ D) : ∃ (F' : C ⟶ D) (θ : _),
       IsArrow θ (functionSpaceVertexEquiv C D F) (functionSpaceVertexEquiv C D F') ∧
         IsApproximationStep J F θ := by
-  obtain ⟨Z, η, hZ, hη, h⟩ := exists_isCartesianCube (admitsFiniteLimits_functors hD C)
+  obtain ⟨Z, η, hZ, hη, h⟩ := exists_isCartesianCube (admitsFiniteColimits_op_ihom C D hD)
     (J ≫ (ihom C).map F)
   refine ⟨(functionSpaceVertexEquiv C D).symm (Z.app _ (nerveVertex ∅)), _, ?_,
     Z, η, ⟨hZ, hη, h⟩, rfl⟩
@@ -147,10 +143,10 @@ private theorem exists_factorization [Finite S] (hD : AdmitsFiniteLimits D)
   have hU (U : Set S) (hU : U.Nonempty) : IsEquivalenceEdge
       ((ζ ≫ precompFamily (unionFamily S) _) ≫ evalAtVertex (nerveVertex U) _) := by
     rw [Category.assoc, precompFamily_evalAtVertex, unionFamily_app,
-      isEquivalenceEdge_iff_evalAtVertex]
+      isEquivalenceEdge_iff_pointwise]
     intro T
     obtain ⟨T, rfl⟩ := nerveVertex_surjective T
-    rw [Category.assoc, SliceClassification.pre_evaluation]
+    rw [← comp_evalAtVertex, Category.assoc, SliceClassification.pre_evaluation]
     exact hζ' (U ∪ T) (hU.mono Set.subset_union_left)
   obtain ⟨m, hm, t⟩ := exists_isTriangle_of_isEquivalenceEdge_representedEdge ha hμ
     (hZ.isEquivalenceEdge_representedEdge hU)
@@ -287,7 +283,7 @@ theorem IsApproximationStep.exists_isTriangle (hJ : IsJoinCube J)
   have hR (a) : R ≫ evalAtVertex a C = X := by rw [Category.assoc, hc, Category.comp_id]
   obtain ⟨f, hf⟩ := hJ.exists_isUnionArrow (R := R) fun a ↦ (hR a).symm ▸ hX
   obtain ⟨Z, η, hη, rfl⟩ := h
-  obtain ⟨Y, ζ, hY, hζ, hζ'⟩ := exists_isCartesianCube (admitsFiniteLimits_functors hD _)
+  obtain ⟨Y, ζ, hY, hζ, hζ'⟩ := exists_isCartesianCube (admitsFiniteColimits_op_ihom _ D hD)
     (R ≫ (ihom _).map F)
   obtain ⟨m, μ, hm, h₁, h₂⟩ := exists_factorization hD hf hη hζ hζ'
   have hF (F : C ⟶ D) : (R ≫ (ihom _).map F) ≫ evalAtVertex a D = X ≫ F := by

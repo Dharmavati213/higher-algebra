@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter1.FinitePosetAttachment
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
 import HigherToposTheory.Chapter5.SequentialDiagramComparison
 import HigherToposTheory.Chapter6.FunctorFamilies
+import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 
 /-!
 # The tower of excisive approximations

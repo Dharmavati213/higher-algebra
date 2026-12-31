@@ -4,6 +4,7 @@ public import HigherAlgebra.Quasicategories.Triangles
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import HigherToposTheory.Chapter5.LocalObjectLimits
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.FunctorFamilies
 import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 
