@@ -4,9 +4,9 @@ public import HigherAlgebra.Stable.ExtVanishing
 public import HigherAlgebra.Stable.TExact
 public import HigherAlgebra.Stable.FiberSequences
 public import HigherAlgebra.Stable.TStructure
+import HigherAlgebra.CategoryTheory.BijectiveOnMaps
 import HigherAlgebra.Stable.Evaluation
 import HigherAlgebra.Stable.TriangulatedTStructure
-import HigherAlgebra.Stable.RightTExactTruncation
 import HigherAlgebra.Triangulated.FullyFaithfulOnBounded
 
 /-!
@@ -77,10 +77,12 @@ theorem IsTExact.bijective_map_of_cells {F : C ⟶ D} (hF : IsTExact P Q P' Q' F
   have : t.IsLE X (-n) := (hle _ _).2 (by rwa [neg_neg])
   have : t.IsGE Y (-m) := (hge _ _).2 (by rwa [neg_neg])
   refine bijective_map_of_isLE_of_isGE (t := t) (t' := s) (n := -n) (m := -m) K (fun T hT ↦ ?_)
-    (fun X n hX ↦ (hle' _ _).2 (hF.1.shift_mapHomotopyCategory_obj hC hD (fun X ↦ (hF.2 X).1) _ _
-      ((hle _ _).1 hX)))
-    (fun X n hX ↦ (hge' _ _).2 (hF.1.shift_mapHomotopyCategory_obj hC hD (fun X ↦ (hF.2 X).2) _ _
-      ((hge _ _).1 hX)))
+    (fun X n hX ↦ (hle' _ _).2 (by
+      induction X using SSet.HomotopyCategory.rec
+      exact hF.shift_left hC hD h'.1 ((hle _ _).1 hX)))
+    (fun X n hX ↦ (hge' _ _).2 (by
+      induction X using SSet.HomotopyCategory.rec
+      exact hF.shift_right hC hD h'.2.1 ((hge _ _).1 hX)))
     (fun X hX ↦ (t.le_iff_isLE X 0).1 (ht ▸ hK X hX)) (fun X hX ↦ ?_) fun X Y hX hY a b hab ↦ ?_
   · obtain ⟨X, Y, Z, f, g, δ⟩ := T
     induction X using SSet.HomotopyCategory.rec with | mk x => ?_
@@ -97,8 +99,8 @@ theorem IsTExact.bijective_map_of_cells {F : C ⟶ D} (hF : IsTExact P Q P' Q' F
     induction Y using SSet.HomotopyCategory.rec with | mk y => ?_
     obtain ⟨u, hu, rfl⟩ := hC.exists_isSuspensionFamily x 0
     obtain ⟨v, hv, rfl⟩ := hC.exists_isSuspensionFamily y 0
-    refine bijective_map_of_iso _ (hu.nonempty_iso_shift hS 0 a).some
-      (hv.nonempty_iso_shift hS 0 b).some ?_
+    refine (bijective_map_iff_of_iso _ (hu.nonempty_iso_shift hS 0 a).some
+      (hv.nonempty_iso_shift hS 0 b).some).1 ?_
     obtain rfl | hab := hab.eq_or_lt
     · exact (hF.1.bijective_map_iff_of_isSuspensionFamily hC hD hu hv 0 0 a).1 (hheart _ _ hX hY)
     · have hb : 0 + (b - a) + a = 0 + b := by lia

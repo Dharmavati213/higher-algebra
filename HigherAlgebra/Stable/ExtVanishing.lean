@@ -3,12 +3,15 @@ module
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherAlgebra.Stable.TStructure
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+import HigherAlgebra.CategoryTheory.BijectiveOnMaps
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.Evaluation
+import HigherAlgebra.Stable.ExactFunctorSuspension
 import HigherAlgebra.Stable.HeartAbelian
 import HigherAlgebra.Stable.SuspensionExtension
 import HigherAlgebra.Stable.SuspensionUnit
 import HigherAlgebra.Stable.TriangulatedTStructure
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter7.LeftAdjointableReflections
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 
 /-!
@@ -53,54 +56,22 @@ variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
 
 section Suspension
 
-omit [C.Quasicategory] [D.Quasicategory] in
-private theorem isSuspensionSquare_map [C.Quasicategory] [D.Quasicategory] (hC : IsStable C)
-    (hD : IsStable D) {F : C ⟶ D} (hF : IsExact F) {x y : C _⦋0⦌} {q}
-    (h : IsSuspensionSquare x y q) :
-    IsSuspensionSquare (F.app _ x) (F.app _ y) (((ihom _).map F).app _ q) := by
-  obtain ⟨σ, rfl⟩ := (SSet.functionSpaceVertexEquiv _ C).surjective q
-  obtain ⟨h₁, h₂, h₃, h₄⟩ := isSuspensionSquare_iff.1 h
-  rw [Equiv.symm_apply_apply] at h₁
-  rw [evalAtVertex_app_functionSpaceVertexEquiv] at h₂ h₃ h₄
-  rw [SSet.functionSpaceVertexEquiv_post]
-  refine isSuspensionSquare_iff.2 ⟨?_, ?_, ?_, ?_⟩
-  · rw [Equiv.symm_apply_apply]
-    exact hF.isCofiberSequence_comp hC hD h₁
-  · rw [evalAtVertex_app_functionSpaceVertexEquiv]
-    exact hF.isZero_app h₂
-  · rw [evalAtVertex_app_functionSpaceVertexEquiv]
-    exact congrArg (F.app _) h₃
-  · rw [evalAtVertex_app_functionSpaceVertexEquiv]
-    exact congrArg (F.app _) h₄
-
-/-- The maps of squares between two suspension squares are the graph of a bijection. -/
-private theorem exists_equiv_hasSquareMap (hC : IsStable C) {x x' y y' : C _⦋0⦌} {q q'}
-    (h : IsSuspensionSquare x y q) (h' : IsSuspensionSquare x' y' q') :
-    ∃ e : (mk x ⟶ mk x') ≃ (mk y ⟶ mk y'), ∀ φ ψ, HasSquareMap q q' φ ψ ↔ e φ = ψ := by
-  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 fun _ ↦ hC.hasCofiber _
-  have := hC.isEquivalence_mapHomotopyCategory_suspension hσ
-  have key (φ : mk x ⟶ mk x') := h.existsUnique h'.toIsZeroSquare φ
-  choose e he he' using key
-  refine ⟨.ofBijective e ⟨fun φ φ' hφ ↦ ?_, fun ψ ↦ ?_⟩, fun φ ψ ↦
-    ⟨fun hφ ↦ (he' φ ψ hφ).symm, fun hφ ↦ hφ ▸ he φ⟩⟩
-  · exact (hσ.existsUnique_hasSquareMap h h' (e φ)).unique (he φ) (hφ ▸ he φ')
-  · obtain ⟨φ, hφ, -⟩ := hσ.existsUnique_hasSquareMap h h' ψ
-    exact ⟨φ, (he' φ ψ hφ).symm⟩
-
 /-- An exact functor is bijective on the maps between two objects if and only if it is bijective on
 the maps between their suspensions. -/
 theorem IsExact.bijective_map_iff_of_isSuspension (hC : IsStable C) (hD : IsStable D) {F : C ⟶ D}
     (hF : IsExact F) {x x' y y' : C _⦋0⦌} (h : IsSuspension x y) (h' : IsSuspension x' y') :
     Function.Bijective ((mapHomotopyCategory F).map : (mk x ⟶ mk x') → _) ↔
       Function.Bijective ((mapHomotopyCategory F).map : (mk y ⟶ mk y') → _) := by
-  obtain ⟨q, hq⟩ := isSuspension_iff_exists_isSuspensionSquare.1 h
-  obtain ⟨q', hq'⟩ := isSuspension_iff_exists_isSuspensionSquare.1 h'
-  obtain ⟨e, he⟩ := exists_equiv_hasSquareMap hC hq hq'
-  obtain ⟨e', he'⟩ := exists_equiv_hasSquareMap hD (isSuspensionSquare_map hC hD hF hq)
-    (isSuspensionSquare_map hC hD hF hq')
-  have key : e' ∘ (mapHomotopyCategory F).map = (mapHomotopyCategory F).map ∘ e :=
-    funext fun φ ↦ (he' _ _).1 (((he φ _).2 rfl).map F)
-  exact (e'.comp_bijective _).symm.trans ((iff_of_eq (congrArg _ key)).trans (e.bijective_comp _))
+  obtain ⟨σ, hσ⟩ := exists_isSuspensionSection hC.1 fun _ ↦ hC.hasCofiber _
+  obtain ⟨τ, hτ⟩ := exists_isSuspensionSection hD.1 fun _ ↦ hD.hasCofiber _
+  have := hC.isEquivalence_mapHomotopyCategory_suspension hσ
+  have := hD.isEquivalence_mapHomotopyCategory_suspension hτ
+  obtain ⟨i⟩ := (hσ.isSuspension x).nonempty_iso_right hC h (Iso.refl _)
+  obtain ⟨i'⟩ := (hσ.isSuspension x').nonempty_iso_right hC h' (Iso.refl _)
+  obtain ⟨e⟩ := (hF.areHomotopic_suspension_comp hC hD hσ hτ).nonempty_mapHomotopyCategory_iso
+  rw [mapHomotopyCategory_comp_eq_comp, mapHomotopyCategory_comp_eq_comp] at e
+  rw [← bijective_map_iff_of_iso _ i i']
+  exact bijective_map_iff_of_comp_iso e (mk x) (mk x')
 
 omit [C.Quasicategory] in
 /-- A property of pairs of objects that is invariant under suspension has the same value on all
@@ -139,9 +110,8 @@ theorem IsExact.bijective_map_iff_of_isSuspensionFamily (hC : IsStable C) (hD : 
 
 omit [C.Quasicategory] [D.Quasicategory] in
 /-- An exact functor preserves suspension families. -/
-theorem IsSuspensionFamily.map [C.Quasicategory] [D.Quasicategory] (hC : IsStable C)
-    (hD : IsStable D) {F : C ⟶ D} (hF : IsExact F) {s : ℤ → C _⦋0⦌} (hs : IsSuspensionFamily s) :
-    IsSuspensionFamily fun k ↦ F.app _ (s k) :=
+theorem IsSuspensionFamily.map (hC : IsStable C) (hD : IsStable D) {F : C ⟶ D} (hF : IsExact F)
+    {s : ℤ → C _⦋0⦌} (hs : IsSuspensionFamily s) : IsSuspensionFamily fun k ↦ F.app _ (s k) :=
   fun k ↦ (hs k).map hC hD hF
 
 end Suspension

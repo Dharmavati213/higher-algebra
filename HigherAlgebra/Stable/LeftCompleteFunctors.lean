@@ -60,12 +60,7 @@ theorem IsTExact.isFullyFaithful_of_isLeftComplete (hF : IsTExact P Q P' Q' F) (
     SimplicialMap.IsFullyFaithful F := by
   obtain ⟨θ, hθ, hθe⟩ := hc
   obtain ⟨θ', hθ', hθe'⟩ := hc'
-  have : (fullSubcategory C (bounded Q) : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
-  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : ((ihom intNerve.{u}).obj D).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have := quasicategory_leftCompletion Q
   have := quasicategory_leftCompletion Q'
-  have := quasicategory_leftCompletion (restrictClass (bounded Q) Q)
   obtain ⟨F', hF'⟩ := hF.exists_leftCompletion hC hD h h'
   -- The functor of the left completions is fully faithful, because the towers are left bounded.
   have hB := h.isClosedUnderFiberSequences_bounded_right hC
@@ -109,9 +104,6 @@ theorem IsTExact.essImage_of_isLeftComplete (hF : IsTExact P Q P' Q' F) (hC : Is
     (mapHomotopyCategory F).essImage (mk y) := by
   obtain ⟨θ, hθ, hθe⟩ := hc
   obtain ⟨θ', hθ', hθe'⟩ := hc'
-  have : ((ihom intNerve.{u}).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : ((ihom intNerve.{u}).obj D).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have := quasicategory_leftCompletion Q
   have := quasicategory_leftCompletion Q'
   let T := θ' ≫ (leftCompletion Q').ι
   -- The tower of `y` lifts to a diagram `G` in `C`.

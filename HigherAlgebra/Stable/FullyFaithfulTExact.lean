@@ -8,7 +8,6 @@ import HigherAlgebra.Pointed.ZeroObjects
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Stable.BoundedFullyFaithful
 import HigherAlgebra.Stable.FiniteLimits
-import HigherAlgebra.Stable.RightTExactTruncation
 import HigherAlgebra.Stable.TruncationSequence
 
 /-!
@@ -72,7 +71,6 @@ theorem IsTExact.isFullyFaithful_of_cells (hF : IsTExact P Q P' Q' F) (hC : IsSt
     SimplicialMap.IsFullyFaithful F := by
   refine hF.isFullyFaithful_of_isLeftComplete hC hD h h' hc hc' ?_
   let B := fullSubcategory C (bounded Q)
-  have : (B : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
   have hQ := h.isClosedUnderFiberSequences_bounded_right hC
   have hB : IsStable (B : SSet.{u}) := hQ.isStable_fullSubcategory hC
   have key (X Y : (B : SSet.{u}).HomotopyCategory) :
@@ -161,8 +159,8 @@ theorem IsTExact.essImage_iff_exists_shift (hF : IsTExact P Q P' Q' F) (hC : IsS
   constructor
   · rintro ⟨X, ⟨i⟩⟩
     obtain ⟨n, hn⟩ := hb X
-    exact ⟨n, (isClosedUnderIsomorphisms_shift hD h'.1 n).of_iso i
-      (hF.1.shift_mapHomotopyCategory_obj hC hD (fun X ↦ (hF.2 X).1) n _ hn)⟩
+    induction X using SSet.HomotopyCategory.rec
+    exact ⟨n, (isClosedUnderIsomorphisms_shift hD h'.1 n).of_iso i (hF.shift_left hC hD h'.1 hn)⟩
   · rintro ⟨n, hn⟩
     induction Y using SSet.HomotopyCategory.rec with | mk y => ?_
     have := hf.ordinary.some.full

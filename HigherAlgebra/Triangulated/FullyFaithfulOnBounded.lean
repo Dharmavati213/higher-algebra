@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.CategoryTheory.Triangulated.TStructure.Heart
+import HigherAlgebra.CategoryTheory.BijectiveOnMaps
+import Mathlib.Algebra.FiveLemma
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!
@@ -18,12 +20,11 @@ bounded on the left. We use the five lemma for the cells of `X` and for the trun
 from `X` to `Y` are zero if the bounds are far enough apart, so an induction on the distance of
 the bounds is enough.
 
-The functor `F` need not come with a natural isomorphism to the shifts. So we use the four short
-statements of the five lemma that do not need the third map of a triangle.
+The functor `F` need not come with a natural isomorphism to the shifts. So we use the five lemma for
+the images of a triangle and of its rotations.
 
-## Main results
+## Main result
 
-* `HigherAlgebra.Triangulated.additive_of_exists_distTriang`
 * `HigherAlgebra.Triangulated.bijective_map_of_isLE_of_isGE`
 -/
 
@@ -34,139 +35,110 @@ open scoped ZeroObject
 
 namespace HigherAlgebra.Triangulated
 
-/-- Whether a functor is bijective on the maps from `X` to `Y` depends only on the isomorphism
-classes of `X` and `Y`. -/
-theorem bijective_map_of_iso {D E : Type*} [Category* D] [Category* E] (F : D ⥤ E) {X X' Y Y' : D}
-    (e : X ≅ X') (e' : Y ≅ Y') (h : Function.Bijective (F.map : (X ⟶ Y) → _)) :
-    Function.Bijective (F.map : (X' ⟶ Y') → _) := by
-  convert ((F.mapIso e).homCongr (F.mapIso e')).bijective.comp
-    (h.comp (e.homCongr e').symm.bijective) using 1
-  ext φ
-  rw [Function.comp_apply, Function.comp_apply, ← F.map_homCongr, Equiv.apply_symm_apply]
-
-section FiveLemma
-
-variable {D E : Type*} [Category* D] [Category* E] [Preadditive D] [Preadditive E]
-
-/-- The two maps are exact for the maps to every object and for the maps from every object. -/
-private structure IsExactPair {X Y Z : D} (u : X ⟶ Y) (v : Y ⟶ Z) : Prop where
-  comp_eq_zero : u ≫ v = 0
-  exists_comp ⦃T : D⦄ (f : Y ⟶ T) (hf : u ≫ f = 0) : ∃ g, f = v ≫ g
-  exists_eq_comp ⦃T : D⦄ (f : T ⟶ Y) (hf : f ≫ v = 0) : ∃ g, f = g ≫ u
-
-variable {F : D ⥤ E} [F.Additive] {C' A B C A' X Y : D} {k : C' ⟶ A} {f : A ⟶ B} {g : B ⟶ C}
-  {h : C ⟶ A'}
-
-private theorem injective_from (h₁ : IsExactPair f g) (h₂ : IsExactPair g h)
-    (h₂' : IsExactPair (F.map g) (F.map h)) (hA : ∀ φ : A ⟶ Y, F.map φ = 0 → φ = 0)
-    (hC : ∀ φ : C ⟶ Y, F.map φ = 0 → φ = 0)
-    (hA' : Function.Surjective (F.map : (A' ⟶ Y) → _)) (φ : B ⟶ Y) (hφ : F.map φ = 0) :
-    φ = 0 := by
-  obtain ⟨ψ, rfl⟩ := h₁.exists_comp φ (hA _ (by rw [F.map_comp, hφ, comp_zero]))
-  obtain ⟨χ, hχ⟩ := h₂'.exists_comp (F.map ψ) (by rw [← F.map_comp, hφ])
-  obtain ⟨χ, rfl⟩ := hA' χ
-  obtain rfl : ψ = h ≫ χ := by
-    rw [← sub_eq_zero]
-    exact hC _ (by rw [F.map_sub, F.map_comp, hχ, sub_self])
-  rw [← Category.assoc, h₂.comp_eq_zero, zero_comp]
-
-private theorem surjective_from (h₀ : IsExactPair k f)
-    (h₁' : IsExactPair (F.map f) (F.map g)) (hA : Function.Surjective (F.map : (A ⟶ Y) → _))
-    (hC : Function.Surjective (F.map : (C ⟶ Y) → _))
-    (hC' : ∀ φ : C' ⟶ Y, F.map φ = 0 → φ = 0) :
-    Function.Surjective (F.map : (B ⟶ Y) → _) := by
-  intro φ
-  obtain ⟨a, ha⟩ := hA (F.map f ≫ φ)
-  obtain ⟨b, rfl⟩ := h₀.exists_comp a (hC' _ (by
-    rw [F.map_comp, ha, ← Category.assoc, ← F.map_comp, h₀.comp_eq_zero, F.map_zero, zero_comp]))
-  obtain ⟨c, hc⟩ := h₁'.exists_comp (φ - F.map b)
-    (by rw [Preadditive.comp_sub, ← ha, F.map_comp, sub_self])
-  obtain ⟨c, rfl⟩ := hC c
-  exact ⟨b + g ≫ c, by rw [F.map_add, F.map_comp, ← hc, add_sub_cancel]⟩
-
-private theorem injective_to (h₀ : IsExactPair k f) (h₀' : IsExactPair (F.map k) (F.map f))
-    (h₁ : IsExactPair f g) (hA : ∀ φ : X ⟶ A, F.map φ = 0 → φ = 0)
-    (hC : ∀ φ : X ⟶ C, F.map φ = 0 → φ = 0)
-    (hC' : Function.Surjective (F.map : (X ⟶ C') → _)) (φ : X ⟶ B) (hφ : F.map φ = 0) :
-    φ = 0 := by
-  obtain ⟨ψ, rfl⟩ := h₁.exists_eq_comp φ (hC _ (by rw [F.map_comp, hφ, zero_comp]))
-  obtain ⟨χ, hχ⟩ := h₀'.exists_eq_comp (F.map ψ) (by rw [← F.map_comp, hφ])
-  obtain ⟨χ, rfl⟩ := hC' χ
-  obtain rfl : ψ = χ ≫ k := by
-    rw [← sub_eq_zero]
-    exact hA _ (by rw [F.map_sub, F.map_comp, hχ, sub_self])
-  rw [Category.assoc, h₀.comp_eq_zero, comp_zero]
-
-private theorem surjective_to (h₁' : IsExactPair (F.map f) (F.map g))
-    (h₂ : IsExactPair g h) (hA : Function.Surjective (F.map : (X ⟶ A) → _))
-    (hC : Function.Surjective (F.map : (X ⟶ C) → _))
-    (hA' : ∀ φ : X ⟶ A', F.map φ = 0 → φ = 0) :
-    Function.Surjective (F.map : (X ⟶ B) → _) := by
-  intro φ
-  obtain ⟨c, hc⟩ := hC (φ ≫ F.map g)
-  obtain ⟨b, rfl⟩ := h₂.exists_eq_comp c (hA' _ (by
-    rw [F.map_comp, hc, Category.assoc, ← F.map_comp, h₂.comp_eq_zero, F.map_zero, comp_zero]))
-  obtain ⟨a, ha⟩ := h₁'.exists_eq_comp (φ - F.map b)
-    (by rw [Preadditive.sub_comp, ← hc, F.map_comp, sub_self])
-  obtain ⟨a, rfl⟩ := hA a
-  exact ⟨b + a ≫ f, by rw [F.map_add, F.map_comp, ← ha, add_sub_cancel]⟩
-
-end FiveLemma
-
 variable {D E : Type*} [Category* D] [Category* E] [HasZeroObject D] [HasZeroObject E]
   [HasShift D ℤ] [HasShift E ℤ] [Preadditive D] [Preadditive E]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [∀ n : ℤ, (shiftFunctor E n).Additive]
   [Pretriangulated D] [Pretriangulated E]
 
-private theorem isExactPair_of_distTriang {T : Triangle D} (hT : T ∈ distTriang D) :
-    IsExactPair T.mor₁ T.mor₂ :=
-  ⟨comp_distTriang_mor_zero₁₂ T hT, fun _ f ↦ Triangle.yoneda_exact₂ T hT f,
-    fun _ f ↦ Triangle.coyoneda_exact₂ T hT f⟩
+variable {F : D ⥤ E} {t : TStructure D} {t' : TStructure E}
 
+section FiveLemma
 
-variable {F : D ⥤ E} {t : TStructure D} {t' : TStructure E} (P : ObjectProperty D)
-  (hF : ∀ T ∈ distTriang D, ∃ δ, Triangle.mk (F.map T.mor₁) (F.map T.mor₂) δ ∈ distTriang E)
-  (hle : ∀ X n, t.IsLE X n → t'.IsLE (F.obj X) n) (hge : ∀ X n, t.IsGE X n → t'.IsGE (F.obj X) n)
+/-- A distinguished triangle gives an exact sequence of the maps from an object. -/
+private theorem exact_rightComp {T : Triangle D} (hT : T ∈ distTriang D) (X : D) :
+    Function.Exact (Preadditive.rightComp X T.mor₁) (Preadditive.rightComp X T.mor₂) := fun f ↦
+  ⟨fun hf ↦ (Triangle.coyoneda_exact₂ T hT f hf).imp fun _ h ↦ h.symm, by
+    rintro ⟨g, rfl⟩
+    change (g ≫ T.mor₁) ≫ T.mor₂ = 0
+    rw [Category.assoc, comp_distTriang_mor_zero₁₂ T hT, comp_zero]⟩
 
-include hF in
-private theorem isExactPair_map {T : Triangle D} (hT : T ∈ distTriang D) :
-    IsExactPair (F.map T.mor₁) (F.map T.mor₂) :=
-  (hF T hT).elim fun _ h ↦ isExactPair_of_distTriang h
+/-- A distinguished triangle gives an exact sequence of the maps to an object. -/
+private theorem exact_leftComp {T : Triangle D} (hT : T ∈ distTriang D) (Y : D) :
+    Function.Exact (Preadditive.leftComp Y T.mor₂) (Preadditive.leftComp Y T.mor₁) := fun f ↦
+  ⟨fun hf ↦ (Triangle.yoneda_exact₂ T hT f hf).imp fun _ h ↦ h.symm, by
+    rintro ⟨g, rfl⟩
+    change T.mor₁ ≫ T.mor₂ ≫ g = 0
+    rw [comp_distTriang_mor_zero₁₂_assoc T hT, zero_comp]⟩
+
+variable (hF : ∀ T ∈ distTriang D, ∃ δ, Triangle.mk (F.map T.mor₁) (F.map T.mor₂) δ ∈ distTriang E)
 
 include hF in
 /-- A functor that maps the first two maps of a distinguished triangle to the first two maps of a
 distinguished triangle is additive. -/
-theorem additive_of_exists_distTriang : F.Additive := by
-  have h₀ (X Y : D) : F.map (0 : X ⟶ Y) = 0 := by
-    have h : F.map (𝟙 X) ≫ F.map (0 : X ⟶ 0) = 0 :=
-      (isExactPair_map hF (contractible_distinguished X)).comp_eq_zero
+private theorem additive_of_exists_distTriang : F.Additive := by
+  have : F.PreservesZeroMorphisms := ⟨fun X Y ↦ by
+    obtain ⟨_, h⟩ := hF _ (contractible_distinguished X)
+    have h : F.map (𝟙 X) ≫ F.map (0 : X ⟶ 0) = 0 := comp_distTriang_mor_zero₁₂ _ h
     rw [F.map_id, Category.id_comp] at h
-    rw [show (0 : X ⟶ Y) = (0 : X ⟶ 0) ≫ 0 by simp, F.map_comp, h, zero_comp]
-  -- The images of the inclusions and projections of `Y ⊞ Y` make `F (Y ⊞ Y)` a direct sum.
-  have h (Y : D) : F.map (biprod.fst : Y ⊞ Y ⟶ Y) ≫ F.map biprod.inl +
-      F.map (biprod.snd : Y ⊞ Y ⟶ Y) ≫ F.map biprod.inr = 𝟙 _ := by
-    have hp : IsExactPair (F.map (biprod.inl : Y ⟶ Y ⊞ Y)) (F.map (biprod.snd : Y ⊞ Y ⟶ Y)) :=
-      isExactPair_map hF (binaryBiproductTriangle_distinguished Y Y)
-    have h₁ : F.map (biprod.inl : Y ⟶ Y ⊞ Y) ≫ F.map biprod.fst = 𝟙 _ := by
-      rw [← F.map_comp, biprod.inl_fst, F.map_id]
-    have h₂ : F.map (biprod.inr : Y ⟶ Y ⊞ Y) ≫ F.map biprod.snd = 𝟙 _ := by
-      rw [← F.map_comp, biprod.inr_snd, F.map_id]
-    have h₃ : F.map (biprod.inr : Y ⟶ Y ⊞ Y) ≫ F.map biprod.fst = 0 := by
-      rw [← F.map_comp, biprod.inr_fst, h₀]
-    obtain ⟨φ, hφ⟩ := hp.exists_eq_comp (F.map (biprod.fst : Y ⊞ Y ⟶ Y) ≫ F.map biprod.inl +
-      F.map (biprod.snd : Y ⊞ Y ⟶ Y) ≫ F.map biprod.inr - 𝟙 _)
-      (by simp [Preadditive.sub_comp, h₂, hp.comp_eq_zero])
-    have hφ' : 0 = φ := by
-      simpa [Preadditive.sub_comp, h₁, h₃] using congrArg (· ≫ F.map biprod.fst) hφ
-    rwa [← hφ', zero_comp, sub_eq_zero] at hφ
-  refine ⟨fun {X Y f g} ↦ ?_⟩
-  have e : f + g = biprod.lift f g ≫ biprod.desc (𝟙 Y) (𝟙 Y) := by simp
-  rw [e, F.map_comp, ← Category.comp_id (F.map (biprod.lift f g)), ← h Y]
-  simp only [Preadditive.comp_add, Preadditive.add_comp, Category.assoc, ← F.map_comp,
-    biprod.lift_fst_assoc, biprod.lift_snd_assoc, biprod.inl_desc, biprod.inr_desc,
-    Category.comp_id]
+    rw [show (0 : X ⟶ Y) = (0 : X ⟶ 0) ≫ 0 by simp, F.map_comp, h, zero_comp]⟩
+  have (X Y : D) : PreservesBinaryBiproduct X Y F := by
+    have : Mono (F.biprodComparison X Y) := Preadditive.mono_of_cancel_zero _ fun φ hφ ↦ by
+      have h₁ : φ ≫ F.map biprod.fst = 0 := by simpa using hφ =≫ biprod.fst
+      have h₂ : φ ≫ F.map biprod.snd = 0 := by simpa using hφ =≫ biprod.snd
+      obtain ⟨_, h⟩ := hF _ (binaryBiproductTriangle_distinguished X Y)
+      obtain ⟨g, rfl⟩ : ∃ g, φ = g ≫ F.map biprod.inl := Triangle.coyoneda_exact₂ _ h φ h₂
+      rw [Category.assoc, ← F.map_comp, biprod.inl_fst, F.map_id, Category.comp_id] at h₁
+      rw [h₁, zero_comp]
+    exact preservesBinaryBiproduct_of_mono_biprodComparison F
+  have : PreservesBinaryBiproducts F := ⟨inferInstance⟩
+  exact F.additive_of_preservesBinaryBiproducts
+
+variable [F.Additive] {T : Triangle D} (hT : T ∈ distTriang D) {X Y : D}
+
+include hF hT
+
+/-- The five lemma for the maps from an object to a distinguished triangle. -/
+private theorem bijective_map_to (h₀ : Function.Surjective (F.map : (X ⟶ T.obj₃⟦(-1 : ℤ)⟧) → _))
+    (h₁ : Function.Bijective (F.map : (X ⟶ T.obj₁) → _))
+    (h₃ : Function.Bijective (F.map : (X ⟶ T.obj₃) → _))
+    (h₄ : Function.Injective (F.map : (X ⟶ T.obj₁⟦(1 : ℤ)⟧) → _)) :
+    Function.Bijective (F.map : (X ⟶ T.obj₂) → _) := by
+  have hT₀ := inv_rot_of_distTriang T hT
+  have hT₁ := rot_of_distTriang T hT
+  obtain ⟨_, h⟩ := hF T hT
+  obtain ⟨_, h'⟩ := hF _ hT₀
+  obtain ⟨_, h''⟩ := hF _ hT₁
+  exact AddMonoidHom.bijective_of_surjective_of_bijective_of_bijective_of_injective
+    _ _ _ _ _ _ _ _ F.mapAddHom F.mapAddHom F.mapAddHom F.mapAddHom F.mapAddHom
+    (by ext; exact (F.map_comp _ _).symm) (by ext; exact (F.map_comp _ _).symm)
+    (by ext; exact (F.map_comp _ _).symm) (by ext; exact (F.map_comp _ _).symm)
+    (exact_rightComp hT₀ X) (exact_rightComp hT X) (exact_rightComp hT₁ X)
+    (exact_rightComp h' _) (exact_rightComp h _) (exact_rightComp h'' _) h₀ h₁ h₃ h₄
+
+/-- One half of the five lemma for the maps from a distinguished triangle to an object. -/
+private theorem injective_map_from
+    (h₄ : Function.Surjective (F.map : (T.obj₁⟦(1 : ℤ)⟧ ⟶ Y) → _))
+    (h₃ : Function.Injective (F.map : (T.obj₃ ⟶ Y) → _))
+    (h₁ : Function.Injective (F.map : (T.obj₁ ⟶ Y) → _)) :
+    Function.Injective (F.map : (T.obj₂ ⟶ Y) → _) := by
+  have hT₁ := rot_of_distTriang T hT
+  obtain ⟨_, h⟩ := hF _ hT₁
+  exact AddMonoidHom.injective_of_surjective_of_injective_of_injective
+    _ _ _ _ (Preadditive.leftComp _ (F.map T.mor₂)) (Preadditive.leftComp _ (F.map T.mor₁))
+    F.mapAddHom F.mapAddHom F.mapAddHom F.mapAddHom
+    (by ext; exact (F.map_comp _ _).symm) (by ext; exact (F.map_comp _ _).symm)
+    (by ext; exact (F.map_comp _ _).symm)
+    (exact_leftComp hT₁ Y) (exact_leftComp hT Y) (exact_leftComp h _) h₄ h₃ h₁
+
+/-- The other half of the five lemma for the maps from a distinguished triangle to an object. -/
+private theorem surjective_map_from (h₃ : Function.Surjective (F.map : (T.obj₃ ⟶ Y) → _))
+    (h₁ : Function.Surjective (F.map : (T.obj₁ ⟶ Y) → _))
+    (h₀ : Function.Injective (F.map : (T.obj₃⟦(-1 : ℤ)⟧ ⟶ Y) → _)) :
+    Function.Surjective (F.map : (T.obj₂ ⟶ Y) → _) := by
+  have hT₀ := inv_rot_of_distTriang T hT
+  obtain ⟨_, h⟩ := hF T hT
+  obtain ⟨_, h'⟩ := hF _ hT₀
+  exact AddMonoidHom.surjective_of_surjective_of_surjective_of_injective
+    (Preadditive.leftComp Y T.mor₂) _ _ _ _ _ F.mapAddHom F.mapAddHom F.mapAddHom F.mapAddHom
+    (by ext; exact (F.map_comp _ _).symm) (by ext; exact (F.map_comp _ _).symm)
+    (by ext; exact (F.map_comp _ _).symm)
+    (exact_leftComp hT₀ Y) (exact_leftComp h _) (exact_leftComp h' _) h₃ h₁ h₀
+
+end FiveLemma
 
 variable [F.Additive]
+  (hF : ∀ T ∈ distTriang D, ∃ δ, Triangle.mk (F.map T.mor₁) (F.map T.mor₂) δ ∈ distTriang E)
+  (hle : ∀ X n, t.IsLE X n → t'.IsLE (F.obj X) n) (hge : ∀ X n, t.IsGE X n → t'.IsGE (F.obj X) n)
 
 include hle hge in
 /-- If the bounds of `X` and `Y` do not meet, then all maps are zero in both categories. -/
@@ -199,19 +171,13 @@ private theorem bijective_from_cell {K : D} (hK : t.IsLE K 0)
     have key (b : ℤ) : Function.Bijective (F.map : (K⟦a⟧ ⟶ T.obj₁⟦b⟧) → _) := by
       obtain hb | hb := lt_or_ge (b - m) a
       · exact bijective_of_lt hle hge hK' (t.isGE_shift T.obj₁ m b (m - b)) (by lia)
-      · exact bijective_map_of_iso F (.refl _)
-          ((shiftFunctorAdd' D m (b - m) b (by lia)).app T.obj₁).symm
+      · exact (bijective_map_iff_of_iso F (.refl _)
+          ((shiftFunctorAdd' D m (b - m) b (by lia)).app T.obj₁)).2
           (h _ ((t.mem_heart_iff _).2 ⟨t.isLE_shift T.obj₁ m m 0, t.isGE_shift T.obj₁ m m 0⟩) a
             (b - m) hb)
-    have key₀ := bijective_map_of_iso F (.refl _) ((shiftFunctorZero D ℤ).app T.obj₁) (key 0)
-    have h₃ := ih (m + 1) _ h₃ (by lia)
-    exact ⟨(injective_iff_map_eq_zero (F.mapAddHom : (_ ⟶ Y) →+ _)).2
-        (injective_to (isExactPair_of_distTriang hT') (isExactPair_map hF hT')
-          (isExactPair_of_distTriang hT) (fun φ hφ ↦ key₀.1 (hφ.trans (F.map_zero _ _).symm))
-          (fun φ hφ ↦ h₃.1 (hφ.trans (F.map_zero _ _).symm)) (ih (m + 2) _ h₃' (by lia)).2),
-      surjective_to (isExactPair_map hF hT)
-          (isExactPair_of_distTriang (rot_of_distTriang T hT)) key₀.2 h₃.2
-          fun φ hφ ↦ (key 1).1 (hφ.trans (F.map_zero _ _).symm)⟩
+    have key₀ := (bijective_map_iff_of_iso F (.refl _) ((shiftFunctorZero D ℤ).app _)).1 (key 0)
+    exact bijective_map_to hF hT (ih (m + 2) _ h₃' (by lia)).2 key₀ (ih (m + 1) _ h₃ (by lia))
+      (key 1).1
 
 /-- The middle object of a distinguished triangle can be replaced by an isomorphic object. -/
 private theorem exists_distTriang_of_iso {T : Triangle D} (hT : T ∈ distTriang D) {X : D}
@@ -255,22 +221,16 @@ theorem bijective_map_of_isLE_of_isGE {F : D ⥤ E} {t : TStructure D} {t' : TSt
     have cell (K Y : D) (hK : P K) (m a : ℤ) (hY : t.IsGE Y m) :
         Function.Bijective (F.map : (K⟦a⟧ ⟶ Y) → _) :=
       bijective_from_cell hF hle hge (hP K hK) (h K · hK) a (-a - m + 1).toNat m Y hY (by lia)
-    have inj (n m : ℤ) (X Y : D) (hX' : t.IsLE X n) (hY : t.IsGE Y m) (hk : n - m < ↑(k + 1))
-        (φ : X ⟶ Y) (hφ : F.map φ = 0) : φ = 0 := by
+    have inj (n m : ℤ) (X Y : D) (hX' : t.IsLE X n) (hY : t.IsGE Y m) (hk : n - m < ↑(k + 1)) :
+        Function.Injective (F.map : (X ⟶ Y) → _) := by
       obtain ⟨K, Z, f, g, h, hK, hZ, hT⟩ := hX X n hX'
-      refine injective_from (isExactPair_of_distTriang hT)
-        (isExactPair_of_distTriang (rot_of_distTriang _ hT))
-        (isExactPair_map hF (rot_of_distTriang _ hT))
-        (fun ψ hψ ↦ (cell K Y hK m _ hY).1 (hψ.trans (F.map_zero _ _).symm))
-        (fun ψ hψ ↦ (ih (n - 1) m Z Y hZ hY (by lia)).1 (hψ.trans (F.map_zero _ _).symm))
-        (bijective_map_of_iso F ((shiftFunctorAdd' D (-n) 1 _ rfl).app K) (.refl _)
-          (cell K Y hK m _ hY)).2 φ hφ
+      exact injective_map_from hF hT
+        ((bijective_map_iff_of_iso F ((shiftFunctorAdd' D (-n) 1 _ rfl).app K) (.refl _)).1
+          (cell K Y hK m _ hY)).2 (ih (n - 1) m Z Y hZ hY (by lia)).1 (cell K Y hK m _ hY).1
     intro n m X Y hX' hY hk
-    refine ⟨(injective_iff_map_eq_zero (F.mapAddHom : (X ⟶ Y) →+ _)).2 (inj n m X Y hX' hY hk), ?_⟩
+    refine ⟨inj n m X Y hX' hY hk, ?_⟩
     obtain ⟨K, Z, f, g, h, hK, hZ, hT⟩ := hX X n hX'
-    exact surjective_from (isExactPair_of_distTriang (inv_rot_of_distTriang _ hT))
-      (isExactPair_map hF hT) (cell K Y hK m _ hY).2
-      (ih (n - 1) m Z Y hZ hY (by lia)).2
+    exact surjective_map_from hF hT (ih (n - 1) m Z Y hZ hY (by lia)).2 (cell K Y hK m _ hY).2
       (inj n m (Z⟦(-1 : ℤ)⟧) Y (t.isLE_shift Z (n - 1) (-1) n) hY hk)
 
 end HigherAlgebra.Triangulated

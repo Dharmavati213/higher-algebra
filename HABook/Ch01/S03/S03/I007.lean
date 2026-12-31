@@ -4,7 +4,6 @@ public import HASpec.Ch01.S03.S03.I007
 import HigherAlgebra.DGCategory.Nerve.DerivedRecognition
 import HigherAlgebra.DGCategory.Nerve.HomologyFunctors
 import HigherAlgebra.DGCategory.Nerve.TExactExtension
-import HigherAlgebra.Projective.RightExactExtension
 
 /-! # Proof of Higher Algebra, Proposition 1.3.3.7 -/
 
@@ -26,7 +25,6 @@ theorem HABook.derivedCategoryRecognition : HASpec.derivedCategoryRecognition.{v
     CofiberSequence Stable Suspension shift IsTStructure Exact Z point arrow diagram IsTower
     completion Canonical LeftComplete heart ho ExtVanishes N e cx geZero leZero IsMapOf IsH0 H hH
     C _ P Q hC hT hQ i TExact functors restrict Extends inC
-  have : HasFiniteBiproducts (isProjective A).FullSubcategory := .of_hasFiniteCoproducts
   let M : (fullChainComplexDGCategory ChMinus).NerveModel :=
     ⟨N, fun n => (e.1 n).trans (Equiv.subtypeEquivRight fun x =>
         (isCoherent_fullChainComplexDGCategory_iff x).symm),

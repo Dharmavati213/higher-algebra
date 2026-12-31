@@ -1,15 +1,21 @@
 module
 
-public import HigherToposTheory.Chapter1.MappingSpaces
 public import HigherToposTheory.Chapter4.FiniteColimits
+import HigherAlgebra.Limits.WeakInitial
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
+import HigherAlgebra.Quasicategories.OppositeHoms
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
 import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
 import HigherToposTheory.Chapter5.RightFibrationColimits
+import HigherToposTheory.Chapter5.RightFibrationPresheaves
+import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 import HigherToposTheory.Chapter6.ConnectivityBaseChange
-import HigherToposTheory.Chapter6.GeneralizedHypercoverings
+import HigherToposTheory.Chapter6.RTopPullbacks.PresheafFunctor
+import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
+import HigherToposTheory.Chapter7.ToposShape.ProSpaceMorphisms
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.RightFibrationEdgeInverses
 
@@ -20,10 +26,9 @@ Let `F` be a functor between quasicategories, where the source has finite colimi
 them. We show that `F` is fully faithful if the functor of homotopy categories is.
 
 For an object `x` of the source we look at the quasicategory of objects `z` with a map from `F z` to
-`F x`. It has a cocone on every finite diagram. The pair of `x` and the identity is weakly final,
-and all its endomorphisms are invertible. An object with these properties is final. So `F`, as a
-functor to its image, has a right adjoint, and a left adjoint is fully faithful if the functor of
-homotopy categories is.
+`F x`. It has finite colimits. The pair of `x` and the identity is weakly final, and all its
+endomorphisms are invertible, so it is final. So `F`, as a functor to its image, has a right
+adjoint, and a left adjoint is fully faithful if the functor of homotopy categories is.
 
 ## Main result
 
@@ -33,6 +38,8 @@ homotopy categories is.
 public section
 
 open CategoryTheory Limits Opposite HigherToposTheory SSet.HomotopyCategory
+open HigherAlgebra.Quasicategories (mapHomotopyCategory_comp_eq_comp opEdge_surjective)
+open HigherToposTheory.ToposShape (opHomEquiv opHomEquiv_homMk opHomEquiv_comp opHomEquiv_id)
 open LeanFormalizations.Quasicategories (IsFinal)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open SSet (stdSimplex InnerFibration)
@@ -47,55 +54,22 @@ noncomputable section
 /-- The map from the point given by a vertex. -/
 private abbrev pt {E : SSet.{u}} (y : E _⦋0⦌) : (Δ[0] : SSet.{u}) ⟶ E := SSet.const y
 
-/-- A weakly final vertex with invertible endomorphisms is final if every map from the boundary of
-a simplex has a cocone. -/
-private theorem isFinal_of_exists_cocone {R : SSet.{u}} [R.Quasicategory] {t : R _⦋0⦌}
-    (h₁ : ∀ (n : ℕ) (b : (∂Δ[n + 1] : SSet.{u}) ⟶ R), ∃ c : simplicialRightCone _ ⟶ R,
-      simplicialRightConeDiagram.app _ ≫ c = b)
-    (h₂ : ∀ r : R _⦋0⦌, Nonempty (SSet.Edge r t)) (h₃ : ∀ e : SSet.Edge t t, IsIso (homMk e)) :
-    IsFinal R t := by
-  intro n b hb
-  obtain ⟨c, hc⟩ := h₁ n b
-  let a : (Δ[0] : SSet.{u}) ⟶ R := simplicialJoinInr _ Δ[0] ≫ c
-  obtain ⟨e⟩ := h₂ (SSet.yonedaEquiv a)
-  -- The cocone gives a map to the slice over its vertex `a`, which we move to the slice over `t`.
-  let β : (∂Δ[n + 1] : SSet.{u}) ⟶ simplicialOvercategory a :=
-    (simplicialOvercategoryHomEquiv a _).symm ⟨c, rfl⟩
-  have hβ : β ≫ simplicialOvercategoryProjection a = b := by
-    rw [simplicialOvercategoryProjection_homEquiv, Equiv.apply_symm_apply]; exact hc
-  let ε : (Δ[1] : SSet.{u}) ⟶ R := SSet.yonedaEquiv.symm e.edge
-  have e₁ : stdSimplex.δ (1 : Fin 2) ≫ ε = a := by
-    rw [stdSimplex.δ_comp_yonedaEquiv_symm]
-    exact (congrArg SSet.yonedaEquiv.symm e.src_eq).trans (Equiv.symm_apply_apply _ _)
-  have e₀ : stdSimplex.δ (0 : Fin 2) ≫ ε = pt t := by
-    rw [stdSimplex.δ_comp_yonedaEquiv_symm]
-    refine (congrArg SSet.yonedaEquiv.symm e.tgt_eq).trans ?_
-    rw [Equiv.symm_apply_eq, SSet.yonedaEquiv_const]
-  have tr := Chapter5.ArrowLimits.trivialKanFibrations_simplicialOvercategoryRestrict_of_leftAnodyne
-    (stdSimplex.δ (1 : Fin 2))
-    LeanFormalizations.Quasicategories.leftAnodyneExtensions_initialEndpoint e₁
-  rw [trivialKanFibrations_eq_rlp_monomorphisms] at tr
-  have := tr (initial.to (∂Δ[n + 1] : SSet.{u})) (inferInstanceAs (Mono _))
-  have sq : CommSq (initial.to _) (initial.to (∂Δ[n + 1] : SSet.{u}))
-    (simplicialOvercategoryRestrict (stdSimplex.δ (1 : Fin 2)) e₁) β :=
-    ⟨initialIsInitial.hom_ext _ _⟩
-  let γ := sq.lift ≫ simplicialOvercategoryRestrict (stdSimplex.δ (0 : Fin 2)) e₀
-  have hγ : γ ≫ simplicialOvercategoryProjection (pt t) = b := by
-    rw [Category.assoc, simplicialOvercategoryRestrict_projection, ← hβ]
-    refine Eq.trans ?_ (congrArg (· ≫ simplicialOvercategoryProjection a) sq.fac_right)
-    rw [Category.assoc, simplicialOvercategoryRestrict_projection]
-  let v := γ.app (op ⦋0⦌) (LeanFormalizations.Quasicategories.boundaryLastVertex n)
-  have hv : (simplicialOvercategoryProjection (pt t)).app (op ⦋0⦌) v = t :=
-    (congrArg (fun k ↦ k.app (op ⦋0⦌)
-      (LeanFormalizations.Quasicategories.boundaryLastVertex n)) hγ).trans hb
-  -- The last vertex of the new map is an endomorphism of `t`, so it is final in the slice.
-  have hf : IsFinal _ v := by
-    have key {s : R _⦋0⦌} (hs : s = t) (m : SSet.Edge s t) : IsIso (homMk m) := by
-      subst hs; exact h₃ m
-    have := (isFinal_overcategoryVertex_iff (overVertexEdgeStruct t v)).2 (key hv _)
-    rwa [overcategoryVertex_overVertexEdgeStruct] at this
-  obtain ⟨g, hg⟩ := hf n γ rfl
-  exact ⟨g ≫ simplicialOvercategoryProjection _, by rw [← Category.assoc, hg, hγ]⟩
+/-- In a quasicategory with finite colimits a weakly final object is final if all its endomorphisms
+are invertible. -/
+private theorem isFinal_of_weaklyFinal {R : SSet.{u}} [R.Quasicategory]
+    (hR : AdmitsFiniteColimits R) {t : R _⦋0⦌} (h : ∀ r : R _⦋0⦌, Nonempty (SSet.Edge r t))
+    (he : ∀ e : SSet.Edge t t, IsIso (homMk e)) : IsFinal R t := by
+  have : R.op.Quasicategory := quasicategory_op
+  have : R.op.op.Quasicategory := quasicategory_op
+  refine (isFinal_iff_isInitial_op t).2 (isInitial_of_weaklyInitial
+    ((RTopPullbacks.admitsFiniteColimits_iff_of_categoricalEquivalences
+      (A := R) (B := R.op.op)
+      (SSet.categoricalEquivalences.of_isIso (SSet.opFunctorCompOpFunctorIso.inv.app R))).1 hR) _
+    (fun r ↦ (h (SSet.opObjEquiv r)).map opEdge) fun e ↦ ?_)
+  obtain ⟨f, rfl⟩ := opEdge_surjective e
+  rw [← opHomEquiv_homMk]
+  exact ⟨opHomEquiv _ _ (inv (homMk f)), by rw [← opHomEquiv_comp, IsIso.inv_hom_id, opHomEquiv_id],
+    by rw [← opHomEquiv_comp, IsIso.hom_inv_id, opHomEquiv_id]⟩
 
 section Pullback
 
@@ -133,15 +107,12 @@ private theorem isRightFibration_snd (F : X ⟶ E) (y : E _⦋0⦌) :
       (isRightFibration_simplicialOvercategoryProjection _))
 
 private theorem quasicategory_comma (F : X ⟶ E) (y : E _⦋0⦌) : (Comma F y).Quasicategory :=
-  have : InnerFibration (pullback.snd (simplicialOvercategoryProjection (pt y)) F) :=
-    ((isRightFibration_iff_rightFibrations _).2 (isRightFibration_snd F y)).innerFibration
-  SSet.quasicategory_of_innerFibration (pullback.snd (simplicialOvercategoryProjection (pt y)) F)
+  (isRightFibration_simplicialOvercategoryProjection _).quasicategory_pullback F
 
-omit [X.Quasicategory] in
-/-- A finite diagram in the comma quasicategory has a cocone. -/
-private theorem exists_cocone_comma (hX : AdmitsFiniteColimits X) {F : X ⟶ E}
-    (hF : PreservesFiniteColimits F) (y : E _⦋0⦌) {K : SSet.{u}} [K.Finite] (d : K ⟶ Comma F y) :
-    ∃ c : simplicialRightCone K ⟶ Comma F y, simplicialRightConeDiagram.app K ≫ c = d := by
+/-- The objects of `X` with a map from their image to `y` have finite colimits. -/
+private theorem admitsFiniteColimits_comma (hX : AdmitsFiniteColimits X) {F : X ⟶ E}
+    (hF : PreservesFiniteColimits F) (y : E _⦋0⦌) : AdmitsFiniteColimits (Comma F y) := by
+  intro K _ d
   let π := simplicialOvercategoryProjection (pt y)
   have hπ : IsRightFibration π := isRightFibration_simplicialOvercategoryProjection _
   have : InnerFibration π := hπ.innerFibration
@@ -157,21 +128,23 @@ private theorem exists_cocone_comma (hX : AdmitsFiniteColimits X) {F : X ⟶ E}
     exact hF K a hac
   obtain ⟨b, hb, hbc, hbq⟩ :=
     exists_isColimitDiagram_of_exists_isInfinityColimit_postcomp (pt y) p ⟨_, hc⟩
-  obtain ⟨l, hl, hlq, -⟩ := exists_isColimitDiagram_lift_of_isRightFibration hπ hbc hbq
+  obtain ⟨l, hl, hlq, hlc⟩ := exists_isColimitDiagram_lift_of_isRightFibration hπ hbc hbq
     (hF K a hac) (hab.trans (congrArg (· ≫ π) hb.symm))
-  refine ⟨pullback.lift l a hlq, pullback.hom_ext ?_ ?_⟩
-  · exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) (pullback.lift_fst _ _ _)).trans (hl.trans hb))
-  · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (pullback.lift_snd _ _ _)).trans ha)
+  let c : simplicialRightCone K ⟶ Comma F y := pullback.lift l a hlq
+  have hcf : c ≫ pullback.fst π F = l := pullback.lift_fst _ _ _
+  have hcs : c ≫ pullback.snd π F = a := pullback.lift_snd _ _ _
+  have hrel : IsRelativeColimitDiagram (pullback.snd π F) c :=
+    isRelativeColimitDiagram_of_isPullback (IsPullback.of_hasPullback π F) c (hcf.symm ▸
+      (isRelativeColimitDiagram_iff_of_isColimitDiagram_comp (hlq.symm ▸ hF K a hac)).2 hlc)
+  refine ⟨c, pullback.hom_ext ?_ ?_,
+    (isRelativeColimitDiagram_iff_of_isColimitDiagram_comp (hcs.symm ▸ hac)).1 hrel⟩
+  · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hcf).trans (hl.trans hb))
+  · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hcs).trans ha)
 
 omit [E.Quasicategory] in
 private theorem overcategoryVertex_ofEq {a a' d : E _⦋0⦌} (f : SSet.Edge a d) (ha : a = a') :
     overcategoryVertex (f.ofEq ha rfl) = overcategoryVertex f := by
   subst ha; rfl
-
-private theorem app_δ {A B : SSet.{u}} (φ : A ⟶ B) (i : Fin 2) (z : A _⦋1⦌) :
-    φ.app (op ⦋0⦌) (A.δ i z) = B.δ i (φ.app (op ⦋1⦌) z) :=
-  ConcreteCategory.congr_hom (φ.naturality (SimplexCategory.δ i).op) z
 
 variable (F : X ⟶ E) [(SSet.mapHomotopyCategory F).Full]
 
@@ -195,10 +168,10 @@ private theorem nonempty_edge_comma {x : X _⦋0⦌} {t : (Comma F (F.app _ x)) 
   obtain ⟨z, hz₁, hz₂⟩ := exists_pullback_simplex
     (simplicialOvercategoryProjection (pt (F.app _ x))) F e.edge g.edge he
   refine ⟨SSet.Edge.mk z (pullback_simplex_ext _ _ ?_ ?_) (pullback_simplex_ext _ _ ?_ ?_)⟩
-  · rw [app_δ, hz₁, e.src_eq]; exact hf
-  · rw [app_δ, hz₂, g.src_eq]
-  · rw [app_δ, hz₁, e.tgt_eq]; exact h₁.symm
-  · rw [app_δ, hz₂, g.tgt_eq]; exact h₂.symm
+  · rw [SSet.δ_naturality_apply, hz₁, e.src_eq]; exact hf
+  · rw [SSet.δ_naturality_apply, hz₂, g.src_eq]
+  · rw [SSet.δ_naturality_apply, hz₁, e.tgt_eq]; exact h₁.symm
+  · rw [SSet.δ_naturality_apply, hz₂, g.tgt_eq]; exact h₂.symm
 
 variable [(SSet.mapHomotopyCategory F).Faithful]
 
@@ -228,11 +201,11 @@ variable {F} in
 private theorem exists_isFinal_comma (hX : AdmitsFiniteColimits X)
     (hF : PreservesFiniteColimits F) (x : X _⦋0⦌) : ∃ t, IsFinal (Comma F (F.app _ x)) t := by
   have := quasicategory_comma F (F.app _ x)
-  obtain ⟨t, h₁, h₂⟩ := exists_pullback_simplex
+  obtain ⟨t, h₁, h₂⟩ := exists_pullback_vertex
     (simplicialOvercategoryProjection (pt (F.app _ x))) F
     (overcategoryVertex (SSet.Edge.id (F.app _ x))) x
     (simplicialOvercategoryProjection_overcategoryVertex _)
-  exact ⟨t, isFinal_of_exists_cocone (fun n b ↦ exists_cocone_comma hX hF _ b)
+  exact ⟨t, isFinal_of_weaklyFinal (admitsFiniteColimits_comma hX hF _)
     (nonempty_edge_comma F h₁ h₂) (isIso_homMk_comma F h₁)⟩
 
 end Pullback
@@ -249,20 +222,13 @@ theorem isFullyFaithful_of_preservesFiniteColimits {X E : SSet.{u}} [X.Quasicate
     (range_le_fullSubcategory_of_vertices R F fun x ↦ ⟨x, rfl⟩)
   have hG : G ≫ i = F := SSet.Subcomplex.lift_ι _ _
   have hi : SimplicialMap.IsFullyFaithful i := isFullyFaithful_fullSubcategory_ι R
-  obtain ⟨fi⟩ := hi.ordinary
-  have := fi.full
-  have := fi.faithful
-  have eH : SSet.mapHomotopyCategory G ⋙ SSet.mapHomotopyCategory i =
-      SSet.mapHomotopyCategory F := by
-    rw [← hG]; exact (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp G i)).symm
-  have : (SSet.mapHomotopyCategory G ⋙ SSet.mapHomotopyCategory i).Faithful := by
-    rw [eH]; infer_instance
-  have : (SSet.mapHomotopyCategory G ⋙ SSet.mapHomotopyCategory i).Full := by
-    rw [eH]; infer_instance
-  have : (SSet.mapHomotopyCategory G).Faithful :=
-    Functor.Faithful.of_comp _ (SSet.mapHomotopyCategory i)
-  have : (SSet.mapHomotopyCategory G).Full :=
-    Functor.Full.of_comp_faithful _ (SSet.mapHomotopyCategory i)
+  have eH : SSet.mapHomotopyCategory F =
+      SSet.mapHomotopyCategory G ⋙ SSet.mapHomotopyCategory i := by
+    rw [← mapHomotopyCategory_comp_eq_comp, hG]
+  let fG : (SSet.mapHomotopyCategory G).FullyFaithful :=
+    .ofCompFaithful (G := SSet.mapHomotopyCategory i) (eH ▸ .ofFullyFaithful _)
+  have := fG.full
+  have := fG.faithful
   have hG' : PreservesFiniteColimits G := fun K _ c hc ↦ isColimitDiagram_of_fullSubcategory R _
     (by rw [Category.assoc, hG]; exact hF K c hc)
   obtain ⟨H, hH⟩ := (exists_rightAdjoint_iff_pullback_preservesRepresentability G).2
@@ -273,7 +239,7 @@ theorem isFullyFaithful_of_preservesFiniteColimits {X E : SSet.{u}} [X.Quasicate
       exact ⟨(isRightFibration_iff_rightFibrations _).2 (isRightFibration_snd G _),
         exists_isFinal_comma hX hG' x⟩)
   rw [← hG]
-  exact (hH.isFullyFaithful_iff_nonempty_fullyFaithful.2 ⟨.ofFullyFaithful _⟩).comp hi
+  exact (hH.isFullyFaithful_iff_nonempty_fullyFaithful.2 ⟨fG⟩).comp hi
 
 end
 

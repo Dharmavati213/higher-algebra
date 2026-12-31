@@ -4,10 +4,12 @@ public import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
 public import HigherAlgebra.Stable.ExtVanishing
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.TExact
+import HigherAlgebra.CategoryTheory.BijectiveOnMaps
 import HigherAlgebra.DGCategory.Nerve.DerivedHeartFunctor
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.DGCategory.Nerve.ProjectiveCells
+import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Stable.FullyFaithfulTExact
 
 /-!
@@ -23,7 +25,8 @@ projective object of `A` by any object of `A` vanish. It is enough that every ob
 monomorphism to an object for which these extensions vanish. If `F` is fully faithful, then its
 essential image consists of the objects that lie in `C≥-n` for some `n`.
 
-The criterion for fully faithful t-exact functors applies with the projective cells of `M`. The
+The criterion for fully faithful t-exact functors applies with the projective cells of `M`, which
+are the projective objects of `A` as complexes that are concentrated in degree zero. The
 functor `F` is bijective on the maps between objects of the heart, because its restriction to the
 heart is fully faithful. The extensions of positive degree of a projective cell by an object of the
 heart vanish in `M`.
@@ -99,22 +102,15 @@ private theorem exists_iso_heartObj (X : A) :
 omit [EnoughProjectives A] [C.Quasicategory] in
 include hH α in
 /-- For a projective object `X` this holds with a projective cell. -/
-private theorem exists_isProjectiveCell_iso (X : A) [Projective X] :
-    ∃ x : M.toSSet _⦋0⦌, IsProjectiveCell x ∧
-      Nonempty (SSet.HomotopyCategory.mk (F.app _ x) ≅ heartObj i X) := by
-  obtain ⟨x, hx, ⟨e⟩⟩ := M.exists_isProjectiveCell X
-  obtain ⟨j⟩ := nonempty_iso_heartObj α hx.mem_heart
-  have h : H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology 0 :=
-    congrArg (fun a : ComposableArrows A 1 ↦ a.obj 0) (hH x x (Edge.id x))
-  exact ⟨x, hx, ⟨j ≪≫ (mapHomotopyCategory _).mapIso (i.functor.mapIso (eqToIso h ≪≫ e))⟩⟩
-
-omit [EnoughProjectives A] in
-include hH in
-private theorem projective_obj {x : M.toSSet _⦋0⦌} (hx : IsProjectiveCell x) :
-    Projective (H.obj (SSet.HomotopyCategory.mk x)) := by
-  have h : H.obj (SSet.HomotopyCategory.mk x) = (M.complex x).homology 0 :=
-    congrArg (fun a : ComposableArrows A 1 ↦ a.obj 0) (hH x x (Edge.id x))
-  exact h ▸ hx.projective_homology
+private theorem exists_cell_iso
+    {j : (CategoryTheory.nerve (isProjective A).FullSubcategory : SSet.{max u v}) ⟶ M.toSSet}
+    (hj : M.IsDegreeZeroInclusion j) (X : A) [hX : Projective X] :
+    ∃ k, Nonempty (SSet.HomotopyCategory.mk (F.app _ (j.app (op ⦋0⦌) k)) ≅ heartObj i X) := by
+  let k : CategoryTheory.nerve (isProjective A).FullSubcategory _⦋0⦌ := ComposableArrows.mk₀ ⟨X, hX⟩
+  obtain ⟨e⟩ := hj.nonempty_homology_iso hH
+  obtain ⟨e'⟩ := nonempty_iso_heartObj α (hj.mem_heart (SSet.HomotopyCategory.mk k))
+  exact ⟨k, ⟨e' ≪≫ (mapHomotopyCategory _).mapIso
+    (i.functor.mapIso (e.app (SSet.HomotopyCategory.mk k)))⟩⟩
 
 include hH α in
 /-- The functor `F` is bijective on the maps between objects of the heart. -/
@@ -124,22 +120,16 @@ private theorem bijective_map_heart {X Y : M.toSSet.HomotopyCategory}
   have := M.quasicategory
   let J := mapHomotopyCategory (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective)).ι
   have := isEquivalence_heart_homology hH
-  obtain ⟨hJ⟩ := (isFullyFaithful_fullSubcategory_ι (C := M.toSSet)
-    (M.connective ⊓ M.coconnective)).ordinary
-  obtain ⟨hJ'⟩ := (isFullyFaithful_fullSubcategory_ι (P ⊓ Q)).ordinary
-  have hE : (J ⋙ mapHomotopyCategory F).FullyFaithful :=
-    (((J ⋙ H).asEquivalence.fullyFaithfulFunctor.comp i.fullyFaithfulFunctor).comp hJ').ofIso
-      α.some.symm
   induction X using SSet.HomotopyCategory.rec with | mk x => ?_
   induction Y using SSet.HomotopyCategory.rec with | mk y => ?_
   let x' : (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective) : SSet) _⦋0⦌ :=
     ⟨x, (mem_fullSubcategory_obj_zero _ _).2 hX⟩
   let y' : (fullSubcategory M.toSSet (M.connective ⊓ M.coconnective) : SSet) _⦋0⦌ :=
     ⟨y, (mem_fullSubcategory_obj_zero _ _).2 hY⟩
-  let X' := SSet.HomotopyCategory.mk x'
-  let Y' := SSet.HomotopyCategory.mk y'
-  exact (Function.Bijective.of_comp_iff _ (hJ.homEquiv (X := X') (Y := Y')).bijective).1
-    (hE.homEquiv (X := X') (Y := Y')).bijective
+  exact (bijective_map_iff_of_comp_iso (F := (J ⋙ H) ⋙ i.functor) (G := J)
+    (G' := mapHomotopyCategory (fullSubcategory C (P ⊓ Q)).ι) α.some
+    (SSet.HomotopyCategory.mk x') (SSet.HomotopyCategory.mk y')).1
+      (Functor.FullyFaithful.ofFullyFaithful ((J ⋙ H) ⋙ i.functor)).homEquiv.bijective
 
 variable (hC : IsStable C) (h : IsTStructure P Q) (hc : IsLeftComplete Q)
   (hF : IsTExact M.connective M.coconnective P Q F)
@@ -151,13 +141,15 @@ private theorem extVanishes_of_isFullyFaithful (hf : SimplicialMap.IsFullyFaithf
     [Projective X] {n : ℤ} (hn : 0 < n) : ExtVanishes n (heartObj i X) (heartObj i Y) := by
   have := M.quasicategory
   have hM := M.isStable_of_projective
-  obtain ⟨x, hx, hx'⟩ := exists_isProjectiveCell_iso hH α X
+  obtain ⟨j, hj, -⟩ := M.existsUnique_isDegreeZeroInclusion
+  obtain ⟨k, hk⟩ := exists_cell_iso hH α hj X
   obtain ⟨y, hy, hy'⟩ := exists_iso_heartObj hH α Y
-  have h := hx.extVanishes hy.1 hn
-  obtain ⟨s, hs, rfl⟩ := hM.exists_isSuspensionFamily x 0
+  have h := hj.extVanishes k hy.1 hn
+  obtain ⟨s, hs, hs₀⟩ := hM.exists_isSuspensionFamily (j.app _ k) 0
   obtain ⟨t, ht, rfl⟩ := hM.exists_isSuspensionFamily y 0
+  rw [← hs₀] at h hk
   rw [extVanishes_iff hM hs ht ⟨Iso.refl _⟩ ⟨Iso.refl _⟩] at h
-  rw [extVanishes_iff hC (hs.map hM hC hF.1) (ht.map hM hC hF.1) hx' hy']
+  rw [extVanishes_iff hC (hs.map hM hC hF.1) (ht.map hM hC hF.1) hk hy']
   exact hf.ordinary.some.homEquiv.subsingleton_congr.1 h
 
 include hH α hC h hc hF in
@@ -192,26 +184,30 @@ theorem isFullyFaithful_tfae :
     exact ⟨SSet.HomotopyCategory.objEquiv (i.functor.obj Z), φ, hφ, hZ⟩
   tfae_have 2 → 1 := by
     intro h₂
+    obtain ⟨j, hj, -⟩ := M.existsUnique_isDegreeZeroInclusion
+    obtain ⟨e⟩ := hj.nonempty_homology_iso hH
     refine hF.isFullyFaithful_of_cells
-      (K := fun X ↦ ∃ x, SSet.HomotopyCategory.mk x = X ∧ IsProjectiveCell x) hM hC hT h
+      (K := fun X ↦ ∃ k, SSet.HomotopyCategory.mk (j.app _ k) = X) hM hC hT h
       M.isLeftComplete_coconnective hc (fun X ↦ ?_) ?_ (fun x hx ↦ ?_) ?_ ?_ ?_
     · obtain ⟨n, hn⟩ := exists_shift_connective X
       exact ⟨-n, hn⟩
-    · rintro _ ⟨x, rfl, hx⟩
-      exact hx.mem_heart.1
-    · obtain ⟨k, z, f, g, hfg, hk, hz⟩ := exists_isProjectiveCell_hasFiberSequence hx
-      exact ⟨k, z, f, g, hfg, ⟨k, rfl, hk⟩, hz⟩
-    · rintro _ Y ⟨x, rfl, hx⟩ hY
-      exact bijective_map_heart hH α hx.mem_heart hY
-    · rintro _ Y ⟨x, rfl, hx⟩ hY n hn
-      exact hx.extVanishes hY.1 hn
-    · rintro _ Y ⟨x, rfl, hx⟩ hY n hn
+    · rintro _ ⟨k, rfl⟩
+      exact (hj.mem_heart (SSet.HomotopyCategory.mk k)).1
+    · obtain ⟨k, z, f, g, hfg, hz⟩ := hj.exists_hasFiberSequence hx
+      exact ⟨_, z, f, g, hfg, ⟨k, rfl⟩, hz⟩
+    · rintro _ Y ⟨k, rfl⟩ hY
+      exact bijective_map_heart hH α (hj.mem_heart (SSet.HomotopyCategory.mk k)) hY
+    · rintro _ Y ⟨k, rfl⟩ hY n hn
+      exact hj.extVanishes k hY.1 hn
+    · rintro _ Y ⟨k, rfl⟩ hY n hn
       induction Y using SSet.HomotopyCategory.rec with | mk y => ?_
-      have hX := projective_obj hH hx
-      obtain ⟨s, hs, hs₀⟩ := hC.exists_isSuspensionFamily (F.app _ x) 0
+      have hX : Projective (H.obj (SSet.HomotopyCategory.mk (j.app _ k))) :=
+        Projective.of_iso (e.app (SSet.HomotopyCategory.mk k)).symm (k.obj 0).property
+      obtain ⟨s, hs, hs₀⟩ := hC.exists_isSuspensionFamily (F.app _ (j.app _ k)) 0
       obtain ⟨t, ht, ht₀⟩ := hC.exists_isSuspensionFamily (F.app _ y) 0
       have h₃ := h₂ _ (H.obj (SSet.HomotopyCategory.mk y)) hX n hn
-      rw [extVanishes_iff hC hs ht (hs₀ ▸ nonempty_iso_heartObj α hx.mem_heart)
+      rw [extVanishes_iff hC hs ht
+        (hs₀ ▸ nonempty_iso_heartObj α (hj.mem_heart (SSet.HomotopyCategory.mk k)))
         (ht₀ ▸ nonempty_iso_heartObj α hY)] at h₃
       exact (extVanishes_iff hC hs ht ⟨eqToIso (congrArg _ hs₀)⟩ ⟨eqToIso (congrArg _ ht₀)⟩).2 h₃
   tfae_finish

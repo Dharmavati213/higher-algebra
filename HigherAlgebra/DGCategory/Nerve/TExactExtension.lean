@@ -3,10 +3,12 @@ module
 public import HigherAlgebra.DGCategory.Nerve.UniversalProperty
 public import HigherAlgebra.Stable.LeftCompletionFunctor
 public import HigherAlgebra.Stable.TExactFunctorCategory
+import HigherAlgebra.CategoryTheory.UniqueUpToIso
 import HigherAlgebra.DGCategory.Nerve.DerivedHeartFunctor
 import HigherAlgebra.DGCategory.Nerve.DerivedUniversalProperty
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategories.FunctorHomotopyCategories
+import HigherAlgebra.Stable.HeartFunctors
 import HigherAlgebra.Stable.SeparatedTStructure
 import HigherAlgebra.Stable.TruncationFunctors
 import HigherAlgebra.Stable.TruncationSequence
@@ -178,12 +180,7 @@ private theorem exists_comparison :
       IsQuasicategoryLeftAdjoint τ (fullSubcategory C Q).ι ∧ IsDeterminedByTruncation H τ T ∧
         SSet.categoricalEquivalences (homotopyCategoryNerveComparison
           (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v})) ∧ T.IsEquivalence := by
-  have : ((ihom M.toSSet).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
-  have hτ := (h.isTruncationPair_add_one hC 0).isReflectiveSubcategory hC
-  rw [shift_zero hC h.2.1] at hτ
-  obtain ⟨τ, hτ⟩ := hτ
+  obtain ⟨τ, hτ⟩ := (h.isTruncationPair_right hC).isReflectiveSubcategory hC
   obtain ⟨⟨T, hT⟩, -⟩ := exists_isDeterminedByTruncation_of_isLeftComplete hH hC h hQ hτ
   exact ⟨τ, T, hτ, hT, (categoricalEquivalences_nerveComparison_comp_nerveMap_iff T).1
     (hT.categoricalEquivalences_of_isLeftComplete hH hC h hQ hτ)⟩
@@ -192,11 +189,6 @@ private theorem exists_comparison :
 theorem categoricalEquivalences_tExactFunctors :
     SSet.categoricalEquivalences (homotopyCategoryNerveComparison
       (tExactFunctors M.connective M.coconnective P Q : SSet.{max u v})) := by
-  have : ((ihom M.toSSet).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
-  have : (tExactFunctors M.connective M.coconnective P Q : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
   obtain ⟨-, -, -, -, hT, -⟩ := exists_comparison hH hC h hQ
   rw [homotopyCategoryNerveComparison_eq]
   exact categoricalEquivalences_nerveAdjunction_unit_of_isFullyFaithful
@@ -205,9 +197,6 @@ theorem categoricalEquivalences_tExactFunctors :
 /-- The restriction of t-exact functors to the heart is fully faithful. -/
 theorem full_faithful_restrictToHeart :
     (restrictToHeart M P Q).Full ∧ (restrictToHeart M P Q).Faithful := by
-  have : ((ihom M.toSSet).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
   have := isEquivalence_heart_homology hH
   obtain ⟨τ, T, hτ, hT, -, _⟩ := exists_comparison hH hC h hQ
   obtain ⟨hJ⟩ := (isFullyFaithful_homOfLE (M := M) (H := H) (P := P) (Q := Q)).ordinary
@@ -230,9 +219,6 @@ theorem existsUnique_restrictToHeart_iso
     (∃ F, Nonempty ((restrictToHeart M P Q).obj F ≅ g)) ∧
       ∀ F F' (α : (restrictToHeart M P Q).obj F ≅ g) (α' : (restrictToHeart M P Q).obj F' ≅ g),
         ∃! β : F ≅ F', (restrictToHeart M P Q).map β.hom ≫ α'.hom = α.hom := by
-  have : ((ihom M.toSSet).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have : (fullSubcategory _ (derivedFunctors H P Q) : SSet.{max u v}).Quasicategory :=
-    fullSubcategory_quasicategory _
   intro g
   refine ⟨?_, fun F F' α α' ↦ ?_⟩
   · obtain ⟨τ, T, hτ, hT, -, _⟩ := exists_comparison hH hC h hQ
