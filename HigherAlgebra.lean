@@ -484,6 +484,8 @@ import HigherAlgebra.Operad.PointedSetsWithSubset
 import HigherAlgebra.Operad.PointedSmashEquivalence
 import HigherAlgebra.Operad.PowerOperad
 import HigherAlgebra.Operad.PreoperadModel
+import HigherAlgebra.Operad.PreoperadMonoidal
+import HigherAlgebra.Operad.PreoperadMonoidalModel
 import HigherAlgebra.Operad.PreoperadNotRightProper
 import HigherAlgebra.Operad.PreoperadSmash
 import HigherAlgebra.Operad.PreoperadSmashCharacterization
@@ -495,6 +497,7 @@ import HigherAlgebra.Operad.SimplicialNerveCriterion
 import HigherAlgebra.Operad.SmashBaseChange
 import HigherAlgebra.Operad.SmashConeMarkings
 import HigherAlgebra.Operad.SmashPattern
+import HigherAlgebra.Operad.SmashPushoutProduct
 import HigherAlgebra.Operad.SmashWeakEquivalences
 import HigherAlgebra.Operad.StableTensorFunctor
 import HigherAlgebra.Operad.SubsetDiagramEdges
