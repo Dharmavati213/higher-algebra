@@ -1,6 +1,6 @@
 {
   "ref": "5.2.1.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.twistedArrowsYoneda",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5694#issuecomment-8191821207",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.twistedArrowsYoneda",
   "implementation": "HigherToposTheory.WeakExponentialLimit.twistedProjection_classifiedByPrintedYoneda",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5972#issuecomment-8239818475",
+    "sha256": "05305ba0bfa92e87dcc218d0298de3c2479f3bbf1f23cac36fda20a846418a30"
+  }
 }
