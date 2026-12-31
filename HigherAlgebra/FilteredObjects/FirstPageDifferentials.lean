@@ -28,7 +28,7 @@ universe u
 namespace HigherAlgebra.GappedObjects
 
 /-- The restriction of a family of boundary maps along an order-preserving map. -/
-theorem IsBoundary.exists_map {C : SSet.{u}} [C.Quasicategory] {I J : Type u} [PartialOrder I]
+theorem IsBoundary.exists_map {C : SSet.{u}} {I J : Type u} [PartialOrder I]
     [PartialOrder J] {Y : nerve (OrderedPairs I) ⟶ C}
     {s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C}
     {d : ∀ a b : OrderedPairs I, a.1.2 = b.1.1 → (mk (Y.app _ (nerveEquiv.symm b)) ⟶

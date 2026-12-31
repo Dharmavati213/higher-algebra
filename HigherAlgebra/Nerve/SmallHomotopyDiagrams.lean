@@ -1,8 +1,8 @@
 module
 
 public import HigherAlgebra.Nerve.ArrowValues
+public import HigherAlgebra.Nerve.DiagramArrows
 public import HigherToposTheory.Chapter6.AdjunctionCounits
-import HigherAlgebra.Nerve.DiagramArrows
 
 /-!
 # Diagrams in the homotopy category indexed by small categories
@@ -18,7 +18,7 @@ public section
 
 open CategoryTheory Opposite HigherToposTheory
 open HigherToposTheory.CohomologyProductFunctoriality (homotopyCategoryFunctor)
-open HigherToposTheory.SliceClassification (homEdge homEdge_naturality)
+open HigherToposTheory.SliceClassification (homEdge)
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial
 
@@ -42,9 +42,8 @@ theorem isValue_homotopyDiagram (F : smallNerve.{u} J ⟶ C) {a b : J} (f : a �
 
 /-- The transformation of diagrams in the homotopy category given by a homotopy of diagrams. -/
 @[expose] noncomputable def homotopyDiagramMap {F G : smallNerve.{u} J ⟶ C}
-    (H : SSet.Homotopy F G) : homotopyDiagram F ⟶ homotopyDiagram G where
-  app a := homMk (homEdge H (nerveEquiv.symm (AsSmall.up.obj a)))
-  naturality _ _ f := homEdge_naturality H (nerve.edgeMk (AsSmall.up.map f))
+    (H : SSet.Homotopy F G) : homotopyDiagram F ⟶ homotopyDiagram G :=
+  Functor.whiskerLeft AsSmall.up (homotopyCategoryFunctorMap H)
 
 /-- The component at `a` is the class of the edge given by the homotopy. -/
 theorem homotopyDiagramMap_app {F G : smallNerve.{u} J ⟶ C} (H : SSet.Homotopy F G) (a : J) :

@@ -86,16 +86,10 @@ theorem IsTStructure.exists_isColimitOf (h : IsTStructure P Q) (hC : IsStable C)
     (hX : ∀ n : ℕ, P (mk (X.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (op ⦋n⦌ₛ)))))) :
     ∃ W, IsColimitOf W X := by
   obtain ⟨L, rfl, hL⟩ := exists_freeSimplicialObject hC.admitsFiniteColimits X
-  have hL' (d : AsSmall.{u} MixedSimplexCategoryᵒᵖ) : P (mk (L.app (op ⦋0⦌) (nerveVertex d))) := by
-    refine (h.isTruncationPair_left hC).left_of_isPointwiseLeftKan hC hL
-      (fun ⟨⟨⟨⟨n, i⟩⟩⟩⟩ hd ↦ ?_) d
-    obtain rfl : i = 1 := hd
-    exact hX n.len
   have hY : Subcomplex.range (smallNerveMap fullInclusion.op ≫ L) ≤ fullSubcategory C P :=
     range_le_fullSubcategory_of_vertices _ _ fun x ↦ by
       obtain ⟨a, rfl⟩ := nerveVertex_surjective x
-      exact (app_smallNerveMap_comp fullInclusion.op L (a := AsSmall.down.obj a) rfl).symm ▸
-        hL' (AsSmall.up.obj (fullInclusion.op.obj (AsSmall.down.obj a)))
+      exact left_fullInclusion hC h hL hX (AsSmall.down.obj a).unop.len
   obtain ⟨c, hc, hc'⟩ :=
     h.hasColimitsOfShape_simplicialObjectShape_left hC hQ (Subcomplex.lift _ hY)
   exact exists_isColimitOf_of_isColimitDiagram hL (c := c ≫ (fullSubcategory C P).ι)
@@ -107,7 +101,6 @@ end Existence
 /-- There is a map from a semisimplicial object to the freely generated simplicial object for which
 the comparison of the unnormalized complex with the normalized complex is an isomorphism. -/
 theorem exists_unit_isIso_normalizedComparison {C : SSet.{u}} [C.Quasicategory]
-    [Preadditive C.HomotopyCategory]
     {L : smallNerve.{u} MixedSimplexCategoryᵒᵖ ⟶ C}
     (hL : IsPointwiseLeftKan (smallProperty semiObjects) L) :
     ∃ η : homotopyDiagram (smallNerveMap semiInclusion.op ≫ L) ⟶
