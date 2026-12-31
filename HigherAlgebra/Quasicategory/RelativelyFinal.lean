@@ -15,6 +15,7 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionAdjunction
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
+import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 
 /-!
 # Relatively final objects
@@ -222,7 +223,8 @@ private theorem isCartesianEdge_of_comp_eq_const [X.Quasicategory] [S.Quasicateg
       stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
     rfl
 
-private theorem δ_one_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
+/-- The source of the edge `{k} ⊗ Δ[1]` of a cylinder lies at time `0`. -/
+theorem δ_one_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
     stdSimplex.δ 1 ≫ (lift (SSet.const k) (𝟙 _) : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1]) =
       SSet.const k ≫ ι₀ := by
   rw [SSet.const_comp]
@@ -230,6 +232,17 @@ private theorem δ_one_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
   · rw [Category.assoc, lift_fst, SSet.comp_const, SSet.const_comp]
     rfl
   · rw [Category.assoc, lift_snd, Category.comp_id, stdSimplex.δ_one_eq_const, SSet.const_comp]
+    rfl
+
+/-- The target of the edge `{k} ⊗ Δ[1]` of a cylinder lies at time `1`. -/
+theorem δ_zero_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
+    stdSimplex.δ 0 ≫ (lift (SSet.const k) (𝟙 _) : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1]) =
+      SSet.const k ≫ ι₁ := by
+  rw [SSet.const_comp]
+  apply CartesianMonoidalCategory.hom_ext
+  · rw [Category.assoc, lift_fst, SSet.comp_const, SSet.const_comp]
+    rfl
+  · rw [Category.assoc, lift_snd, Category.comp_id, stdSimplex.δ_zero_eq_const, SSet.const_comp]
     rfl
 
 private theorem lift_const_whiskerRight {K L : SSet.{u}} (f : K ⟶ L) (k : K _⦋0⦌) :
@@ -309,6 +322,46 @@ theorem hasLiftingProperty_boundary_of_isRelativelyFinal (h : ∀ x, IsRelativel
   | succ n =>
     obtain ⟨l, hl, hl'⟩ := h _ n a s sq.w rfl
     exact ⟨⟨l, hl, hl'⟩⟩
+
+/-- Two relatively final objects with the same image are connected by an invertible edge over a
+degenerate edge. -/
+theorem IsRelativelyFinal.exists_invStruct [InnerFibration p] {x y : X _⦋0⦌}
+    (hx : IsRelativelyFinal p x) (hy : IsRelativelyFinal p y)
+    (h : p.app (op ⦋0⦌) x = p.app (op ⦋0⦌) y) :
+    ∃ k : Edge x y, SSet.yonedaEquiv.symm k.edge ≫ p = SSet.const (p.app (op ⦋0⦌) x) ∧
+      Nonempty k.InvStruct := by
+  let i : (Δ[0] : SSet.{u}) ⟶ S := SSet.const (p.app (op ⦋0⦌) x)
+  let g := pullback.fst p i
+  have sq := IsPullback.of_hasPullback p i
+  have : (pullback p i).Quasicategory := quasicategory_of_innerFibration (pullback.snd p i)
+  have key {z : X _⦋0⦌} (hz : IsRelativelyFinal p z)
+      (hz' : p.app (op ⦋0⦌) z = p.app (op ⦋0⦌) x) : ∃ z' : (pullback p i) _⦋0⦌,
+        g.app (op ⦋0⦌) z' = z ∧ LeanFormalizations.Quasicategories.IsFinal (pullback p i) z' := by
+    let v : (Δ[0] : SSet.{u}) ⟶ pullback p i := pullback.lift (SSet.const z) (𝟙 _) (by
+      rw [SSet.const_comp, hz', Category.id_comp])
+    have hv : g.app (op ⦋0⦌) (SSet.yonedaEquiv v) = z := by
+      rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, SSet.yonedaEquiv_const]
+    refine ⟨SSet.yonedaEquiv v, hv, fun n f hf ↦ ?_⟩
+    obtain ⟨l, hl, -⟩ := IsRelativelyFinal.of_isPullback sq (x := SSet.yonedaEquiv v)
+      (hv.symm ▸ hz) n f (stdSimplex.isTerminalObj₀.from _) (stdSimplex.isTerminalObj₀.hom_ext _ _) hf
+    exact ⟨l, hl⟩
+  obtain ⟨x', hx', hx''⟩ := key hx rfl
+  obtain ⟨y', hy', hy''⟩ := key hy h.symm
+  obtain ⟨tx⟩ := ((HigherToposTheory.SimplicialMap.isHFinal_iff_isFinal x').2
+    hx'').isTerminal_homotopyCategory
+  obtain ⟨ty⟩ := ((HigherToposTheory.SimplicialMap.isHFinal_iff_isFinal y').2
+    hy'').isTerminal_homotopyCategory
+  obtain ⟨k, hk⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom
+    (tx.uniqueUpToIso ty).hom
+  have : IsIso (HomotopyCategory.homMk k) := by
+    rw [hk]
+    exact (tx.uniqueUpToIso ty).isIso_hom
+  obtain ⟨I⟩ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct k).1 this
+  refine ⟨Edge.mk (g.app _ k.edge) ((k.map g).src_eq.trans hx') ((k.map g).tgt_eq.trans hy'), ?_,
+    ⟨(I.map g).ofEq rfl⟩⟩
+  change SSet.yonedaEquiv.symm (g.app _ k.edge) ≫ p = _
+  rw [← SSet.yonedaEquiv_symm_comp, Category.assoc, pullback.condition, ← Category.assoc,
+    SSet.comp_const]
 
 /-! ### The empty product -/
 
