@@ -6,16 +6,11 @@ public import HigherToposTheory.Chapter2.CocartesianEdges
 public import LeanFormalizations.Quasicategories.FinalObjects
 import HigherAlgebra.MarkedSimplicialSet.LeftMarkedAnodyne
 import HigherAlgebra.Quasicategory.CocartesianLifts
-import HigherAlgebra.Quasicategory.DiscreteCone
-import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter3.FinalVertexMarkedPrism
-import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter3.SimplicialCylinderPrismComparison
 import HigherToposTheory.Chapter4.PointwiseKanExtensionAdjunction
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
-import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
-import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 
 /-!
 # Relatively final objects
@@ -23,6 +18,18 @@ import HigherToposTheory.Chapter5.DetectQuasicategoryAdjunction
 Let `p : X ⟶ S`. An object `x` of `X` is final relative to `p` if every simplex of positive
 dimension of `S` whose boundary is lifted to `X` with last vertex `x` lifts to `X`, compatibly with
 the lift of the boundary (`IsRelativelyFinal`). For maps to a point these are the final objects.
+
+* An object is final relative to `p` if and only if it is a product relative to `p` of the empty
+  family (`isRelativeProduct_iff_isRelativelyFinal`).
+* Relatively final objects are stable under base change (`IsRelativelyFinal.of_isPullback`). Two of
+  them with the same image are equivalent (`IsRelativelyFinal.exists_invStruct`).
+* If all objects of `X` are final relative to `p` and `p` is surjective on objects, then `p` has the
+  lifting property against all inclusions `∂Δ[n] ⟶ Δ[n]`
+  (`hasLiftingProperty_boundary_of_isRelativelyFinal`).
+* Suppose that `S₁ ⟶ S` is the inclusion of a coreflective part, in the sense that a homotopy moves
+  `S` into `S₁`. If this homotopy has coCartesian lifts and the restriction of `p` to `S₁` has the
+  lifting property against the inclusions `∂Δ[n + 1] ⟶ Δ[n + 1]`, then the objects of `X` over `S₁`
+  are final relative to `p` (`isRelativelyFinal_of_isPullback`).
 -/
 
 public section
@@ -196,7 +203,8 @@ private theorem exists_cylinder_extension [InnerFibration p] [S.Quasicategory] {
     apply HigherToposTheory.MarkedSSet.hom_ext
     change glue ≫ p = (HigherToposTheory.terminalPrism (n + 1)).ι ≫ b
     apply pb.hom_ext
-    · rw [pb.inl_desc_assoc, ht, HigherToposTheory.SimplicialCylinderPrismComparison.terminalIn_ι_assoc]
+    · rw [pb.inl_desc_assoc, ht,
+        HigherToposTheory.SimplicialCylinderPrismComparison.terminalIn_ι_assoc]
     · rw [pb.inr_desc_assoc, hc]
       exact (congrArg (· ≫ b) hi).symm⟩
   obtain ⟨l⟩ := ((hP _ (markedAnodyne_finalVertexMarkedPrismInclusion (n + 1))).sq_hasLift
@@ -216,7 +224,8 @@ private theorem isCartesianEdge_of_comp_eq_const [X.Quasicategory] [S.Quasicateg
     (hs : e ≫ p = SSet.const s) : IsCartesianEdge p e := by
   rw [HigherToposTheory.isCartesianEdge_iff_shared]
   apply LeanFormalizations.Quasicategories.isCartesianEdge_of_invStruct
-  refine nonempty_invStruct_of_isCocartesianEdge (p := p) _ ?_ ⟨(Edge.InvStruct.invStructId s).ofEq ?_⟩
+  refine nonempty_invStruct_of_isCocartesianEdge (p := p) _ ?_
+    ⟨(Edge.InvStruct.invStructId s).ofEq ?_⟩
   · rwa [Edge.mk'_edge, Equiv.symm_apply_apply]
   · change _ = p.app _ (SSet.yonedaEquiv e)
     rw [← SSet.yonedaEquiv_comp, hs, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
@@ -343,7 +352,8 @@ theorem IsRelativelyFinal.exists_invStruct [InnerFibration p] {x y : X _⦋0⦌}
       rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, SSet.yonedaEquiv_const]
     refine ⟨SSet.yonedaEquiv v, hv, fun n f hf ↦ ?_⟩
     obtain ⟨l, hl, -⟩ := IsRelativelyFinal.of_isPullback sq (x := SSet.yonedaEquiv v)
-      (hv.symm ▸ hz) n f (stdSimplex.isTerminalObj₀.from _) (stdSimplex.isTerminalObj₀.hom_ext _ _) hf
+      (hv.symm ▸ hz) n f (stdSimplex.isTerminalObj₀.from _)
+      (stdSimplex.isTerminalObj₀.hom_ext _ _) hf
     exact ⟨l, hl⟩
   obtain ⟨x', hx', hx''⟩ := key hx rfl
   obtain ⟨y', hy', hy''⟩ := key hy h.symm
@@ -407,7 +417,8 @@ theorem isRelativelyInitial_iff_isRelativelyFinal {A B : SSet.{u}} (hA : IsIniti
     HigherToposTheory.simplicialJoinInr_naturality f f'
   constructor
   · intro h n a s ha hx
-    obtain ⟨α, β, pb, hα, hβ, -⟩ := HigherToposTheory.PointwiseKanExtension.exists_rightMappingBoundaryPushout.{u} n
+    obtain ⟨α, β, pb, hα, hβ, -⟩ :=
+      HigherToposTheory.PointwiseKanExtension.exists_rightMappingBoundaryPushout.{u} n
     let t := HigherToposTheory.simplicialJoinStdIso.{u} n 0
     let P : HigherToposTheory.JoinLiftingProblem (boundary.{u} n).ι k p :=
       { left := J.map (𝟙 _ ×ₘ e.inv) ≫ α ≫ a

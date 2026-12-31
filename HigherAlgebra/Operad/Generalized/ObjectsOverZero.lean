@@ -6,9 +6,6 @@ public import HigherAlgebra.Quasicategory.RelativelyFinal
 public import HigherToposTheory.Chapter1.WeakContractibility
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.InertEdge
-import HigherAlgebra.Quasicategory.NerveCommaObject
-import HigherToposTheory.Chapter2.HFinalContractibility
-import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 
 /-!
 # Objects over `⟨0⟩`
@@ -61,7 +58,7 @@ theorem Quasicategory.kanComplex_and_isWeaklyContractible_iff {K : SSet.{u}} (t 
     have : HomotopicalAlgebra.Fibration t :=
       HigherToposTheory.fibration_of_trivialKanFibrations
         ((HigherToposTheory.trivialKanFibrations_iff _).2 h)
-    have : (Δ[0] : SSet.{u}).KanComplex := 
+    have : (Δ[0] : SSet.{u}).KanComplex :=
       LeanFormalizations.Quasicategories.kanComplex_standardPoint
     have : K.KanComplex := HomotopicalAlgebra.isFibrant_of_fibration t
     refine ⟨this, ?_⟩
@@ -141,7 +138,7 @@ theorem HasInertLifts.isRelativelyFinal {q : X ⟶ FinitePointed.nerve.{u}} (hq 
   obtain ⟨w, rfl⟩ := exists_nerveFiber_vertex hw
   refine isRelativelyFinal_of_isPullback (r := stdSimplex.isTerminalObj₀.from _)
     FinitePointed.ι₀_zeroHomotopy (FinitePointed.ι₁_zeroHomotopy.trans (SSet.comp_const _ _).symm)
-    ?_ (fun x ↦ ?_) (IsPullback.of_hasPullback q _) 
+    ?_ (fun x ↦ ?_) (IsPullback.of_hasPullback q _)
     (fun n ↦ (kanComplex_and_isWeaklyContractible_iff _).1 h (n + 1)) w
   · refine Eq.trans (congrArg (· ≫ _) ?_)
       ((FinitePointed.lift_const_snd_zeroHomotopy _).trans (SSet.comp_const _ _).symm)

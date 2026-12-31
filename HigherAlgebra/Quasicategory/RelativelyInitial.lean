@@ -3,12 +3,7 @@ module
 public import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.DiscreteCone
 public import HigherToposTheory.Chapter3.MarkedAnodyneOvercategories
-import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
-import HigherToposTheory.Chapter2.CartesianFiberSequences
-import HigherToposTheory.Chapter2.OneSidedFibrationDuality
-import HigherToposTheory.Chapter2.RelativeOvercategoryRightFibration
 import HigherToposTheory.Chapter4.RelativeColimits
-import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 
 /-!
 # Restriction of cones along a map of diagrams

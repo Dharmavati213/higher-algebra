@@ -12,7 +12,6 @@ import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Quasicategory.RelativelyInitial
 import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
-import HigherToposTheory.Chapter6.MappingSpaceBoundaryCriterion
 import HigherToposTheory.Chapter7.PostnikovDiagonalTower
 
 /-!
@@ -39,8 +38,8 @@ The predicate `IsGeneralizedOperad q` is the conjunction of three conditions.
 * `HasInertLifts q`: inert morphisms have coCartesian lifts with given source.
 * `HasPullbackFibers q`: over an inert pushout square, the fibers of `q` form a pullback square of
   ∞-categories.
-* `HasRelativeLimitSquares q q`: a square in `X` over an inert pushout square, all of whose edges are
-  coCartesian, is a limit diagram relative to `q`.
+* `HasRelativeLimitSquares q q`: a square in `X` over an inert pushout square, all of whose edges
+  are coCartesian, is a limit diagram relative to `q`.
 
 We show that the identity of `N(Fin∗)` is a generalized ∞-operad (`isGeneralizedOperad_id`), that
 the structure map of a generalized ∞-operad is a categorical fibration

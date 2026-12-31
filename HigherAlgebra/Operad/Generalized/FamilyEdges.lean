@@ -3,14 +3,9 @@ module
 public import HigherAlgebra.Operad.Generalized.Families
 public import HigherAlgebra.Operad.Generalized.InertProducts
 public import HigherAlgebra.Operad.OperadMap
-import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Operad.OperadFibrationCriterion
-import HigherAlgebra.Quasicategory.CocartesianLifts
-import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.ProductProjection
-import HigherAlgebra.Quasicategory.RelativeLimit
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 

@@ -7,7 +7,6 @@ public import HigherAlgebra.Quasicategory.NerveFiber
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.Generalized.ContractibleZero
 import HigherAlgebra.Operad.Generalized.FamilyFibers
-import HigherAlgebra.Operad.Generalized.ObjectsOverZero
 
 /-!
 # Families of ∞-operads and generalized ∞-operads

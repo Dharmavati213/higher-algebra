@@ -70,7 +70,8 @@ private theorem isCocartesianEdge_point_iff (e : (Δ[1] : SSet.{u}) ⟶ C) :
   · intro h
     refine (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).2
       (nonempty_invStruct_of_isCocartesianEdge (p := terminal.from C) _ ?_
-        ⟨(Edge.InvStruct.invStructId ((terminal.from C).app _ (C.δ 1 (SSet.yonedaEquiv e)))).ofEq ?_⟩)
+        ⟨(Edge.InvStruct.invStructId
+          ((terminal.from C).app _ (C.δ 1 (SSet.yonedaEquiv e)))).ofEq ?_⟩)
     · rwa [Edge.mk'_edge, Equiv.symm_apply_apply]
     · apply SSet.yonedaEquiv.symm.injective
       exact terminal.hom_ext _ _

@@ -5,7 +5,6 @@ import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
 # Recognizing ∞-operads by gluing

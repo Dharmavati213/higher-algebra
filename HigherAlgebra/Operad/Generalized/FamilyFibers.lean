@@ -5,19 +5,12 @@ public import HigherAlgebra.Operad.Generalized.FamilyEdges
 public import HigherAlgebra.Operad.Generalized.PullbackFibers
 public import HigherAlgebra.Quasicategory.RelativelyFinal
 import HigherAlgebra.FinitePointed.Zero
-import HigherAlgebra.Operad.Generalized.ContractibleZero
-import HigherAlgebra.Operad.Generalized.ObjectsOverZero
 import HigherAlgebra.Operad.Generalized.SquareExtensions
-import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NerveCommaObject
-import HigherAlgebra.Quasicategory.ProductProjection
-import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.SourceTransport
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
-import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 
 /-!
@@ -130,7 +123,8 @@ private theorem exists_fiber_edge {x y : (familyFiber p c) _⦋0⦌}
   exact ⟨l, hl⟩
 
 variable (p c) in
-/-- The fibers of an inner fibration to `C ⊗ N(Fin∗)` over the objects of `C` are quasicategories. -/
+/-- The fibers of an inner fibration to `C ⊗ N(Fin∗)` over the objects of `C` are
+quasicategories. -/
 theorem quasicategory_familyFiber [InnerFibration p] : (familyFiber p c).Quasicategory := by
   have : InnerFibration (familyFiberMap p c) := (innerFibration_iff _).2
     (innerFibrations.of_isPullback (isPullback_familyFiber p c) (mem_innerFibrations p))

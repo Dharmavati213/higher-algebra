@@ -5,9 +5,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.CompStruct
 import HigherAlgebra.MarkedSimplicialSet.LocalFibrations
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
-import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.InnerFibrationEdgeRepresentative
 
 /-!
@@ -80,7 +78,8 @@ equivalence. There is an equivalence `k : y₁ ⟶ y` over `u`, and every edge `
 `y` has a composite with `k` over each composite of `u` and `p(d)`. -/
 theorem exists_source_transport (hp : IsCategoricalFibration p) {y : X _⦋0⦌} {s : S _⦋0⦌}
     (u : Edge s (p.app _ y)) (hu : Nonempty u.InvStruct) :
-    ∃ (y₁ : X _⦋0⦌) (k : Edge y₁ y), Nonempty k.InvStruct ∧ p.app _ y₁ = s ∧ p.app _ k.edge = u.edge ∧
+    ∃ (y₁ : X _⦋0⦌) (k : Edge y₁ y), Nonempty k.InvStruct ∧ p.app _ y₁ = s ∧
+      p.app _ k.edge = u.edge ∧
       ∀ (z : X _⦋0⦌) (d : Edge y z) (v : Edge s (p.app _ z)),
         Nonempty (Edge.CompStruct u (d.map p) v) →
           ∃ d₁ : Edge y₁ z, Nonempty (Edge.CompStruct k d d₁) ∧ p.app _ d₁.edge = v.edge := by
@@ -109,7 +108,8 @@ theorem exists_source_transport (hp : IsCategoricalFibration p) {y : X _⦋0⦌}
   have hkk : IsIso (homMk k) := by
     rw [hk', hk₀]
     infer_instance
-  refine ⟨y₁, k, (isIso_homMk_iff_nonempty_invStruct k).1 hkk, rfl, congrArg Edge.edge hk, fun z d v ⟨τ⟩ ↦ ?_⟩
+  refine ⟨y₁, k, (isIso_homMk_iff_nonempty_invStruct k).1 hkk, rfl,
+    congrArg Edge.edge hk, fun z d v ⟨τ⟩ ↦ ?_⟩
   subst hk
   exact exists_compStruct_map_eq p k d τ
 

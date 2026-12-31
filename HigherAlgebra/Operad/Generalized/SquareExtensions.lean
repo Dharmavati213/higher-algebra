@@ -1,11 +1,9 @@
 module
 
 public import HigherAlgebra.Operad.Generalized.PullbackFibers
-import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
 # Extension of coCartesian lifts in ∞-operads
@@ -99,7 +97,8 @@ theorem IsInfinityOperad.hasInertSquareExtensions (hq : IsInfinityOperad q) :
     subst hm
     exact ⟨s m, hs m⟩
   -- the edge to `y`
-  have h₅ (i : ULift.{u} (Fin N.arity)) : ∃ s' : Edge x (z i), IsCocartesianLift q s' (f ≫ ρ N i) := by
+  have h₅ (i : ULift.{u} (Fin N.arity)) : ∃ s' : Edge x (z i),
+      IsCocartesianLift q s' (f ≫ ρ N i) := by
     obtain ⟨_ | m, hm, -⟩ := hf i
     · exact absurd (f.map_point.symm.trans hm) (Option.some_ne_none i).symm
     · exact comp_ρ_eq hf hm ▸ h₄ m (ht m i hm)

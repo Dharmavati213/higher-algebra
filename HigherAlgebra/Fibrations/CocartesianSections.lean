@@ -5,16 +5,9 @@ public import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
-import HigherToposTheory.Chapter3.BicartesianDualClassification
-import HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
 import HigherToposTheory.Chapter3.OppositeDiagramNotation
-import HigherToposTheory.Chapter4.OppositeLimitDiagrams
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter6.ArrowClassLocalityCatClassifier
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
-import HigherToposTheory.Chapter6.OriginalArrowClassColimitDescent
-import LeanFormalizations.Quasicategories.CategoricalInverses
-import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 
 /-!
 # CoCartesian sections over a cone
@@ -57,8 +50,8 @@ section Families
 
 variable {A A' B T T' : SSet.{u}} {q : E ⟶ B}
 
-/-- The map `φ : A ⊗ T ⟶ E` over `i : A ⟶ B` is a family of coCartesian sections of `q` over `A` with
-parameters in `T`: the edges of `A` go to coCartesian edges for each parameter. -/
+/-- The map `φ : A ⊗ T ⟶ E` over `i : A ⟶ B` is a family of coCartesian sections of `q` over `A`
+with parameters in `T`: the edges of `A` go to coCartesian edges for each parameter. -/
 @[expose] def IsSectionFamily (q : E ⟶ B) (i : A ⟶ B) (φ : A ⊗ T ⟶ E) : Prop :=
   φ ≫ q = fst A T ≫ i ∧ ∀ (e : (Δ[1] : SSet.{u}) ⟶ A) (v : T _⦋0⦌),
     IsCocartesianEdge q (lift e (SSet.const v) ≫ φ)
@@ -141,7 +134,8 @@ noncomputable abbrev sectionsRestriction (i : A' ⟶ A) : sections hq b ⟶ sect
     (MarkedSSetOver.mk (natural (opFunctor.map q) hq) (opFunctor.map q))
 
 private theorem familyMap_restriction (i : A' ⟶ A) (g : T ⟶ sections hq b) :
-    familyMap hq (i ≫ b) (g ≫ sectionsRestriction hq b i) = opFunctor.map i ▷ T ≫ familyMap hq b g :=
+    familyMap hq (i ≫ b) (g ≫ sectionsRestriction hq b i) =
+      opFunctor.map i ▷ T ≫ familyMap hq b g :=
   congrArg Hom.hom (markedMapOverEquiv_comp_precomp (sharpDiagramRestriction (opFunctor.map i)
     (opFunctor.map b)) (target hq) ((flatHomEquiv T _).symm g))
 
@@ -276,7 +270,8 @@ theorem isLimitDiagram_iff_categoricalEquivalences_sectionsRestriction
     exact (comp_comp_op (simplicialLeftConeOpIso_inv_diagram (L.obj K))
       (uliftLeftConeIso_diagram.{u, u + 1} K)).symm
   have h₃ := (categoricalEquivalences.arrow_mk_iso_iff (uliftFlatSectionRestrictionIso.{u, u + 1}
-    (opFunctor.map q) hq (opFunctor.map (𝟙 B)) a e.symm e.hom (by simp) (opFunctor.map i) i' hi)).symm.trans
+    (opFunctor.map q) hq (opFunctor.map (𝟙 B)) a e.symm e.hom (by simp) (opFunctor.map i) i'
+      hi)).symm.trans
       (categoricalEquivalences_uliftFunctor_map_iff _)
   have h₄ := categoricalEquivalences.arrow_mk_iso_iff (forget.mapArrow.mapIso
     (markedMapPullbackArrowIso e.hom (sharpDiagramRestriction i' (𝟙 _)) Z))
@@ -477,7 +472,8 @@ theorem exists_section_of_categoricalEquivalences [E.Quasicategory] {A A' B : SS
   · have h := key coherentIso.x₁
     rw [hH₁, Category.comp_id, ht'', lift_fst_assoc, Category.id_comp] at h
     rw [ι₁, lift_whiskerLeft_assoc, SSet.const_comp, edge_app_one, h]
-  · obtain ⟨I⟩ := (nonempty_invStruct_unop_iff (X := J) ε.edge).1 ⟨coherentIso.invStructHom.invStructInv.ofEq rfl⟩
+  · obtain ⟨I⟩ := (nonempty_invStruct_unop_iff (X := J) ε.edge).1
+      ⟨coherentIso.invStructHom.invStructInv.ofEq rfl⟩
     refine ⟨(I.map (lift (SSet.const a) (𝟙 _) ≫ F)).ofEq ?_⟩
     have h : lift (SSet.const a) (SSet.yonedaEquiv.symm ε.edge) ≫ F =
         SSet.yonedaEquiv.symm ((lift (SSet.const a) (𝟙 _) ≫ F).app _ ε.edge) := by

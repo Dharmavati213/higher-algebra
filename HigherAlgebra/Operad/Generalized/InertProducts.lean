@@ -8,7 +8,6 @@ public import HigherAlgebra.Quasicategory.RelativeProduct
 import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
 # Relative products along inert morphisms
@@ -31,8 +30,8 @@ only if it is a product relative to `p` with the edges `x ⟶ y j`
 * `HasRelativeLimitSquares.hasInertProducts`: the converse holds if the objects over `⟨0⟩` are inert
   products. The proof is by induction on `n`, with the square of the inert morphisms from `⟨n + 1⟩`
   to `⟨n⟩`, `⟨1⟩` and `⟨0⟩`.
-* `exists_isCocartesianSquare`: coCartesian edges `x ⟶ y`, `x ⟶ y'` and `y ⟶ w` over three sides of a
-  commutative square of inert morphisms extend to a square of coCartesian edges.
+* `exists_isCocartesianSquare`: coCartesian edges `x ⟶ y`, `x ⟶ y'` and `y ⟶ w` over three sides of
+  a commutative square of inert morphisms extend to a square of coCartesian edges.
 -/
 
 @[expose] public section
@@ -418,7 +417,7 @@ theorem isInertPushoutSquare_dropLast (n : ℕ) :
     · rintro ⟨a, ha⟩ rfl
       exact (Fin.castSucc_lt_last a.down).ne (congrArg ULift.down
         (Option.some.inj ((dropLast_toFun_eq_some_iff _ _).1 ha))).symm
-    · exact congrArg some (ULift.down_injective 
+    · exact congrArg some (ULift.down_injective
         (Fin.castSucc_castPred i.down fun h ↦ hi (ULift.down_injective h)).symm)
   rw [h, ρ_ne_none_iff]
   exact ⟨ne_or_eq _ _, fun h h' ↦ absurd h' h⟩

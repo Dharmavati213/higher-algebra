@@ -6,8 +6,6 @@ public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
 import HigherAlgebra.Limits.SquareCone
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
-import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
-import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
 /-!
 # Relative products

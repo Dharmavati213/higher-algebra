@@ -8,7 +8,6 @@ import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.InertCones
 import HigherAlgebra.Operad.Product
 import HigherAlgebra.Quasicategory.NerveCommaObject
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 

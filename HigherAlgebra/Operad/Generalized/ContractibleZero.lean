@@ -6,7 +6,6 @@ public import HigherAlgebra.Operad.Generalized.PullbackFibers
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.Generalized.SquareExtensions
-import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents

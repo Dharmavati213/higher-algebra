@@ -2,11 +2,8 @@ module
 
 public import HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter1.IntervalEndomorphisms
-import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter5.WellOrderedDiagrams
-import HigherToposTheory.Chapter6.ArrowPullbacks
 public import HigherToposTheory.Chapter6.SquareShapeCharts
-import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 public import LeanFormalizations.Quasicategories.SimplicialSquareGluing
 
 /-!
@@ -149,7 +146,8 @@ private theorem δ_one_coneLeg {X : SSet.{u}} (c : simplicialJoin (Δ[0] : SSet.
 
 /-- If a cone on the horn restricts to the inclusion of the horn into the square, then its cone
 point is the first vertex of the square. -/
-private theorem inl_eq_const {c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]}
+private theorem inl_eq_const
+    {c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]}
     (hc : simplicialJoinInr Δ[0] Λ[2, 2] ≫ c = squareHorn) :
     simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫ c = SSet.const (squareShapeVertex 0 0) := by
   have hm (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :

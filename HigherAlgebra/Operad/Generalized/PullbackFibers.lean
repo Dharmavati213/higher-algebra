@@ -6,17 +6,13 @@ public import HigherAlgebra.Limits.SquareCone
 import HigherAlgebra.Fibrations.CocartesianSections
 import HigherAlgebra.Operad.Examples
 import HigherAlgebra.Operad.InertCones
-import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.SimplicialCategory.NerveToOrdinary
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
-import HigherToposTheory.Chapter5.LocallyCocartesianCriterion
 import HigherToposTheory.Chapter6.OriginalHemisphereUniverseLiftCore
-import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 
 /-!
 # Pullback squares of fibers
@@ -171,7 +167,7 @@ theorem isClassifiedByPullbackSquare_of_sections (hq : IsCocartesianFibration q)
     IsClassifiedByPullbackSquare q := by
   obtain ⟨χ, hχ⟩ := HigherToposTheory.exists_classifiesCocartesianFibration hq
   obtain ⟨hq', h⟩ := isPullbackSquare_iff_categoricalEquivalences hχ
-  have : InnerFibration q := 
+  have : InnerFibration q :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq).1
   have : InnerFibration (q ≫ coneIso.inv) := (innerFibration_iff _).2
     (innerFibrations.of_isPullback (isPullback_cone q) (mem_innerFibrations q))
@@ -393,7 +389,8 @@ private theorem isCocartesianFibration_snd (hq : HasInertLifts q)
     exact SSet.yonedaEquiv.symm.injective
       ((SSet.yonedaEquiv_symm_zero _).trans (h.trans (SSet.yonedaEquiv_symm_zero _).symm)))
   refine ⟨pullback.lift (SSet.yonedaEquiv.symm e.edge) t
-    (((symm_edge_comp_eq_nerveEdge_iff e m).2 he.1).trans hm'.symm), ?_, pullback.lift_snd _ _ _, ?_⟩
+    (((symm_edge_comp_eq_nerveEdge_iff e m).2 he.1).trans hm'.symm), ?_,
+    pullback.lift_snd _ _ _, ?_⟩
   · apply pullback.hom_ext
     · rw [Category.assoc, pullback.lift_fst, hx, e.δ_one_yonedaEquiv_symm,
         SSet.yonedaEquiv_symm_zero]
