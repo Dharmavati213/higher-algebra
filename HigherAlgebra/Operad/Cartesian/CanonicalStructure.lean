@@ -86,7 +86,7 @@ theorem IsTotalTensorProduct.isIso_map (hT : IsTotalTensorProduct p T K L) (h : 
       LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom g
     rw [mapHomotopyCategory_map_homMk]
     exact isHomLift_homMk_iff.2 (edgeOver_map_nerveFiberι (e.map T))
-  have h₁ := (h.isUnitAdjunction hp hop hT.adjoinUnit_comp hT.isCartesianEdge).isIso_map
+  have h₁ := (h.adjoinsUnit hp hop hT.adjoinUnit_comp hT.isCartesianEdge).isIso_map
     (hop.isSymmetricMonoidalFibration hp) (h.isFinalOverOne hp) hμ hQ he k hk hz
   obtain ⟨θ⟩ := hT.areHomotopic.nonempty_mapHomotopyCategory_iso
   have h₂ : IsIso ((mapHomotopyCategory T ⋙ mapHomotopyCategory (nerveFiberι p _)).map k) := by
@@ -242,7 +242,7 @@ theorem IsTotalTensorProduct.isWeakCartesianStructure (hT : IsTotalTensorProduct
     IsWeakCartesianStructure p T := by
   have hu := h.hasFinalUnit hp hop
   refine (isWeakCartesianStructure_iff_homotopyCategory hp hop).2
-    ⟨(isLaxCartesianStructure_iff_homotopyCategory hp).2 fun N s z e hs he ↦ ?_,
+    ⟨(isOperadMonoid_iff_homotopyCategory hp).2 fun N s z e hs he ↦ ?_,
       fun N s t k hk ↦ hT.isIso_map_of_isActive hu hp hop _ k (toOne_preimage_none _) hk⟩
   exact (hop.isSymmetricMonoidalFibration hp).exhibitsProduct_map
     (fun f _ _ k hf hk ↦ hT.isIso_map_of_isActive hu hp hop f k hf hk)

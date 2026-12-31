@@ -2,7 +2,7 @@ module
 
 public import HigherAlgebra.FinitePointed.AdjoinLast
 public import HigherAlgebra.Monoidal.OperationPairing
-import HigherAlgebra.FinitePointed.InverseImageMaps
+import HigherAlgebra.FinitePointed.OrthogonalFactorization
 import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.OperadMap
 
@@ -15,9 +15,9 @@ maps decompose into components. A unit is the target of a coCartesian map over `
 has a unique lift to each unit with given source. Then a tensor product of units is a unit.
 
 Let `R` be the functor that adds a unit to the list of components of an object, with the natural
-transformation `κ` to the identity that forgets the unit (`IsUnitAdjunction`). The tensor product of
+transformation `κ` to the identity that forgets the unit (`AdjoinsUnit`). The tensor product of
 all components of `R.obj s` is the value at `s` of a functor `Q`. We prove that `Q` inverts each
-coCartesian map that forgets only units (`IsUnitAdjunction.isIso_map`).
+coCartesian map that forgets only units (`AdjoinsUnit.isIso_map`).
 -/
 
 public section
@@ -174,7 +174,7 @@ theorem isUnitObject_of_forall_toFun_ne (hπ : ∀ z, IsUnitObject π z → IsFi
     (he : ∀ i, π.IsStronglyCocartesian (ρ M i) (e i))
     (hz : ∀ i, f.toFun (some i) ≠ none → IsUnitObject π (z i)) {k : s ⟶ t}
     (hk : π.IsStronglyCocartesian f k) : IsUnitObject π t := by
-  obtain ⟨L, β, γ, hβ, hγ, rfl⟩ := ChosenSubset.exists_inert_active f
+  obtain ⟨L, β, γ, hβ, hγ, rfl⟩ := inert_active_factorization_system.1 _ _ f
   obtain rfl := eq_toOne hγ
   have hs := IsHomLift.domain_eq π (β ≫ toOne L) k
   obtain ⟨s', b, hb⟩ := H.exists_isStronglyCocartesian hs β
@@ -264,16 +264,16 @@ end IsSymmetricMonoidalFibration
 /-- The functor `R` with the natural transformation `κ` to the identity adds a unit to the
 components of each object. It lies over the functor `adjoinLast`. The maps `κ.app s` are coCartesian
 over the inert maps `adjoinLastToId`, and the last component of `R.obj s` is a unit. -/
-structure IsUnitAdjunction (π : E ⥤ FinitePointed.{u}) (R : E ⥤ E) (κ : R ⟶ 𝟭 E) : Prop where
+structure AdjoinsUnit (π : E ⥤ FinitePointed.{u}) (R : E ⥤ E) (κ : R ⟶ 𝟭 E) : Prop where
   isHomLift_map {s t : E} (g : s ⟶ t) : π.IsHomLift (adjoinLast.map (π.map g)) (R.map g)
   isStronglyCocartesian_app (s : E) :
     π.IsStronglyCocartesian (adjoinLastToId.app (π.obj s)) (κ.app s)
   exists_isUnitObject (s : E) : ∃ (t : E) (k : R.obj s ⟶ t),
     π.IsStronglyCocartesian (ρ (adjoinLast.obj (π.obj s)) ⟨Fin.last _⟩) k ∧ IsUnitObject π t
 
-namespace IsUnitAdjunction
+namespace AdjoinsUnit
 
-variable {R Q : E ⥤ E} {κ : R ⟶ 𝟭 E} (h : IsUnitAdjunction π R κ)
+variable {R Q : E ⥤ E} {κ : R ⟶ 𝟭 E} (h : AdjoinsUnit π R κ)
 include h
 
 /-- Suppose that units are final. Let `g : s ⟶ t` be a coCartesian map such that all components of
@@ -342,6 +342,6 @@ theorem isIso_map (H : IsSymmetricMonoidalFibration π)
       (φ := μ.app s)
   exact IsStronglyCocartesian.isIso_of_base_isIso π (𝟙 (FinitePointed.obj.{u} 1)) _
 
-end IsUnitAdjunction
+end AdjoinsUnit
 
 end HigherAlgebra

@@ -66,7 +66,7 @@ theorem IsWeakCartesianStructure.isFinal_of_isUnitObject (hF : IsWeakCartesianSt
   obtain ⟨s, k, hk⟩ := ht
   obtain ⟨hF₁, hF₂⟩ := (isWeakCartesianStructure_iff_homotopyCategory hp hop).1 hF
   have := hF₂ k hk
-  have hs := (isLaxCartesianStructure_iff_homotopyCategory hp).1 hF₁ (.obj 0) s
+  have hs := (isOperadMonoid_iff_homotopyCategory hp).1 hF₁ (.obj 0) s
     (fun i ↦ i.down.elim0) (fun i ↦ i.down.elim0)
     (IsHomLift.domain_eq (homotopyCategoryToBase p) (toOne (.obj 0)) k) fun i ↦ i.down.elim0
   have : ExhibitsProduct fun i : ULift.{u} (Fin 0) ↦
@@ -78,10 +78,10 @@ theorem IsWeakCartesianStructure.isFinal_of_isUnitObject (hF : IsWeakCartesianSt
 /-- A weak Cartesian structure inverts the maps that forget an additional unit. -/
 theorem IsWeakCartesianStructure.isIso_map_app (hF : IsWeakCartesianStructure p F)
     {R : X.HomotopyCategory ⥤ X.HomotopyCategory} {κ : R ⟶ 𝟭 _}
-    (h : IsUnitAdjunction (homotopyCategoryToBase p) R κ) (s : X.HomotopyCategory) :
+    (h : AdjoinsUnit (homotopyCategoryToBase p) R κ) (s : X.HomotopyCategory) :
     IsIso ((mapHomotopyCategory F).map (κ.app s)) := by
   obtain ⟨hp, hop⟩ := hF.2.1
-  have hF₁ := (isLaxCartesianStructure_iff_homotopyCategory hp).1 hF.1
+  have hF₁ := (isOperadMonoid_iff_homotopyCategory hp).1 hF.1
   have hκ := h.isStronglyCocartesian_app s
   obtain ⟨u, k, hk, hu⟩ := h.exists_isUnitObject s
   obtain ⟨z, a, ha⟩ := (hop.isSymmetricMonoidalFibration hp).exists_components
@@ -115,7 +115,7 @@ theorem IsWeakCartesianStructure.isIso_map_homEdge_adjoinUnit (hF : IsWeakCartes
     IsIso ((mapHomotopyCategory F).map (homMk (homEdge K x))) :=
   (congrArg (fun k ↦ IsIso ((mapHomotopyCategory F).map k)) (toIdOfHomotopy_app K x)).mp
     (hF.isIso_map_app
-      (h.isUnitAdjunction hF.2.1.1 hF.2.1.2 hT.adjoinUnit_comp hT.isCartesianEdge) (.mk x))
+      (h.adjoinsUnit hF.2.1.1 hF.2.1.2 hT.adjoinUnit_comp hT.isCartesianEdge) (.mk x))
 
 /-- A weak Cartesian structure inverts the components of the transformation to the total tensor
 product. -/
@@ -137,7 +137,7 @@ theorem IsWeakCartesianStructure.nonempty_iso (hF : IsWeakCartesianStructure p F
   have h₁ : IsIso (Functor.whiskerRight κ (mapHomotopyCategory F)) := by
     refine (NatTrans.isIso_iff_isIso_app _).2 fun s ↦ ?_
     exact hF.isIso_map_app
-      (h.isUnitAdjunction hF.2.1.1 hF.2.1.2 hT.adjoinUnit_comp hT.isCartesianEdge) s
+      (h.adjoinsUnit hF.2.1.1 hF.2.1.2 hT.adjoinUnit_comp hT.isCartesianEdge) s
   have h₂ : IsIso (Functor.whiskerRight μ (mapHomotopyCategory F)) := by
     refine (NatTrans.isIso_iff_isIso_app _).2 fun s ↦ ?_
     induction s using HomotopyCategory.rec with | mk y => ?_
@@ -154,9 +154,9 @@ theorem IsWeakCartesianStructure.preservesFiniteProductDiagrams
     PreservesFiniteProductDiagrams (nerveFiberι p (.obj 1) ≫ F) := by
   obtain ⟨hp, hop⟩ := hF.2.1
   obtain ⟨T, R, K, L, hT⟩ := (h.hasFinalUnit hp hop).exists_totalTensorProduct hp hop
-  have hT' := (isLaxCartesianStructure_iff_homotopyCategory hp).1
+  have hT' := (isOperadMonoid_iff_homotopyCategory hp).1
     (hT.isWeakCartesianStructure h hp hop).1
-  have hF' := (isLaxCartesianStructure_iff_homotopyCategory hp).1 hF.1
+  have hF' := (isOperadMonoid_iff_homotopyCategory hp).1 hF.1
   obtain ⟨θ⟩ := hT.nonempty_iso
   rw [mapHomotopyCategory_comp_eq_comp] at θ
   obtain ⟨Φ⟩ := hF.nonempty_iso (h.hasFinalUnit hp hop) hT
@@ -203,9 +203,9 @@ theorem IsWeakCartesianStructure.comp {E : SSet.{u}} [E.Quasicategory]
   obtain ⟨hp, hop⟩ := hF.2.1
   obtain ⟨hF₁, hF₂⟩ := (isWeakCartesianStructure_iff_homotopyCategory hp hop).1 hF
   refine (isWeakCartesianStructure_iff_homotopyCategory hp hop).2
-    ⟨(isLaxCartesianStructure_iff_homotopyCategory hp).2 fun N s z e hs he ↦ ?_,
+    ⟨(isOperadMonoid_iff_homotopyCategory hp).2 fun N s z e hs he ↦ ?_,
       fun N s t k hk ↦ ?_⟩
-  · have := ((isLaxCartesianStructure_iff_homotopyCategory hp).1 hF₁ N s z e hs he).map hG
+  · have := ((isOperadMonoid_iff_homotopyCategory hp).1 hF₁ N s z e hs he).map hG
     rw [mapHomotopyCategory_comp_eq_comp]
     exact this
   · have := hF₂ k hk

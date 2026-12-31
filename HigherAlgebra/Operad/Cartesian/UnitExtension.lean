@@ -4,12 +4,13 @@ public import HigherAlgebra.Operad.Cartesian.FinalUnit
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 public import HigherToposTheory.Chapter4.NerveHomotopyTheorems
 public import HigherAlgebra.Quasicategories.AdjointableSquares
-import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
-import HigherAlgebra.Quasicategories.TransformationComponents
+import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategory.CartesianEdgeMappingSpaces
 import HigherAlgebra.Quasicategory.CartesianHomotopyExtension
-import HigherAlgebra.Operad.InertEdge
+import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+import HigherToposTheory.Chapter7.LeftAdjointableSquares
 
 /-!
 # Adding a final unit to the components of an object
@@ -17,7 +18,7 @@ import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category with a final unit. We construct a functor
 from `X` to itself that adds a unit to the components of each object, together with a natural
 transformation to the identity that forgets this unit (`HasFinalUnit.exists_unitExtension`). In the
-homotopy category this gives the data of `IsUnitAdjunction` (`HasFinalUnit.isUnitAdjunction`).
+homotopy category this gives the data of `AdjoinsUnit` (`HasFinalUnit.adjoinsUnit`).
 -/
 
 public section
@@ -100,10 +101,7 @@ theorem HasFinalUnit.exists_unitExtension (h : HasFinalUnit p)
       rw [← HigherToposTheory.SliceClassification.homEdge_yoneda]
       exact hK₀' a
   obtain ⟨K, hK⟩ : ∃ K : SSet.Homotopy (ι₀ ≫ L) (𝟙 X), K.h = L :=
-    ⟨{  h := L
-        h₀ := rfl
-        h₁ := hL₁
-        rel := by ext _ ⟨x, _⟩; exact x.property.elim }, rfl⟩
+    ⟨homotopyOfCylinder L rfl hL₁, rfl⟩
   refine ⟨_, K, by rw [← K₀.h₀, ← hL₂, ← ι₀_comp_assoc], by rw [hK, hL], fun y ↦ ?_⟩
   rw [HigherToposTheory.SliceClassification.homEdge_yoneda, hK]
   exact hL' y
@@ -111,17 +109,15 @@ theorem HasFinalUnit.exists_unitExtension (h : HasFinalUnit p)
 /-- The natural transformation from `R` to the identity on homotopy categories. -/
 noncomputable def toIdOfHomotopy {R : X ⟶ X} (K : SSet.Homotopy R (𝟙 X)) :
     mapHomotopyCategory R ⟶ 𝟭 X.HomotopyCategory :=
-  SSet.Truncated.HomotopyCategory.mkNatTrans (fun x ↦ homMk (homEdge K x)) fun x y e ↦ by
-    have h := (HigherAlgebra.Quasicategories.homotopyNatTrans
-      (HigherToposTheory.natTransHom K)).naturality (SSet.Truncated.HomotopyCategory.homMk e)
-    have h' (x : X _⦋0⦌) := HigherAlgebra.Quasicategories.natTransComponent_natTransHom K x
-    refine (congrArg (_ ≫ ·) (h' y).symm).trans (h.trans ?_)
-    exact congrArg (· ≫ _) (h' x)
+  HigherToposTheory.homotopyNatTransOfHomotopy K ≫
+    eqToHom (congrArg Cat.Hom.toFunctor (hoFunctor.map_id X))
 
 /-- The components of `toIdOfHomotopy K` are the classes of the components of `K`. -/
 theorem toIdOfHomotopy_app {R : X ⟶ X} (K : SSet.Homotopy R (𝟙 X)) (x : X _⦋0⦌) :
     (toIdOfHomotopy K).app (HomotopyCategory.mk x) = homMk (homEdge K x) := by
-  rfl
+  rw [toIdOfHomotopy, NatTrans.comp_app, HigherToposTheory.homotopyNatTransOfHomotopy_app,
+    eqToHom_app]
+  exact Category.comp_id (homMk (homEdge K x))
 
 /-- The component of `K` at `y` is isomorphic to a coCartesian edge whose source has a unit as last
 component. -/
@@ -148,11 +144,11 @@ private theorem HasFinalUnit.exists_iso_unitExtension (h : HasFinalUnit p)
 
 /-- The functor `R` with the natural transformation `K` to the identity adds a unit to the
 components of each object of the homotopy category. -/
-theorem HasFinalUnit.isUnitAdjunction (h : HasFinalUnit p) (hp : IsCocartesianFibration p)
+theorem HasFinalUnit.adjoinsUnit (h : HasFinalUnit p) (hp : IsCocartesianFibration p)
     (hop : IsInfinityOperad p) {R : X ⟶ X} {K : SSet.Homotopy R (𝟙 X)}
     (hK : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId)
     (hK' : ∀ y, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)) :
-    IsUnitAdjunction (homotopyCategoryToBase p) (mapHomotopyCategory R) (toIdOfHomotopy K) where
+    AdjoinsUnit (homotopyCategoryToBase p) (mapHomotopyCategory R) (toIdOfHomotopy K) where
   isHomLift_map {s t} g := by
     induction s using HomotopyCategory.rec with | mk x => ?_
     induction t using HomotopyCategory.rec with | mk y => ?_

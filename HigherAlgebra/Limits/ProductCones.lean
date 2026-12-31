@@ -1,17 +1,12 @@
 module
 
 public import HigherAlgebra.Quasicategory.DiscreteCone
+public import HigherAlgebra.Quasicategory.RelativeProduct
 public import HigherToposTheory.Chapter4.FiniteProductDiagrams
-import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
-import HigherAlgebra.Quasicategory.MappingSpaceProductComposition
-import HigherAlgebra.Quasicategory.MappingSpaceProductSigma
-import HigherAlgebra.Quasicategory.RelativeLimit
-import HigherToposTheory.Chapter1.LocalizedKanMaps
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter6.ProductDiagramLegs
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
-import LeanFormalizations.InfinityCosmos.SimultaneousPrescribedExtensions
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
+import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 
 /-!
 # Product cones and the homotopy category
@@ -35,10 +30,8 @@ public section
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory (AdmitsFiniteProducts IsProductDiagram PreservesFiniteProductDiagrams
   simplicialLeftCone simplicialLeftConeDiagram simplicialLeftConePoint)
-open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
 open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom
-  HasSimplicialHomotopyInverse isIso_toKanHomotopyCategory_map_iff_of_kan kanComplex_pi
-  toKanHomotopyCategory)
+  simplicialJoinStd_hom_ext)
 open LeanFormalizations.Quasicategories.ArrowHomotopyComparison (compStruct_of_homMk_comp_eq)
 open SSet.HomotopyCategory (homMk mk objEquiv)
 open scoped Simplicial
@@ -62,137 +55,16 @@ diagram. -/
   ∃ e : ∀ j, Edge (objEquiv X) (objEquiv (Z j)), (∀ j, homMk (e j) = φ j) ∧
     IsProductCone (objEquiv X) fun j ↦ SSet.yonedaEquiv.symm (e j).edge
 
-/-! ### Comparison with mapping spaces -/
+/-- A product cone is a relative product over the point. -/
+theorem isProductCone_iff_isRelativeProduct {x : D _⦋0⦌} {e : J → ((Δ[1] : SSet.{u}) ⟶ D)} :
+    IsProductCone x e ↔ IsRelativeProduct (terminal.from D) x e :=
+  exists_congr fun c ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    (HigherToposTheory.isRelativeLimitDiagram_terminal_iff c).symm
 
-/-- The map to the nerve of the category with one object. -/
-private noncomputable def toUnit (D : SSet.{u}) : D ⟶ nerve (Discrete PUnit.{u + 1}) :=
-  SSet.const (ComposableArrows.mk₀ (Discrete.mk PUnit.unit))
-
-private theorem eq_mk (s : (nerve (Discrete PUnit.{u + 1})) _⦋0⦌) :
-    s = ComposableArrows.mk₀ (Discrete.mk PUnit.unit) :=
-  ComposableArrows.ext₀ (Subsingleton.elim (α := Discrete PUnit) _ _)
-
-private theorem hom_ext_unit {K : SSet.{u}} (f g : K ⟶ nerve (Discrete PUnit.{u + 1})) :
-    f = g := by
-  ext n x
-
-private theorem edgeOver_unit {x y : D _⦋0⦌} (e : Edge x y) {M N : Discrete PUnit.{u + 1}}
-    (f : M ⟶ N) : EdgeOver (toUnit D) e f :=
-  CategoryTheory.Functor.ext fun _ ↦ Subsingleton.elim (α := Discrete PUnit) _ _
+private instance quasicategory_terminal : (⊤_ SSet.{u}).Quasicategory :=
+  (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 ⟨innerFibrations.id_mem _⟩
 
 variable [D.Quasicategory]
-
-private theorem isRelativeLimitDiagram_toUnit_iff {K : SSet.{u}}
-    (c : simplicialLeftCone K ⟶ D) :
-    IsRelativeLimitDiagram (toUnit D) c ↔ HigherToposTheory.IsLimitDiagram c := by
-  rw [← HigherToposTheory.isRelativeLimitDiagram_terminal_iff]
-  have hu : IsTerminal (nerve (Discrete PUnit.{u + 1})) :=
-    IsTerminal.ofUniqueHom (fun X ↦ toUnit X) fun _ _ ↦ hom_ext_unit _ _
-  let i : nerve (Discrete PUnit.{u + 1}) ≅ ⊤_ SSet.{u} := hu.uniqueUpToIso terminalIsTerminal
-  have : InnerFibration (toUnit D) :=
-    (HigherToposTheory.innerFibration_nerve_iff_quasicategory (toUnit D)).2 ‹_›
-  have h₁ : IsPullback (𝟙 D) (toUnit D) (terminal.from D) i.hom :=
-    IsPullback.of_horiz_isIso ⟨Subsingleton.elim _ _⟩
-  have h₂ : IsPullback (𝟙 D) (terminal.from D) (toUnit D) i.inv :=
-    IsPullback.of_horiz_isIso ⟨hom_ext_unit _ _⟩
-  have : InnerFibration (terminal.from D) := inferInstance
-  refine ⟨fun h ↦ isRelativeLimitDiagram_of_isPullback h₂ ?_,
-    fun h ↦ isRelativeLimitDiagram_of_isPullback h₁ ?_⟩ <;> rwa [Category.comp_id]
-
-/-- The decomposition of the mapping spaces of `D` along the edges `e j`. -/
-private abbrev Decomposes {x : D _⦋0⦌} {z : J → D _⦋0⦌} (e : ∀ j, Edge x (z j)) : Prop :=
-  ∀ w : D _⦋0⦌, IsMappingSpaceProduct (toUnit D) (fun _ : J ↦ 𝟙 (Discrete.mk PUnit.unit))
-    (𝟙 (Discrete.mk PUnit.unit)) w x z e
-
-private theorem isProductCone_iff {x : D _⦋0⦌} {z : J → D _⦋0⦌} (e : ∀ j, Edge x (z j)) :
-    IsProductCone x (fun j ↦ SSet.yonedaEquiv.symm (e j).edge) ↔ Decomposes e := by
-  have key {c : simplicialLeftCone (nerve (Discrete J)) ⟶ D}
-      (hc : simplicialLeftConePoint.app (nerve (Discrete J)) ≫ c = SSet.const x)
-      (he : ∀ j, discreteConeLeg j ≫ c = SSet.yonedaEquiv.symm (e j).edge) :
-      IsProductDiagram c ↔ Decomposes e := by
-    refine (isRelativeLimitDiagram_toUnit_iff c).symm.trans
-      ((isRelativeLimitDiagram_iff_isMappingSpaceProduct hc he (fun j ↦ edgeOver_unit _ _)
-        (eq_mk _)).trans ⟨fun h w ↦ h w _ _ (eq_mk _), fun h w M f _ ↦ ?_⟩)
-    obtain rfl : M = Discrete.mk PUnit.unit := Subsingleton.elim (α := Discrete PUnit) _ _
-    obtain rfl : f = 𝟙 _ := Subsingleton.elim _ _
-    exact h w
-  constructor
-  · rintro ⟨c, hc, he, h⟩
-    exact (key hc he).1 h
-  · intro h
-    obtain ⟨c, ⟨hc, he⟩, -⟩ := existsUnique_discreteCone x
-      (fun j ↦ SSet.yonedaEquiv.symm (e j).edge)
-      fun j ↦ (e j).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _)
-    exact ⟨c, hc, he, (key hc he).2 h⟩
-
-private theorem Decomposes.of_homMk_eq {x : D _⦋0⦌} {z : J → D _⦋0⦌} {e e' : ∀ j, Edge x (z j)}
-    (h : Decomposes e) (he : ∀ j, homMk (e j) = homMk (e' j)) : Decomposes e' := fun w ↦
-  (h w).of_invStruct (fun _ ↦ edgeOver_unit _ _) (fun _ ↦ edgeOver_unit _ _)
-    (fun j ↦ Edge.InvStruct.invStructId (z j)) (fun _ ↦ edgeOver_unit _ _)
-    fun j ↦ (compStruct_of_homMk_comp_eq
-      (by rw [HomotopyCategory.homMk_id, Category.comp_id, he])).some
-
-/-- The only object of the category with one object. -/
-private abbrev pt : Discrete PUnit.{u + 1} := Discrete.mk PUnit.unit
-
-private theorem Decomposes.of_mappingSpaces {x w : D _⦋0⦌} {z : J → D _⦋0⦌}
-    {e : ∀ j, Edge x (z j)} (r : ∀ _ : J, pt.{u} ⟶ pt.{u}) (f : pt.{u} ⟶ pt.{u})
-    (h : IsMappingSpaceProduct (toUnit D) r f w x z e) :
-    IsMappingSpaceProduct (toUnit D) (fun _ ↦ 𝟙 pt) (𝟙 pt) w x z e := by
-  obtain rfl : r = fun _ ↦ 𝟙 pt := funext fun _ ↦ Subsingleton.elim _ _
-  obtain rfl : f = 𝟙 pt := Subsingleton.elim _ _
-  exact h
-
-private theorem Decomposes.mappingSpaces {x w : D _⦋0⦌} {z : J → D _⦋0⦌}
-    {e : ∀ j, Edge x (z j)} (h : Decomposes e) (r : ∀ _ : J, pt.{u} ⟶ pt.{u})
-    (f : pt.{u} ⟶ pt.{u}) : IsMappingSpaceProduct (toUnit D) r f w x z e := by
-  obtain rfl : r = fun _ ↦ 𝟙 pt := funext fun _ ↦ Subsingleton.elim _ _
-  obtain rfl : f = 𝟙 pt := Subsingleton.elim _ _
-  exact h w
-
-private theorem Decomposes.sigma {x : D _⦋0⦌} {z : J → D _⦋0⦌} {e : ∀ j, Edge x (z j)}
-    {L : J → Type u} {w : ∀ j, L j → D _⦋0⦌} {d : ∀ j l, Edge (z j) (w j l)}
-    {c : ∀ j l, Edge x (w j l)} (h : Decomposes e) (h' : ∀ j, Decomposes (d j))
-    (τ : ∀ j l, Edge.CompStruct (e j) (d j l) (c j l)) :
-    Decomposes fun s : Σ j, L j ↦ c s.1 s.2 := fun v ↦
-  Decomposes.of_mappingSpaces _ _ (IsMappingSpaceProduct.sigma (r := fun _ ↦ 𝟙 pt)
-    (t := fun _ _ ↦ 𝟙 pt) (f := 𝟙 pt)
-    (h v) (fun j ↦ (h' j).mappingSpaces _ _) (fun _ ↦ edgeOver_unit _ _)
-    (fun _ _ ↦ edgeOver_unit _ _) τ)
-
-private theorem Decomposes.of_sigma {x : D _⦋0⦌} {z : J → D _⦋0⦌} {e : ∀ j, Edge x (z j)}
-    {L : J → Type u} {w : ∀ j, L j → D _⦋0⦌} {d : ∀ j l, Edge (z j) (w j l)}
-    {c : ∀ j l, Edge x (w j l)} (h : Decomposes fun s : Σ j, L j ↦ c s.1 s.2)
-    (h' : ∀ j, Decomposes (d j)) (τ : ∀ j l, Edge.CompStruct (e j) (d j l) (c j l)) :
-    Decomposes e := fun _ ↦
-  IsMappingSpaceProduct.of_sigma (r := fun _ ↦ 𝟙 pt) (t := fun _ _ ↦ 𝟙 pt) (f := 𝟙 pt)
-    (h.mappingSpaces _ _) (fun j ↦ (h' j).mappingSpaces _ _) (fun _ ↦ edgeOver_unit _ _)
-    (fun _ _ ↦ edgeOver_unit _ _) τ
-
-private theorem Decomposes.of_unique [Unique J] {x : D _⦋0⦌} {z : J → D _⦋0⦌}
-    {e : ∀ j, Edge x (z j)} (he : (e default).InvStruct) : Decomposes e := by
-  intro w
-  rw [isMappingSpaceProduct_iff fun _ ↦ edgeOver_unit _ _]
-  let A (j : J) : SSet.{u} := mappingSpaceOver (toUnit D) w (z j) (𝟙 pt ≫ 𝟙 pt)
-  have hA (j) : (A j).KanComplex := kanComplex_mappingSpaceOver w (z j) _
-  have : (∏ᶜ A).KanComplex := kanComplex_pi _ fun _ ↦ inferInstance
-  have h := hasSimplicialHomotopyInverse_mappingSpaceOverPostcompose (p := toUnit D) w he
-    (𝟙 pt) (edgeOver_unit _ _)
-  let F : (mappingSpaceOver (toUnit D) w x (𝟙 pt) : SSet.{u}) ⟶ ∏ᶜ A :=
-    Pi.lift fun j ↦ mappingSpaceOverPostcompose w (e j) (edgeOver_unit _ _) rfl
-  have hF : F ≫ Pi.π A default =
-      mappingSpaceOverPostcompose w (e default) (edgeOver_unit _ _) rfl := by
-    simp [F]
-  change HasSimplicialHomotopyInverse F
-  have : IsIso (Pi.π A default) := by
-    rw [← productUniqueIso_hom]
-    infer_instance
-  have h' : HasSimplicialHomotopyInverse (F ≫ Pi.π A default) := by
-    rw [hF]
-    exact h
-  rw [← isIso_toKanHomotopyCategory_map_iff_of_kan] at h' ⊢
-  rw [Functor.map_comp] at h'
-  exact IsIso.of_isIso_comp_right _ (toKanHomotopyCategory.map (Pi.π A default))
 
 /-- A family of edges is a product cone if and only if its classes in the homotopy category exhibit
 a product. In particular the property depends only on these classes. -/
@@ -200,13 +72,18 @@ theorem isProductCone_iff_exhibitsProduct {x : D _⦋0⦌} {z : J → D _⦋0⦌
     IsProductCone x (fun j ↦ SSet.yonedaEquiv.symm (e j).edge) ↔
       ExhibitsProduct fun j ↦ homMk (e j) := by
   refine ⟨fun h ↦ ⟨e, fun _ ↦ rfl, h⟩, fun ⟨e', he', h⟩ ↦ ?_⟩
-  exact (isProductCone_iff e).2 (((isProductCone_iff e').1 h).of_homMk_eq he')
+  rw [isProductCone_iff_isRelativeProduct] at h ⊢
+  refine (isRelativeProduct_iff_of_invStruct (k := fun j ↦ Edge.id (z j))
+    (fun j ↦ ⟨Edge.InvStruct.invStructId (z j)⟩) fun j ↦ (compStruct_of_homMk_comp_eq ?_).some).1 h
+  rw [HomotopyCategory.homMk_id, Category.comp_id]
+  exact he' j
 
 private theorem exhibitsProduct_iff {X : D.HomotopyCategory} {Z : J → D.HomotopyCategory}
     {φ : ∀ j, X ⟶ Z j} (e : ∀ j, Edge (objEquiv X) (objEquiv (Z j))) (he : ∀ j, homMk (e j) = φ j) :
-    ExhibitsProduct φ ↔ Decomposes e := by
+    ExhibitsProduct φ ↔ IsRelativeProduct (terminal.from D) (objEquiv X)
+      fun j ↦ SSet.yonedaEquiv.symm (e j).edge := by
   obtain rfl : (fun j ↦ homMk (e j)) = φ := funext he
-  exact (isProductCone_iff_exhibitsProduct e).symm.trans (isProductCone_iff e)
+  exact (isProductCone_iff_exhibitsProduct e).symm.trans isProductCone_iff_isRelativeProduct
 
 private theorem nonempty_compStruct {X Y Z : D.HomotopyCategory} {f : X ⟶ Y} {g : Y ⟶ Z}
     {e : Edge (objEquiv X) (objEquiv Y)} {d : Edge (objEquiv Y) (objEquiv Z)}
@@ -221,88 +98,49 @@ namespace ExhibitsProduct
 
 variable {X Y : D.HomotopyCategory} {Z : J → D.HomotopyCategory} {φ : ∀ j, X ⟶ Z j}
 
-/-- A product of products is a product. -/
-theorem sigma (h : ExhibitsProduct φ) {L : J → Type u} {T : ∀ j, L j → D.HomotopyCategory}
-    {ψ : ∀ j l, Z j ⟶ T j l} (h' : ∀ j, ExhibitsProduct (ψ j)) :
-    ExhibitsProduct fun s : Σ j, L j ↦ φ s.1 ≫ ψ s.1 s.2 := by
+private theorem iff_sigma {L : J → Type u} {T : ∀ j, L j → D.HomotopyCategory}
+    {ψ : ∀ j l, Z j ⟶ T j l} (h : ∀ j, ExhibitsProduct (ψ j)) :
+    ExhibitsProduct φ ↔ ExhibitsProduct fun s : Σ j, L j ↦ φ s.1 ≫ ψ s.1 s.2 := by
   choose e he using fun j ↦ exists_edge_of_homotopyCategory_hom (φ j)
   choose d hd using fun j l ↦ exists_edge_of_homotopyCategory_hom (ψ j l)
   choose c hc using fun j l ↦ exists_edge_of_homotopyCategory_hom (φ j ≫ ψ j l)
-  refine (exhibitsProduct_iff (fun s : Σ j, L j ↦ c s.1 s.2) fun s ↦ hc s.1 s.2).2 ?_
-  have τ (j l) := (nonempty_compStruct (he j) (hd j l) (hc j l)).some
-  exact ((exhibitsProduct_iff e he).1 h).sigma
-    (fun j ↦ (exhibitsProduct_iff (d j) (hd j)).1 (h' j)) τ
+  rw [exhibitsProduct_iff e he,
+    exhibitsProduct_iff (fun s : Σ j, L j ↦ c s.1 s.2) fun s ↦ hc s.1 s.2]
+  exact isRelativeProduct_iff_sigma
+    (fun j ↦ (e j).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _))
+    (fun j ↦ (e j).δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _))
+    (fun j l ↦ isCompositeTriangle_of_compStruct
+      (nonempty_compStruct (he j) (hd j l) (hc j l)).some)
+    fun j ↦ (exhibitsProduct_iff (d j) (hd j)).1 (h j)
+
+/-- A product of products is a product. -/
+theorem sigma (h : ExhibitsProduct φ) {L : J → Type u} {T : ∀ j, L j → D.HomotopyCategory}
+    {ψ : ∀ j l, Z j ⟶ T j l} (h' : ∀ j, ExhibitsProduct (ψ j)) :
+    ExhibitsProduct fun s : Σ j, L j ↦ φ s.1 ≫ ψ s.1 s.2 :=
+  (iff_sigma h').1 h
 
 /-- Suppose that each `Z j` is the product of objects `T j l`. If `X` is the product of all `T j l`
 along the composites, then `X` is the product of the objects `Z j`. -/
 theorem of_sigma {L : J → Type u} {T : ∀ j, L j → D.HomotopyCategory}
     {ψ : ∀ j l, Z j ⟶ T j l} (h' : ∀ j, ExhibitsProduct (ψ j))
-    (h : ExhibitsProduct fun s : Σ j, L j ↦ φ s.1 ≫ ψ s.1 s.2) : ExhibitsProduct φ := by
-  choose e he using fun j ↦ exists_edge_of_homotopyCategory_hom (φ j)
-  choose d hd using fun j l ↦ exists_edge_of_homotopyCategory_hom (ψ j l)
-  choose c hc using fun j l ↦ exists_edge_of_homotopyCategory_hom (φ j ≫ ψ j l)
-  refine (exhibitsProduct_iff e he).2 ?_
-  have τ (j l) := (nonempty_compStruct (he j) (hd j l) (hc j l)).some
-  exact ((exhibitsProduct_iff (fun s : Σ j, L j ↦ c s.1 s.2) fun s ↦ hc s.1 s.2).1 h).of_sigma
-    (fun j ↦ (exhibitsProduct_iff (d j) (hd j)).1 (h' j)) τ
+    (h : ExhibitsProduct fun s : Σ j, L j ↦ φ s.1 ≫ ψ s.1 s.2) : ExhibitsProduct φ :=
+  (iff_sigma h').2 h
 
 /-- The index set of a product can be replaced along a bijection. -/
 theorem equiv_comp_iff {J' : Type u} (ε : J' ≃ J) :
     ExhibitsProduct (fun j ↦ φ (ε j)) ↔ ExhibitsProduct φ := by
-  have key {J J' : Type u} (ε : J' ≃ J) {Z : J → D.HomotopyCategory} {φ : ∀ j, X ⟶ Z j}
-      (h : ExhibitsProduct fun j ↦ φ (ε j)) : ExhibitsProduct φ := by
-    choose e he using fun j ↦ exists_edge_of_homotopyCategory_hom (φ j)
-    exact (exhibitsProduct_iff e he).2 fun w ↦
-      .of_equiv ε ((exhibitsProduct_iff (fun j ↦ e (ε j)) fun j ↦ he (ε j)).1 h w)
-  refine ⟨key ε, fun h ↦ key ε.symm ?_⟩
-  have h₁ {f : J → J} (hf : id = f) : ExhibitsProduct fun j ↦ φ (f j) := by
-    subst hf
-    exact h
-  exact h₁ (funext fun j ↦ (ε.apply_symm_apply j).symm)
-
-/-- An endomorphism of the interval which fixes both vertices is the identity. -/
-private theorem eq_id_of_δ {f : (Δ[1] : SSet.{u}) ⟶ Δ[1]}
-    (h₁ : stdSimplex.δ 1 ≫ f = stdSimplex.δ 1) (h₀ : stdSimplex.δ 0 ≫ f = stdSimplex.δ 0) :
-    f = 𝟙 _ := by
-  obtain ⟨g, rfl⟩ := SSet.stdSimplex.map_surjective f
-  have h₁' : SimplexCategory.δ 1 ≫ g = SimplexCategory.δ 1 :=
-    SSet.stdSimplex.map_injective ((Functor.map_comp _ _ _).trans h₁)
-  have h₀' : SimplexCategory.δ 0 ≫ g = SimplexCategory.δ 0 :=
-    SSet.stdSimplex.map_injective ((Functor.map_comp _ _ _).trans h₀)
-  obtain rfl : g = 𝟙 _ := by
-    ext i : 3
-    fin_cases i
-    · exact ConcreteCategory.congr_hom h₁' (0 : Fin 1)
-    · exact ConcreteCategory.congr_hom h₀' (0 : Fin 1)
-  exact CategoryTheory.Functor.map_id _ _
-
-private theorem inv_eq_inv_of_comp_eq {K P Q : SSet.{u}} {l : P ⟶ K} {r : Q ⟶ K}
-    (a b : K ≅ Δ[1]) {p : Δ[0] ⟶ P} {q : Δ[0] ⟶ Q}
-    (h₁ : p ≫ l ≫ a.hom = stdSimplex.δ 1) (h₁' : p ≫ l ≫ b.hom = stdSimplex.δ 1)
-    (h₀ : q ≫ r ≫ a.hom = stdSimplex.δ 0) (h₀' : q ≫ r ≫ b.hom = stdSimplex.δ 0) :
-    a.inv = b.inv := by
-  have h : a.inv ≫ b.hom = 𝟙 _ := by
-    refine eq_id_of_δ ?_ ?_
-    · nth_rw 1 [← h₁]
-      simpa using h₁'
-    · nth_rw 1 [← h₀]
-      simpa using h₀'
-  rw [← Category.comp_id a.inv, ← b.hom_inv_id, ← Category.assoc, h, Category.id_comp]
+  choose e he using fun j ↦ exists_edge_of_homotopyCategory_hom (φ j)
+  rw [exhibitsProduct_iff e he, exhibitsProduct_iff (fun j ↦ e (ε j)) fun j ↦ he (ε j)]
+  exact isRelativeProduct_equiv ε (f := fun j ↦ SSet.yonedaEquiv.symm (e j).edge)
 
 private theorem joinStdIso_inv_eq :
     (LeanFormalizations.Quasicategories.simplicialJoinStdIso.{u} 0 0).inv =
       (HigherToposTheory.simplicialJoinStdIso.{u} 0 0).inv := by
-  have h₁ : SSet.stdSimplex.{u}.map (AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌) = stdSimplex.δ 1 :=
-    congrArg SSet.stdSimplex.map (by decide)
-  have h₀ : SSet.stdSimplex.{u}.map (AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌) = stdSimplex.δ 0 :=
-    congrArg SSet.stdSimplex.map (by decide)
-  exact inv_eq_inv_of_comp_eq _ _
-    ((Category.id_comp _).trans
-      ((LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl 0 0).trans h₁))
-    ((Category.id_comp _).trans ((HigherToposTheory.simplicialJoinStdIso_inl 0 0).trans h₁))
-    ((Category.id_comp _).trans
-      ((LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr 0 0).trans h₀))
-    ((Category.id_comp _).trans ((HigherToposTheory.simplicialJoinStdIso_inr 0 0).trans h₀))
+  refine congrArg Iso.inv (Iso.ext (simplicialJoinStd_hom_ext ?_ ?_))
+  · exact (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl 0 0).trans
+      (HigherToposTheory.simplicialJoinStdIso_inl 0 0).symm
+  · exact (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr 0 0).trans
+      (HigherToposTheory.simplicialJoinStdIso_inr 0 0).symm
 
 omit [D.Quasicategory] in
 private theorem nonempty_isLimit_of_edge_eq {x x' : D _⦋0⦌} {z z' : J → D _⦋0⦌}
@@ -344,10 +182,10 @@ theorem unique_iff [Unique J] : ExhibitsProduct φ ↔ IsIso (φ default) := by
     · exact (H.fac _ ⟨default⟩).trans (by simp)
   · intro h
     choose e he using fun j ↦ exists_edge_of_homotopyCategory_hom (φ j)
-    refine (exhibitsProduct_iff e he).2 (Decomposes.of_unique ?_)
-    refine ((HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).1 ?_).some
-    rw [he]
-    exact h
+    refine (exhibitsProduct_iff e he).2 (isRelativeProduct_of_isCartesianEdge
+      ((e default).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _))
+      (isCartesianEdge_of_invStruct _ ?_))
+    exact (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).1 (by rwa [he])
 
 /-- Isomorphic objects with compatible legs are products of the same objects. -/
 theorem of_iso (h : ExhibitsProduct φ) {Z' : J → D.HomotopyCategory} {φ' : ∀ j, Y ⟶ Z' j}
