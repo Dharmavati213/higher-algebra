@@ -3,14 +3,15 @@ module
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
 
 /-!
-# Representable functors and weak colimits
+# Representable functors and weak gluing
 
 Let `H` be a category with a family of objects `S a`, and let `F` be a contravariant functor from
 `H` to sets. We give conditions under which `F` is representable
 (`BrownRepresentability.exists_bijective`). The category `H` has coproducts and `F` turns them into
-products. A span can be completed to a square on which `F` has a weak gluing property. A sequence
-of morphisms has a weak colimit, and every morphism from `S a` to this weak colimit factors through
-a stage of the sequence. The objects `S a` detect isomorphisms.
+products. A span can be completed to a square on which `F` has a weak gluing property. For each
+cocone `T` over a sequence of morphisms there is a cocone `Y` with a morphism to `T`, such that
+every morphism from `S a` to `Y` factors through a stage of the sequence. The cocone `Y` may depend
+on `T`. The objects `S a` detect isomorphisms.
 
 The proof is the usual one. We attach copies of the objects `S a` to a given pair `(X, η)`, where
 `η` is an element of `F X`, until the map from `Hom(S a, X)` to `F (S a)` is bijective for all `a`.
@@ -179,9 +180,10 @@ private theorem exists_extension [LocallySmall.{u} H] (hF : SendsCoproductsToPro
     exact hg
 
 /-- **Brown representability.** Let `F` be a contravariant functor from `H` to sets which turns
-coproducts into products and has the weak gluing property for cospans. Suppose that a small family
-of objects `S a` detects isomorphisms in `H`, and that morphisms from `S a` to suitable weak
-colimits of sequences factor through a stage. Then `F` is representable. -/
+coproducts into products and has the weak gluing property for spans. Suppose that a small family
+of objects `S a` detects isomorphisms in `H`, and that `S a` has compact telescopes, so that
+morphisms from `S a` to suitable cocones over sequences factor through a stage. Then `F` is
+representable. -/
 theorem exists_bijective [LocallySmall.{u} H] (hF : SendsCoproductsToProducts F)
     (hF' : HasWeakGluing F) (hS : HasCompactTelescopes S)
     (hS' : ∀ {X Y : H} (f : X ⟶ Y), (∀ a, Function.Bijective fun g : S a ⟶ X ↦ g ≫ f) → IsIso f) :

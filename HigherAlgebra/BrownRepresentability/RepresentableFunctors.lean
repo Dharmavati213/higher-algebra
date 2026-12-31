@@ -29,7 +29,7 @@ and pushout squares of `C` to weak pullback squares (`exists_bijective_iff`).
 The proof has three steps.
 
 * The family `S a` is enlarged by its repeated suspensions (`exists_suspension_family`). The new
-  family is small and compact, and its objects detect isomorphisms (`isIso_of_isSuspensionFamily`).
+  family is small and compact, and its objects detect isomorphisms (`isIso_of_hasDifferences`).
 * The homotopy category has coproducts, weak pushouts, and telescopes that are compatible with
   morphisms from compact objects.
 * The object that represents the functor is a telescope (`exists_bijective`).

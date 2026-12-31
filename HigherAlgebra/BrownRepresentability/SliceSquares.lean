@@ -173,17 +173,6 @@ section Slices
 variable {C : SSet.{w}} [C.Quasicategory] {y : C _⦋0⦌}
 
 omit [C.Quasicategory] in
-/-- A vertex of the slice is given by its structure map. -/
-theorem overcategoryVertex_structEdge (v : (sliceOver y) _⦋0⦌) :
-    overcategoryVertex (structEdge y v) = v := by
-  apply (simplicialOvercategoryVertexEquiv (SSet.const (X := Δ[0]) y)).injective
-  apply Subtype.ext
-  rw [simplicialOvercategoryVertexEquiv_overcategoryVertex]
-  change (simplicialJoinStdIso 0 0).hom ≫ SSet.yonedaEquiv.symm
-    (SSet.yonedaEquiv (overVertexEdge y v)) = _
-  rw [Equiv.symm_apply_apply, overVertexEdge, Iso.hom_inv_id_assoc]
-
-omit [C.Quasicategory] in
 /-- Every edge to `y` is the structure map of a vertex of the slice. -/
 theorem exists_structEdge_eq {x : C _⦋0⦌} (f : Edge x y) :
     ∃ (v : (sliceOver y) _⦋0⦌) (h : (sliceProj y).app (op ⦋0⦌) v = x),
@@ -212,10 +201,10 @@ theorem exists_map_sliceProj_eq {v v' : (sliceOver y) _⦋0⦌}
   rw [overHomotopyFunctor_map_homMk] at hg
   exact ⟨homMk g, congrArg CommaMorphism.left hg⟩
 
+omit [C.Quasicategory] in
 /-- An object of the slice over `y` is initial if its image in `C` is initial. -/
 theorem isInitial_slice {v : (sliceOver y) _⦋0⦌}
     (hv : IsInitial C ((sliceProj y).app (op ⦋0⦌) v)) : IsInitial (sliceOver y) v := by
-  have : (sliceOver y).Quasicategory := quasicategory_simplicialOvercategory _
   let K : SSet.{w} := nerve (Discrete PEmpty.{w + 1})
   have hK : Limits.IsInitial K := isInitialNerveDiscretePEmpty
   let c : simplicialJoin K (Δ[0] : SSet.{w}) ⟶ sliceOver y := SSet.const v

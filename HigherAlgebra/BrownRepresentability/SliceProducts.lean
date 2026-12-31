@@ -1,6 +1,8 @@
 module
 
 public import HigherAlgebra.BrownRepresentability.Detection
+-- The product of a limit cone on two points, `nonempty_isLimit_binaryFan`, is not public.
+import all HigherToposTheory.Chapter6.PullbackSquareProducts
 import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter6.UniversalColimitsClassification
@@ -32,34 +34,6 @@ namespace HigherAlgebra.BrownRepresentability
 
 variable {C : SSet.{w}} [C.Quasicategory]
 
-/-- The point of a limit cone on two points is a product in the homotopy category. -/
-private theorem nonempty_isLimit_binaryFan {v w : C _⦋0⦌}
-    {q : simplicialJoin (Δ[0] : SSet.{w}) twoPoints ⟶ C} (hlim : IsLimitDiagram q)
-    (hq : simplicialJoinInr _ _ ≫ q = coprod.desc (SSet.const v) (SSet.const w))
-    {ev₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{w}) twoPoints ≫ q)) v}
-    {ev₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{w}) twoPoints ≫ q)) w}
-    (h₁ : SSet.yonedaEquiv.symm ev₁.edge = (simplicialJoinStdIso 0 0).inv ≫
-      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{w}) ×ₘ coprod.inl) ≫ q)
-    (h₂ : SSet.yonedaEquiv.symm ev₂.edge = (simplicialJoinStdIso 0 0).inv ≫
-      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{w}) ×ₘ coprod.inr) ≫ q) :
-    Nonempty (IsLimit (BinaryFan.mk (homMk ev₁) (homMk ev₂))) := by
-  have hex {a : C _⦋0⦌} (f : mk a ⟶ mk v) (g : mk a ⟶ mk w) :
-      ∃ k, k ≫ homMk ev₁ = f ∧ k ≫ homMk ev₂ = g := by
-    obtain ⟨f, rfl⟩ : ∃ e : Edge a v, homMk e = f := exists_edge_of_homotopyCategory_hom f
-    obtain ⟨k, hk⟩ := hlim.exists_sliceSourceHom_comp_eq hq h₁ h₂ f g
-    exact ⟨sliceSourceHom k, sliceSourceHom_comp_homMk k, hk⟩
-  have hext {a : C _⦋0⦌} {k k' : mk a ⟶ mk _}
-      (h : k ≫ homMk ev₁ = k' ≫ homMk ev₁) (h' : k ≫ homMk ev₂ = k' ≫ homMk ev₂) : k = k' := by
-    obtain ⟨f, hf⟩ : ∃ e : Edge a v, homMk e = k ≫ homMk ev₁ :=
-      exists_edge_of_homotopyCategory_hom (x := mk a) (y := mk v) _
-    obtain ⟨l, rfl⟩ := exists_sliceSourceHom_eq k hf.symm
-    obtain ⟨l', rfl⟩ := exists_sliceSourceHom_eq k' (h.symm.trans hf.symm)
-    rw [hlim.eq_of_sliceSourceHom_comp_eq hq h₁ h₂ h']
-  choose lift hl₁ hl₂ using fun s : BinaryFan (mk v) (mk w) ↦
-    hex (a := HomotopyCategory.objEquiv s.pt) s.fst s.snd
-  exact ⟨BinaryFan.isLimitMk lift hl₁ hl₂ fun s m h h' ↦
-    hext (a := HomotopyCategory.objEquiv s.pt) (h.trans (hl₁ s).symm) (h'.trans (hl₂ s).symm)⟩
-
 /-- If `C` has finite limits, then each object of a slice of `C` has a product with itself in the
 homotopy category of the slice. -/
 theorem hasSliceSquares_of_admitsFiniteColimits_op (hC : AdmitsFiniteColimits C.op) :
@@ -70,7 +44,7 @@ theorem hasSliceSquares_of_admitsFiniteColimits_op (hC : AdmitsFiniteColimits C.
     (isCartesianFibration_arrowTarget_of_admitsFiniteColimits_op hC) (structEdge y x)
     (structEdge y x)
   obtain ⟨q, ev₁, ev₂, hlim, hq, h₁, h₂, -, -⟩ := hs.exists_isLimitDiagram_pair h
-  have hx := overcategoryVertex_structEdge x
+  have hx := overcategoryVertex_overVertexEdgeStruct y x
   generalize overcategoryVertex (structEdge y x) = v at hx ev₁ ev₂ hq h₁ h₂
   subst hx
   exact ⟨_, _, _, nonempty_isLimit_binaryFan hlim hq h₁ h₂⟩
@@ -107,8 +81,8 @@ theorem exists_bijective_map_sliceProj_comp (hC : AdmitsFiniteColimits C.op) (y 
   obtain ⟨ev₂, h₂⟩ := hev coprod.inr (coprod.inr_desc _ _)
   have hπ := simplicialOvercategoryProjection_overcategoryVertex ev₁
   refine ⟨overcategoryVertex ev₁, homMk (ev₂.ofEq hπ.symm rfl), fun t ↦ ?_⟩
-  rw [← overcategoryVertex_structEdge t]
-  generalize structEdge y t = f
+  rw [← overcategoryVertex_overVertexEdgeStruct y t]
+  generalize overVertexEdgeStruct y t = f
   have key {a a' b b' : C _⦋0⦌} (ha : a' = a) (hb : b' = b) {e : Edge a b} {e' : Edge a' b'}
       (he : e'.edge = e.edge) (v : Edge b z) :
       homMk e' ≫ homMk (v.ofEq hb.symm rfl) =
