@@ -595,6 +595,17 @@ import HigherAlgebra.Operad.FiberwiseInertEdges
 import HigherAlgebra.Operad.FinalObjects
 import HigherAlgebra.Operad.FullSubcategory
 import HigherAlgebra.Operad.FullSubcategoryFiber
+import HigherAlgebra.Operad.Generalized.Basic
+import HigherAlgebra.Operad.Generalized.ContractibleZero
+import HigherAlgebra.Operad.Generalized.Criterion
+import HigherAlgebra.Operad.Generalized.Families
+import HigherAlgebra.Operad.Generalized.FamilyCriterion
+import HigherAlgebra.Operad.Generalized.FamilyEdges
+import HigherAlgebra.Operad.Generalized.FamilyFibers
+import HigherAlgebra.Operad.Generalized.InertProducts
+import HigherAlgebra.Operad.Generalized.ObjectsOverZero
+import HigherAlgebra.Operad.Generalized.PullbackFibers
+import HigherAlgebra.Operad.Generalized.SquareExtensions
 import HigherAlgebra.Operad.HomotopySymmetricMonoidal
 import HigherAlgebra.Operad.HomotopyTensorProduct
 import HigherAlgebra.Operad.InertActiveFactorization
