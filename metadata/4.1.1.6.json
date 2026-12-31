@@ -1,6 +1,6 @@
 {
   "ref": "4.1.1.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.associativeAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/310#issuecomment-8190924771",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.associativeAlgebras",
   "implementation": "HigherAlgebra.Operad.IsOperadFibration.exists_isCategoricalFibration_isPullback",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6105#issuecomment-8247633548",
+    "sha256": "b7f0cb62fcaefca41dedf122f68842bacae14aaf552d114f5c87f1f517a9e388"
+  }
 }
