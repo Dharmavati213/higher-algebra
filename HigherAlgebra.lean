@@ -1162,6 +1162,7 @@ import HigherAlgebra.Stable.LocalizedCofibers
 import HigherAlgebra.Stable.LoopEquivalence
 import HigherAlgebra.Stable.LoopObjects
 import HigherAlgebra.Stable.LoopTowerComparison
+import HigherAlgebra.Stable.LoopTowerEvaluation
 import HigherAlgebra.Stable.MappingSpaceHomotopyGroups
 import HigherAlgebra.Stable.NonabelianHomotopyCategory
 import HigherAlgebra.Stable.OrthogonalObjects
