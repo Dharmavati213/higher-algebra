@@ -118,6 +118,13 @@ theorem IsTriangle.isArrow_right {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTrian
   exact ⟨(isArrow_edge b).1.trans ((isArrow_edge a).2.symm.trans hf.2),
     (isArrow_edge b).2.trans ((isArrow_edge c).2.symm.trans hh.2)⟩
 
+/-- The endpoints of the third side of a triangle. -/
+theorem IsTriangle.isArrow_comp {f g h : (Δ[1] : SSet.{u}) ⟶ X} (t : IsTriangle f g h)
+    {x y z : X _⦋0⦌} (hf : IsArrow f x y) (hg : IsArrow g y z) : IsArrow h x z := by
+  obtain ⟨_, _, _, a, b, c, rfl, rfl, rfl, -⟩ := t.exists_edges
+  exact ⟨(isArrow_edge c).1.trans ((isArrow_edge a).1.symm.trans hf.1),
+    (isArrow_edge c).2.trans ((isArrow_edge b).2.symm.trans hg.2)⟩
+
 variable [X.Quasicategory]
 
 /-- Triangles of a quasicategory are detected in the homotopy category. -/
