@@ -65,7 +65,8 @@ theorem isLaxCartesianStructure_iff [D.Quasicategory] : IsLaxCartesianStructure 
       (SSet.yonedaEquiv_symm_zero _), (symm_edge_comp_eq_nerveEdge_iff _ _).2 (he i).1, (he i).2⟩
   · intro h n x hx e he
     let e' (i) : Edge x (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ e i)) :=
-      Edge.mk (SSet.yonedaEquiv (e i)) (by rw [← stdSimplex.yonedaEquiv_δ_comp, (he i).1, SSet.yonedaEquiv_const])
+      Edge.mk (SSet.yonedaEquiv (e i))
+      (by rw [← stdSimplex.yonedaEquiv_δ_comp, (he i).1, SSet.yonedaEquiv_const])
       (stdSimplex.yonedaEquiv_δ_comp _ _).symm
     have he' (i) : SSet.yonedaEquiv.symm (e' i).edge = e i := Equiv.symm_apply_apply _ _
     have := (isProductCone_iff_exhibitsProduct _).2 (h (FinitePointed.obj n) x hx _ e' fun i ↦
