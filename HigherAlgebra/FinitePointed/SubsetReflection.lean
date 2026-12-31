@@ -60,7 +60,7 @@ theorem exists_isInert_inverseImage (A : ChosenSubset.{u}) :
 
 /-- Every map from the inverse image under an inert map `α` to an object with all elements chosen
 factors in exactly one way through `α`. -/
-private theorem existsUnique_factorization {α : M ⟶ N} (hα : IsInert α)
+theorem existsUnique_lift_comp {α : M ⟶ N} (hα : IsInert α)
     (g : inverseImage (allInputs.obj N) α ⟶ allInputs.obj L) :
     ∃! β : N ⟶ L, lift (allInputs.obj N) α ≫ allInputs.map β = g := by
   choose σ hσ hσ' using hα
@@ -113,7 +113,7 @@ theorem isLeftAnodyneFamily_lift {α : M ⟶ N} (hα : IsInert α) :
         nerveEdge (lift (allInputs.obj N) α) := by
   refine isLeftAnodyneFamily_nerveEdge allInputs_obj_injective (c := fun _ ↦ N)
     (fun _ : PUnit.{u + 1} ↦ lift (allInputs.obj N) α) fun L g ↦ ?_
-  obtain ⟨β, hβ, h⟩ := existsUnique_factorization hα g
+  obtain ⟨β, hβ, h⟩ := existsUnique_lift_comp hα g
   exact ⟨⟨PUnit.unit, β⟩, hβ, fun ⟨_, γ⟩ hγ ↦ by cases h γ hγ; rfl⟩
 
 end HigherAlgebra.FinitePointed.ChosenSubset
