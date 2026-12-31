@@ -64,6 +64,11 @@ namespace HigherAlgebra
 
 open LeftModuleOperators
 
+variable {X : SSet.{u}} {q : X ⟶ nerve LeftModuleOperators.{u}}
+  {A : nerve FiberOrderedOperators.{u} ⟶ X}
+
+namespace FixedAlgebra
+
 /-- The homotopy from the identity of the left module operad to the reflection onto the associative
 operad. -/
 noncomputable abbrev unitHomotopy :
@@ -74,8 +79,6 @@ noncomputable abbrev unitHomotopy :
 noncomputable abbrev algebraRetraction :
     nerve LeftModuleOperators.{u} ⟶ nerve FiberOrderedOperators.{u} :=
   reflection.reflectionHomotopy.retraction
-
-variable {X : SSet.{u}} {q : X ⟶ nerve LeftModuleOperators.{u}}
 
 /-! ### Arrows to objects of the associative operad -/
 
@@ -138,7 +141,7 @@ variable [X.Quasicategory] (hq : IsCocartesianFibration q)
 
 omit [X.Quasicategory] in
 /-- The target map lies over the left module operad. -/
-theorem target_comp : cocartesianArrows.target q unitHomotopy.{u} ≫ pullback.snd _ _ =
+theorem arrowTarget_comp : cocartesianArrows.target q unitHomotopy.{u} ≫ pullback.snd _ _ =
     cocartesianArrows.base q unitHomotopy := cocartesianArrows.target_snd _ _
 
 omit [X.Quasicategory] in
@@ -150,7 +153,7 @@ private theorem categoricalEquivalences_lift_target {x : LeftModuleOperators.{u}
     (h : ∀ {U HU}, IsEdgeTransport q (operatorEdge (reflection.unit x)) U HU →
       categoricalEquivalences (lift F U)) :
     categoricalEquivalences (lift (fiberSource (ComposableArrows.mk₀ x) ≫ F)
-      (baseChangeMap (target_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x)))) := by
+      (baseChangeMap (arrowTarget_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x)))) := by
   have : InnerFibration q :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq).1
   let y : (nerve LeftModuleOperators.{u}) _⦋0⦌ :=
@@ -161,7 +164,8 @@ private theorem categoricalEquivalences_lift_target {x : LeftModuleOperators.{u}
   obtain ⟨e, he⟩ := exists_fiber_iso_of_isPullback (.of_hasPullback q (ι₁ ≫ unitHomotopy))
     (ι₁_reflectionHomotopy_app x)
   have key : AreHomotopic (fiberSource (ComposableArrows.mk₀ x) ≫ U)
-      (baseChangeMap (target_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x)) ≫ e.hom) := by
+      (baseChangeMap (arrowTarget_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x)) ≫
+        e.hom) := by
     refine areHomotopic_of_isCocartesianEdge hq (H := fiberSource _ ▷ _ ≫ HU)
       (H' := pullback.fst _ _ ▷ _ ≫ cocartesianArrows.arrow q _) ?_ ?_ ?_ ?_ (fun c ↦ ?_) fun c ↦ ?_
     · rw [ι₀_comp_assoc, hU.ι₀_comp, ι₀_comp_assoc, baseChangeMap_fst]
@@ -177,7 +181,7 @@ private theorem categoricalEquivalences_lift_target {x : LeftModuleOperators.{u}
     · rw [lift_whiskerRight_assoc, SSet.const_comp]
       exact cocartesianArrows.isCocartesianEdge_arrow _ _ _
   have he' : categoricalEquivalences (lift (fiberSource (ComposableArrows.mk₀ x) ≫ F)
-      (baseChangeMap (target_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x))) ≫
+      (baseChangeMap (arrowTarget_comp (q := q)) (SSet.const (ComposableArrows.mk₀ x))) ≫
         D ◁ e.hom) := by
     rw [lift_whiskerLeft]
     have key' := AreHomotopic.lift (B := strictFiber q y)
@@ -194,7 +198,8 @@ include hq hX in
 private theorem exists_lift_target (s : (nerve LeftModuleOperators.{u}) _⦋0⦌) :
     ∃ (D : SSet.{u}) (_ : D.Quasicategory)
       (π : strictFiber (cocartesianArrows.base q unitHomotopy) s ⟶ D),
-      categoricalEquivalences (lift π (baseChangeMap (target_comp (q := q)) (SSet.const s))) := by
+      categoricalEquivalences 
+        (lift π (baseChangeMap (arrowTarget_comp (q := q)) (SSet.const s))) := by
   obtain ⟨x, rfl⟩ : ∃ x, ComposableArrows.mk₀ x = s := ⟨s.obj 0, ComposableArrows.ext₀ rfl⟩
   obtain ⟨J, _, g, -, -, h⟩ := exists_inertLegs hq hX x
   choose F H hF using fun j ↦ exists_isEdgeTransport hq (operatorEdge (g j))
@@ -216,7 +221,7 @@ include hq hX in
 private theorem isLocallyCocartesianFibration_target :
     IsLocallyCocartesianFibration (cocartesianArrows.target q unitHomotopy) := by
   choose D hD π hπ using exists_lift_target hq hX
-  exact Quasicategory.isLocallyCocartesianFibration_of_lift target_comp
+  exact Quasicategory.isLocallyCocartesianFibration_of_fiberwise_prod arrowTarget_comp
     (cocartesianArrows.isCocartesianFibration_base hq)
     (cocartesianArrows.categoricalFibrations_target hq) (preservesCocartesianEdges_target hq) hπ
 
@@ -239,7 +244,7 @@ private theorem isLocallyCocartesianEdge_target_iff {x : LeftModuleOperators.{u}
   have := quasicategory_moduleFiber hq
   have : (∏ᶜ fun _ : J ↦ ModuleFiber q).Quasicategory :=
     HigherToposTheory.quasicategory_pi_of_factors fun _ ↦ inferInstance
-  rw [Quasicategory.isLocallyCocartesianEdge_iff_of_lift target_comp
+  rw [Quasicategory.isLocallyCocartesianEdge_iff_of_fiberwise_prod arrowTarget_comp
     (cocartesianArrows.categoricalFibrations_target hq) (preservesCocartesianEdges_target hq)
     (categoricalEquivalences_lift_target hq (F := Pi.lift F) fun hU ↦ h hU hF) σ hσ d hd,
     HigherToposTheory.isEquivalenceEdge_pi_iff]
@@ -271,7 +276,7 @@ private theorem isEquivalenceEdge_iff_isCocartesianEdge {Y S : SSet.{u}} {p : Y 
       apply CartesianMonoidalCategory.hom_ext
       · simp
       · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩
-  have h := isCocartesianEdge_iff_of_lift (π := 𝟙 (strictFiber p s))
+  have h := isCocartesianEdge_iff_of_equivalence_prod (π := 𝟙 (strictFiber p s))
     (r := pullback.snd p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S))
     (categoricalFibrations.of_isPullback (.of_hasPullback _ _)
       ((HigherToposTheory.SimplicialMap.isCategoricalFibration_iff_categoricalFibrations p).1
@@ -366,8 +371,6 @@ end Legs
 
 /-! ### The fibration of modules over a fixed algebra -/
 
-variable {A : nerve FiberOrderedOperators.{u} ⟶ X}
-
 /-- The value of `A` at the reflection of each object, as a section of the base change of `q`. -/
 noncomputable def algebraSection (hA : A ≫ q = associativeInclusion) :
     nerve LeftModuleOperators.{u} ⟶ pullback q (ι₁ ≫ unitHomotopy) :=
@@ -383,6 +386,9 @@ theorem algebraSection_snd (hA : A ≫ q = associativeInclusion) :
 theorem algebraSection_fst (hA : A ≫ q = associativeInclusion) :
     algebraSection hA ≫ pullback.fst _ _ = algebraRetraction ≫ A := pullback.lift_fst _ _ _
 
+end FixedAlgebra
+
+open FixedAlgebra in
 /-- Let `A` be an algebra in `X`. An object of this simplicial set over an object `x` of the left
 module operad is an object of `X` over `x` with a coCartesian arrow to the value of `A` at the
 reflection of `x`. -/
@@ -407,7 +413,7 @@ theorem isPullback : IsPullback (toArrows hA) (base hA)
 /-- The map to the coCartesian arrows lies over the left module operad. -/
 theorem toArrows_base :
     toArrows hA ≫ cocartesianArrows.base q unitHomotopy = base hA := by
-  rw [← target_comp, ← Category.assoc, (isPullback hA).w, Category.assoc, algebraSection,
+  rw [← arrowTarget_comp, ← Category.assoc, (isPullback hA).w, Category.assoc, algebraSection,
     pullback.lift_snd, Category.comp_id]
 
 /-- The universal family of arrows to the values of `A`. -/
@@ -531,7 +537,7 @@ theorem exists_fiberDecomposition (x : LeftModuleOperators.{u}) :
     (congrArg (· ≫ Pi.lift F) (fiberArrows_source hA (ComposableArrows.mk₀ x)).symm).trans
       (Category.assoc _ _ _)
   rw [h']
-  exact categoricalEquivalences_strictFiber_of_lift target_comp
+  exact categoricalEquivalences_strictFiber_of_fiberwise_prod arrowTarget_comp
     (cocartesianArrows.categoricalFibrations_target hq) (pullback.lift_snd _ _ _) (isPullback hA)
     (categoricalEquivalences_lift_target hq (F := Pi.lift F) fun hU ↦ h hU hF)
     (fiberArrows hA _) (baseChangeMap_fst _ _)

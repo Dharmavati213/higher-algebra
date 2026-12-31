@@ -23,11 +23,11 @@ import HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
 Let `p : X ⟶ S` be a locally coCartesian fibration. A transport of a family `a` of objects in the
 fiber over `s` along an edge `f` from `s` to `t` is a cylinder over `f` that starts at `a`, ends in
-the fiber over `t` and consists of locally coCartesian edges (`IsTransport`).
+the fiber over `t` and consists of locally coCartesian edges (`IsLocallyCocartesianTransport`).
 
-- `exists_isTransport`: transports exist.
-- `isRelativeColimitDiagram_of_isTransport`: a cone in a fiber is a colimit relative to `p` if all
-  its transports are colimits in the fibers.
+- `exists_isLocallyCocartesianTransport`: transports exist.
+- `isRelativeColimitDiagram_of_isLocallyCocartesianTransport`: a cone in a fiber is a
+  colimit relative to `p` if all its transports are colimits in the fibers.
 - `exists_isColimitDiagram_edgeCocartesianSections`: for a set `E` of edges, colimits of sections
   that send the edges in `E` to locally coCartesian edges are computed pointwise, if the values have
   relative colimits which are preserved by transport along the edges in `E`.
@@ -54,8 +54,10 @@ variable {X S A K : SSet.{u}} {p : X ⟶ S}
 
 /-- Let `a` and `b` be families of objects in the fibers of `p` over `s` and `t`. The cylinder `H`
 exhibits `b` as a transport of `a` along the edge `f` if it goes from `a` to `b`, lies over `f` and
-consists of locally coCartesian edges. -/
-structure IsTransport {s t : S _⦋0⦌} (f : Edge s t) (a : A ⟶ strictFiber p s)
+consists of locally coCartesian edges. The predicate `Quasicategory.IsTransport` is
+different: it asks for any homotopy over `f`, without a condition on its edges. The predicate
+`Quasicategory.IsEdgeTransport` asks for coCartesian edges, which is stronger. -/
+structure IsLocallyCocartesianTransport {s t : S _⦋0⦌} (f : Edge s t) (a : A ⟶ strictFiber p s)
     (b : A ⟶ strictFiber p t) (H : A ⊗ Δ[1] ⟶ X) : Prop where
   /-- The cylinder starts at `a`. -/
   ι₀_comp : ι₀ ≫ H = a ≫ pullback.fst _ _
@@ -110,30 +112,31 @@ private theorem δ_zero_comp_edge {s t : S _⦋0⦌} (f : Edge s t) :
     stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm f.edge = SSet.const t := by
   rw [stdSimplex.δ_zero_eq_const, Quasicategory.const_one_comp_edge]
 
-private theorem IsTransport.of_transport {s t : S _⦋0⦌} {f : Edge s t} {a : A ⟶ strictFiber p s}
+private theorem IsLocallyCocartesianTransport.of_transport {s t : S _⦋0⦌} {f : Edge s t}
+    {a : A ⟶ strictFiber p s}
     (d : Transport p (SSet.yonedaEquiv.symm f.edge) (sourceDiagramOfEdge p a (δ_one_comp_edge f)))
     {b : A ⟶ strictFiber p t} (hb : b ≫ pullback.fst _ _ = d.diagram ≫ pullback.fst _ _) :
-    ∃ H, IsTransport f a b H := by
+    ∃ H, IsLocallyCocartesianTransport f a b H := by
   obtain ⟨H, h₀, h₁, h, h'⟩ := exists_cylinder_of_transport d
   exact ⟨H, h₀.trans (sourceDiagramOfEdge_fst _ _), h₁.trans hb.symm, h, h'⟩
 
 /-- In a locally coCartesian fibration, every map to the fiber over the source of an edge `f` has a
 transport along `f`. -/
-theorem exists_isTransport (hp : IsLocallyCocartesianFibration p) {s t : S _⦋0⦌} (f : Edge s t)
-    (a : A ⟶ strictFiber p s) :
-    ∃ (b : A ⟶ strictFiber p t) (H : A ⊗ Δ[1] ⟶ X), IsTransport f a b H := by
+theorem exists_isLocallyCocartesianTransport (hp : IsLocallyCocartesianFibration p)
+    {s t : S _⦋0⦌} (f : Edge s t) (a : A ⟶ strictFiber p s) :
+    ∃ (b : A ⟶ strictFiber p t) (H : A ⊗ Δ[1] ⟶ X), IsLocallyCocartesianTransport f a b H := by
   obtain ⟨d⟩ := nonempty_transport hp (SSet.yonedaEquiv.symm f.edge)
     (sourceDiagramOfEdge p a (δ_one_comp_edge f))
   obtain ⟨b, hb⟩ := exists_fiber_map (δ_zero_comp_edge f) d.diagram
-  exact ⟨b, IsTransport.of_transport d hb⟩
+  exact ⟨b, IsLocallyCocartesianTransport.of_transport d hb⟩
 
 /-- A cone in a fiber of a locally coCartesian fibration is a relative colimit if all its transports
 are colimits. -/
-theorem isRelativeColimitDiagram_of_isTransport [S.Quasicategory]
+theorem isRelativeColimitDiagram_of_isLocallyCocartesianTransport [S.Quasicategory]
     (hp : IsLocallyCocartesianFibration p) {s : S _⦋0⦌}
     (a : simplicialRightCone K ⟶ strictFiber p s)
     (h : ∀ {t : S _⦋0⦌} (f : Edge s t) {b : simplicialRightCone K ⟶ strictFiber p t} {H},
-      IsTransport f a b H → IsColimitDiagram b) :
+      IsLocallyCocartesianTransport f a b H → IsColimitDiagram b) :
     IsRelativeColimitDiagram p (a ≫ pullback.fst _ _) := by
   refine (isRelativeColimitDiagram_iff_isColimitDiagram_transport hp a).2 fun e he d ↦ ?_
   obtain ⟨s', t, f, rfl⟩ : ∃ (s' t : S _⦋0⦌) (f : Edge s' t), SSet.yonedaEquiv.symm f.edge = e :=
@@ -149,7 +152,7 @@ theorem isRelativeColimitDiagram_of_isTransport [S.Quasicategory]
     subst hw
     exact hd d rfl
   refine key (δ_zero_comp_edge f) _ fun b hb ↦ ?_
-  obtain ⟨H, hH⟩ := IsTransport.of_transport d hb
+  obtain ⟨H, hH⟩ := IsLocallyCocartesianTransport.of_transport d hb
   exact h f hH
 
 /-! ### Colimits of sections -/
@@ -266,14 +269,15 @@ private theorem areHomotopic_of_source {e : (Δ[1] : SSet.{u}) ⟶ S}
 /-- Let `c` be a colimit cone of sections that is computed pointwise. If the sections in the base of
 the cone are coCartesian over the edge `f` and transport along `f` preserves the colimit at the
 source of `f`, then all sections in the cone are coCartesian over `f`. -/
-private theorem isCocartesianEdge_of_isTransport (hp : IsLocallyCocartesianFibration p)
+private theorem isCocartesianEdge_of_isLocallyCocartesianTransport
+    (hp : IsLocallyCocartesianFibration p)
     {s t : S _⦋0⦌} (f : Edge s t) (c : simplicialRightCone K ⟶ sectionSpace p (𝟙 S))
     (h : ∀ s, IsRelativeColimitDiagram p (c ≫ pullback.fst _ _ ≫ evalAtVertex s X))
     (hK : ∀ k, IsCocartesianEdge (pullback.snd p (SSet.yonedaEquiv.symm f.edge))
       (HigherToposTheory.sectionEdge p ((simplicialRightConeDiagram.app K ≫ c).app _ k)
         (SSet.yonedaEquiv.symm f.edge)))
     {b : simplicialRightCone K ⟶ strictFiber p t} {H}
-    (hH : IsTransport f (c ≫ strictFiberSectionEvaluation p s) b H)
+    (hH : IsLocallyCocartesianTransport f (c ≫ strictFiberSectionEvaluation p s) b H)
     (hb : IsRelativeColimitDiagram p (b ≫ pullback.fst _ _)) (v) :
     IsCocartesianEdge (pullback.snd p (SSet.yonedaEquiv.symm f.edge))
       (HigherToposTheory.sectionEdge p (c.app _ v) (SSet.yonedaEquiv.symm f.edge)) := by
@@ -340,7 +344,8 @@ theorem exists_isColimitDiagram_edgeCocartesianSections (hp : IsLocallyCocartesi
     (h' : ∀ {s t : S _⦋0⦌} (g : Edge s t), SSet.yonedaEquiv.symm g.edge ∈ E →
       ∀ c : simplicialRightCone K ⟶ strictFiber p s, simplicialRightConeDiagram.app K ≫ c =
         f ≫ (edgeCocartesianSections p E).ι ≫ strictFiberSectionEvaluation p s →
-          IsRelativeColimitDiagram p (c ≫ pullback.fst _ _) → ∀ {b H}, IsTransport g c b H →
+          IsRelativeColimitDiagram p (c ≫ pullback.fst _ _) →
+          ∀ {b H}, IsLocallyCocartesianTransport g c b H →
             IsRelativeColimitDiagram p (b ≫ pullback.fst _ _)) :
     ∃ c : simplicialRightCone K ⟶ (edgeCocartesianSections p E : SSet.{u}),
       simplicialRightConeDiagram.app K ≫ c = f ∧ IsColimitDiagram c ∧
@@ -361,8 +366,9 @@ theorem exists_isColimitDiagram_edgeCocartesianSections (hp : IsLocallyCocartesi
     refine (mem_fullSubcategory_obj_zero _ _).2 fun e he ↦ ?_
     obtain ⟨s, t, g, rfl⟩ : ∃ (s t : S _⦋0⦌) (g : Edge s t), SSet.yonedaEquiv.symm g.edge = e :=
       ⟨_, _, Edge.mk' (SSet.yonedaEquiv e), SSet.yonedaEquiv.symm_apply_apply e⟩
-    obtain ⟨b, H, hH⟩ := exists_isTransport hp g (c ≫ strictFiberSectionEvaluation p s)
-    refine isCocartesianEdge_of_isTransport hp g c hc' (fun k ↦ ?_) hH
+    obtain ⟨b, H, hH⟩ := exists_isLocallyCocartesianTransport hp g
+      (c ≫ strictFiberSectionEvaluation p s)
+    refine isCocartesianEdge_of_isLocallyCocartesianTransport hp g c hc' (fun k ↦ ?_) hH
       (h' g he _ ?_ ?_ hH) v
     · rw [hcf]
       exact (mem_fullSubcategory_obj_zero _ _).1 (f.app _ k).2 _ he

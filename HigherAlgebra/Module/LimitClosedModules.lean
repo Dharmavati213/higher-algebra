@@ -142,7 +142,7 @@ theorem limitClosed_leftModulesOver (a : (LeftModuleAlgebras q) _⦋0⦌)
     (hcT : C.Mor (lift (SSet.const c) (𝟙 _) ≫ T)) :
     C.Obj (LeftModulesOver q a) ∧ ∀ {Z : SSet.{u}}, C.Obj Z → ∀ f : Z ⟶ LeftModulesOver q a,
       C.Mor f ↔ C.Mor (f ≫ underlyingModuleOver q a) := by
-  obtain ⟨A, hA, hA', ha⟩ := exists_algebraMap a
+  obtain ⟨A, hA, hA', ha⟩ := FixedAlgebra.exists_algebraMap a
   have hA'' {y : FiberOrderedOperators.{u}} (e : y ⟶ ⟨1⟩) :=
     isCocartesianEdge_of_isOperadMap_associative hq hA hA' e
   have hc' : (pullback.fst q _).app (op ⦋0⦌) c =
@@ -153,7 +153,8 @@ theorem limitClosed_leftModulesOver (a : (LeftModuleAlgebras q) _⦋0⦌)
     mor_fiberObject_comp hA hq hX C hC h hFA hFM hL hT hA'' hc' hcT g (F := F) (H := H)
   have : InnerFibration q :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge q).1 hq).1
-  obtain ⟨m, hm, hm'⟩ := exists_categoricalEquivalence_edgeCocartesianSections hA hq hX a ha
+  obtain ⟨m, hm, hm'⟩ :=
+    FixedAlgebra.exists_categoricalEquivalence_edgeCocartesianSections hA hq hX a ha
   have hbase := FixedAlgebra.isLocallyCocartesianFibration_base hA hq hX
   have : InnerFibration (FixedAlgebra.base hA) := hbase.1
   have hS := Fibrations.limitClosed_edgeCocartesianSections C (fun n ↦

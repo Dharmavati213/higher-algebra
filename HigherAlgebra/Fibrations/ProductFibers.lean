@@ -20,7 +20,7 @@ its image in `D` is an equivalence, and the fibers of `r` are equivalent to `D`.
 
 More generally, let `r` be a map over a base `S` that has this property on the fiber over each
 vertex of `S`. If `r` preserves coCartesian edges over `S`, then it is a locally coCartesian
-fibration (`isLocallyCocartesianFibration_of_lift`).
+fibration (`isLocallyCocartesianFibration_of_fiberwise_prod`).
 -/
 
 public section
@@ -64,7 +64,7 @@ include hr h
 
 /-- A categorical fibration `r : X ⟶ Y` is a coCartesian fibration if `X` is equivalent to a
 product `D × Y` over `Y`. -/
-theorem isCocartesianFibration_of_lift : IsCocartesianFibration r := by
+private theorem isCocartesianFibration_of_equivalence_prod : IsCocartesianFibration r := by
   have e : lift π r ≫ snd D Y = r := lift_snd _ _
   rw [← e]
   exact (isCocartesianFibration_iff_of_equivalence_over _ _ (categoricalFibrations_snd D Y)
@@ -72,7 +72,7 @@ theorem isCocartesianFibration_of_lift : IsCocartesianFibration r := by
 
 /-- Let `X` be equivalent to `D × Y` over `Y`. Then an edge of `X` is coCartesian over `Y` if and
 only if its image in `D` is an equivalence. -/
-theorem isCocartesianEdge_iff_of_lift (e : (Δ[1] : SSet.{u}) ⟶ X) :
+theorem isCocartesianEdge_iff_of_equivalence_prod (e : (Δ[1] : SSet.{u}) ⟶ X) :
     IsCocartesianEdge r e ↔ IsEquivalenceEdge (e ≫ π) := by
   have h' : lift π r ≫ snd D Y = r := lift_snd _ _
   have := isCocartesianEdge_iff_of_equivalence_over _ _ (categoricalFibrations_snd D Y)
@@ -81,8 +81,8 @@ theorem isCocartesianEdge_iff_of_lift (e : (Δ[1] : SSet.{u}) ⟶ X) :
   exact this
 
 /-- Let `X` be equivalent to `D × Y` over `Y`. Then each fiber of `X` is equivalent to `D`. -/
-theorem categoricalEquivalences_fiber_of_lift [Y.Quasicategory] {F : SSet.{u}} {i : F ⟶ X}
-    {f : F ⟶ Δ[0]} {y : (Δ[0] : SSet.{u}) ⟶ Y} (sq : IsPullback i f r y) :
+private theorem categoricalEquivalences_fiber_of_equivalence_prod [Y.Quasicategory] {F : SSet.{u}}
+    {i : F ⟶ X} {f : F ⟶ Δ[0]} {y : (Δ[0] : SSet.{u}) ⟶ Y} (sq : IsPullback i f r y) :
     categoricalEquivalences (i ≫ π) := by
   have := quasicategory_tensor D Y
   have : (Δ[0] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 0
@@ -122,7 +122,7 @@ private theorem categoricalFibrations_baseChangeMap (w : r ≫ q = p) (hr : cate
 /-- Let `r : X ⟶ Y` be a categorical fibration over `S` that preserves coCartesian edges, where `X`
 is coCartesian over `S`. If the fiber of `X` over each vertex `s` of `S` is equivalent to a product
 `D s × Yₛ` over the fiber `Yₛ` of `Y`, then `r` is a locally coCartesian fibration. -/
-theorem isLocallyCocartesianFibration_of_lift {D : S _⦋0⦌ → SSet.{u}}
+theorem isLocallyCocartesianFibration_of_fiberwise_prod {D : S _⦋0⦌ → SSet.{u}}
     [∀ s, (D s).Quasicategory] {π : ∀ s, strictFiber p s ⟶ D s} (w : r ≫ q = p)
     (hp : IsCocartesianFibration p)
     (hr : categoricalFibrations r)
@@ -133,15 +133,16 @@ theorem isLocallyCocartesianFibration_of_lift {D : S _⦋0⦌ → SSet.{u}}
   refine isLocallyCocartesianFibration_of_fiberwise w hp hpq fun s ↦ ?_
   obtain ⟨s, rfl⟩ : ∃ t, SSet.const t = s :=
     ⟨SSet.yonedaEquiv s, by rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]⟩
-  exact isLocallyCocartesianFibration_of_isCocartesianFibration (isCocartesianFibration_of_lift
-    (categoricalFibrations_baseChangeMap w hr _) (h s))
+  exact isLocallyCocartesianFibration_of_isCocartesianFibration
+    (isCocartesianFibration_of_equivalence_prod (categoricalFibrations_baseChangeMap w hr _) (h s))
 
 variable [D.Quasicategory] {s : S _⦋0⦌} {π : strictFiber p s ⟶ D}
 
-/-- In the situation of `isLocallyCocartesianFibration_of_lift`, let an edge of `X` be the composite
-of a coCartesian edge over `S` and an edge `d` of a fiber. Then it is locally coCartesian for `r`
-if and only if the image of `d` in the factor `D` of the fiber is an equivalence. -/
-theorem isLocallyCocartesianEdge_iff_of_lift (w : r ≫ q = p) (hr : categoricalFibrations r)
+/-- In the situation of `isLocallyCocartesianFibration_of_fiberwise_prod`, let an edge of `X` be the
+composite of a coCartesian edge over `S` and an edge `d` of a fiber. Then it is locally coCartesian
+for `r` if and only if the image of `d` in the factor `D` of the fiber is an equivalence. -/
+theorem isLocallyCocartesianEdge_iff_of_fiberwise_prod (w : r ≫ q = p)
+    (hr : categoricalFibrations r)
     (hpq : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsCocartesianEdge p e → IsCocartesianEdge q (e ≫ r))
     (h : categoricalEquivalences (lift π (baseChangeMap w (SSet.const s))))
     (σ : (Δ[2] : SSet.{u}) ⟶ X) (hσ : IsCocartesianEdge p (stdSimplex.δ (2 : Fin 3) ≫ σ))
@@ -151,14 +152,16 @@ theorem isLocallyCocartesianEdge_iff_of_lift (w : r ≫ q = p) (hr : categorical
   have := innerFibration_of_categoricalFibrations hr
   have hr' := categoricalFibrations_baseChangeMap w hr (SSet.const s)
   rw [← isLocallyCocartesianEdge_last_iff_long_of_comp w σ hσ (hpq _ hσ), ← hd,
-    ← isLocallyCocartesianEdge_baseChangeMap_iff w, ← isCocartesianEdge_iff_of_lift hr' h]
-  exact ⟨isCocartesianEdge_of_isLocallyCocartesianEdge (isCocartesianFibration_of_lift hr' h),
+    ← isLocallyCocartesianEdge_baseChangeMap_iff w,
+    ← isCocartesianEdge_iff_of_equivalence_prod hr' h]
+  exact ⟨isCocartesianEdge_of_isLocallyCocartesianEdge
+    (isCocartesianFibration_of_equivalence_prod hr' h),
     fun h ↦ h.isLocallyCocartesianEdge⟩
 
-/-- In the situation of `isLocallyCocartesianFibration_of_lift`, let `Z` be the pullback of `X`
-along a section `a` of `Y`. Then the fiber of `Z` over `s` is equivalent to the factor `D` of the
-fiber of `X`. -/
-theorem categoricalEquivalences_strictFiber_of_lift [InnerFibration q] (w : r ≫ q = p)
+/-- In the situation of `isLocallyCocartesianFibration_of_fiberwise_prod`, let `Z` be the pullback
+of `X` along a section `a` of `Y`. Then the fiber of `Z` over `s` is equivalent to the factor `D` of
+the fiber of `X`. -/
+theorem categoricalEquivalences_strictFiber_of_fiberwise_prod [InnerFibration q] (w : r ≫ q = p)
     (hr : categoricalFibrations r) {a : S ⟶ Y} (ha : a ≫ q = 𝟙 S) {Z : SSet.{u}} {j : Z ⟶ X}
     {z : Z ⟶ S} (sq : IsPullback j z r a)
     (h : categoricalEquivalences (lift π (baseChangeMap w (SSet.const s))))
@@ -167,7 +170,7 @@ theorem categoricalEquivalences_strictFiber_of_lift [InnerFibration q] (w : r �
   have := quasicategory_strictFiber (p := q) s
   have hs : (SSet.const s ≫ a) ≫ q = (𝟙 (Δ[0] : SSet.{u})) ≫ SSet.const s := by
     rw [Category.assoc, ha, Category.comp_id, Category.id_comp]
-  refine categoricalEquivalences_fiber_of_lift
+  refine categoricalEquivalences_fiber_of_equivalence_prod
     (categoricalFibrations_baseChangeMap w hr (SSet.const s)) h
     (y := pullback.lift (SSet.const s ≫ a) (𝟙 _) hs) (f := pullback.snd _ _) ?_
   refine IsPullback.of_right (h₁₂ := pullback.fst p _) (h₂₂ := pullback.fst q _) ?_ ?_

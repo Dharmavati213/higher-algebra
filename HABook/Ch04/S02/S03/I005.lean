@@ -41,11 +41,11 @@ theorem leftModuleColimits : HASpec.leftModuleColimits.{u} := by
       congrArg (fun f ↦ f.toFun (some LeftModuleOperators.first)) hr,
       congrArg (fun f ↦ f.toFun (some LeftModuleOperators.second)) hr,
       fun x ↦ congrArg (fun f ↦ f.toFun (some x)) ha⟩
-  have hFA' : IsEdgeTransport q (operatorEdge l) FA HA :=
+  have hFA' : IsEdgeTransport q (LeftModuleOperators.operatorEdge l) FA HA :=
     ⟨hFA.1, hFA.2.1, hFA.2.2.1, hFA.2.2.2⟩
-  have hFM' : IsEdgeTransport q (operatorEdge r) FM HM :=
+  have hFM' : IsEdgeTransport q (LeftModuleOperators.operatorEdge r) FM HM :=
     ⟨hFM.1, hFM.2.1, hFM.2.2.1, hFM.2.2.2⟩
-  have hL' : IsEdgeTransport q (operatorEdge act) L HL :=
+  have hL' : IsEdgeTransport q (LeftModuleOperators.operatorEdge act) L HL :=
     ⟨hL.1, hL.2.1, hL.2.2.1, hL.2.2.2⟩
   constructor
   · obtain ⟨c, hc, hc', -⟩ :=

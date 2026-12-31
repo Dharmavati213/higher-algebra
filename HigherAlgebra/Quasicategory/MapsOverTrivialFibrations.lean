@@ -12,8 +12,8 @@ from the maps `P ⟶ E` over `B` to the maps `P ⟶ X` over `B`.
 
 - `trivialKanFibrations_mapsOverSubcomplex`: if `g` is a trivial Kan fibration, then so is the
   composition with `g`, also for full simplicial subsets that correspond to each other.
-- `isClosedUnderIsomorphisms_comp`: a property of maps `P ⟶ X` that is invariant under equivalence
-  gives such a property of maps `P ⟶ E`.
+- `isClosedUnderIsomorphisms_mapsOver_comp`: a property of maps `P ⟶ X` that is invariant under
+  equivalence gives such a property of maps `P ⟶ E`.
 -/
 
 public section
@@ -76,7 +76,7 @@ private theorem vertexEquiv_symm_fst {Y T : SSet.{u}} (a : P ⟶ T) (p : Y ⟶ T
 
 /-- A property of maps to `X` that is invariant under equivalence of maps over `S` gives an
 invariant property of maps to `E`. -/
-theorem isClosedUnderIsomorphisms_comp {a : P ⟶ S} {p : E ⟶ S} {c : S ⟶ B} (hb : a ≫ c = b)
+theorem isClosedUnderIsomorphisms_mapsOver_comp {a : P ⟶ S} {p : E ⟶ S} {c : S ⟶ B} (hb : a ≫ c = b)
     (hg : g ≫ r = p ≫ c)
     [(overMappingSpace (Over.mk a) (Over.mk p)).Quasicategory]
     [(overMappingSpace (Over.mk b) (Over.mk r)).Quasicategory] {Q : (P ⟶ X) → Prop}

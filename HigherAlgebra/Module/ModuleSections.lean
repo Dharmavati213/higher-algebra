@@ -37,11 +37,12 @@ edge.
 
 ## Main results
 
-* `inertEdgesToModule`: the edges of the left module operad given by the inert morphisms to `m`.
-* `isOperadMap_object_iff`: a section of `FixedAlgebra hA` is a left module exactly if it sends the
-  inert morphisms with target `m` to locally coCartesian edges.
-* `exists_categoricalEquivalence_edgeCocartesianSections`: the comparison of the left modules over
-  `A` with these sections is a categorical equivalence.
+* `LeftModuleOperators.inertEdgesToModule`: the edges of the left module operad given by the inert
+  morphisms to `m`.
+* `FixedAlgebra.isOperadMap_object_iff`: a section of `FixedAlgebra hA` is a left module exactly if
+  it sends the inert morphisms with target `m` to locally coCartesian edges.
+* `FixedAlgebra.exists_categoricalEquivalence_edgeCocartesianSections`: the comparison of the left
+  modules over `A` with these sections is a categorical equivalence.
 
 ## Implementation notes
 
@@ -69,6 +70,8 @@ universe u
 namespace HigherAlgebra
 
 open LeftModuleOperators
+open FixedAlgebra (algebraRetraction algebraSection algebraSection_fst algebraSection_snd
+  arrowSource arrowSource_comp arrowTarget_comp trivialKanFibrations_arrowSource unitHomotopy)
 
 /-! ### Edges and homotopies -/
 
@@ -184,7 +187,8 @@ private theorem isCocartesianEdge_of_isInert_ofAssociative
 omit [X.Quasicategory] in
 include hq in
 /-- A section that is a map of ∞-operads sends inert operations to coCartesian edges. -/
-theorem isCocartesianEdge_of_isOperadMap (F : nerve LeftModuleOperators.{u} ⟶ X) (hF : F ≫ q = 𝟙 _)
+private theorem isCocartesianEdge_of_isOperadMap (F : nerve LeftModuleOperators.{u} ⟶ X)
+    (hF : F ≫ q = 𝟙 _)
     (h : IsOperadMap (𝟙 _ ≫ leftModuleOperad) (q ≫ leftModuleOperad) F)
     {s t : LeftModuleOperators.{u}} (g : s ⟶ t) (hg : FinitePointed.IsInert (projection.map g)) :
     IsCocartesianEdge q (SSet.yonedaEquiv.symm (operatorEdge g).edge ≫ F) := by
@@ -197,7 +201,8 @@ theorem isCocartesianEdge_of_isOperadMap (F : nerve LeftModuleOperators.{u} ⟶ 
 omit [X.Quasicategory] in
 include hq in
 /-- An algebra sends inert operations to coCartesian edges. -/
-theorem isCocartesianEdge_of_isOperadMap_associative (hA : A ≫ q = associativeInclusion)
+theorem LeftModuleOperators.isCocartesianEdge_of_isOperadMap_associative
+    (hA : A ≫ q = associativeInclusion)
     (hA' : IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad) A)
     {y z : FiberOrderedOperators.{u}} (e : y ⟶ z)
     (he : FinitePointed.IsInert (projection.map (ofAssociative.map e))) :
@@ -209,7 +214,7 @@ theorem isCocartesianEdge_of_isOperadMap_associative (hA : A ≫ q = associative
 omit [X.Quasicategory] in
 /-- A vertex of the simplicial set of algebras is a map over the left module operad and a map of
 ∞-operads. -/
-theorem exists_algebraMap (a : (LeftModuleAlgebras q) _⦋0⦌) :
+theorem FixedAlgebra.exists_algebraMap (a : (LeftModuleAlgebras q) _⦋0⦌) :
     ∃ A : nerve FiberOrderedOperators.{u} ⟶ X, A ≫ q = associativeInclusion ∧
       IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad) A ∧
       (relativeAlgebraInclusion leftModuleOperad associativeInclusion q).app (op ⦋0⦌) a =
@@ -221,7 +226,7 @@ theorem exists_algebraMap (a : (LeftModuleAlgebras q) _⦋0⦌) :
 include hq hX in
 /-- The underlying section of a section of `FixedAlgebra hA` is a map of ∞-operads if and only if
 the section sends inert morphisms with target `m` to locally coCartesian edges. -/
-theorem isOperadMap_object_iff
+theorem FixedAlgebra.isOperadMap_object_iff
     (hA' : IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad) A)
     (x : nerve LeftModuleOperators.{u} ⟶ FixedAlgebra hA) (hx : x ≫ FixedAlgebra.base hA = 𝟙 _) :
     IsOperadMap (𝟙 _ ≫ leftModuleOperad) (q ≫ leftModuleOperad) (x ≫ FixedAlgebra.object hA) ↔
@@ -377,7 +382,7 @@ private theorem exists_moduleArrows (hq : IsCocartesianFibration q) :
     (p := cocartesianArrows.target q unitHomotopy ≫ pullback.snd _ _)
     (Q := fun F ↦ IsOperadMap (𝟙 _ ≫ leftModuleOperad) (q ≫ leftModuleOperad)
       (F ≫ arrowSource)) f).2
-      ⟨by rw [target_comp, hf, algebraSection_snd, Category.comp_id], fun t ↦ by
+      ⟨by rw [arrowTarget_comp, hf, algebraSection_snd, Category.comp_id], fun t ↦ by
         rw [Category.assoc, hf₀]
         exact hF₂ t⟩
   exact ⟨s, f, F, hs.symm, hF, hf₀, hf₁⟩
@@ -389,7 +394,7 @@ private theorem exists_sourceMap (hq : IsCocartesianFibration q) :
       σ ≫ relativeAlgebraInclusion leftModuleOperad (𝟙 _) q =
         mapsOverInclusion _ _ _ ≫ (ihom _).map arrowSource := by
   have hc : arrowSource ≫ q = cocartesianArrows.target q unitHomotopy ≫ pullback.snd _ _ :=
-    arrowSource_comp.trans target_comp.symm
+    arrowSource_comp.trans arrowTarget_comp.symm
   obtain ⟨σ, hσ⟩ := exists_comp_mapsOverInclusion (a := 𝟙 _) (p := q)
     (Q := IsOperadMap (𝟙 _ ≫ leftModuleOperad) (q ≫ leftModuleOperad))
     ((mapsOverInclusion (algebraSection hA ≫ pullback.snd _ _)
@@ -466,7 +471,8 @@ private theorem exists_reflectedAlgebras [X.Quasicategory] [InnerFibration q] :
   exact ((HigherToposTheory.areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂.symm)
 
 /-- The edges of the left module operad given by the inert morphisms to `m`. -/
-@[expose] def inertEdgesToModule : Set ((Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :=
+@[expose] def LeftModuleOperators.inertEdgesToModule :
+    Set ((Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :=
   {e | ∃ (s : LeftModuleOperators.{u}) (g : s ⟶ moduleColor),
     FinitePointed.IsInert (projection.map g) ∧ e = SSet.yonedaEquiv.symm (operatorEdge g).edge}
 
@@ -493,15 +499,15 @@ private theorem isClosedUnderIsomorphisms_moduleArrows [X.Quasicategory]
         ((overMappingSpaceVertexEquiv _ _ (HomotopyCategory.objEquiv F)).left ≫ arrowSource) := by
   have := quasicategory_maps (algebraSection hA ≫ pullback.snd _ _)
     (cocartesianArrows.target q unitHomotopy ≫ pullback.snd q reflectionMap)
-  exact isClosedUnderIsomorphisms_comp (c := leftModuleOperad)
-    (by rw [algebraSection_snd]) (by rw [← Category.assoc, arrowSource_comp, target_comp])
+  exact isClosedUnderIsomorphisms_mapsOver_comp (c := leftModuleOperad)
+    (by rw [algebraSection_snd]) (by rw [← Category.assoc, arrowSource_comp, arrowTarget_comp])
 
 private theorem isClosedUnderIsomorphisms_algebras [X.Quasicategory] [InnerFibration q] :
     ObjectProperty.IsClosedUnderIsomorphisms fun F : (AssociativeMaps q).HomotopyCategory ↦
       IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad)
         (overMappingSpaceVertexEquiv _ _ (HomotopyCategory.objEquiv F)).left := by
   have := quasicategory_maps associativeInclusion q
-  have h := isClosedUnderIsomorphisms_comp (g := 𝟙 X) (a := associativeInclusion) (p := q)
+  have h := isClosedUnderIsomorphisms_mapsOver_comp (g := 𝟙 X) (a := associativeInclusion) (p := q)
     (c := leftModuleOperad) rfl (Category.id_comp _)
     (Q := IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad))
   exact (congrArg ObjectProperty.IsClosedUnderIsomorphisms
@@ -575,7 +581,7 @@ private theorem exists_targetMap [X.Quasicategory] (hq : IsCocartesianFibration 
       refine (congrArg (fun F ↦ IsEquivalenceEdge (lift (SSet.const s) (𝟙 _) ≫ unitHomotopy ≫
         F ≫ pullback.fst _ _)) e).mpr ?_
       have h₁ := isEquivalenceEdge_target hq _ (by
-        rw [← target_comp]
+        rw [← arrowTarget_comp]
         exact h'.trans (algebraSection_snd hA)) h s
       simpa only [Category.assoc] using h₁
   obtain ⟨e, he⟩ := exists_mapsOverSubcomplex_iso_of_isPullback
@@ -586,7 +592,7 @@ private theorem exists_targetMap [X.Quasicategory] (hq : IsCocartesianFibration 
   have : InnerFibration (cocartesianArrows.base q unitHomotopy.{u}) :=
     ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge _).1
       (cocartesianArrows.isCocartesianFibration_base hq)).1
-  have : InnerFibration (T ≫ pullback.snd q reflectionMap) := by rwa [target_comp]
+  have : InnerFibration (T ≫ pullback.snd q reflectionMap) := by rwa [arrowTarget_comp]
   have : (cocartesianArrows q unitHomotopy.{u}).Quasicategory :=
     quasicategory_of_innerFibration (cocartesianArrows.base q unitHomotopy)
   have : (pullback q reflectionMap.{u}).Quasicategory :=
@@ -625,7 +631,7 @@ private theorem sectionOfVertex_eq_left {Y S : SSet.{u}} (p : Y ⟶ S)
 
 /-- Left modules over a fixed algebra are the sections of `FixedAlgebra hA` that send the inert
 morphisms with target `m` to locally coCartesian edges. -/
-theorem exists_categoricalEquivalence_edgeCocartesianSections [X.Quasicategory]
+theorem FixedAlgebra.exists_categoricalEquivalence_edgeCocartesianSections [X.Quasicategory]
     (hq : IsCocartesianFibration q) (hX : IsInfinityOperad (q ≫ leftModuleOperad))
     (a : (LeftModuleAlgebras q) _⦋0⦌)
     (ha : (relativeAlgebraInclusion leftModuleOperad associativeInclusion q).app (op ⦋0⦌) a =

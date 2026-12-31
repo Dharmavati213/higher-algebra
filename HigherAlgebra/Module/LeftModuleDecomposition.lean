@@ -217,11 +217,7 @@ theorem eq_id_of_isInert (f : moduleColor.{u} ⟶ moduleColor) (hf : IsInert (pr
     obtain rfl : a = point := ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)
     exact hi.symm
 
-end LeftModuleOperators
-
 /-! ### The decomposition of the fibers -/
-
-open LeftModuleOperators
 
 /-- A morphism of the left module operad as an edge of the nerve. -/
 abbrev operatorEdge {x y : LeftModuleOperators.{u}} (f : x ⟶ y) :
@@ -229,7 +225,7 @@ abbrev operatorEdge {x y : LeftModuleOperators.{u}} (f : x ⟶ y) :
   nerve.edgeMk f
 
 /-- Every edge of the nerve is given by an operation. -/
-theorem exists_operatorEdge_eq (e : (Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :
+private theorem exists_operatorEdge_eq (e : (Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :
     ∃ (s t : LeftModuleOperators.{u}) (g : s ⟶ t),
       SSet.yonedaEquiv.symm (operatorEdge g).edge = e := by
   obtain ⟨a, ha⟩ := SSet.yonedaEquiv.symm.surjective e
@@ -363,5 +359,7 @@ theorem exists_inertLegs (hq : IsCocartesianFibration q)
       | inr i => exact hl _ (hg i) (FinitePointed.isInert_ρ _ _)
     exact (congrArg (fun i ↦ IsCocartesianLift (nerveMap.{u, u} projection) (E (e k))
       (FinitePointed.ρ (projection.obj x) i)) (e.symm_apply_apply k)).mp (key (e k))
+
+end LeftModuleOperators
 
 end HigherAlgebra

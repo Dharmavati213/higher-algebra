@@ -179,7 +179,7 @@ private theorem HasComponents.isRelativeColimitDiagram {x : LeftModuleOperators.
     obtain ⟨G, HG, hG⟩ := exists_isEdgeTransport hq (operatorEdge (d ≫ r))
     refine (isColimitDiagram_iff_of_areHomotopic (((hc₂ hF hG).comp_left c).trans ?_)).2 (hpT c₂)
     exact (hc hd hG).comp_right (lift (SSet.const c₂) (𝟙 _) ≫ T)
-  refine Fibrations.isRelativeColimitDiagram_of_isTransport
+  refine Fibrations.isRelativeColimitDiagram_of_isLocallyCocartesianTransport
     (FixedAlgebra.isLocallyCocartesianFibration_base hA hq hX) c fun {t} f {b H} hH ↦ ?_
   obtain ⟨y, rfl⟩ : ∃ y : LeftModuleOperators.{u}, t = ComposableArrows.mk₀ y :=
     ⟨t.obj 0, ComposableArrows.ext₀ rfl⟩
@@ -192,11 +192,12 @@ private theorem HasComponents.isRelativeColimitDiagram {x : LeftModuleOperators.
     hF c b H hH.ι₀_comp hH.ι₁_comp hH.comp_eq hH.isLocallyCocartesianEdge)).2 (key hGF)
 
 include hq hX in
-private theorem HasComponents.of_isTransport {x y : LeftModuleOperators.{u}}
+private theorem HasComponents.of_isLocallyCocartesianTransport {x y : LeftModuleOperators.{u}}
     {c : simplicialRightCone K ⟶ strictFiber (FixedAlgebra.base hA) (ComposableArrows.mk₀ x)}
     (hc : HasComponents hA p₀ c) {g : x ⟶ y} (hg : FinitePointed.IsInert (projection.map g))
     {b : simplicialRightCone K ⟶ strictFiber (FixedAlgebra.base hA) (ComposableArrows.mk₀ y)} {H}
-    (hH : Fibrations.IsTransport (operatorEdge g) c b H) : HasComponents hA p₀ b := by
+    (hH : Fibrations.IsLocallyCocartesianTransport (operatorEdge g) c b H) :
+    HasComponents hA p₀ b := by
   have : InnerFibration q := innerFibration_of_isCocartesianFibration hq
   intro g' hg' F H' hF
   obtain ⟨G, HG, hG⟩ := exists_isEdgeTransport hq (operatorEdge g)
@@ -245,7 +246,7 @@ theorem exists_isColimitDiagram_leftModulesOver (hq : IsCocartesianFibration q)
     (hp₀ : IsColimitDiagram p₀) (hpT : ∀ c, IsColimitDiagram (p₀ ≫ lift (SSet.const c) (𝟙 _) ≫ T)) :
     ∃ c, simplicialRightConeDiagram.app K ≫ c = p ∧ IsColimitDiagram c ∧
       IsColimitDiagram (c ≫ underlyingModuleOver q a) := by
-  obtain ⟨A, hA, hA', ha⟩ := exists_algebraMap a
+  obtain ⟨A, hA, hA', ha⟩ := FixedAlgebra.exists_algebraMap a
   have hA'' {y : FiberOrderedOperators.{u}} (e : y ⟶ ⟨1⟩) :=
     isCocartesianEdge_of_isOperadMap_associative hq hA hA' e
   obtain ⟨c₁, hc₁⟩ : ∃ c₁ : (strictFiber q (ComposableArrows.mk₀ algebraColor)) _⦋0⦌,
@@ -254,7 +255,8 @@ theorem exists_isColimitDiagram_leftModulesOver (hq : IsCocartesianFibration q)
     ⟨_, HigherToposTheory.strictFiberVertex_fst q _
       ((congrArg (fun f ↦ f.app (op ⦋0⦌) (ComposableArrows.mk₀ (⟨1⟩ : FiberOrderedOperators.{u})))
         hA).trans (ComposableArrows.ext₀ rfl))⟩
-  obtain ⟨m, hm, hm'⟩ := exists_categoricalEquivalence_edgeCocartesianSections hA hq hX a ha
+  obtain ⟨m, hm, hm'⟩ :=
+    FixedAlgebra.exists_categoricalEquivalence_edgeCocartesianSections hA hq hX a ha
   have hv := ModuleSections.comp_value_moduleVertex hA m hm'
   have := quasicategory_moduleFiber hq
   have : InnerFibration q := innerFibration_of_isCocartesianFibration hq
@@ -311,7 +313,8 @@ theorem exists_isColimitDiagram_leftModulesOver (hq : IsCocartesianFibration q)
           FinitePointed.IsInert (projection.map a.hom))
             (SSet.yonedaEquiv.symm.injective he)).mpr hg'
       exact HasComponents.isRelativeColimitDiagram hA hq hX h hFA hFM hL hT hA'' hc₁ hpT
-        (HasComponents.of_isTransport hA hq hX (hgood x c hc (hcolim c hc')) hgi hH))
+        (HasComponents.of_isLocallyCocartesianTransport hA hq hX
+          (hgood x c hc (hcolim c hc')) hgi hH))
   have := HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration
     (FixedAlgebra.base hA) (𝟙 _)
   have : (ModuleSections hA).Quasicategory :=

@@ -9,7 +9,6 @@ import HigherAlgebra.Quasicategory.FunctorRelativeLimits
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitFamilies
-import HigherAlgebra.Stable.SuspensionExtension
 
 /-!
 # Families of relative colimit cones
@@ -130,6 +129,11 @@ private theorem isRelativeColimitDiagram_iff_op (p : X ⟶ S) (c : simplicialRig
       IsRelativeLimitDiagram (opFunctor.map p) ((coneOpIso K).inv ≫ opFunctor.map c) :=
   isRelativeColimitDiagram_iff_isRelativeLimitDiagram_opposite p c
 
+private theorem sliceLeft_whiskerRight {K' : SSet.{u}} (a : K' ⟶ K) (F : K ⊗ E ⟶ X) (e : E _⦋0⦌) :
+    sliceLeft (a ▷ E ≫ F) e = a ≫ sliceLeft F e := by
+  rw [sliceLeft, sliceLeft, lift_whiskerRight_assoc, comp_lift_assoc, SSet.comp_const,
+    Category.id_comp, Category.comp_id]
+
 /-! ### Families of relative colimit cones -/
 
 /-- Let `f` be a family of diagrams in `X` and `b` a family of cones in `S` on its image. If each
@@ -156,8 +160,7 @@ theorem exists_relativeColimitFamily (p : X ⟶ S) [InnerFibration p] (f : K ⊗
       obtain ⟨c, hc₁, hc₂, hc₃⟩ := h₀ e
       refine ⟨τ.inv ≫ opFunctor.map c, ?_, ?_, (isRelativeColimitDiagram_iff_op p c).1 hc₃⟩
       · rw [← Category.assoc, diagram_coneOpIso_inv, ← Functor.map_comp, hc₁, sliceLeft_opFamily]
-      · rw [Category.assoc, ← Functor.map_comp, hc₂, Stable.sliceLeft_whiskerRight,
-          sliceLeft_opFamily])
+      · rw [Category.assoc, ← Functor.map_comp, hc₂, sliceLeft_whiskerRight, sliceLeft_opFamily])
     ((i₀ _).to _) ((i₀ _).hom_ext _ _) ((i₀ _).hom_ext _ _) fun v ↦ (by
       exact (Set.notMem_empty _ v.2).elim)
   obtain ⟨g, hg⟩ := opFamily_bijective.2 (τ.hom ▷ E.op ≫ g')
@@ -169,7 +172,7 @@ theorem exists_relativeColimitFamily (p : X ⟶ S) [InnerFibration p] (f : K ⊗
       id_whiskerRight, Category.id_comp]
   · refine (isRelativeColimitDiagram_iff_op p _).2 ?_
     have := hg₃ (opObjEquiv.symm e)
-    rwa [hg', Stable.sliceLeft_whiskerRight, sliceLeft_opFamily] at this
+    rwa [hg', sliceLeft_whiskerRight, sliceLeft_opFamily] at this
 
 /-- A cone of families of maps with parameter `E` is a colimit relative to composition with `p` if
 its value at each vertex of `E` is a colimit relative to `p`. -/
