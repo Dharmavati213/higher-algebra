@@ -7,6 +7,6 @@
     "sha256": "2313ba42f3466b3c9a1c25f53dccb08c21793e20616749dfd4cff0916a916553"
   },
   "proof": "HABook.commutativeAlgebraInitial",
-  "implementation": "HigherAlgebra.Operad.commutativeAlgebraInitial",
+  "implementation": "HigherAlgebra.Operad.exists_isInitial_and_isInitial_iff_isEquivalenceEdge_unitMap",
   "mode": "derived"
 }

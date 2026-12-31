@@ -2,25 +2,28 @@ module
 
 public import HigherAlgebra.Operad.AlgebraCategory
 public import HigherAlgebra.Operad.InfinityOperad
+public import HigherAlgebra.Operad.MultimorphismSpace
 public import HigherAlgebra.Quasicategory.NerveFiber
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.FinitePointed.Zero
-import HigherAlgebra.Operad.DirectSum
 import HigherAlgebra.Operad.FinalObjects
-import HigherAlgebra.Operad.SymmetricMonoidal
+import HigherAlgebra.Operad.InertEdge
+import HigherAlgebra.Operad.UnitalAlgebrasUnder
+import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
+import HigherAlgebra.Quasicategory.HomotopyCategoryOver
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.MapsOver
+import HigherAlgebra.Quasicategory.NerveCommaObject
 -- `strictSectionVertexEquiv_eq_overMappingSpaceVertexEquiv` unfolds `overMappingSpaceHomEquiv`,
 -- which is not exposed in `HigherToposTheory.Chapter1.MappingSpaces`.
 import all HigherToposTheory.Chapter1.MappingSpaces
 import HigherToposTheory.Chapter1.WeakContractibility
 import HigherToposTheory.Chapter2.FibrationClasses
 import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
-import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter2.InitialFinalObjects
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter4.InitialObjectDuality
@@ -29,22 +32,28 @@ import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 import HigherToposTheory.Chapter4.PointwiseKanExtensionRestriction
 import HigherToposTheory.Chapter4.PointwiseKanExtensionTheorem
 import HigherToposTheory.Chapter4.RelativeColimitCocartesianConeEdges
-import HigherToposTheory.Chapter4.RightMappingComparisonConsequences
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 
 /-!
 # Initial commutative algebra of a symmetric monoidal ∞-category
 
-Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category with underlying ∞-category `C = X_{⟨1⟩}`
-and ∞-category of commutative algebras `CAlg = algebraSubcomplex (𝟙 N(Fin∗)) p`.
+Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category with underlying ∞-category `C = X_{⟨1⟩}`.
+The commutative algebras in `X` are the vertices of `algebraSubcomplex (𝟙 N(Fin∗)) p`. This file
+proves Corollary 3.2.1.9 of Higher Algebra.
 
-We prove Higher Algebra, Corollary 3.2.1.9:
-* `CAlg` admits an initial object.
-* For every `A ∈ CAlg`, a unit map `u : Δ[1] ⟶ C` exists (witnessed by a `2`-simplex `σ` over
-  `s₁(β₀)` whose `01`-edge is `p`-coCartesian, whose `02`-edge is `A(β₀)`, and whose `12`-edge is
-  `u ≫ j`), and for every such unit map `u`, `A` is initial in `CAlg` if and only if `u` is an
-  equivalence in `C`.
+* The ∞-category of commutative algebras has an initial object.
+* A commutative algebra `A` is initial if and only if its edge over `⟨0⟩ ⟶ ⟨1⟩` is `p`-coCartesian
+  (`isInitial_algebraSubcomplex_iff_isCocartesianEdge`).
+* A unit map of `A` is an edge `u` of `C` that comes from a factorization of this edge of `A` as a
+  `p`-coCartesian edge followed by `u` (`IsUnitMap`). Unit maps exist (`exists_isUnitMap`), and `A`
+  is initial if and only if a given unit map of `A` is an equivalence in `C`
+  (`exists_isInitial_and_isInitial_iff_isEquivalenceEdge_unitMap`).
+
+A section of `p` that sends every morphism `⟨0⟩ ⟶ M` to a coCartesian edge is a relative left Kan
+extension of its restriction to `⟨0⟩`. The fiber of `p` over `⟨0⟩` is contractible, so such sections
+are initial. For a commutative algebra it is enough to consider the morphism `⟨0⟩ ⟶ ⟨1⟩`, because
+the algebra sends inert morphisms `M ⟶ ⟨1⟩` to coCartesian edges.
 -/
 
 @[expose] public section
@@ -52,7 +61,7 @@ We prove Higher Algebra, Corollary 3.2.1.9:
 open CategoryTheory HigherAlgebra.Quasicategory HomotopicalAlgebra Limits MonoidalCategory
   Opposite SSet
 open CartesianMonoidalCategory (fst snd lift)
-open HigherAlgebra.FinitePointed (ρ zero_isZero_obj)
+open HigherAlgebra.FinitePointed (IsInert allToOne ρ zero_isZero_obj)
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsEquivalenceEdge
   mem_fullSubcategory_obj mem_fullSubcategory_obj_zero nerveEdge overMappingSpace
   overMappingSpaceVertexEquiv simplicialJoin simplicialJoinBifunctor simplicialJoinInl
@@ -77,50 +86,33 @@ universe u
 
 namespace HigherAlgebra.Operad
 
-/-- The unique active morphism `β₀ : ⟨0⟩ ⟶ ⟨1⟩` in `Fin∗`. -/
-def zeroToOne : FinitePointed.obj.{u} 0 ⟶ FinitePointed.obj.{u} 1 :=
-  ⟨Option.map fun _ ↦ ⟨0⟩, rfl⟩
-
 /-- The unique morphism `⟨0⟩ ⟶ M` in `Fin∗`. -/
 private noncomputable abbrev zeroTo (M : FinitePointed.{u}) : FinitePointed.obj.{u} 0 ⟶ M :=
   zero_isZero_obj.isInitial.to M
 
-private theorem zeroTo_obj_one : zeroTo.{u} (FinitePointed.obj 1) = zeroToOne.{u} :=
+private theorem zeroTo_obj_one :
+    zeroTo.{u} (FinitePointed.obj 1) = allToOne (FinitePointed.obj 0) :=
   zero_isZero_obj.isInitial.hom_ext _ _
 
-/-- The vertex of `N(Fin∗)` corresponding to `M`, typed as a `0`-simplex of `FinitePointed.nerve`. -/
+/-- The vertex of `N(Fin∗)` corresponding to `M`. -/
 private abbrev fpVertex (M : FinitePointed.{u}) : FinitePointed.nerve.{u} _⦋0⦌ :=
   ComposableArrows.mk₀ M
 
-/-- A morphism `u : Δ[1] ⟶ X_{⟨1⟩}` represents the unit map of a commutative algebra `A` if there
-is a `2`-simplex `σ` in `X` over `s₁(β₀)` with `p`-coCartesian `01`-edge, `02`-edge `A(β₀)`, and
-`12`-edge `u ≫ j`. -/
+/-- Let `β : ⟨0⟩ ⟶ ⟨1⟩` be the unique morphism, and let `A` be a section of `p`. An edge `u` of the
+fiber of `p` over `⟨1⟩` is a unit map of `A` if some triangle of `X` over the degenerate triangle
+`s₁(β)` has a `p`-coCartesian first edge, the last edge `u` and the long edge `A(β)`. -/
 def IsUnitMap {X : SSet.{u}} (p : X ⟶ FinitePointed.nerve.{u})
     (A : FinitePointed.nerve.{u} ⟶ X) (u : (Δ[1] : SSet.{u}) ⟶ nerveFiber p (FinitePointed.obj 1)) :
     Prop :=
   ∃ σ : (Δ[2] : SSet.{u}) ⟶ X,
     IsCocartesianEdge p (stdSimplex.δ 2 ≫ σ) ∧
-    stdSimplex.δ 1 ≫ σ = nerveEdge zeroToOne ≫ A ∧
+    stdSimplex.δ 1 ≫ σ = nerveEdge (allToOne (FinitePointed.obj 0)) ≫ A ∧
     stdSimplex.δ 0 ≫ σ = u ≫ nerveFiberι p (FinitePointed.obj 1) ∧
-    σ ≫ p = stdSimplex.σ 1 ≫ nerveEdge zeroToOne
+    σ ≫ p = stdSimplex.σ 1 ≫ nerveEdge (allToOne (FinitePointed.obj 0))
 
 /-! ### Basic nerve helpers -/
 
 section NerveHelpers
-
-private theorem nerveEdge_δ_one {M N : FinitePointed.{u}} (f : M ⟶ N) :
-    stdSimplex.δ (1 : Fin 2) ≫ nerveEdge f = SSet.const (fpVertex M) := by
-  apply SSet.yonedaEquiv.injective
-  rw [stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const,
-    show SSet.yonedaEquiv (nerveEdge f) = ComposableArrows.mk₁ f from Equiv.apply_symm_apply _ _]
-  exact ComposableArrows.ext₀ rfl
-
-private theorem nerveEdge_δ_zero {M N : FinitePointed.{u}} (f : M ⟶ N) :
-    stdSimplex.δ (0 : Fin 2) ≫ nerveEdge f = SSet.const (fpVertex N) := by
-  apply SSet.yonedaEquiv.injective
-  rw [stdSimplex.yonedaEquiv_δ_comp, SSet.yonedaEquiv_const,
-    show SSet.yonedaEquiv (nerveEdge f) = ComposableArrows.mk₁ f from Equiv.apply_symm_apply _ _]
-  exact ComposableArrows.ext₀ rfl
 
 private def nerveCompStruct {M N K : FinitePointed.{u}} (f : M ⟶ N) (g : N ⟶ K) (h : M ⟶ K)
     (hh : f ≫ g = h) :
@@ -136,18 +128,17 @@ private theorem yonedaEquiv_symm_nerveEdgeMk_map {X : SSet.{u}}
     show SSet.yonedaEquiv (nerveEdge f) = (nerve.edgeMk f).edge from Equiv.apply_symm_apply _ _]
   rfl
 
+private theorem edgeOver_edgeMk_map {X : SSet.{u}} {p : X ⟶ FinitePointed.nerve.{u}}
+    {A : FinitePointed.nerve.{u} ⟶ X} (hA : A ≫ p = 𝟙 _) {M N : FinitePointed.{u}} (f : M ⟶ N) :
+    EdgeOver p ((nerve.edgeMk f).map A) f := by
+  change (A ≫ p).app (op ⦋1⦌) (ComposableArrows.mk₁ f) = _
+  rw [hA]
+  rfl
+
 private theorem yonedaEquiv_stdSimplex_map_comp {X : SSet.{u}} {m n : SimplexCategory}
     (φ : m ⟶ n) (f : stdSimplex.obj n ⟶ X) :
-    SSet.yonedaEquiv (stdSimplex.map φ ≫ f) = X.map φ.op (SSet.yonedaEquiv f) := by
-  rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_map]
-  have hφ : stdSimplex.objEquiv.symm φ =
-      (stdSimplex.obj n).map φ.op (stdSimplex.objEquiv.symm (𝟙 n)) := by
-    apply stdSimplex.objEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    change φ = φ ≫ 𝟙 n
-    exact (Category.comp_id φ).symm
-  rw [hφ]
-  exact NatTrans.naturality_apply f φ.op (stdSimplex.objEquiv.symm (𝟙 n))
+    SSet.yonedaEquiv (stdSimplex.map φ ≫ f) = X.map φ.op (SSet.yonedaEquiv f) :=
+  (SSet.yonedaEquiv_naturality ..).symm
 
 end NerveHelpers
 
@@ -156,31 +147,6 @@ end NerveHelpers
 section CocartesianDetection
 
 variable {X : SSet.{u}} [X.Quasicategory] {p : X ⟶ FinitePointed.nerve.{u}}
-
-omit [X.Quasicategory] in
-/-- In a symmetric monoidal ∞-category, any morphism `f : M ⟶ N` has a coCartesian lift with given
-source. -/
-private theorem exists_isCocartesianLift_of_isCocartesianFibration
-    (hp : IsCocartesianFibration p) {M N : FinitePointed.{u}} (f : M ⟶ N)
-    {x : X _⦋0⦌} (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ M) :
-    ∃ (y : X _⦋0⦌) (e : Edge x y), IsCocartesianLift p e f := by
-  have h0 : (SSet.yonedaEquiv.symm x : (Δ[0] : SSet.{u}) ⟶ X) ≫ p =
-      stdSimplex.δ (1 : Fin 2) ≫ nerveEdge f := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hx, stdSimplex.yonedaEquiv_δ_comp,
-      show SSet.yonedaEquiv (nerveEdge f) = ComposableArrows.mk₁ f from Equiv.apply_symm_apply _ _]
-    exact ComposableArrows.ext₀ rfl
-  obtain ⟨e, he0, hep, hc⟩ :=
-    ((HigherToposTheory.isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).2
-      (nerveEdge f) (SSet.yonedaEquiv.symm x) h0
-  have hsrc : X.δ (1 : Fin 2) (SSet.yonedaEquiv e) = x := by
-    rw [← stdSimplex.yonedaEquiv_δ_comp, he0, Equiv.apply_symm_apply]
-  refine ⟨X.δ (0 : Fin 2) (SSet.yonedaEquiv e), Edge.mk (SSet.yonedaEquiv e) hsrc rfl, ?_, ?_⟩
-  · change p.app (op ⦋1⦌) (SSet.yonedaEquiv e) = ComposableArrows.mk₁ f
-    rw [← SSet.yonedaEquiv_comp, hep]
-    exact Equiv.apply_symm_apply _ _
-  · change IsCocartesianEdge p (SSet.yonedaEquiv.symm (SSet.yonedaEquiv e))
-    rwa [Equiv.symm_apply_apply]
 
 /-- For a coCartesian fibration over `N(Fin∗)` with Segal mapping spaces and inert lifts, an edge
 over any morphism `f : M ⟶ N` is coCartesian if and only if its composites with coCartesian lifts
@@ -195,31 +161,18 @@ private theorem isCocartesianEdge_iff_forall_ρ_of_cocartesian
       ∀ i, IsCocartesianEdge p (SSet.yonedaEquiv.symm (d i).edge) := by
   have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   refine ⟨fun h i ↦ (isCocartesianEdge_iff_of_compStruct (τ i) h).1 (hc i).2, fun h ↦ ?_⟩
-  obtain ⟨y', a, ha⟩ := exists_isCocartesianLift_of_isCocartesianFibration hp f he.source
-  choose w b hb using fun i ↦ h₁ N _ (ρ N i) (FinitePointed.isInert_ρ N i) y' ha.1.target
-  choose b' β using fun i ↦ exists_compStruct a (b i)
-  have hb' (i) : IsCocartesianLift p (b' i) (f ≫ ρ N i) :=
-    ⟨ha.1.comp (β i).some (hb i).1,
-      (isCocartesianEdge_iff_of_compStruct (β i).some ha.2).1 (hb i).2⟩
-  choose v hv υ hv' using fun i ↦ (hb' i).exists_invStruct ⟨he.comp (τ i) (hc i).1, h i⟩
-  choose c' γ using fun i ↦ exists_compStruct (b i) (v i)
-  have hc' (i) : IsCocartesianLift p (c' i) (ρ N i) := by
-    have := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct (v i)).2 (hv i)
-    exact ⟨by simpa using (hb i).1.comp (γ i).some (hv' i),
-      (isCocartesianEdge_iff_of_compStruct (γ i).some (hb i).2).1
-        (isCocartesianEdge_of_isIso_homMk p (v i))⟩
-  obtain ⟨g, hg, hg₁, hgc, -⟩ := IsDirectSum.exists_invStruct h₂
-    (s := y') (e := c') ⟨ha.1.target, hc'⟩ (s' := y) (e' := c) ⟨he.target, hc⟩
-  have := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct g).2 hg
-  obtain ⟨a', ⟨σ⟩⟩ := exists_compStruct a g
-  have key : homMk a' = homMk e := by
-    refine (h₂ M N f x y he.source he.target z c hc).homMk_eq
-      (by simpa using ha.1.comp σ hg₁) he fun i ↦ ?_
-    rw [← homMk_comp_homMk σ, Category.assoc, homMk_comp_homMk (hgc i).some,
-      ← homMk_comp_homMk (γ i).some, ← Category.assoc, homMk_comp_homMk (β i).some,
-      homMk_comp_homMk (υ i).some, homMk_comp_homMk (τ i)]
-  obtain ⟨σ'⟩ := nonempty_compStruct_iff.2 ((homMk_comp_homMk σ).trans key)
-  exact (isCocartesianEdge_iff_of_compStruct σ' ha.2).1 (isCocartesianEdge_of_isIso_homMk p g)
+  -- factor `e` as a coCartesian lift `a` of `f` followed by an edge `g` over the identity
+  obtain ⟨y', a, ha⟩ := exists_cocartesian_edge hp (nerve.edgeMk f) he.source
+  obtain ⟨σ⟩ := (nerve.nonempty_compStruct_iff f (𝟙 N) f).2 (Category.comp_id f)
+  obtain ⟨g, hg, ⟨υ⟩⟩ := exists_edge_of_compStruct ha.2 e σ ha.1 he
+  choose d' υ' using fun i ↦ exists_compStruct g (c i)
+  have hN : IsInert (𝟙 N) := fun i ↦ ⟨some i, rfl, fun _ h ↦ h⟩
+  refine (isCocartesianEdge_iff_of_compStruct υ ha.2).1
+    ((isCocartesianEdge_iff_forall_ρ h₁ h₂ hN hg hc fun i ↦ (υ' i).some).2 fun i ↦ ?_)
+  obtain ⟨κ⟩ : Nonempty (Edge.CompStruct a (d' i) (d i)) := nonempty_compStruct_iff.2 <| by
+    rw [← homMk_comp_homMk (υ' i).some, ← Category.assoc, homMk_comp_homMk υ,
+      homMk_comp_homMk (τ i)]
+  exact (isCocartesianEdge_iff_of_compStruct κ ha.2).2 (h i)
 
 end CocartesianDetection
 
@@ -331,9 +284,10 @@ private noncomputable def commaLinkZeroArityIso (x : FinitePointed.nerve.{u} _�
   have hx : fpVertex M = x := ComposableArrows.ext₀ rfl
   let e : (Δ[1] : SSet.{u}) ⟶ FinitePointed.nerve.{u} := nerveEdge (zeroTo M)
   have he1 : stdSimplex.δ (1 : Fin 2) ≫ e = SSet.const (fpVertex (FinitePointed.obj 0)) :=
-    nerveEdge_δ_one (zeroTo M)
+    δ_one_nerveEdge (zeroTo M)
   have he0 : stdSimplex.δ (0 : Fin 2) ≫ e = SSet.yonedaEquiv.symm x := by
-    rw [nerveEdge_δ_zero, hx, SSet.yonedaEquiv_symm_zero]
+    rw [δ_zero_nerveEdge, SSet.yonedaEquiv_symm_zero]
+    exact congrArg SSet.const hx
   let a : (Δ[0] : SSet.{u}) ⟶ simplicialOvercategory (SSet.yonedaEquiv.symm x) :=
     (simplicialOvercategoryHomEquiv (SSet.yonedaEquiv.symm x) Δ[0]).symm
       ⟨(simplicialJoinStdIso 0 0).hom ≫ e, by
@@ -359,7 +313,8 @@ private noncomputable def commaLinkZeroArityIso (x : FinitePointed.nerve.{u} _�
     apply Subtype.ext
     apply (cancel_epi (simplicialJoinStdIso n 0).inv).1
     apply SSet.yonedaEquiv.injective
-    have hpref (u : commaLink zeroArityProperty x ⟶ simplicialOvercategory (SSet.yonedaEquiv.symm x))
+    have hpref (u : commaLink zeroArityProperty x ⟶
+          simplicialOvercategory (SSet.yonedaEquiv.symm x))
         (w : commaLink zeroArityProperty x ⟶
           (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty : SSet.{u}))
         (hw : u ≫ simplicialOvercategoryProjection (SSet.yonedaEquiv.symm x) =
@@ -411,7 +366,8 @@ private noncomputable def commaLinkZeroArityIso (x : FinitePointed.nerve.{u} _�
         (SSet.yonedaEquiv m : ComposableArrows FinitePointed.{u} 0).obj 0) h5
       rw [yonedaEquiv_stdSimplex_map_comp, Equiv.apply_symm_apply] at h6
       exact h6
-    have hlast (u : commaLink zeroArityProperty x ⟶ simplicialOvercategory (SSet.yonedaEquiv.symm x)) :
+    have hlast (u : commaLink zeroArityProperty x ⟶
+          simplicialOvercategory (SSet.yonedaEquiv.symm x)) :
         (SSet.yonedaEquiv ((simplicialJoinStdIso n 0).inv ≫
           (simplicialOvercategoryHomEquiv (SSet.yonedaEquiv.symm x) Δ[n]
             (SSet.yonedaEquiv.symm (u.app (op ⦋n⦌) s))).val)).obj (Fin.last (n + 1)) = M := by
@@ -673,7 +629,8 @@ private theorem strictSectionVertexEquiv_eq_overMappingSpaceVertexEquiv
     (stdSimplex.obj₀Equiv.symm 0)
   rw [h1, sectionSpaceParameterFamily_eq] at h2
   rw [h2]
-  have h3 : (sectionSpaceHomEquiv p G Δ[0] (SSet.yonedaEquiv.symm x)).val = fst B Δ[0] ≫ g.left := by
+  have h3 : (sectionSpaceHomEquiv p G Δ[0] (SSet.yonedaEquiv.symm x)).val =
+      fst B Δ[0] ≫ g.left := by
     have h := HigherToposTheory.overMappingSpaceVertexEquiv_symm_apply (Over.mk G) (Over.mk p) g
     rw [hx] at h
     exact h
@@ -686,8 +643,9 @@ private theorem strictSectionVertexEquiv_eq_overMappingSpaceVertexEquiv
 /-- The section space of `p` over the zero-arity full subcategory is isomorphic to the fiber of `p`
 over `⟨0⟩`. -/
 private noncomputable def sectionSpaceZeroArityIso :
-    sectionSpace p ((HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty).ι ≫
-      𝟙 FinitePointed.nerve.{u}) ≅ nerveFiber p (FinitePointed.obj 0) := by
+    sectionSpace p
+      ((HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty).ι ≫
+        𝟙 FinitePointed.nerve.{u}) ≅ nerveFiber p (FinitePointed.obj 0) := by
   let A₀ := (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty : SSet.{u})
   let i₀ : A₀ ⟶ FinitePointed.nerve.{u} :=
     (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty).ι ≫
@@ -788,28 +746,9 @@ private theorem trivialKanFibrations_nerveFiber_zero
       (SSet.const (fpVertex (FinitePointed.obj 0)) :
         (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u})) :=
     SSet.categoricalFibrations.of_isPullback (IsPullback.of_hasPullback p _) hcat_p
-  have heq : SSet.categoricalEquivalences (pullback.snd p
-      (SSet.const (fpVertex (FinitePointed.obj 0)) :
-        (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u})) := by
-    let F : ULift.{u} (Fin (FinitePointed.obj.{u} 0).arity) →
-        (nerveFiber p (FinitePointed.obj 0) ⟶ nerveFiber p (FinitePointed.obj 1)) :=
-      fun i ↦ Fin.elim0 i.down
-    have hF := (isInfinityOperad_iff_forall_categoricalEquivalences hp).1 hOp
-      (FinitePointed.obj 0) F (fun i ↦ Fin.elim0 i.down)
-    let eTerm : (∏ᶜ fun _ : ULift.{u} (Fin (FinitePointed.obj.{u} 0).arity) ↦
-        nerveFiber p (FinitePointed.obj 1)) ≅ Δ[0] :=
-      { hom := stdSimplex.isTerminalObj₀.from _
-        inv := Pi.lift fun i ↦ Fin.elim0 i.down
-        hom_inv_id := Pi.hom_ext _ _ fun i ↦ Fin.elim0 i.down
-        inv_hom_id := stdSimplex.isTerminalObj₀.hom_ext _ _ }
-    have : IsIso eTerm.hom := Iso.isIso_hom eTerm
-    have hcomp : Pi.lift F ≫ eTerm.hom = pullback.snd p
-        (SSet.const (fpVertex (FinitePointed.obj 0)) :
-          (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u}) :=
-      stdSimplex.isTerminalObj₀.hom_ext _ _
-    rw [← hcomp]
-    exact SSet.categoricalEquivalences.comp_mem _ _ hF
-      (SSet.categoricalEquivalences.of_isIso eTerm.hom)
+  have heq := hOp.categoricalEquivalences_nerveFiber_zero
+  rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from _)
+    (pullback.snd p (SSet.const (fpVertex (FinitePointed.obj 0))))] at heq
   rw [trivialKanFibrations_eq_rlp_monomorphisms,
     ← SSet.categoricalFibrations_inf_categoricalEquivalences]
   exact ⟨hcat_fib, heq⟩
@@ -821,10 +760,12 @@ private theorem exists_trivial_commutativeAlgebra
     ∃ A₀ : (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p : SSet.{u}) _⦋0⦌,
       ∀ M : FinitePointed.{u},
         IsCocartesianEdge p (nerveEdge (zeroTo M) ≫
-          (overMappingSpaceVertexEquiv (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p) A₀.1).left) := by
+          (overMappingSpaceVertexEquiv (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p)
+            A₀.1).left) := by
   have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   obtain ⟨x₀, hx₀⟩ := hOp.2.2.exists_over_zero
-  let F₀ : (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty : SSet.{u}) ⟶ X :=
+  let F₀ : (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty :
+      SSet.{u}) ⟶ X :=
     zeroArityIso.hom ≫ SSet.const x₀
   have hF₀ : F₀ ≫ p =
       (HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty).ι ≫
@@ -838,7 +779,7 @@ private theorem exists_trivial_commutativeAlgebra
   have hcolim : HasRelativeCommaColimits zeroArityProperty F₀ p (𝟙 FinitePointed.nerve.{u}) := by
     intro x
     obtain ⟨y, e, he, hc⟩ :=
-      exists_isCocartesianLift_of_isCocartesianFibration hp (zeroTo (nerveEquiv x)) hx₀
+      exists_cocartesian_edge hp (nerve.edgeMk (zeroTo (nerveEquiv x))) hx₀
     let eCone := commaConeZeroArityIso x
     let c : simplicialJoin (commaLink zeroArityProperty x) Δ[0] ⟶ X :=
       eCone.hom ≫ SSet.yonedaEquiv.symm e.edge
@@ -892,12 +833,11 @@ private theorem exists_trivial_commutativeAlgebra
   obtain ⟨v, hv, hvA⟩ := isOperadMap_iff_exists_mem.1 hA_op
   exact ⟨⟨v, hv⟩, fun M ↦ hvA.symm ▸ hA_cocart M⟩
 
-/-- Any commutative algebra `A` sending `β₀ : ⟨0⟩ ⟶ ⟨1⟩` to a `p`-coCartesian edge is an initial
-object of `CAlg`. -/
-private theorem isInitial_algebraSubcomplex_of_isCocartesianEdge_zeroToOne
+/-- A commutative algebra `A` sending `⟨0⟩ ⟶ ⟨1⟩` to a `p`-coCartesian edge is initial. -/
+private theorem isInitial_algebraSubcomplex_of_isCocartesianEdge
     (hp : IsCocartesianFibration p) (hOp : IsInfinityOperad p)
     (A : (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p : SSet.{u}) _⦋0⦌)
-    (hβ : IsCocartesianEdge p (nerveEdge zeroToOne ≫
+    (hβ : IsCocartesianEdge p (nerveEdge (allToOne (FinitePointed.obj 0)) ≫
       (overMappingSpaceVertexEquiv (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p) A.1).left)) :
     IsInitial (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p : SSet.{u}) A := by
   let F : FinitePointed.nerve.{u} ⟶ X :=
@@ -906,29 +846,24 @@ private theorem isInitial_algebraSubcomplex_of_isCocartesianEdge_zeroToOne
   have hF_all : ∀ M : FinitePointed.{u}, IsCocartesianEdge p (nerveEdge (zeroTo M) ≫ F) := by
     intro M
     let e := (nerve.edgeMk (zeroTo M)).map F
-    have he : EdgeOver p e (zeroTo M) := by
-      change (F ≫ p).app (op ⦋1⦌) (ComposableArrows.mk₁ (zeroTo M)) =
-        (NatTrans.app (𝟙 FinitePointed.nerve.{u}) (op ⦋1⦌)) (ComposableArrows.mk₁ (zeroTo M))
-      exact ConcreteCategory.congr_hom (congr_app hF_op.1 (op ⦋1⦌)) (ComposableArrows.mk₁ (zeroTo M))
+    have he : EdgeOver p e (zeroTo M) := edgeOver_edgeMk_map hF_op.1 _
     let c (i : ULift.{u} (Fin M.arity)) := (nerve.edgeMk (ρ M i)).map F
     have hc (i : ULift.{u} (Fin M.arity)) : IsCocartesianLift p (c i) (ρ M i) := by
-      refine ⟨?_, ?_⟩
-      · change (F ≫ p).app (op ⦋1⦌) (ComposableArrows.mk₁ (ρ M i)) =
-          (NatTrans.app (𝟙 FinitePointed.nerve.{u}) (op ⦋1⦌)) (ComposableArrows.mk₁ (ρ M i))
-        exact ConcreteCategory.congr_hom (congr_app hF_op.1 (op ⦋1⦌)) (ComposableArrows.mk₁ (ρ M i))
-      · have hid : IsCocartesianEdge (𝟙 FinitePointed.nerve.{u}) (nerveEdge (ρ M i)) :=
-          (HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2
-            fun n d b sq _ ↦ CommSq.HasLift.mk' ⟨b, by simpa using sq.w.symm, Category.comp_id _⟩
-        have hiner := hF_op.2 (nerveEdge (ρ M i))
-          ⟨⟨M, FinitePointed.obj 1, ρ M i, Category.comp_id _, FinitePointed.isInert_ρ M i⟩, hid⟩
-        rw [yonedaEquiv_symm_nerveEdgeMk_map F (ρ M i)]
-        exact hiner.2
-    let d := (nerve.edgeMk zeroToOne).map F
+      refine ⟨edgeOver_edgeMk_map hF_op.1 _, ?_⟩
+      have hid : IsCocartesianEdge (𝟙 FinitePointed.nerve.{u}) (nerveEdge (ρ M i)) :=
+        (HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn _ _).2
+          fun n d b sq _ ↦ CommSq.HasLift.mk' ⟨b, by simpa using sq.w.symm, Category.comp_id _⟩
+      have hiner := hF_op.2 (nerveEdge (ρ M i))
+        ⟨⟨M, FinitePointed.obj 1, ρ M i, Category.comp_id _, FinitePointed.isInert_ρ M i⟩, hid⟩
+      rw [yonedaEquiv_symm_nerveEdgeMk_map F (ρ M i)]
+      exact hiner.2
+    let d := (nerve.edgeMk (allToOne (FinitePointed.obj 0))).map F
     let τ (i : ULift.{u} (Fin M.arity)) : Edge.CompStruct e (c i) d :=
-      (nerveCompStruct (zeroTo M) (ρ M i) zeroToOne (zero_isZero_obj.isInitial.hom_ext _ _)).map F
+      (nerveCompStruct (zeroTo M) (ρ M i) (allToOne (FinitePointed.obj 0))
+        (zero_isZero_obj.isInitial.hom_ext _ _)).map F
     rw [← yonedaEquiv_symm_nerveEdgeMk_map F (zeroTo M)]
     exact (isCocartesianEdge_iff_forall_ρ_of_cocartesian hp hOp.1 hOp.2.1 he hc τ).2 fun _ ↦
-      (yonedaEquiv_symm_nerveEdgeMk_map F zeroToOne).symm ▸ hβ
+      (yonedaEquiv_symm_nerveEdgeMk_map F (allToOne (FinitePointed.obj 0))).symm ▸ hβ
   have hKan : IsPointwiseRelativeLeftKanExtension zeroArityProperty
       ((HigherToposTheory.fullSubcategory FinitePointed.nerve.{u} zeroArityProperty).ι ≫ F) p
       (𝟙 FinitePointed.nerve.{u}) F :=
@@ -983,96 +918,38 @@ section UnitMaps
 
 variable {X : SSet.{u}} [X.Quasicategory] {p : X ⟶ FinitePointed.nerve.{u}}
 
-private theorem firstOuterHornInitialEdge_zero :
-    LeanFormalizations.Quasicategories.firstOuterHornInitialEdge.{u} 0 = horn₂₀.ι₀₁.{u} := by
-  rw [← cancel_mono (horn 2 0).ι]
-  refine (LeanFormalizations.Quasicategories.firstOuterHornInitialEdge_ι 0).trans ?_
-  rw [horn₂₀.ι₀₁, horn.ι_ι]
-  exact congrArg stdSimplex.map (by decide)
-
-omit [X.Quasicategory] in
-private theorem exists_triangle_of_isCocartesianEdge {g : (Δ[1] : SSet.{u}) ⟶ X}
-    (hg : IsCocartesianEdge p g) (f : (Δ[1] : SSet.{u}) ⟶ X)
-    (hfg : stdSimplex.δ 1 ≫ g = stdSimplex.δ 1 ≫ f)
-    (c : (Δ[2] : SSet.{u}) ⟶ FinitePointed.nerve.{u})
-    (hc₂ : stdSimplex.δ 2 ≫ c = g ≫ p) (hc₁ : stdSimplex.δ 1 ≫ c = f ≫ p) :
-    ∃ σ : (Δ[2] : SSet.{u}) ⟶ X,
-      stdSimplex.δ 2 ≫ σ = g ∧ stdSimplex.δ 1 ≫ σ = f ∧ σ ≫ p = c := by
-  let H := horn₂₀.isPushout.{u}
-  let d := H.desc g f hfg
-  have hd₂ : horn₂₀.ι₀₁ ≫ d = g := H.inl_desc _ _ _
-  have hd₁ : horn₂₀.ι₀₂ ≫ d = f := H.inr_desc _ _ _
-  have sq : CommSq d (horn 2 0).ι p c := ⟨by
-    apply H.hom_ext
-    · rw [← Category.assoc, hd₂, ← Category.assoc, horn.ι_ι, hc₂]
-    · rw [← Category.assoc, hd₁, ← Category.assoc, horn.ι_ι, hc₁]⟩
-  obtain ⟨l⟩ := ((HigherToposTheory.isCocartesianEdge_iff_hasLift_firstOuterHorn p g).1 hg 0 sq
-    (by rw [firstOuterHornInitialEdge_zero]; exact hd₂)).exists_lift
-  have hl : (horn 2 (0 : Fin 3)).ι ≫ l.l = d := l.fac_left
-  refine ⟨l.l, ?_, ?_, l.fac_right⟩
-  · rw [← horn.ι_ι (0 : Fin 3) 2 (by decide), Category.assoc, hl]
-    exact hd₂
-  · rw [← horn.ι_ι (0 : Fin 3) 1 (by decide), Category.assoc, hl]
-    exact hd₁
-
 omit [X.Quasicategory] in
 /-- Every section `A` of a coCartesian fibration `p : X ⟶ N(Fin∗)` admits a unit map in the
 underlying ∞-category `X_{⟨1⟩}`. -/
-public theorem exists_isUnitMap (hp : IsCocartesianFibration p)
+theorem exists_isUnitMap (hp : IsCocartesianFibration p)
     {A : FinitePointed.nerve.{u} ⟶ X} (hA : A ≫ p = 𝟙 FinitePointed.nerve.{u}) :
     ∃ u : (Δ[1] : SSet.{u}) ⟶ nerveFiber p (FinitePointed.obj 1), IsUnitMap p A u := by
-  let x₀ : X _⦋0⦌ := A.app (op ⦋0⦌) (fpVertex (FinitePointed.obj 0))
-  have hx₀ : p.app (op ⦋0⦌) x₀ = ComposableArrows.mk₀ (FinitePointed.obj 0) :=
-    ConcreteCategory.congr_hom (congr_app hA (op ⦋0⦌)) (fpVertex (FinitePointed.obj 0))
-  obtain ⟨y, e, he, hc⟩ := exists_isCocartesianLift_of_isCocartesianFibration hp zeroToOne hx₀
-  have hfg : stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge =
-      stdSimplex.δ (1 : Fin 2) ≫ nerveEdge zeroToOne ≫ A := by
-    rw [e.δ_one_yonedaEquiv_symm, ← Category.assoc, nerveEdge_δ_one, SSet.const_comp,
-      SSet.yonedaEquiv_symm_zero]
-  have hc₂ : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) ≫ nerveEdge zeroToOne =
-      SSet.yonedaEquiv.symm e.edge ≫ p := by
-    rw [← Category.assoc,
-      show stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) by
-        change stdSimplex.map _ ≫ stdSimplex.map _ = _
-        rw [← CategoryTheory.Functor.map_comp,
-          show SimplexCategory.δ (2 : Fin 3) ≫ SimplexCategory.σ (1 : Fin 2) = 𝟙 ⦋1⦌ by
-            ext i; fin_cases i <;> rfl,
-          CategoryTheory.Functor.map_id],
-      Category.id_comp, (symm_edge_comp_eq_nerveEdge_iff e zeroToOne).2 he]
-  have hc₁ : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) ≫ nerveEdge zeroToOne =
-      (nerveEdge zeroToOne ≫ A) ≫ p := by
-    rw [← Category.assoc,
-      show stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) = 𝟙 (Δ[1] : SSet.{u}) by
-        change stdSimplex.map _ ≫ stdSimplex.map _ = _
-        rw [← CategoryTheory.Functor.map_comp,
-          show SimplexCategory.δ (1 : Fin 3) ≫ SimplexCategory.σ (1 : Fin 2) = 𝟙 ⦋1⦌ by
-            ext i; fin_cases i <;> rfl,
-          CategoryTheory.Functor.map_id],
-      Category.id_comp, Category.assoc, hA, Category.comp_id]
-  obtain ⟨σ, hσ₂, hσ₁, hσp⟩ := exists_triangle_of_isCocartesianEdge hc (nerveEdge zeroToOne ≫ A)
-    hfg (stdSimplex.σ 1 ≫ nerveEdge zeroToOne) hc₂ hc₁
-  have hfib : (stdSimplex.δ (0 : Fin 3) ≫ σ) ≫ p =
-      stdSimplex.isTerminalObj₀.from Δ[1] ≫ SSet.const (fpVertex (FinitePointed.obj 1)) := by
-    rw [Category.assoc, hσp, ← Category.assoc,
-      show stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
-        stdSimplex.σ (0 : Fin 1) ≫ stdSimplex.δ (0 : Fin 2) by
-        change stdSimplex.map _ ≫ stdSimplex.map _ = stdSimplex.map _ ≫ stdSimplex.map _
-        rw [← Functor.map_comp, ← Functor.map_comp]
-        congr 1
-        ext i; fin_cases i <;> rfl,
-      Category.assoc, nerveEdge_δ_zero]
-    congr 1
-    exact stdSimplex.isTerminalObj₀.hom_ext _ _
-  let u : (Δ[1] : SSet.{u}) ⟶ nerveFiber p (FinitePointed.obj 1) :=
-    pullback.lift (stdSimplex.δ 0 ≫ σ) (stdSimplex.isTerminalObj₀.from Δ[1]) hfib
-  refine ⟨u, σ, hσ₂.symm ▸ hc, hσ₁, (pullback.lift_fst _ _ _).symm, hσp⟩
+  let β := allToOne (FinitePointed.obj.{u} 0)
+  obtain ⟨x, z, a, ha, haA⟩ : ∃ (x z : X _⦋0⦌) (a : Edge x z), EdgeOver p a β ∧
+      SSet.yonedaEquiv.symm a.edge = nerveEdge β ≫ A :=
+    ⟨_, _, (nerve.edgeMk β).map A, edgeOver_edgeMk_map hA β, yonedaEquiv_symm_nerveEdgeMk_map A β⟩
+  obtain ⟨y, e, he, hc⟩ := exists_cocartesian_edge hp (nerve.edgeMk β) ha.source
+  obtain ⟨g, hg, ⟨τ⟩⟩ := exists_edge_of_compStruct hc a (.compId (nerve.edgeMk β)) he ha
+  replace hg : EdgeOver p g (𝟙 (FinitePointed.obj 1)) := hg.trans (nerve.σ₀_mk₀_eq _)
+  obtain ⟨y, rfl⟩ := exists_nerveFiber_vertex hg.source
+  obtain ⟨z, rfl⟩ := exists_nerveFiber_vertex hg.target
+  obtain ⟨l, hl⟩ := exists_nerveFiber_edge g hg
+  refine ⟨SSet.yonedaEquiv.symm l.edge, SSet.yonedaEquiv.symm τ.simplex, ?_, ?_, ?_, ?_⟩
+  · rwa [stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₂]
+  · rw [stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₁, haA]
+  · rw [stdSimplex.δ_comp_yonedaEquiv_symm, τ.d₀, SSet.yonedaEquiv_symm_comp, hl]
+  · -- both triangles have the first edge `β` and the last edge `𝟙`
+    refine Eq.trans ?_ (stdSimplex.σ_comp_yonedaEquiv_symm _ _).symm
+    refine (SSet.yonedaEquiv_symm_comp _ _).trans (congrArg SSet.yonedaEquiv.symm ?_)
+    exact (EdgeOver.app_simplex he hg τ).trans (EdgeOver.app_simplex (p := 𝟙 _)
+      (e := nerve.edgeMk β) rfl (EdgeOver.id rfl) (.compId (nerve.edgeMk β))).symm
 
-/-- A unit map `u` for `A` is an equivalence in `X_{⟨1⟩}` if and only if `A(β₀)` is
-`p`-coCartesian. -/
-public theorem isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap
+/-- A unit map of `A` is an equivalence in the fiber over `⟨1⟩` if and only if `A` sends the edge of
+the morphism `⟨0⟩ ⟶ ⟨1⟩` to a `p`-coCartesian edge. -/
+theorem isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap
     {A : FinitePointed.nerve.{u} ⟶ X}
     {u : (Δ[1] : SSet.{u}) ⟶ nerveFiber p (FinitePointed.obj 1)} (hu : IsUnitMap p A u) :
-    IsEquivalenceEdge u ↔ IsCocartesianEdge p (nerveEdge zeroToOne ≫ A) := by
+    IsEquivalenceEdge u ↔ IsCocartesianEdge p (nerveEdge (allToOne (FinitePointed.obj 0)) ≫ A) := by
   have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   obtain ⟨σ, hc₂, hσ₁, hσ₀, -⟩ := hu
   let t := SSet.yonedaEquiv σ
@@ -1094,13 +971,13 @@ public theorem isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap
     apply SSet.yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, stdSimplex.yonedaEquiv_δ_comp]
     rfl
-  have he₁ : SSet.yonedaEquiv.symm e₁.edge = nerveEdge zeroToOne ≫ A := by
+  have he₁ : SSet.yonedaEquiv.symm e₁.edge = nerveEdge (allToOne (FinitePointed.obj 0)) ≫ A := by
     rw [← hσ₁]
     apply SSet.yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, stdSimplex.yonedaEquiv_δ_comp]
     rfl
   have hcancel : IsCocartesianEdge p (u ≫ nerveFiberι p (FinitePointed.obj 1)) ↔
-      IsCocartesianEdge p (nerveEdge zeroToOne ≫ A) := by
+      IsCocartesianEdge p (nerveEdge (allToOne (FinitePointed.obj 0)) ≫ A) := by
     rw [← he₀, ← he₁]
     exact isCocartesianEdge_iff_of_compStruct τ (he₂.symm ▸ hc₂)
   rw [← hcancel]
@@ -1124,12 +1001,38 @@ public theorem isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap
       (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct k).2 hinv
     exact hk_eq ▸ (isEquivalenceEdge_edge_iff k).2 hiso
 
-/-- Higher Algebra, Corollary 3.2.1.9. Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category.
-Then `CAlg = algebraSubcomplex (𝟙 N(Fin∗)) p` admits an initial object. Moreover, for every
-`A ∈ CAlg`, a unit map `u : Δ[1] ⟶ X_{⟨1⟩}` exists, and for every such `u`, `A` is initial in
-`CAlg` if and only if `u` is an equivalence in `X_{⟨1⟩}`. -/
-public theorem commutativeAlgebraInitial (hp : IsCocartesianFibration p)
-    (hOp : IsInfinityOperad p) :
+/-- A commutative algebra in a symmetric monoidal ∞-category is an initial object of the
+∞-category of commutative algebras if and only if it sends the edge of the morphism `⟨0⟩ ⟶ ⟨1⟩` to
+a coCartesian edge. -/
+theorem isInitial_algebraSubcomplex_iff_isCocartesianEdge (hp : IsCocartesianFibration p)
+    (hOp : IsInfinityOperad p)
+    (A : (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p : SSet.{u}) _⦋0⦌) :
+    IsInitial (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p : SSet.{u}) A ↔
+      IsCocartesianEdge p (nerveEdge (allToOne (FinitePointed.obj 0)) ≫
+        (overMappingSpaceVertexEquiv (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p)
+          A.1).left) := by
+  refine ⟨fun hA ↦ ?_, isInitial_algebraSubcomplex_of_isCocartesianEdge hp hOp A⟩
+  have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
+  obtain ⟨A₀, hA₀⟩ := exists_trivial_commutativeAlgebra hp hOp
+  have hβ := hA₀ (FinitePointed.obj 1)
+  rw [zeroTo_obj_one] at hβ
+  obtain ⟨iA⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial A).2
+    hA).isInitial_homotopyCategory
+  obtain ⟨iA₀⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial A₀).2
+    (isInitial_algebraSubcomplex_of_isCocartesianEdge hp hOp A₀ hβ)).isInitial_homotopyCategory
+  have e : HomotopyCategory.mk A₀.1 ≅ HomotopyCategory.mk A.1 :=
+    (SSet.mapHomotopyCategory (algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p).ι).mapIso
+      (iA₀.uniqueUpToIso iA)
+  let : (Over.mk p).left.Quasicategory := ‹X.Quasicategory›
+  obtain ⟨H, -, hH⟩ := exists_homotopy_of_iso e
+  exact (isCocartesianEdge_comp_iff_of_homotopy (q := p) H hH _).1 hβ
+
+/-- Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category. The ∞-category of commutative
+algebras in `X` has an initial object. Every commutative algebra `A` has a unit map, and for each
+unit map `u` of `A`, the algebra `A` is initial if and only if `u` is an equivalence in the
+underlying ∞-category. -/
+theorem exists_isInitial_and_isInitial_iff_isEquivalenceEdge_unitMap
+    (hp : IsCocartesianFibration p) (hOp : IsInfinityOperad p) :
     let CAlg := algebraSubcomplex (𝟙 FinitePointed.nerve.{u}) p
     let mapOver (F : (overMappingSpace (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p)) _⦋0⦌) :
         FinitePointed.nerve.{u} ⟶ X :=
@@ -1140,26 +1043,13 @@ public theorem commutativeAlgebraInitial (hp : IsCocartesianFibration p)
       ∀ u : (Δ[1] : SSet.{u}) ⟶ nerveFiber p (FinitePointed.obj 1), IsUnitMap p (mapOver A.1) u →
         (IsInitial (CAlg : SSet.{u}) A ↔ IsEquivalenceEdge u) := by
   intro CAlg mapOver
-  have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   obtain ⟨A₀, hA₀⟩ := exists_trivial_commutativeAlgebra hp hOp
-  have hA₀_β : IsCocartesianEdge p (nerveEdge zeroToOne ≫ mapOver A₀.1) := by
-    rw [← zeroTo_obj_one]
-    exact hA₀ (FinitePointed.obj 1)
-  have hA₀_init : IsInitial (CAlg : SSet.{u}) A₀ :=
-    isInitial_algebraSubcomplex_of_isCocartesianEdge_zeroToOne hp hOp A₀ hA₀_β
-  refine ⟨⟨A₀, hA₀_init⟩, fun A ↦ ⟨exists_isUnitMap hp (mem_algebraSubcomplex_zero.1 A.2).1,
-    fun u hu ↦ ?_⟩⟩
-  rw [isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap hu]
-  refine ⟨fun hA_init ↦ ?_, isInitial_algebraSubcomplex_of_isCocartesianEdge_zeroToOne hp hOp A⟩
-  obtain ⟨iA⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial A).2
-    hA_init).isInitial_homotopyCategory
-  obtain ⟨iA₀⟩ := ((HigherToposTheory.SimplicialMap.isHInitial_iff_isInitial A₀).2
-    hA₀_init).isInitial_homotopyCategory
-  have e : HomotopyCategory.mk A₀.1 ≅ HomotopyCategory.mk A.1 :=
-    (SSet.mapHomotopyCategory CAlg.ι).mapIso (iA₀.uniqueUpToIso iA)
-  let : (Over.mk p).left.Quasicategory := ‹X.Quasicategory›
-  obtain ⟨H, -, hH⟩ := exists_homotopy_of_iso e
-  exact (isCocartesianEdge_comp_iff_of_homotopy (q := p) H hH (nerveEdge zeroToOne)).1 hA₀_β
+  have hβ := hA₀ (FinitePointed.obj 1)
+  rw [zeroTo_obj_one] at hβ
+  refine ⟨⟨A₀, isInitial_algebraSubcomplex_of_isCocartesianEdge hp hOp A₀ hβ⟩,
+    fun A ↦ ⟨exists_isUnitMap hp (mem_algebraSubcomplex_zero.1 A.2).1, fun u hu ↦ ?_⟩⟩
+  exact (isInitial_algebraSubcomplex_iff_isCocartesianEdge hp hOp A).trans
+    (isEquivalenceEdge_iff_isCocartesianEdge_of_isUnitMap hu).symm
 
 end UnitMaps
 

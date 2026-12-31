@@ -16,6 +16,6 @@ theorem commutativeAlgebraInitial : HASpec.commutativeAlgebraInitial.{u} := by
   unfold HASpec.commutativeAlgebraInitial
   intro inert ρ β₀ isInfinityOperad isSymmetricMonoidal inertEdge isOperadMap X _ p
     ⟨hp, hOp⟩ C j FunOver mapOver CAlg isUnitMap
-  exact HigherAlgebra.Operad.commutativeAlgebraInitial hp hOp
+  exact exists_isInitial_and_isInitial_iff_isEquivalenceEdge_unitMap hp hOp
 
 end HABook
