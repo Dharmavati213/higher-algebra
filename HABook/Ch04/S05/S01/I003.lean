@@ -395,7 +395,7 @@ private theorem fixedRawRestriction_fibration {K' K S T C : SSet.{u}}
       strictPullbackLift (strictPullbackFst s.1.1.base e₀')
         (strictPullbackSnd s.1.1.base e₀' ≫ g) _ ≫ s.1.1.fiber =
       (k ▷ stdSimplex.obj n.unop) ≫ fixedFamilyJoin (fixedSimplex_base s) ≫ s.1.1.fiber
-    simp only [← Category.assoc]
+    rw [← Category.assoc, ← Category.assoc (k ▷ stdSimplex.obj n.unop)]
     refine congrArg (· ≫ s.1.1.fiber) ?_
     apply strictPullback_hom_ext <;> rfl
   change categoricalFibrations r
@@ -704,7 +704,8 @@ private theorem aInfLeftModules_inclusion_fibration
           isInertEdge p (s ≫ overVertexMap γProj p (HomotopyCategory.objEquiv b)) :=
       inertSectionEdge_iff_of_iso (q := γProj) (p := p) e s
     change _ ∈ (aInfLeftModules p).obj (op ⦋0⦌) at ha ⊢
-    rw [aInfLeftModules, mem_fullSubcategory_obj_zero] at ha ⊢
+    delta aInfLeftModules at ha ⊢
+    rw [mem_fullSubcategory_obj_zero] at ha ⊢
     have unwrap (c : A.HomotopyCategory) :
         HomotopyCategory.objEquiv (HomotopyCategory.mk (HomotopyCategory.objEquiv c)) =
           HomotopyCategory.objEquiv c := rfl
@@ -713,7 +714,7 @@ private theorem aInfLeftModules_inclusion_fibration
       fun m n α hα hlast ↦ (inert_iff _).1 (ha.2.1 m n α hα hlast),
       fun n ↦ (inert_iff _).1 (ha.2.2 n)⟩
   have hFull : fullSubcategory A P = aInfLeftModules p := by
-    conv_rhs => unfold aInfLeftModules
+    delta aInfLeftModules
     congr 1
     funext z
     exact propext (mem_fullSubcategory_obj_zero _ _)
@@ -723,7 +724,7 @@ private theorem aInfLeftModules_inclusion_fibration
 private theorem lmodAInfToAlgAInf_fibration
     [C.Quasicategory] [InnerFibration p] (hp : categoricalFibrations p) :
     categoricalFibrations (lmodAInfToAlgAInf p) := by
-  let : Mono deltaOpInclOne.{u} := by unfold deltaOpInclOne; infer_instance
+  let : Mono deltaOpInclOne.{u} := by delta deltaOpInclOne; infer_instance
   have h := categoricalFibrations_sectionSpaceRestrictTo hp deltaOpInclOne.{u}
     deltaOpInclOne_comp_γProj
   rw [← precomp_eq_sectionSpaceRestrictTo p] at h
@@ -732,7 +733,8 @@ private theorem lmodAInfToAlgAInf_fibration
   have hw : lmodAInfToAlgAInf p ≫ (aInfAlgebras p).ι =
       (aInfLeftModules p).ι ≫ overMappingSpacePrecomp cutProj γProj deltaOpInclOne
         deltaOpInclOne_comp_γProj p := by
-    unfold lmodAInfToAlgAInf overMappingSpacePrecompLift
+    delta lmodAInfToAlgAInf
+    delta overMappingSpacePrecompLift
     exact Subcomplex.lift_ι _ _
   rw [← hw] at hcomp
   intro X Y i hi
