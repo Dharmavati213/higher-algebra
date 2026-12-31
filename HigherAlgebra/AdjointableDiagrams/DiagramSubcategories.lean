@@ -17,7 +17,6 @@ subcomplex `admissibleArrows E Q` of `Fun(Δ¹, Cat∞)` under the restrictions 
 
 For functors with a left adjoint and left adjointable squares this is `leftAdjointableDiagrams`, and
 for functors with a right adjoint and right adjointable squares it is `rightAdjointableDiagrams`.
-We do not show here that these subcomplexes are ∞-categories.
 -/
 
 @[expose] public section
@@ -34,7 +33,8 @@ namespace HigherAlgebra.AdjointableDiagrams
 local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
 
 /-- The 2-simplex `τ` of the ∞-category of small ∞-categories has the edges `f`, `g` and `k`, and
-its interior is the homotopy `h` from `k` to the composite of `f` and `g`. -/
+its interior is the homotopy `h` from `k` to the composite of `f` and `g`. This spells out what a
+2-simplex of `Cat∞` is. -/
 def IsTriangle {C₀ C₁ C₂ : SmallQuasicategory.{u}} (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
     (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1) (k : C₀.1 ⟶ C₂.1) (h : SSet.Homotopy k (f ≫ g)) : Prop :=
   ∃ (hf : boundary.ι 2 ≫ (boundary 2).ι ≫ τ = ((catInfinity.edgeEquiv C₀ C₁).symm f).val)
@@ -48,7 +48,8 @@ def IsTriangle {C₀ C₁ C₂ : SmallQuasicategory.{u}} (τ : (Δ[2] : SSet.{u 
 /-- The square `σ` in the ∞-category of small ∞-categories has the horizontal edges `G` and `G'`
 and the vertical edges `U` and `V`, and it commutes by the isomorphism `α`. The first coordinate of
 `Δ[1] ⊗ Δ[1]` is horizontal. The two triangles of `σ` compare the diagonal `k` with the two
-composites, and `α` is obtained by passing through `k`. -/
+composites, and `α` is obtained by passing through `k`. This spells out what a square of `Cat∞`
+is. -/
 def Represents {C D C' D' : SmallQuasicategory.{u}}
     (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
     {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
