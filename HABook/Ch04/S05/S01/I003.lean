@@ -661,4 +661,118 @@ private theorem assocModules_quasicategory {C : SSet.{u}} [C.Quasicategory]
   have : InnerFibration π := hfπ.innerFibration
   exact SSet.quasicategory_of_innerFibration π
 
+-- This is the restriction argument checked in the HA 4.5.1.4 draft. The repleteness argument
+-- uses the same transport of marked edges as the fixed commutative section space above.
+section
+
+variable {C : SSet.{u}} (p : C ⟶ FinitePointed.nerve.{u})
+
+private theorem precomp_eq_sectionSpaceRestrictTo {A B : SSet.{u}}
+    (f : A ⟶ B) {q : B ⟶ FinitePointed.nerve.{u}} {r : A ⟶ FinitePointed.nerve.{u}}
+    (w : f ≫ q = r) :
+    overMappingSpacePrecomp r q f w p = sectionSpaceRestrictTo p f w := by
+  apply NatTrans.ext
+  funext n
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply SSet.yonedaEquiv.symm.injective
+  apply sectionSpace_hom_ext
+  change (sectionSpaceHomEquiv p r (stdSimplex.obj n.unop)
+    (SSet.yonedaEquiv.symm ((overMappingSpacePrecomp r q f w p).app n x))).val =
+      (sectionSpaceHomEquiv p r (stdSimplex.obj n.unop)
+        (SSet.yonedaEquiv.symm ((sectionSpaceRestrictTo p f w).app n x))).val
+  rw [← SSet.yonedaEquiv_symm_comp (f := sectionSpaceRestrictTo p f w),
+    sectionSpaceHomEquiv_restrictTo]
+  change (sectionSpaceHomEquiv p r (stdSimplex.obj n.unop)
+    (SSet.yonedaEquiv.symm (SSet.yonedaEquiv
+      ((sectionSpaceHomEquiv p r (stdSimplex.obj n.unop)).symm _)))).val = _
+  rw [Equiv.symm_apply_apply, Equiv.apply_symm_apply]
+
+private theorem aInfLeftModules_inclusion_fibration
+    [C.Quasicategory] [InnerFibration p] : categoricalFibrations (aInfLeftModules p).ι := by
+  let A := overMappingSpace (Over.mk γProj.{u}) (Over.mk p)
+  have hq : (sectionSpace p γProj.{u}).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p γProj
+  have : A.Quasicategory := hq
+  let P : ObjectProperty A.HomotopyCategory := fun z ↦
+    HomotopyCategory.objEquiv z ∈ (aInfLeftModules p).obj (op ⦋0⦌)
+  have : P.IsClosedUnderIsomorphisms := by
+    constructor
+    intro a b e ha
+    have inert_iff (s : (Δ[1] : SSet.{u}) ⟶ deltaOpNerve.{u} ⊗ Δ[1]) :
+        isInertEdge p (s ≫ overVertexMap γProj p (HomotopyCategory.objEquiv a)) ↔
+          isInertEdge p (s ≫ overVertexMap γProj p (HomotopyCategory.objEquiv b)) :=
+      inertSectionEdge_iff_of_iso (q := γProj) (p := p) e s
+    change _ ∈ (aInfLeftModules p).obj (op ⦋0⦌) at ha ⊢
+    rw [aInfLeftModules, mem_fullSubcategory_obj_zero] at ha ⊢
+    have unwrap (c : A.HomotopyCategory) :
+        HomotopyCategory.objEquiv (HomotopyCategory.mk (HomotopyCategory.objEquiv c)) =
+          HomotopyCategory.objEquiv c := rfl
+    simp only [unwrap] at ha ⊢
+    exact ⟨fun s hs ↦ (inert_iff (s ≫ deltaOpInclOne)).1 (by simpa only [Category.assoc] using ha.1 s hs),
+      fun m n α hα hlast ↦ (inert_iff _).1 (ha.2.1 m n α hα hlast),
+      fun n ↦ (inert_iff _).1 (ha.2.2 n)⟩
+  have hFull : fullSubcategory A P = aInfLeftModules p := by
+    conv_rhs => unfold aInfLeftModules
+    congr 1
+    funext z
+    exact propext (mem_fullSubcategory_obj_zero _ _)
+  rw [← hFull]
+  exact categoricalFibrations_fullSubcategory_ι P
+
+private theorem lmodAInfToAlgAInf_fibration
+    [C.Quasicategory] [InnerFibration p] (hp : categoricalFibrations p) :
+    categoricalFibrations (lmodAInfToAlgAInf p) := by
+  let : Mono deltaOpInclOne.{u} := by unfold deltaOpInclOne; infer_instance
+  have h := categoricalFibrations_sectionSpaceRestrictTo hp deltaOpInclOne.{u}
+    deltaOpInclOne_comp_γProj
+  rw [← precomp_eq_sectionSpaceRestrictTo p] at h
+  have hcomp := categoricalFibrations.comp_mem _ _
+    (aInfLeftModules_inclusion_fibration p) h
+  have hw : lmodAInfToAlgAInf p ≫ (aInfAlgebras p).ι =
+      (aInfLeftModules p).ι ≫ overMappingSpacePrecomp cutProj γProj deltaOpInclOne
+        deltaOpInclOne_comp_γProj p := by
+    unfold lmodAInfToAlgAInf overMappingSpacePrecompLift
+    exact Subcomplex.lift_ι _ _
+  rw [← hw] at hcomp
+  intro X Y i hi
+  have := hcomp i hi
+  refine ⟨fun {f g} sq ↦ ?_⟩
+  let ambient : CommSq f i (lmodAInfToAlgAInf p ≫ (aInfAlgebras p).ι) (g ≫ (aInfAlgebras p).ι) :=
+    ⟨by rw [← Category.assoc, sq.w, Category.assoc]⟩
+  refine CommSq.HasLift.mk' ⟨ambient.lift, ambient.fac_left, ?_⟩
+  apply (cancel_mono (aInfAlgebras p).ι).1
+  exact (Category.assoc ..).trans ambient.fac_right
+
+end
+
+public section
+
+/-- Higher Algebra, Construction 4.5.1.3. -/
+theorem commModuleToAInfLeftModule : HASpec.commModuleToAInfLeftModule.{u} := by
+  intro C _ p hp
+  have hpF := Operad.HasInertLifts.categoricalFibrations hp.1
+  have : InnerFibration p := (innerFibration_nerve_iff_quasicategory p).2 inferInstance
+  have : (overMappingSpace (Over.mk (𝟙 FinitePointed.nerve.{u})) (Over.mk p)).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p _
+  have : (overMappingSpace (Over.mk cutProj.{u}) (Over.mk p)).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p _
+  have : (overMappingSpace (Over.mk γProj.{u}) (Over.mk p)).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p _
+  have : (overMappingSpace (Over.mk step1Proj.{u}) (Over.mk p)).Quasicategory :=
+    PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration p _
+  have : (commAlgebras p : SSet.{u}).Quasicategory := fullSubcategory_quasicategory _
+  have hleft : IsCategoricalFibration (commModulesToCAlg p) :=
+    commModulesToCAlg_fibration_of_fixed p (commModuleRestriction_fibration p hpF)
+  have : InnerFibration (commModulesToCAlg p) := hleft.innerFibration
+  have hright : IsCategoricalFibration (lmodAInfToAlgAInf p) := by
+    intro A B i mi hi
+    exact lmodAInfToAlgAInf_fibration p hpF i ⟨mi, hi.categoricalEquivalences⟩
+  exact ⟨⟨SSet.quasicategory_of_innerFibration (commModulesToCAlg p)⟩,
+    ⟨assocModules_quasicategory p hpF⟩, ⟨fullSubcategory_quasicategory _⟩,
+    ⟨fullSubcategory_quasicategory _⟩, ⟨inferInstance⟩, ⟨fullSubcategory_quasicategory _⟩,
+    hleft, hright, rfl, commModSquare_w p⟩
+
+end
+
 end HABook
