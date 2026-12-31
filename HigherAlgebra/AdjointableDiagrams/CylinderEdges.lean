@@ -77,10 +77,10 @@ private theorem rightAdjoint_map_comp (b b' : B) :
           (ForgetEnrichment.of SSet.{u} (P.obj (F.obj (R₀ b)))) (P.forget.map (e b')) =
       P.map b b' ≫ eHomWhiskerRight SSet.{u} (P.forget.map (e b))
         (ForgetEnrichment.of SSet.{u} (P.obj b')) := by
-  refine Eq.trans ?_ (UniversalCounit.eHomWhiskerRight_map P (e b) b')
+  refine Eq.trans ?_ (eHomWhiskerRight_map P (e b) b')
   refine Eq.trans ?_ (congrArg (· ≫ _)
     (UniversalCounit.rightAdjointMap_comp_comparison F R₀ e b b'))
-  refine Eq.trans (congrArg (_ ≫ _ ≫ ·) (UniversalCounit.eHomWhiskerLeft_map P _ (e b')).symm) ?_
+  refine Eq.trans (congrArg (_ ≫ _ ≫ ·) (eHomWhiskerLeft_map P _ (e b')).symm) ?_
   exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm
 
 end

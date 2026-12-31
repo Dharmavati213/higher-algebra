@@ -26,14 +26,14 @@ namespace HigherAlgebra.MarkedOver
 private abbrev L : SSet.{u} ⥤ SSet.{u + 1} := SSet.uliftFunctor.{u + 1, u}
 
 /-- Lift a point of a mapping space to the larger universe. -/
-noncomputable def liftPoint {D : Type (u + 1)} [EnrichedCategory SSet.{u} D] {a b : D}
+private noncomputable def liftPoint {D : Type (u + 1)} [EnrichedCategory SSet.{u} D] {a b : D}
     (p : 𝟙_ SSet.{u} ⟶ (a ⟶[SSet.{u}] b)) : 𝟙_ SSet.{u + 1} ⟶
       ((show simplicialEnrichmentULift.{u, u + 1} D from a) ⟶[SSet.{u + 1}] b) :=
   Functor.LaxMonoidal.ε L ≫ (L).map p
 
 /-- Precomposition with a lifted point is the lift of precomposition with the point. -/
-theorem eHomWhiskerRight_liftPoint {D : Type (u + 1)} [EnrichedCategory SSet.{u} D] {a b : D}
-    (p : 𝟙_ SSet.{u} ⟶ (a ⟶[SSet.{u}] b)) (x : D) :
+private theorem eHomWhiskerRight_liftPoint {D : Type (u + 1)} [EnrichedCategory SSet.{u} D]
+    {a b : D} (p : 𝟙_ SSet.{u} ⟶ (a ⟶[SSet.{u}] b)) (x : D) :
     eHomWhiskerRight SSet.{u + 1} (ForgetEnrichment.homOf SSet.{u + 1}
       (C := simplicialEnrichmentULift.{u, u + 1} D) (X := a) (Y := b) (liftPoint p))
       (ForgetEnrichment.of SSet.{u + 1} (C := simplicialEnrichmentULift.{u, u + 1} D) x) =
