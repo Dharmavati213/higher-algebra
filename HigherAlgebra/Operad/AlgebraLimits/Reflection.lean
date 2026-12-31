@@ -17,6 +17,7 @@ import HigherAlgebra.Operad.InertLimit
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter3.LeftConeCartesianRestriction
 
 /-!
 # Limits of algebras relative to a reflective suboperad
@@ -342,5 +343,142 @@ theorem IsOperadicReflection.exists_isArrowLimitDiagram_unit (H : IsOperadicRefl
     refine ⟨c, h₁, ?_, h₃, h₄⟩
     rw [h₂, slice_column, ← point]
     rfl
+
+/-- A diagram of algebras over `O` with a cone on its restriction to `P` extends to a cone of
+algebras over `O` if its values at the colors that do not come from `P` have relative limits. The
+extension is a relative limit at these colors. -/
+theorem IsOperadicReflection.exists_algebraCone (H : IsOperadicReflection r h)
+    [Mono i] [O.Quasicategory] (hr : IsInfinityOperad r) (hp : IsOperadFibration sC sD p)
+    (hc : IsInfinityOperad sC) (hd : IsInfinityOperad sD) (f : K ⊗ O ⟶ C)
+    (b : simplicialLeftCone K ⊗ P ⟶ C) (σ : simplicialLeftCone K ⊗ O ⟶ D)
+    (hfσ : f ≫ p = simplicialLeftConeDiagram.app K ▷ O ≫ σ)
+    (hbσ : b ≫ p = simplicialLeftCone K ◁ i ≫ σ)
+    (hfb : K ◁ i ≫ f = simplicialLeftConeDiagram.app K ▷ P ≫ b)
+    (hf : ∀ k, IsOperadMap r sC (sliceRight f k))
+    (hb : ∀ v, IsOperadMap (i ≫ r) sC (sliceRight b v))
+    (hσ : ∀ v, IsOperadMap r sD (sliceRight σ v))
+    (hx : ∀ x : O _⦋0⦌, r.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 1) →
+      (h.retraction ≫ i ≫ r).app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 0) →
+      ∃ c : simplicialLeftCone K ⟶ C, simplicialLeftConeDiagram.app K ≫ c = sliceLeft f x ∧
+        c ≫ p = sliceLeft σ x ∧ IsRelativeLimitDiagram p c) :
+    ∃ g : simplicialLeftCone K ⊗ O ⟶ C, simplicialLeftConeDiagram.app K ▷ O ≫ g = f ∧
+      simplicialLeftCone K ◁ i ≫ g = b ∧ g ≫ p = σ ∧ (∀ v, IsOperadMap r sC (sliceRight g v)) ∧
+      ∀ x : O _⦋0⦌, r.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 1) →
+        (h.retraction ≫ i ≫ r).app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 0) →
+        IsRelativeLimitDiagram p (sliceLeft g x) := by
+  have : InnerFibration p :=
+    HigherToposTheory.SimplicialMap.IsCategoricalFibration.innerFibration hp.2
+  obtain ⟨G, h₁, h₂, h₃, h₄, h₅⟩ := exists_family_of_arrows h hp.2 f b σ hfσ hbσ hfb
+    (H.exists_isArrowLimitDiagram_unit hr hp hc hd f b σ hfσ hbσ hfb hf hb hσ hx)
+  have e₁ : simplicialLeftConeDiagram.app K ▷ O ≫ ι₀ ≫ G = f := by
+    rw [← ι₀_comp_assoc, h₁, h.ι₀_arrows]
+  have e₂ : (ι₀ ≫ G) ≫ p = σ := by rw [Category.assoc, h₄, h.ι₀_arrows]
+  have base (k : K _⦋0⦌) : sliceRight (ι₀ ≫ G) (leftConeBaseVertex k) = sliceRight f k := by
+    rw [← e₁, sliceRight, sliceRight, lift_whiskerRight_assoc, SSet.const_comp]
+    rfl
+  refine ⟨ι₀ ≫ G, e₁, ?_, e₂, fun v ↦ ?_, fun x hx₁ hx₀ ↦ ?_⟩
+  · rw [← ι₀_comp_assoc, h₂, ι₀_fst_assoc]
+  · obtain rfl | ⟨k, rfl⟩ : v = simplicialLeftConeVertex K ∨ ∃ k, leftConeBaseVertex k = v := by
+      rcases HigherToposTheory.MarkedSSet.leftCone_vertex_cases K (SSet.yonedaEquiv.symm v) with hv | ⟨k, hk⟩
+      · exact .inl ((Equiv.apply_symm_apply _ v).symm.trans (congrArg SSet.yonedaEquiv hv))
+      · refine .inr ⟨SSet.yonedaEquiv k, ?_⟩
+        rw [← Equiv.apply_symm_apply SSet.yonedaEquiv v, ← hk, SSet.yonedaEquiv_comp]
+        rfl
+    swap
+    · rw [base]
+      exact hf k
+    let v := simplicialLeftConeVertex K
+    have hv : sliceRight (ι₀ ≫ G) v ≫ p = sliceRight σ v := by
+      rw [← e₂, sliceRight, sliceRight, Category.assoc]
+    have over : sliceRight (ι₀ ≫ G) v ≫ sC = r := by
+      rw [← hp.1.1, ← Category.assoc, hv, (hσ v).1]
+    refine ⟨over, (forall_isInertEdge_iff_forall_ρ hr.1 hc.1 hc.2.1 over).2 ?_⟩
+    intro N j e he hi
+    obtain ⟨d, hd₀, legs, hj⟩ := exists_cone_with_leg hr.1 j e he hi
+    let T := simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity))))
+    let F : (T ⊗ simplicialLeftCone K) ⊗ (Δ[1] : SSet.{u}) ⟶ C :=
+      ((β_ T (simplicialLeftCone K)).hom ≫ simplicialLeftCone K ◁ d) ▷ Δ[1] ≫ G
+    have col (w) : lift (𝟙 T) (SSet.const w) ▷ Δ[1] ≫ F =
+        d ▷ Δ[1] ≫ lift (SSet.const w) (𝟙 O) ▷ Δ[1] ≫ G := by
+      rw [← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, ← Category.assoc (lift _ _),
+        lift_braiding_hom, lift_whiskerLeft, comp_lift, SSet.comp_const, Category.id_comp,
+        Category.comp_id]
+    have row (y) : lift (SSet.const y) (𝟙 (simplicialLeftCone K)) ▷ Δ[1] ≫ F =
+        lift (𝟙 _) (SSet.const (d.app (op ⦋0⦌) y)) ▷ Δ[1] ≫ G := by
+      rw [← comp_whiskerRight_assoc, ← Category.assoc (lift _ _), lift_braiding_hom,
+        lift_whiskerLeft, SSet.const_comp]
+    have lim := isArrowLimitDiagram_productLeftCones hp.2 F (fun y ↦ by
+      rw [row]
+      exact h₅ _) fun k ↦ by
+        rw [col]
+        have : lift (SSet.const (leftConeBaseVertex k)) (𝟙 O) ▷ Δ[1] ≫ G =
+            h.homotopy ≫ sliceRight f k := by
+          have e₃ := lift_arrows_const h f (𝟙 O) k
+          rw [id_whiskerRight, Category.id_comp, whiskerLeft_id, id_whiskerRight,
+            Category.id_comp, ← h₁, ← comp_whiskerRight_assoc, lift_whiskerRight,
+            SSet.const_comp] at e₃
+          exact e₃
+        rw [this]
+        exact H.isArrowLimitDiagram_row hp hc hd (hf k) hd₀ legs
+    rw [col] at lim
+    have src : ι₀ ≫ d ▷ Δ[1] ≫ lift (SSet.const v) (𝟙 O) ▷ Δ[1] ≫ G =
+        d ≫ sliceRight (ι₀ ≫ G) v := by
+      rw [ι₀_comp_assoc, ι₀_comp_assoc]
+      rfl
+    have tgt : ι₁ ≫ d ▷ Δ[1] ≫ lift (SSet.const v) (𝟙 O) ▷ Δ[1] ≫ G =
+        d ≫ h.retraction ≫ sliceRight b v := by
+      rw [ι₁_comp_assoc, ι₁_comp_assoc, h₃, lift_whiskerLeft_assoc, sliceRight, comp_lift_assoc,
+        comp_lift_assoc, comp_lift_assoc]
+      simp only [SSet.comp_const, Category.id_comp, Category.comp_id]
+    have low : (d ▷ Δ[1] ≫ lift (SSet.const v) (𝟙 O) ▷ Δ[1] ≫ G) ≫ p =
+        d ▷ Δ[1] ≫ h.homotopy ≫ sliceRight σ v := by
+      have e₃ := lift_arrows_const h σ (𝟙 O) v
+      rw [id_whiskerRight, Category.id_comp, whiskerLeft_id, id_whiskerRight,
+        Category.id_comp] at e₃
+      rw [Category.assoc, Category.assoc, h₄, e₃]
+    have lim := lim.isRelativeLimitDiagram_ι₀_of_exists hp.2
+      (tgt ▸ H.isRelativeLimitDiagram_target hp hc hd (hb v) hd₀ legs) (by
+        obtain ⟨c, hc₁, hc₂, hl, -⟩ := hp.exists_inertLimitLift hc hd N
+          (simplicialLeftConeDiagram.app _ ≫ d ≫ sliceRight (ι₀ ≫ G) v) (d ≫ sliceRight σ v)
+          (by rw [Category.assoc, (hσ v).1, hd₀])
+          (fun i ↦ by rw [← Category.assoc]; exact (hσ v).2 _ (legs i))
+          ((Category.assoc _ _ _).trans (congrArg (simplicialLeftConeDiagram.app _ ≫ ·)
+            ((Category.assoc _ _ _).trans (congrArg (d ≫ ·) hv))))
+        refine ⟨c, hc₁.trans (congrArg (simplicialLeftConeDiagram.app _ ≫ ·) src.symm),
+          hc₂.trans ?_, hl⟩
+        rw [low, ι₀_comp_assoc, reassoc_of% h.ι₀_homotopy])
+    rw [src] at lim
+    -- The image in `D` gives the second limit needed for composition.
+    have below : IsRelativeLimitDiagram sD ((d ≫ sliceRight (ι₀ ≫ G) v) ≫ p) := by
+      rw [Category.assoc, hv]
+      obtain ⟨x, hx, hpt, hleg⟩ := mapped_cone hd₀ legs (hσ v)
+      exact Operad.isRelativeLimitDiagram_of_isInertEdge hd.1 hd.2.1
+        (g := ρ N) (partition N) partition_apply hx hpt
+        (fun j ↦ (hleg j).1) (fun j ↦ (hleg j).2)
+    have : InnerFibration sD :=
+      (HigherToposTheory.innerFibration_nerve_iff_quasicategory sD).2 ‹_›
+    have whole := (isRelativeLimitDiagram_iff_comp p sD below).1 lim
+    rw [hp.1.1] at whole
+    rw [← hj, Category.assoc]
+    exact isInertEdge_of_isRelativeLimitDiagram (N := N) hc
+      (by rw [Category.assoc, over, hd₀]) whole j
+  · have e : sliceLeft (ι₀ ≫ G) x = ι₀ ≫ lift (𝟙 _) (SSet.const x) ▷ Δ[1] ≫ G := by
+      rw [ι₀_comp_assoc]
+      rfl
+    rw [e]
+    refine (h₅ x).isRelativeLimitDiagram_ι₀_of_exists hp.2 ?_ ?_
+    · rw [ι₁_comp_assoc, h₃, lift_whiskerLeft_assoc, SSet.const_comp]
+      refine hp.isRelativeLimitDiagram_of_over_zero hc.2.1 hd.2.1 _ fun v ↦ ?_
+      rw [← hx₀]
+      refine (congrArg (sC.app (op ⦋0⦌)) ((HigherAlgebra.Limits.sliceLeft_app_zero b v _).trans
+        (HigherAlgebra.Limits.sliceRight_app_zero b v _).symm)).trans ?_
+      exact ConcreteCategory.congr_hom (congr_app (hb v).1 (op ⦋0⦌)) _
+    · obtain ⟨c, hc₁, hc₂, hc₃⟩ := hx x hx₁ hx₀
+      refine ⟨c, hc₁.trans ?_, hc₂.trans ?_, hc₃⟩
+      · rw [← e, ← e₁, sliceLeft, sliceLeft, lift_whiskerRight_assoc, comp_lift_assoc,
+          SSet.comp_const]
+        rfl
+      · rw [Category.assoc, h₄, ι₀_comp_assoc, h.ι₀_arrows]
+        rfl
 
 end HigherAlgebra.Operad
