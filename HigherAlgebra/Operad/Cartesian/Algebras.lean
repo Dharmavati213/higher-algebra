@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Operad.Cartesian.ProductObjects
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 import HigherAlgebra.Operad.Cartesian.SubsetFamilyExtension
+import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherToposTheory.Chapter5.LocalObjectLimits
@@ -132,11 +133,12 @@ variable [D.Quasicategory] [O.Quasicategory] {P : ObjectProperty E.HomotopyCateg
 /-- Let `Q` be a property of maps to the product objects over `N(Fin∗)` and `Q'` a property of maps
 to `D`. Suppose that `f` has the property `Q` if and only if its diagram inverts reflections and its
 restriction to the subset of all elements has the property `Q'`. Suppose that all diagrams with the
-last two properties are product families. Then restriction to the subset of all elements is a trivial
-Kan fibration from the maps with the property `Q` to the maps with the property `Q'`. -/
+last two properties are product families. Then restriction to the subset of all elements is a
+trivial Kan fibration from the maps with the property `Q` to the maps with the property `Q'`. -/
 theorem IsSubsetDiagramObject.exists_trivialKanFibrations (h : IsSubsetDiagramObject q ev)
     (hP : ∀ w, P w ↔ productObjects ev w) (hr : HasInertLifts r)
-    (hQ : ∀ (f : O ⟶ (fullSubcategory E P : SSet.{u})) (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r),
+    (hQ : ∀ (f : O ⟶ (fullSubcategory E P : SSet.{u}))
+      (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r),
       Q f ↔ InvertsReflections (subsetPairsMap _ hf ≫ ev) ∧
         Q' (allInputsSection r ≫ subsetPairsMap _ hf ≫ ev))
     (hQ' : ∀ F : pullback r (nerveMap projection.{u}) ⟶ D, InvertsReflections F →
@@ -152,8 +154,9 @@ theorem IsSubsetDiagramObject.exists_trivialKanFibrations (h : IsSubsetDiagramOb
   let R : ObjectProperty ((ihom O).obj D).HomotopyCategory := fun F ↦
     Q' ((functionSpaceVertexEquiv O D).symm (HomotopyCategory.objEquiv F))
   let ι := mapsOverInclusion r (j ≫ q) Q
-  have hπ {K : SSet.{u}} {k : K ⟶ FinitePointed.nerve.{u}} (f : K ⟶ (fullSubcategory E P : SSet.{u}))
-      (hf : (f ≫ j) ≫ q = k) : allInputsSection k ≫ subsetPairsMap (f ≫ j) hf ≫ ev = f ≫ π := by
+  have hπ {K : SSet.{u}} {k : K ⟶ FinitePointed.nerve.{u}}
+      (f : K ⟶ (fullSubcategory E P : SSet.{u})) (hf : (f ≫ j) ≫ q = k) :
+      allInputsSection k ≫ subsetPairsMap (f ≫ j) hf ≫ ev = f ≫ π := by
     rw [← Category.assoc, allInputsSection_comp_subsetPairsMap, Category.assoc, Category.assoc]
   obtain ⟨hu, hu'⟩ := (exists_comp_mapsOverInclusion_iff (a := r) (p := j ≫ q) (Q := Q)
     (uncurry ι)).1 ⟨𝟙 _, by rw [Category.id_comp, curry_uncurry]⟩
@@ -246,7 +249,110 @@ theorem IsSubsetDiagramObject.exists_trivialKanFibrations (h : IsSubsetDiagramOb
   · rw [← cancel_mono (fullSubcategory _ R).ι, Category.assoc, hθ, ← Category.assoc, hl,
       ← curry_natural_right]
     refine (congrArg curry ?_).trans (curry_uncurry (b ≫ (fullSubcategory _ R).ι))
-    rw [← hπ γ (by rw [hγ, hg]), subsetPairsMap_congr hγ _ hg, hgc, ← allInputsSection_whiskerRight_comp hB₁ hB₂, Category.assoc,
-      Iso.hom_inv_id_assoc, hc₂]
+    rw [← hπ γ (by rw [hγ, hg]), subsetPairsMap_congr hγ _ hg, hgc,
+      ← allInputsSection_whiskerRight_comp hB₁ hB₂, Category.assoc, Iso.hom_inv_id_assoc, hc₂]
+
+omit [O.Quasicategory] in
+/-- A map to the product objects is a map of ∞-operads if and only if its diagram inverts
+coCartesian edges over inert maps. -/
+theorem IsSubsetDiagramObject.isOperadMap_iff (h : IsSubsetDiagramObject q ev)
+    (hP : ∀ w, P w ↔ productObjects ev w) (f : O ⟶ (fullSubcategory E P : SSet.{u}))
+    (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r) :
+    IsOperadMap r ((fullSubcategory E P).ι ≫ q) f ↔
+      InvertsOver (subsetPairsMap _ hf ≫ ev) fun _ _ g ↦ IsInert g := by
+  obtain rfl : P = productObjects ev := funext fun w ↦ propext (hP w)
+  have := h.quasicategory
+  rw [h.invertsOver_iff hf]
+  have hf' : f ≫ (fullSubcategory E (productObjects ev)).ι ≫ q = r := by
+    rw [← Category.assoc, hf]
+  constructor
+  · intro H e he he'
+    have := (H.2 e ⟨he, he'⟩).2
+    rwa [h.isCocartesianEdge_productObjects_iff, Category.assoc] at this
+  · refine fun H ↦ ⟨hf', fun e he ↦ ⟨?_, ?_⟩⟩
+    · rw [Category.assoc, hf']
+      exact he.1
+    · rw [h.isCocartesianEdge_productObjects_iff, Category.assoc]
+      exact H e he.1 he.2
+
+omit [O.Quasicategory] in
+/-- A map to the product objects preserves coCartesian edges if and only if its diagram inverts all
+coCartesian edges. -/
+theorem IsSubsetDiagramObject.preserves_isCocartesianEdge_iff (h : IsSubsetDiagramObject q ev)
+    (hP : ∀ w, P w ↔ productObjects ev w) (f : O ⟶ (fullSubcategory E P : SSet.{u}))
+    (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r) :
+    (∀ e : (Δ[1] : SSet.{u}) ⟶ O, IsCocartesianEdge r e →
+      IsCocartesianEdge ((fullSubcategory E P).ι ≫ q) (e ≫ f)) ↔
+      InvertsOver (subsetPairsMap _ hf ≫ ev) fun _ _ _ ↦ True := by
+  obtain rfl : P = productObjects ev := funext fun w ↦ propext (hP w)
+  have := h.quasicategory
+  rw [h.invertsOver_iff hf]
+  refine forall_congr' fun e ↦ ?_
+  rw [h.isCocartesianEdge_productObjects_iff, Category.assoc]
+  exact ⟨fun H _ ↦ H, fun H ↦ H (by
+    obtain ⟨M, N, α, hα⟩ := ComposableArrows.mk₁_surjective (SSet.yonedaEquiv (e ≫ r))
+    exact ⟨M, N, α, (Equiv.eq_symm_apply _).2 hα, trivial⟩)⟩
+
+omit [O.Quasicategory] in
+private theorem isProductFamily_of_eq (hP : ∀ w, P w ↔ productObjects ev w)
+    (f : O ⟶ (fullSubcategory E P : SSet.{u})) (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r) :
+    IsProductFamily (subsetPairsMap _ hf ≫ ev) :=
+  (isProductFamily_subsetPairsMap_iff hf).2 fun x ↦ (hP _).1
+    ((HigherToposTheory.mem_fullSubcategory_obj_zero P _).1 (f.app (op ⦋0⦌) x).2)
+
+private theorem isOperadMap_iff_and (h : IsSubsetDiagramObject q ev)
+    (hP : ∀ w, P w ↔ productObjects ev w) (hr : HasInertLifts r)
+    (f : O ⟶ (fullSubcategory E P : SSet.{u})) (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r) :
+    IsOperadMap r ((fullSubcategory E P).ι ≫ q) f ↔
+      InvertsReflections (subsetPairsMap _ hf ≫ ev) ∧
+        IsLaxCartesianStructure r (allInputsSection r ≫ subsetPairsMap _ hf ≫ ev) := by
+  rw [h.isOperadMap_iff hP f hf]
+  exact ⟨fun H ↦ ⟨fun _ _ e A N g hg hi hg' he ↦ H e g hg hi hg' he,
+    (isProductFamily_of_eq hP f hf).isLaxCartesianStructure H⟩, fun H ↦ H.1.invertsOver hr⟩
+
+/-- Restriction to the subset of all elements is a trivial Kan fibration from the maps of ∞-operads
+to the product objects to the lax Cartesian structures. -/
+theorem IsSubsetDiagramObject.exists_trivialKanFibrations_isOperadMap
+    (h : IsSubsetDiagramObject q ev) (hP : ∀ w, P w ↔ productObjects ev w)
+    (hr : HasInertLifts r) :
+    ∃ θ : (mapsOverSubcomplex r ((fullSubcategory E P).ι ≫ q)
+          (IsOperadMap r ((fullSubcategory E P).ι ≫ q)) : SSet.{u}) ⟶
+        (fullSubcategory ((ihom O).obj D) fun F ↦ IsLaxCartesianStructure r
+          ((functionSpaceVertexEquiv O D).symm (HomotopyCategory.objEquiv F)) : SSet.{u}),
+      θ ≫ (fullSubcategory _ _).ι = mapsOverInclusion r ((fullSubcategory E P).ι ≫ q) _ ≫
+          (ihom O).map ((fullSubcategory E P).ι ≫ allInputsSection q ≫ ev) ∧
+        trivialKanFibrations θ :=
+  h.exists_trivialKanFibrations hP hr (isOperadMap_iff_and h hP hr) fun _ H H' ↦
+    H.isProductFamily hr H'
+
+/-- If `O` is symmetric monoidal, then restriction to the subset of all elements is a trivial Kan
+fibration from the symmetric monoidal functors to the product objects to the weak Cartesian
+structures. -/
+theorem IsSubsetDiagramObject.exists_trivialKanFibrations_symmetricMonoidal
+    (h : IsSubsetDiagramObject q ev) (hP : ∀ w, P w ↔ productObjects ev w)
+    (hr : IsInfinityOperad r) (hr' : IsCocartesianFibration r) :
+    ∃ θ : (mapsOverSubcomplex r ((fullSubcategory E P).ι ≫ q) fun f ↦
+          IsOperadMap r ((fullSubcategory E P).ι ≫ q) f ∧
+            ∀ e : (Δ[1] : SSet.{u}) ⟶ O, IsCocartesianEdge r e →
+              IsCocartesianEdge ((fullSubcategory E P).ι ≫ q) (e ≫ f) : SSet.{u}) ⟶
+        (fullSubcategory ((ihom O).obj D) fun F ↦ IsWeakCartesianStructure r
+          ((functionSpaceVertexEquiv O D).symm (HomotopyCategory.objEquiv F)) : SSet.{u}),
+      θ ≫ (fullSubcategory _ _).ι = mapsOverInclusion r ((fullSubcategory E P).ι ≫ q) _ ≫
+          (ihom O).map ((fullSubcategory E P).ι ≫ allInputsSection q ≫ ev) ∧
+        trivialKanFibrations θ := by
+  refine h.exists_trivialKanFibrations hP hr.1 (fun f hf ↦ ?_) fun _ H H' ↦
+    H.isProductFamily hr.1 H'.1
+  rw [isOperadMap_iff_and h hP hr.1 f hf, h.preserves_isCocartesianEdge_iff hP f hf, and_assoc]
+  refine and_congr_right fun H ↦ and_congr_right fun _ ↦ ⟨fun H' ↦ ⟨⟨hr', hr⟩, ?_⟩, fun H' ↦ ?_⟩
+  · intro n α _ e hα he
+    obtain ⟨e, rfl⟩ := SSet.yonedaEquiv.symm.surjective e
+    have hα' : EdgeOver r (Edge.mk' e) α := (symm_edge_comp_eq_nerveEdge_iff _ _).1 hα
+    have := (isEquivalenceEdge_pullbackEdge_iff _ _ (allInputs.map α) hα').2
+      (H' _ (allInputs.map α) hα' trivial ((isInverseImageMap_allInputs_iff _).2 ‹_›) he)
+    rwa [← symm_edge_comp_allInputsSection hα', Category.assoc] at this
+  · refine (isProductFamily_of_eq hP f hf).invertsOver hr.1 H fun N α hα x y e hα' he ↦ ?_
+    refine (isEquivalenceEdge_pullbackEdge_iff _ _ (allInputs.map α) hα').1 ?_
+    rw [← symm_edge_comp_allInputsSection hα', Category.assoc]
+    exact H'.2 N.arity α hα _ ((symm_edge_comp_eq_nerveEdge_iff _ _).2 hα') he
 
 end HigherAlgebra.Operad

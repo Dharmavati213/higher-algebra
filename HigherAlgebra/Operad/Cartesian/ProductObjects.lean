@@ -5,6 +5,7 @@ public import HigherAlgebra.Operad.OperadMap
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
@@ -112,6 +113,48 @@ theorem isProductFamily_subsetPairsMap_iff (hf : f ≫ q = r) :
       ∀ x : O _⦋0⦌, productObjects ev (HomotopyCategory.mk (f.app (op ⦋0⦌) x)) := by
   subst hf
   exact forall₃_congr fun x A h ↦ isProductAt_subsetPairsMap_iff rfl x A h h
+
+omit [D.Quasicategory] in
+/-- A degenerate edge over `N` agrees with the edge from a subset of `N` to one of its elements. -/
+theorem const_comp_eq_nerveEdge_toSingleton {x : E _⦋0⦌} {N : FinitePointed.{u}}
+    (hN : q.app (op ⦋0⦌) x = ComposableArrows.mk₀ N) (S : Set (ULift.{u} (Fin N.arity))) (j : S) :
+    (SSet.const x : (Δ[1] : SSet.{u}) ⟶ E) ≫ q =
+      nerveEdge (toSingleton (ChosenSubset.mk N S) j) ≫ nerveMap projection :=
+  (congrArg (· ≫ q) (HigherToposTheory.yonedaEquiv_symm_id_edge x)).symm.trans
+    (((symm_edge_comp_eq_nerveEdge_iff _ _).2 (EdgeOver.id hN)).trans
+      (nerveEdge_comp_nerveMap projection (toSingleton (ChosenSubset.mk N S) j)).symm)
+
+/-- The object `w` has product values if and only if, for the finite pointed set `N` below `w` and
+every subset `S`, the values at the pairs `(w, {j})` with `j ∈ S` form a product cone with the value
+at `(w, S)`. -/
+theorem productObjects_iff (w : E.HomotopyCategory) {N : FinitePointed.{u}}
+    (hN : q.app (op ⦋0⦌) (HomotopyCategory.objEquiv w) = ComposableArrows.mk₀ N) :
+    productObjects ev w ↔ ∀ S : Set (ULift.{u} (Fin N.arity)),
+      IsProductCone
+        (ev.app (op ⦋0⦌) (pullbackVertex (HomotopyCategory.objEquiv w) (ChosenSubset.mk N S) hN))
+        fun j : S ↦ pullback.lift (SSet.const (HomotopyCategory.objEquiv w))
+          (nerveEdge (toSingleton (ChosenSubset.mk N S) j))
+          (const_comp_eq_nerveEdge_toSingleton hN S j) ≫ ev := by
+  have hid : (SSet.const (HomotopyCategory.objEquiv w) : (Δ[1] : SSet.{u}) ⟶ E) =
+      SSet.yonedaEquiv.symm (Edge.id (HomotopyCategory.objEquiv w)).edge :=
+    (HigherToposTheory.yonedaEquiv_symm_id_edge _).symm
+  have key (S : Set (ULift.{u} (Fin N.arity))) :
+      IsProductAt ev (HomotopyCategory.objEquiv w) (ChosenSubset.mk N S) hN ↔ IsProductCone
+        (ev.app (op ⦋0⦌) (pullbackVertex (HomotopyCategory.objEquiv w) (ChosenSubset.mk N S) hN))
+        fun j : S ↦ pullback.lift (SSet.const (HomotopyCategory.objEquiv w))
+          (nerveEdge (toSingleton (ChosenSubset.mk N S) j))
+          (const_comp_eq_nerveEdge_toSingleton hN S j) ≫ ev := by
+    refine (isProductCone_iff_exhibitsProduct _).symm.trans
+      (Eq.to_iff (congrArg (IsProductCone _) (funext fun j ↦ ?_)))
+    rw [yonedaEquiv_symm_edge_map]
+    refine congrArg (· ≫ ev) ((yonedaEquiv_symm_pullbackEdge _ _ _).trans ?_)
+    exact (pullback.hom_ext (by simp only [pullback.lift_fst, hid])
+      (by simp only [pullback.lift_snd]))
+  refine ⟨fun H S ↦ (key S).1 (H (ChosenSubset.mk N S) hN), fun H A h ↦ ?_⟩
+  obtain ⟨M, S⟩ := A
+  obtain rfl : N = M := congrArg (fun F : ComposableArrows FinitePointed.{u} 0 ↦ F.obj 0)
+    (hN.symm.trans h)
+  exact (key S).2 (H S)
 
 /-- The property to have product values is preserved along coCartesian edges. -/
 theorem IsSubsetDiagramObject.productObjects_of_isCocartesianEdge (h : IsSubsetDiagramObject q ev)
