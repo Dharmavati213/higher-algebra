@@ -1,6 +1,6 @@
 {
   "ref": "1.3.3.7",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.derivedCategoryRecognition",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5229#issuecomment-8158575870",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.derivedCategoryRecognition",
   "implementation": "HigherAlgebra.DGCategory.NerveModel.isFullyFaithful_tfae",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5463#issuecomment-8246295370",
+    "sha256": "530de5b3b22b9b6c87e71ac671fdbd033084604a3f842e03decb5149f39f3052"
+  }
 }
