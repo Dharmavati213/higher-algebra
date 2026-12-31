@@ -1,6 +1,6 @@
 {
   "ref": "A.8.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.correspondenceOfRecollement",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5702#issuecomment-8192543431",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.correspondenceOfRecollement",
   "implementation": "HigherAlgebra.Recollements.IsRecollement.exists_categoricalEquivalences_correspondenceSections",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6051#issuecomment-8246907775",
+    "sha256": "0216a427aec7a924bd9f194692af4219be2ebae393991ea558856ed2e6b2b6a4"
+  }
 }
