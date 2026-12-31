@@ -190,6 +190,34 @@ private theorem exists_decomposition (x : LeftModuleOperators.{u}) :
     · obtain rfl : k = a j := Option.some.inj h
       exact ha j
 
+/-- If a morphism from `x` is inert, then the induced morphism from the reflection is inert. -/
+theorem isInert_of_reflection_unit_comp {x : LeftModuleOperators.{u}} {z : FiberOrderedOperators.{u}}
+    (e : reflection.obj x ⟶ z)
+    (h : IsInert (projection.map (reflection.unit x ≫ ofAssociative.map e))) :
+    IsInert (projection.map (ofAssociative.map e)) := by
+  rw [Functor.map_comp] at h
+  intro i
+  obtain ⟨a, ha, ha'⟩ := h i
+  refine ⟨(projection.map (reflection.unit x)).toFun a, ha, fun b hb ↦ ?_⟩
+  cases b with
+  | none => exact absurd ((Pointed.Hom.map_point _).symm.trans hb) (Option.some_ne_none i).symm
+  | some b =>
+    obtain ⟨a', h', -⟩ := isInert_reflection_unit x b
+    obtain rfl := ha' a' ((congrArg _ h').trans hb)
+    exact h'.symm
+
+/-- The identity is the only inert endomorphism of the module color. -/
+theorem eq_id_of_isInert (f : moduleColor.{u} ⟶ moduleColor) (hf : IsInert (projection.map f)) :
+    f = 𝟙 _ := by
+  obtain ⟨i, -, hi, -⟩ := exists_mem_fiber f
+  refine toAssociative_injective (eq_of_isInert hf rfl (FinitePointed.hom_ext fun a ↦ ?_))
+  cases a with
+  | none => exact (Pointed.Hom.map_point _).trans (Pointed.Hom.map_point _).symm
+  | some a =>
+    obtain rfl : a = i := ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)
+    obtain rfl : a = point := ULift.down_injective (Subsingleton.elim (α := Fin 1) _ _)
+    exact hi.symm
+
 end LeftModuleOperators
 
 /-! ### The decomposition of the fibers -/

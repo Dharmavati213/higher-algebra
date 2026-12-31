@@ -119,13 +119,12 @@ private theorem categoricalFibrations_baseChangeMap (w : r ≫ q = p) (hr : cate
     (s : (Δ[0] : SSet.{u}) ⟶ S) : categoricalFibrations (baseChangeMap w s) :=
   categoricalFibrations.of_isPullback (isPullback_baseChangeMap w s) hr
 
-variable {D : S _⦋0⦌ → SSet.{u}}
-  [∀ s, (D s).Quasicategory] {π : ∀ s, strictFiber p s ⟶ D s}
-
 /-- Let `r : X ⟶ Y` be a categorical fibration over `S` that preserves coCartesian edges, where `X`
 is coCartesian over `S`. If the fiber of `X` over each vertex `s` of `S` is equivalent to a product
 `D s × Yₛ` over the fiber `Yₛ` of `Y`, then `r` is a locally coCartesian fibration. -/
-theorem isLocallyCocartesianFibration_of_lift (w : r ≫ q = p) (hp : IsCocartesianFibration p)
+theorem isLocallyCocartesianFibration_of_lift {D : S _⦋0⦌ → SSet.{u}}
+    [∀ s, (D s).Quasicategory] {π : ∀ s, strictFiber p s ⟶ D s} (w : r ≫ q = p)
+    (hp : IsCocartesianFibration p)
     (hr : categoricalFibrations r)
     (hpq : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsCocartesianEdge p e → IsCocartesianEdge q (e ≫ r))
     (h : ∀ s, categoricalEquivalences (lift (π s) (baseChangeMap w (SSet.const s)))) :
@@ -137,16 +136,18 @@ theorem isLocallyCocartesianFibration_of_lift (w : r ≫ q = p) (hp : IsCocartes
   exact isLocallyCocartesianFibration_of_isCocartesianFibration (isCocartesianFibration_of_lift
     (categoricalFibrations_baseChangeMap w hr _) (h s))
 
+variable [D.Quasicategory] {s : S _⦋0⦌} {π : strictFiber p s ⟶ D}
+
 /-- In the situation of `isLocallyCocartesianFibration_of_lift`, let an edge of `X` be the composite
 of a coCartesian edge over `S` and an edge `d` of a fiber. Then it is locally coCartesian for `r`
-if and only if the image of `d` in the factor `D s` is an equivalence. -/
+if and only if the image of `d` in the factor `D` of the fiber is an equivalence. -/
 theorem isLocallyCocartesianEdge_iff_of_lift (w : r ≫ q = p) (hr : categoricalFibrations r)
     (hpq : ∀ e : (Δ[1] : SSet.{u}) ⟶ X, IsCocartesianEdge p e → IsCocartesianEdge q (e ≫ r))
-    {s : S _⦋0⦌} (h : categoricalEquivalences (lift (π s) (baseChangeMap w (SSet.const s))))
+    (h : categoricalEquivalences (lift π (baseChangeMap w (SSet.const s))))
     (σ : (Δ[2] : SSet.{u}) ⟶ X) (hσ : IsCocartesianEdge p (stdSimplex.δ (2 : Fin 3) ≫ σ))
     (d : (Δ[1] : SSet.{u}) ⟶ strictFiber p s)
     (hd : d ≫ pullback.fst _ _ = stdSimplex.δ (0 : Fin 3) ≫ σ) :
-    IsLocallyCocartesianEdge r (stdSimplex.δ (1 : Fin 3) ≫ σ) ↔ IsEquivalenceEdge (d ≫ π s) := by
+    IsLocallyCocartesianEdge r (stdSimplex.δ (1 : Fin 3) ≫ σ) ↔ IsEquivalenceEdge (d ≫ π) := by
   have := innerFibration_of_categoricalFibrations hr
   have hr' := categoricalFibrations_baseChangeMap w hr (SSet.const s)
   rw [← isLocallyCocartesianEdge_last_iff_long_of_comp w σ hσ (hpq _ hσ), ← hd,
@@ -155,13 +156,14 @@ theorem isLocallyCocartesianEdge_iff_of_lift (w : r ≫ q = p) (hr : categorical
     fun h ↦ h.isLocallyCocartesianEdge⟩
 
 /-- In the situation of `isLocallyCocartesianFibration_of_lift`, let `Z` be the pullback of `X`
-along a section `a` of `Y`. Then the fiber of `Z` over `s` is equivalent to `D s`. -/
+along a section `a` of `Y`. Then the fiber of `Z` over `s` is equivalent to the factor `D` of the
+fiber of `X`. -/
 theorem categoricalEquivalences_strictFiber_of_lift [InnerFibration q] (w : r ≫ q = p)
     (hr : categoricalFibrations r) {a : S ⟶ Y} (ha : a ≫ q = 𝟙 S) {Z : SSet.{u}} {j : Z ⟶ X}
-    {z : Z ⟶ S} (sq : IsPullback j z r a) {s : S _⦋0⦌}
-    (h : categoricalEquivalences (lift (π s) (baseChangeMap w (SSet.const s))))
+    {z : Z ⟶ S} (sq : IsPullback j z r a)
+    (h : categoricalEquivalences (lift π (baseChangeMap w (SSet.const s))))
     (φ : strictFiber z s ⟶ strictFiber p s)
-    (hφ : φ ≫ pullback.fst _ _ = pullback.fst _ _ ≫ j) : categoricalEquivalences (φ ≫ π s) := by
+    (hφ : φ ≫ pullback.fst _ _ = pullback.fst _ _ ≫ j) : categoricalEquivalences (φ ≫ π) := by
   have := quasicategory_strictFiber (p := q) s
   have hs : (SSet.const s ≫ a) ≫ q = (𝟙 (Δ[0] : SSet.{u})) ≫ SSet.const s := by
     rw [Category.assoc, ha, Category.comp_id, Category.id_comp]
