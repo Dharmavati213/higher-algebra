@@ -1,6 +1,6 @@
 {
   "ref": "2.4.4.4",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cocartesianConeRestriction",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cocartesianConeRestriction",
   "implementation": "HigherAlgebra.Fibrations.exists_trivialKanFibrations_simplicialLeftCone",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6044#issuecomment-8245508471",
+    "sha256": "12ffe4921356c8b61bae5d0b2a2d12437e94534ea5320d19f00d6f7df04784da"
+  }
 }

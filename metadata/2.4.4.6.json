@@ -1,6 +1,6 @@
 {
   "ref": "2.4.4.6",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.innerHornPreimageEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5729#issuecomment-8242551142",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.innerHornPreimageEquivalence",
   "implementation": "HigherAlgebra.Fibrations.categoricalEquivalences_pullback_fst_horn",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6044#issuecomment-8245508471",
+    "sha256": "23227b24969444c85ed2fa1dcbee12f464d9bc9b90f715e61c4fb7b4dc35a6ba"
+  }
 }
