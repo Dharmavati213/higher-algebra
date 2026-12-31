@@ -1,6 +1,7 @@
 module
 
 public import HASpec.Ch04.S07.S04.I016
+import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
@@ -883,6 +884,120 @@ private theorem prismComparison_of_equation
     gridFunctor p (le_refl 0) (by decide : (0 : Fin 3) ≤ 2),
     gridFunctor p (le_refl 1) (by decide : (0 : Fin 3) ≤ 2),
     α, β, γ, homotopyNatIso a', homotopyNatIso b', hα, hβ, hγ, h⟩
+
+/-- Read the path of a tetrahedral face directly in the small functor space. -/
+private theorem triangle_face_readback
+    {B : (∂Δ[3] : SSet.{u + 1}) ⟶ catInfinity.{u}} (i : Fin 4)
+    {A C D : SmallQuasicategory.{u}} {f : A.1 ⟶ C.1} {g : C.1 ⟶ D.1}
+    {k : A.1 ⟶ D.1} {h : SSet.Homotopy k (f ≫ g)}
+    (ht : Triangle (boundary.ι i ≫ B) f g k h)
+    (e : (tetraVertex B (i.succAbove 0) ⟶[SSet.{u + 1}] tetraVertex B (i.succAbove 2)) =
+      (A ⟶[SSet.{u + 1}] D)) :
+    let E := (catInfinity.homIsoULiftEquivalenceCore A D).hom ≫
+      SSet.uliftFunctor.map (equivalenceCore ((ihom A.1).obj D.1)).ι
+    (SSet.yonedaEquiv ((trianglePath ≫ tetraFaceMap B i 0 2) ≫ eqToHom e ≫ E)).down =
+      (natTransEdge h).edge := by
+  intro E
+  obtain ⟨hf, hg, hk, ht⟩ := ht
+  let τ := boundary.ι i ≫ B
+  let b := (boundary 2).ι ≫ τ
+  let t : CoherentNerveBoundaryFillers.NerveFillers b := ⟨τ, rfl⟩
+  obtain ⟨q, hq⟩ := coherentNerveTriangleEdge_path b t
+  let r := congrArg₂ (fun x y : catInfinitySimplicial.{u} ↦ x ⟶[SSet.{u + 1}] y)
+    (tetraFaceObjEq B i 0) (tetraFaceObjEq B i 2)
+  let s := q.symm.trans (r.trans e)
+  have hw := catInfinity.twoSimplexEquiv_apply_edge b hf hg hk t s
+  have he : (coherentNerveTriangleEdge b t).edge =
+      SSet.yonedaEquiv (simplicialIntervalCubeIso.hom ≫
+        (CoherentNerveBoundaryFillers.fillerEquiv b t).val) := rfl
+  rw [← he] at hw
+  have hp : (trianglePath ≫ tetraFaceMap B i 0 2) ≫ eqToHom e =
+      SSet.yonedaEquiv.symm (catInfinity.twoSimplexEquiv b hf hg hk t).edge := by
+    have hh : (trianglePath ≫ tetraFaceMap B i 0 2) ≫ eqToHom e =
+        SSet.yonedaEquiv.symm (coherentNerveTriangleEdge b t).edge ≫ eqToHom s := by
+      rw [hq]
+      unfold tetraFaceMap coherentNerveTrianglePath
+      have transport {W X Y Z T U : SSet.{u + 1}} (a : W ⟶ X) (m : X ⟶ Y)
+          (r : Y = Z) (e : Z = U) (q : Y = T) (s : T = U) :
+          (a ≫ m ≫ eqToHom r) ≫ eqToHom e = ((a ≫ m) ≫ eqToHom q) ≫ eqToHom s := by
+        simp only [Category.assoc, eqToHom_trans]
+      exact transport trianglePath ((SSet.yonedaEquiv τ).map (node 0) (node 2)) r e q s
+    rw [hh]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact hw.symm
+  rw [← Category.assoc, hp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  let L := simplicialULiftExpComparison.{u, u + 1} A.1 D.1
+  have hE : E ≫ L = catInfinity.homInclusion A D := by
+    rw [Category.assoc]
+    exact catInfinity.homIsoULiftEquivalenceCore_hom_comp A D
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  have hinj : Function.Injective (L.app (op ⦋1⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance _)
+  apply congrArg ULift.down (hinj _)
+  rw [← NatTrans.comp_app_apply, hE]
+  exact ht
+
+open SSet.HomotopyCategory (homMk) in
+private theorem homMk_square_transport {X : SSet.{u}} {a b c d a' b' c' d' : X _⦋0⦌}
+    (f : Edge a b) (g : Edge b d) (h : Edge a c) (k : Edge c d)
+    (f' : Edge a' b') (g' : Edge b' d') (h' : Edge a' c') (k' : Edge c' d')
+    (q : homMk f ≫ homMk g = homMk h ≫ homMk k)
+    (hf : f.edge = f'.edge) (hg : g.edge = g'.edge)
+    (hh : h.edge = h'.edge) (hk : k.edge = k'.edge) :
+    homMk f' ≫ homMk g' = homMk h' ≫ homMk k' := by
+  have ea := f.src_eq.symm.trans ((congrArg (X.δ 1) hf).trans f'.src_eq)
+  have eb := f.tgt_eq.symm.trans ((congrArg (X.δ 0) hf).trans f'.tgt_eq)
+  have ec := h.tgt_eq.symm.trans ((congrArg (X.δ 0) hh).trans h'.tgt_eq)
+  have ed := g.tgt_eq.symm.trans ((congrArg (X.δ 0) hg).trans g'.tgt_eq)
+  subst a' b' c' d'
+  rwa [← Edge.ext hf, ← Edge.ext hg, ← Edge.ext hh, ← Edge.ext hk]
+
+open SSet.HomotopyCategory (homMk) in
+private theorem down_square {M : SSet.{u + 1}} [M.KanComplex] {X : SSet.{u}}
+    (c : M ⟶ SSet.uliftFunctor.{u+1,u}.obj X)
+    {a b d e : M _⦋0⦌} (f : Edge a b) (g : Edge b e) (h : Edge a d) (k : Edge d e)
+    (q : FundamentalGroupoid.homMk f ≫ FundamentalGroupoid.homMk g =
+      FundamentalGroupoid.homMk h ≫ FundamentalGroupoid.homMk k) :
+    homMk (edgeULiftDown (f.map c)) ≫ homMk (edgeULiftDown (g.map c)) =
+      homMk (edgeULiftDown (h.map c)) ≫ homMk (edgeULiftDown (k.map c)) := by
+  have r := congrArg (fromFundamentalGroupoid M).map q
+  simp only [Functor.map_comp, fromFundamentalGroupoid_map_homMk] at r
+  have s := congrArg (mapHomotopyCategory c).map r
+  erw [Functor.map_comp, Functor.map_comp, mapHomotopyCategory_map_homMk,
+    mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk] at s
+  have t := congrArg (homotopyCategoryULiftDown X).map s
+  erw [Functor.map_comp, Functor.map_comp, homotopyCategoryULiftDown_map,
+    homotopyCategoryULiftDown_map, homotopyCategoryULiftDown_map, homotopyCategoryULiftDown_map] at t
+  exact t
+
+open SSet.HomotopyCategory (homMk) in
+private theorem prism_side_classes
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 3)
+    {X : SSet.{u}} {a b d e : X _⦋0⦌}
+    (f : Edge a b) (g : Edge b e) (h : Edge a d) (k : Edge d e) :
+    let B := (boundary 3).ι ≫ prismSimplex i ≫ (β_ (Δ[2] : SSet.{u + 1}) Δ[1]).hom ≫ p
+    ∀ c : CoherentNerveBoundaryFillers.endpointHom B ⟶ SSet.uliftFunctor.{u+1,u}.obj X,
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 0 ≫ c)).down = f.edge →
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1 ≫ c)).down = g.edge →
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 0 ≫ c)).down = h.edge →
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 1 ≫ c)).down = k.edge →
+    homMk f ≫ homMk g = homMk h ≫ homMk k := by
+  intro B c hf hg hh hk
+  let : (CoherentNerveBoundaryFillers.endpointHom B).KanComplex :=
+    catInfinity.kanComplex_hom _ _
+  have hc : CoherentNerveTetrahedronCommutes B :=
+    coherentNerveTrianglePrism_tetrahedron_commutes
+      ((β_ (Δ[2] : SSet.{u + 1}) Δ[1]).hom ≫ p) i catInfinity.kanComplex_hom
+  unfold CoherentNerveTetrahedronCommutes at hc
+  dsimp only at hc
+  have t := down_square c _ _ _ _ hc
+  apply homMk_square_transport _ _ _ _ f g h k t
+  all_goals rw [SSet.yonedaEquiv_comp] at hf hg hh hk
+  · exact hf
+  · exact hg
+  · exact hh
+  · exact hk
 
 private theorem adjointableDiagrams_of_prismEquation
     (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismEquation p) :
