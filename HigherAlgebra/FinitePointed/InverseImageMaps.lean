@@ -1,6 +1,7 @@
 module
 
 public import HigherAlgebra.FinitePointed.SubsetReflection
+public import HigherAlgebra.Quasicategory.NerveCommaObject
 
 /-!
 # Maps with a full inverse image
@@ -13,7 +14,8 @@ and factor every map to an object with all elements chosen into an inert and an 
 
 @[expose] public section
 
-open CategoryTheory HigherAlgebra.Operad
+open CategoryTheory HigherAlgebra.Operad HigherAlgebra.Quasicategory
+open HigherToposTheory (nerveEdge nerveVertex)
 
 universe u
 
@@ -21,6 +23,15 @@ namespace HigherAlgebra.FinitePointed
 
 /-- A map of finite pointed sets is active if it sends only the basepoint to the basepoint. -/
 def IsActive {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop := f.toFun ⁻¹' {none} = {none}
+
+/-- Inert maps are closed under composition. -/
+theorem _root_.HigherAlgebra.Operad.IsInert.comp {M N L : FinitePointed.{u}} {f : M ⟶ N}
+    {g : N ⟶ L} (hf : IsInert f) (hg : IsInert g) : IsInert (f ≫ g) := fun z ↦ by
+  obtain ⟨y, hy, hy'⟩ := hg z
+  rcases y with _ | y
+  · exact absurd (hy.symm.trans g.map_point) (by simp)
+  · obtain ⟨x, hx, hx'⟩ := hf y
+    exact ⟨x, (congrArg g.toFun hx).trans hy, fun x₁ h ↦ hx' x₁ (hy' _ h)⟩
 
 namespace ChosenSubset
 
@@ -37,7 +48,8 @@ theorem isInverseImageMap_lift (B : ChosenSubset.{u}) (f : M ⟶ B.1) :
 /-- The composite of two maps sends an element to `z` if and only if it factors through some
 element. -/
 theorem comp_toFun_eq_some_iff (f : M ⟶ N) (g : N ⟶ L) (x : ULift.{u} (Fin M.arity)) (z) :
-    (f ≫ g).toFun (some x) = some z ↔ ∃ y, f.toFun (some x) = some y ∧ g.toFun (some y) = some z := by
+    (f ≫ g).toFun (some x) = some z ↔
+      ∃ y, f.toFun (some x) = some y ∧ g.toFun (some y) = some z := by
   change g.toFun (f.toFun (some x)) = some z ↔ _
   cases h : f.toFun (some x) with
   | none =>
@@ -68,6 +80,20 @@ theorem IsInverseImageMap.of_comp {g : A ⟶ B} {g' : B ⟶ B'} (h : IsInverseIm
   · rintro ⟨y, hy, hxy⟩
     obtain ⟨z, hz, hyz⟩ := (h' y).1 hy
     exact ⟨z, hz, (comp_toFun_eq_some_iff g.1 g'.1 x z).2 ⟨y, hxy, hyz⟩⟩
+
+/-- If a composite and its first map have full inverse images and the first map is inert, then the
+second map has a full inverse image. -/
+theorem IsInverseImageMap.of_inert_comp {g : A ⟶ B} {g' : B ⟶ B'}
+    (h : IsInverseImageMap (g ≫ g')) (hg : IsInverseImageMap g) (hα : IsInert g.1) :
+    IsInverseImageMap g' := fun y ↦ by
+  refine ⟨fun hy ↦ ?_, fun ⟨z, hz, hyz⟩ ↦ g'.2 y z hyz hz⟩
+  obtain ⟨x, hx, -⟩ := hα y
+  rcases x with _ | x
+  · exact absurd (hx.symm.trans g.1.map_point) (by simp)
+  · obtain ⟨z, hz, hxz⟩ := (h x).1 ((hg x).2 ⟨y, hy, hx⟩)
+    obtain ⟨y', hy', hz'⟩ := (comp_toFun_eq_some_iff g.1 g'.1 x z).1 hxz
+    obtain rfl := Option.some.inj (hx.symm.trans hy')
+    exact ⟨z, hz, hz'⟩
 
 /-- A map between objects with all elements chosen has a full inverse image if and only if it is
 active. -/
@@ -115,6 +141,17 @@ theorem IsInverseImageMap.existsUnique_factorization {g : A ⟶ allInputs.obj N}
   obtain ⟨α, h⟩ := g
   exact existsUnique_factorization_aux α hα (Set.ext hg) h g'
 
+/-- An inert map with full inverse image to an object with all elements chosen is a left anodyne
+family, as an arrow of the nerve. -/
+theorem IsInverseImageMap.isLeftAnodyneFamily {g : A ⟶ allInputs.obj N}
+    (hg : IsInverseImageMap g) (hα : IsInert g.1) :
+    IsLeftAnodyneFamily (nerveImage allInputs.{u}) (nerveVertex A)
+      fun _ : PUnit.{u + 1} ↦ nerveEdge g := by
+  refine isLeftAnodyneFamily_nerveEdge allInputs_obj_injective (c := fun _ ↦ N)
+    (fun _ : PUnit.{u + 1} ↦ g) fun L g' ↦ ?_
+  obtain ⟨β, hβ, h⟩ := hg.existsUnique_factorization hα g'
+  exact ⟨⟨PUnit.unit, β⟩, hβ, fun ⟨_, γ⟩ hγ ↦ by cases h γ hγ; rfl⟩
+
 /-- The map between the chosen elements given by an inert map with full inverse image to an object
 with all elements chosen is a bijection. -/
 theorem IsInverseImageMap.exists_equiv {g : A ⟶ B} (hg : IsInverseImageMap g) (hα : IsInert g.1) :
@@ -130,24 +167,13 @@ theorem IsInverseImageMap.exists_equiv {g : A ⟶ B} (hg : IsInverseImageMap g) 
     · let x' : A.2 := ⟨x, (hg x).2 ⟨y.1, y.2, hx⟩⟩
       exact ⟨x', Subtype.ext (Option.some.inj ((hε' x').symm.trans hx))⟩
 
-/-- Every map of finite pointed sets is an inert map followed by an active map. The inert map can
-be chosen to have the same chosen elements in the source. -/
+/-- Every map of finite pointed sets is an inert map followed by an active map. -/
 theorem exists_inert_active (f : M ⟶ N) : ∃ (L : FinitePointed.{u}) (β : M ⟶ L) (γ : L ⟶ N),
     IsInert β ∧ IsActive γ ∧ β ≫ γ = f := by
   obtain ⟨L, g, hg, hg'⟩ := exists_isInverseImageMap_allInputs (inverseImage (allInputs.obj N) f)
   obtain ⟨γ, hγ, -⟩ := hg'.existsUnique_factorization hg (lift (allInputs.obj N) f)
-  refine ⟨L, g.1, γ, hg, ?_, congrArg Subtype.val hγ⟩
-  rw [← isInverseImageMap_allInputs_iff]
-  intro y
-  refine iff_of_true (Set.mem_univ _) ?_
-  obtain ⟨x, hx, -⟩ := hg y
-  rcases x with _ | x
-  · exact absurd (hx.symm.trans g.1.map_point) (by simp)
-  · obtain ⟨z, hz, hxz⟩ := (hg' x).2 ⟨y, Set.mem_univ _, hx⟩
-    obtain ⟨y', hy', hz'⟩ := (comp_toFun_eq_some_iff g.1 γ x z).1
-      ((congrArg (fun k ↦ k.1.toFun (some x)) hγ).trans hxz)
-    obtain rfl := Option.some.inj (hx.symm.trans hy')
-    exact ⟨z, hz, hz'⟩
+  refine ⟨L, g.1, γ, hg, (isInverseImageMap_allInputs_iff γ).1 ?_, congrArg Subtype.val hγ⟩
+  exact IsInverseImageMap.of_inert_comp (hγ ▸ isInverseImageMap_lift _ _) hg' hg
 
 /-- The identity of a pointed set, as a map from a chosen subset to one of its elements. -/
 def toSingleton (A : ChosenSubset.{u}) (j : A.2) : A ⟶ mk A.1 {j.1} :=
@@ -155,6 +181,26 @@ def toSingleton (A : ChosenSubset.{u}) (j : A.2) : A ⟶ mk A.1 {j.1} :=
     have hxy : x = y := Option.some.inj hx
     rw [hxy, Set.mem_singleton_iff.1 hy]
     exact j.2⟩
+
+private theorem ρ_some_eq_some_iff (N : FinitePointed.{u}) (i x : ULift.{u} (Fin N.arity)) (y) :
+    (ρ N i).toFun (some x) = some y ↔ x = i := by
+  rw [ρ_toFun]
+  split_ifs with h
+  · exact iff_of_true (congrArg some (Subsingleton.elim (α := ULift (Fin 1)) _ _))
+      (Option.some.inj h)
+  · exact iff_of_false (by simp) fun h' ↦ h (congrArg some h')
+
+/-- The map `ρ N i` from the pointed set `N` with the chosen element `i` to the pointed set `⟨1⟩`
+with all elements chosen. -/
+def ofSingleton (N : FinitePointed.{u}) (i : ULift.{u} (Fin N.arity)) :
+    mk N {i} ⟶ allInputs.obj (FinitePointed.obj 1) :=
+  ⟨ρ N i, by exact fun x y hx _ ↦ (ρ_some_eq_some_iff N i x y).1 hx⟩
+
+/-- The map `ofSingleton N i` has a full inverse image. -/
+theorem isInverseImageMap_ofSingleton (N : FinitePointed.{u}) (i : ULift.{u} (Fin N.arity)) :
+    IsInverseImageMap (ofSingleton N i) := fun x ↦
+  ⟨fun h ↦ ⟨(⟨0⟩ : ULift (Fin 1)), Set.mem_univ _, (ρ_some_eq_some_iff N i x _).2 h⟩,
+    fun ⟨y, hy, hxy⟩ ↦ (ofSingleton N i).2 x y hxy hy⟩
 
 end ChosenSubset
 

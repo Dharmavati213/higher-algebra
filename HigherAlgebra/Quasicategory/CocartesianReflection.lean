@@ -18,8 +18,8 @@ words, the family with the single member `e` is left anodyne.
 
 Let `r : B ⟶ S` be a map, and let `T` consist of the objects over a class `T'` of objects of `S`. We
 show that an `r`-coCartesian edge is a reflection if its image in `S` is one. The proof fills an
-outer horn in `B` whose first edge is `e`: the image of the horn in `S` can be filled since the image
-of `e` is a reflection, and the filler lifts since `e` is coCartesian.
+outer horn in `B` whose first edge is `e`: the image of the horn in `S` can be filled since the
+image of `e` is a reflection, and the filler lifts since `e` is coCartesian.
 -/
 
 public section
@@ -71,8 +71,8 @@ private theorem prop_fullSubcategory (g : Y ⟶ (fullSubcategory B T : SSet.{u})
   (HigherToposTheory.mem_fullSubcategory_obj_zero _ _).1 (g.app _ y).2
 
 /-- The map of comma objects given by `r`. -/
-private theorem exists_commaMap (hx' : r.app (op ⦋0⦌) x = x') (hT : ∀ b : B _⦋0⦌, T (HomotopyCategory.mk b) →
-      T' (HomotopyCategory.mk (r.app (op ⦋0⦌) b))) :
+private theorem exists_commaMap (hx' : r.app (op ⦋0⦌) x = x')
+    (hT : ∀ b : B _⦋0⦌, T (HomotopyCategory.mk b) → T' (HomotopyCategory.mk (r.app (op ⦋0⦌) b))) :
     ∃ R : rightCommaLink T x ⟶ rightCommaLink T' x',
       ∀ {Y : SSet.{u}} (f : Y ⟶ rightCommaLink T x),
         simplicialLeftConeFunctor.map (f ≫ R) ≫ rightCommaCone T' x' =

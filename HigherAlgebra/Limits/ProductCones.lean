@@ -155,8 +155,9 @@ private theorem Decomposes.sigma {x : D _⦋0⦌} {z : J → D _⦋0⦌} {e : �
     {c : ∀ j l, Edge x (w j l)} (h : Decomposes e) (h' : ∀ j, Decomposes (d j))
     (τ : ∀ j l, Edge.CompStruct (e j) (d j l) (c j l)) :
     Decomposes fun s : Σ j, L j ↦ c s.1 s.2 := fun v ↦
-  Decomposes.of_mappingSpaces _ _ (IsMappingSpaceProduct.sigma (r := fun _ ↦ 𝟙 pt) (t := fun _ _ ↦ 𝟙 pt)
-    (f := 𝟙 pt) (h v) (fun j ↦ (h' j).mappingSpaces _ _) (fun _ ↦ edgeOver_unit _ _)
+  Decomposes.of_mappingSpaces _ _ (IsMappingSpaceProduct.sigma (r := fun _ ↦ 𝟙 pt)
+    (t := fun _ _ ↦ 𝟙 pt) (f := 𝟙 pt)
+    (h v) (fun j ↦ (h' j).mappingSpaces _ _) (fun _ ↦ edgeOver_unit _ _)
     (fun _ _ ↦ edgeOver_unit _ _) τ)
 
 private theorem Decomposes.of_sigma {x : D _⦋0⦌} {z : J → D _⦋0⦌} {e : ∀ j, Edge x (z j)}

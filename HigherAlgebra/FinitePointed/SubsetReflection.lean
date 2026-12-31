@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.FinitePointed.ChosenSubset
 public import HigherAlgebra.Operad.InfinityOperad
-public import HigherAlgebra.Quasicategory.NerveCommaObject
 
 /-!
 # Projections to chosen subsets
@@ -16,14 +15,12 @@ subcategory of the objects with all elements chosen.
 
 * `exists_isInert_inverseImage`: every chosen subset is the inverse image of all ordinary elements
   under an inert map.
-* `isLeftAnodyneFamily_lift`: an inert map gives a reflection in the objects with all elements
-  chosen.
+* `existsUnique_lift_comp`: the inert map is a reflection.
 -/
 
 public section
 
-open CategoryTheory HigherAlgebra.Operad HigherAlgebra.Quasicategory SSet
-open HigherToposTheory (nerveEdge nerveVertex)
+open CategoryTheory HigherAlgebra.Operad
 
 universe u
 
@@ -104,16 +101,5 @@ instance : allInputs.{u}.Faithful := ⟨fun h ↦ congrArg Subtype.val h⟩
 /-- A finite pointed set is determined by the object with all its elements chosen. -/
 theorem allInputs_obj_injective : Function.Injective allInputs.{u}.obj := fun _ _ h ↦
   congrArg Sigma.fst h
-
-/-- An inert map `α : M ⟶ N` gives a reflection of the inverse image of all elements of `N` in the
-objects with all elements chosen. -/
-theorem isLeftAnodyneFamily_lift {α : M ⟶ N} (hα : IsInert α) :
-    IsLeftAnodyneFamily (nerveImage allInputs.{u})
-      (nerveVertex (inverseImage (allInputs.obj N) α)) fun _ : PUnit.{u + 1} ↦
-        nerveEdge (lift (allInputs.obj N) α) := by
-  refine isLeftAnodyneFamily_nerveEdge allInputs_obj_injective (c := fun _ ↦ N)
-    (fun _ : PUnit.{u + 1} ↦ lift (allInputs.obj N) α) fun L g ↦ ?_
-  obtain ⟨β, hβ, h⟩ := existsUnique_lift_comp hα g
-  exact ⟨⟨PUnit.unit, β⟩, hβ, fun ⟨_, γ⟩ hγ ↦ by cases h γ hγ; rfl⟩
 
 end HigherAlgebra.FinitePointed.ChosenSubset

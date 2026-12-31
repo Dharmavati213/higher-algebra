@@ -102,7 +102,8 @@ theorem pullbackEdge_id (h : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ (U.ob
 /-- Compatible triangles of `X` and of `E` give a triangle of the base change. -/
 theorem nonempty_compStruct_pullbackEdge {e : Edge x y} {e' : Edge y z} {e'' : Edge x z}
     (τ : Edge.CompStruct e e' e'') {g : A ⟶ B} {g' : B ⟶ B'} {g'' : A ⟶ B'} (w : g ≫ g' = g'')
-    (h : EdgeOver p e (U.map g)) (h' : EdgeOver p e' (U.map g')) (h'' : EdgeOver p e'' (U.map g'')) :
+    (h : EdgeOver p e (U.map g)) (h' : EdgeOver p e' (U.map g'))
+    (h'' : EdgeOver p e'' (U.map g'')) :
     Nonempty (Edge.CompStruct (pullbackEdge e g h) (pullbackEdge e' g' h')
       (pullbackEdge e'' g'' h'')) := by
   obtain ⟨t, h₀, h₁, h₂, ht⟩ : ∃ t : (nerve E) _⦋2⦌,
@@ -168,9 +169,29 @@ theorem pullbackArrow_id (h : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ (U.o
 /-- The values of `F` at the edges of a compatible pair of triangles compose. -/
 theorem pullbackArrow_comp {e : Edge x y} {e' : Edge y z} {e'' : Edge x z}
     (τ : Edge.CompStruct e e' e'') {g : A ⟶ B} {g' : B ⟶ B'} {g'' : A ⟶ B'} (w : g ≫ g' = g'')
-    (h : EdgeOver p e (U.map g)) (h' : EdgeOver p e' (U.map g')) (h'' : EdgeOver p e'' (U.map g'')) :
+    (h : EdgeOver p e (U.map g)) (h' : EdgeOver p e' (U.map g'))
+    (h'' : EdgeOver p e'' (U.map g'')) :
     pullbackArrow F e g h ≫ pullbackArrow F e' g' h' = pullbackArrow F e'' g'' h'' := by
   obtain ⟨σ⟩ := nonempty_compStruct_pullbackEdge τ w h h' h''
   exact HomotopyCategory.homMk_comp_homMk (σ.map F)
+
+/-- The value of `F` at a coCartesian edge over an isomorphism is an isomorphism. -/
+theorem isIso_pullbackArrow [X.Quasicategory] {e : Edge x y} {g : A ⟶ B} [IsIso g]
+    (h : EdgeOver p e (U.map g)) (he : IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge)) :
+    IsIso (pullbackArrow F e g h) := by
+  have hc := IsCocartesianLift.isStronglyCocartesian_homMk (p := p) (e := e) ⟨h, he⟩
+  have hi : IsIso (HomotopyCategory.homMk e) :=
+    Functor.IsStronglyCocartesian.isIso_of_base_isIso (homotopyCategoryToBase p) (U.map g) _
+  obtain ⟨I⟩ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct e).1 hi
+  obtain ⟨k, hk⟩ := exists_edgeOver (p := p) I.inv h.target h.source
+  have hk' : k = U.map (inv g) := by
+    rw [Functor.map_inv]
+    exact IsIso.eq_inv_of_hom_inv_id ((h.comp I.homInvId hk).unique (EdgeOver.id h.source))
+  subst hk'
+  refine ⟨pullbackArrow F I.inv (inv g) hk, ?_, ?_⟩
+  · exact (pullbackArrow_comp F I.homInvId (IsIso.hom_inv_id g) h hk
+      (by rw [U.map_id]; exact EdgeOver.id h.source)).trans (pullbackArrow_id F _ _)
+  · exact (pullbackArrow_comp F I.invHomId (IsIso.inv_hom_id g) hk h
+      (by rw [U.map_id]; exact EdgeOver.id h.target)).trans (pullbackArrow_id F _ _)
 
 end HigherAlgebra.Quasicategory
