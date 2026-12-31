@@ -5,19 +5,14 @@ public import HigherAlgebra.Module.LeftModuleFactorization
 public import HigherAlgebra.Module.LeftModuleDecomposition
 import HigherAlgebra.Fibrations.SectionColimits
 import HigherAlgebra.Limits.JointReflection
-import HigherAlgebra.Module.ModuleSections
 import HigherAlgebra.Module.ModuleSectionEvaluation
 import HigherAlgebra.Operad.Generalized.InertProducts
 import HigherAlgebra.Quasicategories.HomotopyExtension
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EdgeTransportIdentity
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.ProductColimits
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
-import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
 # Colimits of modules over a fixed algebra

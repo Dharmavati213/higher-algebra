@@ -10,8 +10,6 @@ import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitFamilies
 import HigherAlgebra.Stable.SuspensionExtension
-import HigherToposTheory.Chapter2.OppositeColimitDiagrams
-import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 
 /-!
 # Families of relative colimit cones

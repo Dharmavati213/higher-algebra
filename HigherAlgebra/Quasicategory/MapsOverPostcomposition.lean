@@ -3,7 +3,6 @@ module
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 public import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherAlgebra.Quasicategory.MapsOverFamilies
-import HigherToposTheory.Chapter1.FullSubcategory
 
 /-!
 # Composition of maps over a base with a map

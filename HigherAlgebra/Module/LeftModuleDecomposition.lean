@@ -5,7 +5,6 @@ public import HigherAlgebra.Nerve.ReflectionHomotopy
 public import HigherAlgebra.Quasicategory.EdgeTransport
 public import HigherAlgebra.Operad.InertEdge
 public import HigherAlgebra.Operad.InfinityOperad
-import HigherAlgebra.FinitePointed.DisjointMaps
 -- Use the private strict reflection onto the associative operad. The public theorem of this module
 -- only states the existence of a homotopy with operadic properties.
 import all HigherAlgebra.Module.LeftModuleReflection
@@ -14,9 +13,7 @@ import all HigherAlgebra.Module.LeftModuleOperad
 import HigherAlgebra.Module.LeftModuleFactorization
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
-import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
-import LeanFormalizations.Quasicategories.CategoricalProducts
 
 /-!
 # The decomposition of a fiber over the left module operad

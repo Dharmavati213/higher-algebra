@@ -8,15 +8,11 @@ import HigherAlgebra.Fibrations.SectionEvaluation
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Nerve.ReflectionRetraction
-import HigherAlgebra.Operad.AlgebraCategory
-import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.Operad.DiagramOperad
 import HigherAlgebra.Operad.Generalized.InertProducts
-import HigherAlgebra.Quasicategory.CocartesianFamilyExtension
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
@@ -27,7 +23,6 @@ import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
