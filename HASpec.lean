@@ -172,6 +172,7 @@ import HASpec.Ch01.S03.S04.I003
 import HASpec.Ch01.S03.S04.I004
 import HASpec.Ch01.S03.S04.I005
 import HASpec.Ch01.S03.S04.I006
+import HASpec.Ch01.S03.S04.I024
 import HASpec.Ch01.S03.S05.I001
 import HASpec.Ch01.S03.S05.I003
 import HASpec.Ch01.S03.S05.I005
@@ -379,6 +380,7 @@ import HASpec.Ch02.S04.S04.I006
 import HASpec.Ch03.S01.S01.I002
 import HASpec.Ch03.S01.S01.I007
 import HASpec.Ch03.S01.S01.I008
+import HASpec.Ch03.S01.S01.I009
 import HASpec.Ch03.S01.S01.I010
 import HASpec.Ch03.S01.S01.I015
 import HASpec.Ch03.S01.S01.I016
@@ -488,6 +490,9 @@ import HASpec.Ch04.S07.S03.I002
 import HASpec.Ch04.S07.S03.I003
 import HASpec.Ch04.S07.S03.I004
 import HASpec.Ch04.S07.S03.I005
+import HASpec.Ch04.S07.S03.I014
+import HASpec.Ch04.S07.S03.I016
+import HASpec.Ch04.S07.S03.I017
 import HASpec.Ch04.S07.S04.I001
 import HASpec.Ch04.S07.S04.I002
 import HASpec.Ch04.S07.S04.I010

@@ -283,6 +283,7 @@ import HABook.Ch02.S01.S04.I006
 import HABook.Ch02.S01.S04.I008
 import HABook.Ch02.S01.S04.I009
 import HABook.Ch02.S01.S04.I010
+import HABook.Ch02.S01.S04.I011
 import HABook.Ch02.S01.S04.I012
 import HABook.Ch02.S02.S01.I001
 import HABook.Ch02.S02.S01.I002
@@ -379,6 +380,7 @@ import HABook.Ch06.S01.S01.I017
 import HABook.Ch07.S01.S04.I001
 import HABook.Ch07.S03.S01.I001
 import HABook.Ch07.S03.S01.I007
+import HABook.Ch07.S03.S01.I012
 import HABook.Ch07.S03.S02.I001
 import HABook.Ch07.S03.S02.I006
 import HABook.AppA.S08.I001

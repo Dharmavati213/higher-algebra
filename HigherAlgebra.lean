@@ -14,11 +14,23 @@ import HigherAlgebra.Additive.MatrixSum
 import HigherAlgebra.Additive.MultiAdditive
 import HigherAlgebra.Additive.MultiAdditiveComposition
 import HigherAlgebra.Additive.PreadditiveOfGroups
+import HigherAlgebra.AdjointableDiagrams.AdjointableArrows
+import HigherAlgebra.AdjointableDiagrams.AdjointableArrowsPresentable
+import HigherAlgebra.AdjointableDiagrams.AdjointableDiagramsPresentable
 import HigherAlgebra.AdjointableDiagrams.CartesianCylinder
+import HigherAlgebra.AdjointableDiagrams.CatInfinityArrows
+import HigherAlgebra.AdjointableDiagrams.CatInfinityOppositeSquares
+import HigherAlgebra.AdjointableDiagrams.CatInfinityPrisms
+import HigherAlgebra.AdjointableDiagrams.CatInfinityStrictSquares
+import HigherAlgebra.AdjointableDiagrams.CocartesianSubcategory
+import HigherAlgebra.AdjointableDiagrams.CylinderCocartesianEdges
+import HigherAlgebra.AdjointableDiagrams.CylinderEdges
 import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
 import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
+import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
 import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRange
+import HigherAlgebra.AdjointableDiagrams.PresentableDiagrams
 import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherAlgebra.Adjunction.FiberUniversalArrow
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
@@ -35,6 +47,7 @@ import HigherAlgebra.BrownRepresentability.Suspensions
 import HigherAlgebra.BrownRepresentability.Telescopes
 import HigherAlgebra.CategoryTheory.BijectiveOnMaps
 import HigherAlgebra.CategoryTheory.UniqueUpToIso
+import HigherAlgebra.CategoryTheory.UniversalArrows
 import HigherAlgebra.ColoredOperad.Associative
 import HigherAlgebra.ColoredOperad.Basic
 import HigherAlgebra.ColoredOperad.Category
@@ -855,6 +868,8 @@ import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Presentable.FiberwiseSpectraEnvelope
 import HigherAlgebra.Presentable.FiberwiseSpectraUniversal
 import HigherAlgebra.Presentable.FibrationLimits
+import HigherAlgebra.Presentable.PresentableIntersections
+import HigherAlgebra.Presentable.PresentablePullbacks
 import HigherAlgebra.Presentable.PullbackRightAdjoints
 import HigherAlgebra.Presentable.RightAdjointsFromOpposite
 import HigherAlgebra.Presentable.SmallGenerators
@@ -866,6 +881,7 @@ import HigherAlgebra.Presentable.StableFamilies
 import HigherAlgebra.Projective.ProjectiveRestriction
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
+import HigherAlgebra.Quasicategories.AdjointableSquareInvariance
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherAlgebra.Quasicategories.AdjointableSquares
 import HigherAlgebra.Quasicategories.ArrowMappingSpaces
@@ -878,6 +894,7 @@ import HigherAlgebra.Quasicategories.ContractibleMappingSpaces
 import HigherAlgebra.Quasicategories.DecreasingFamilies
 import HigherAlgebra.Quasicategories.DiagramsInFullSubcategory
 import HigherAlgebra.Quasicategories.DirectedUnions
+import HigherAlgebra.Quasicategories.EdgeDeterminedSubcomplexes
 import HigherAlgebra.Quasicategories.EvaluationHomotopies
 import HigherAlgebra.Quasicategories.ExchangeVariables
 import HigherAlgebra.Quasicategories.ExtensionAlongEquivalence
@@ -895,6 +912,7 @@ import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherAlgebra.Quasicategories.MappingSpaceFamilies
 import HigherAlgebra.Quasicategories.MatrixSimplices
 import HigherAlgebra.Quasicategories.NerveHomotopyCategory
+import HigherAlgebra.Quasicategories.OppositeAdjointableSquares
 import HigherAlgebra.Quasicategories.OppositeDiagrams
 import HigherAlgebra.Quasicategories.OppositeFullSubcategory
 import HigherAlgebra.Quasicategories.OppositeHomotopies
@@ -916,6 +934,7 @@ import HigherAlgebra.Quasicategories.TruncatedKanComplexes
 import HigherAlgebra.Quasicategories.TwistedArrow
 import HigherAlgebra.Quasicategories.TwistedArrowConstruction
 import HigherAlgebra.Quasicategories.TwistedArrowRepresentability
+import HigherAlgebra.Quasicategories.UniversalArrows
 import HigherAlgebra.Quasicategory.AdjunctionContractibility
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
@@ -1100,6 +1119,7 @@ import HigherAlgebra.SimplicialAbelian.NormalizedSimplices
 import HigherAlgebra.SimplicialCategory.AdditiveMappingSpaces
 import HigherAlgebra.SimplicialCategory.CatInfinityFunctorComposition
 import HigherAlgebra.SimplicialCategory.Cotensor
+import HigherAlgebra.SimplicialCategory.CylinderTriangles
 import HigherAlgebra.SimplicialCategory.FibrantArrows
 import HigherAlgebra.SimplicialCategory.FullyFaithfulLeftAdjoint
 import HigherAlgebra.SimplicialCategory.LocalEquivalences
@@ -1114,6 +1134,7 @@ import HigherAlgebra.SimplicialCategory.Recognition
 import HigherAlgebra.SimplicialCategory.SimplicialObjectTensor
 import HigherAlgebra.SimplicialCategory.SimplicialRightAdjoints
 import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
+import HigherAlgebra.SimplicialCategory.StrictTriangles
 import HigherAlgebra.SimplicialCategory.ThickeningFunctorEquiv
 import HigherAlgebra.SimplicialCategory.ThickeningPaths
 import HigherAlgebra.SimplicialCategory.TopologicalNerve
