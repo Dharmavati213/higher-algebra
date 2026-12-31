@@ -628,6 +628,7 @@ import HigherAlgebra.Quasicategories.TruncatedHomotopyGroups
 import HigherAlgebra.Quasicategories.TruncatedKanComplexes
 import HigherAlgebra.Quasicategories.TwistedArrow
 import HigherAlgebra.Quasicategories.TwistedArrowConstruction
+import HigherAlgebra.Quasicategories.TwistedArrowRepresentability
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
