@@ -1,9 +1,12 @@
 {
   "ref": "2.3.2.2",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.generalizedOperadMap",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
     "sha256": "f3243540a91d4afb517a651cb286001364feb63e864a0552c4d9f4d9c7d9d425"
-  }
+  },
+  "proof": "HABook.generalizedOperadMap",
+  "implementation": "HigherAlgebra.Operad.isClosedUnderIsomorphisms_operadMapProperty",
+  "mode": "derived"
 }
