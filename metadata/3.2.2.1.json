@@ -1,9 +1,12 @@
 {
   "ref": "3.2.2.1",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.algebraRelativeLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/307#issuecomment-8190679365",
     "sha256": "04d3fc743866bf7cde658ce96eb76fc38ad5fb136cf02486a8ab4c1bf8d0125d"
-  }
+  },
+  "proof": "HABook.algebraRelativeLimits",
+  "implementation": "HigherAlgebra.Operad.IsOperadFibration.isRelativeLimitDiagram_of_unary",
+  "mode": "derived"
 }
