@@ -11,17 +11,20 @@ public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter2.OvercategoryRightFibration
 public import HigherToposTheory.Chapter2.UndercategoryLeftFibration
+public import HigherToposTheory.Chapter4.SectionSpaceGluing
 public import HigherToposTheory.Chapter5.FactorizationSystems
+public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 public import LeanFormalizations.Quasicategories.RightMappingSpacePostcomposition
 
 @[expose] public section
 
 open CategoryTheory HigherAlgebra Limits MonoidalClosed Opposite SSet
-open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge IsWeaklyContractible fullSubcategory
-  nerveEdge overMappingSpace overMappingSpaceVertexEquiv simplicialGeometricWeakEquivalences
-  simplicialOvercategory simplicialOvercategoryProjection simplicialUndercategory
-  simplicialUndercategoryProjection simplicialUndercategoryVertexEquiv)
+open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge IsWeaklyContractible
+  essentialImageSubcategory fullSubcategory nerveEdge overMappingSpace overMappingSpaceVertexEquiv
+  sectionSpaceRestrictTo simplicialGeometricWeakEquivalences simplicialOvercategory
+  simplicialOvercategoryProjection simplicialUndercategory simplicialUndercategoryProjection
+  simplicialUndercategoryVertexEquiv)
 open HigherToposTheory.SimplicialMap (IsCategoricalEquivalence IsCategoricalFibration)
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse rightMappingSpace
   rightMappingSpacePostcompose rightMappingSpaceVertexEquiv simplicialJoinStdIso)
@@ -31,17 +34,27 @@ universe u
 
 namespace HASpec
 
-/-- Higher Algebra, Theorem 2.3.3.23 (p. 266). Let `p : O ⟶ N(Fin∗)` and `q : O' ⟶ N(Fin∗)` be
-∞-operads, and let `f : C ⟶ O` be a weak approximation to `O` (a categorical fibration satisfying
-(1) and (2') of Definition 2.3.3.6, as in Definition 2.3.3.20). Let `AlgO = Alg_O(O')`,
-`AlgC = Alg_C(O')` (the full subcategory of `Fun_{N(Fin∗)}(C, O')` spanned by `C`-algebra objects,
-Definition 2.3.3.20(a)–(b)), and `AlgCloc = Alg_C^{loc}(O')` (locally constant `C`-algebra
-objects, Definition 2.3.3.20(c)). Let `C₁ = C ×_{N(Fin∗)} {⟨1⟩}`, `O₁ = O ×_{N(Fin∗)} {⟨1⟩}`,
-and `f₁ : C₁ ⟶ O₁` be the induced map on fibers over `⟨1⟩`.
+/-- Higher Algebra, Theorem 2.3.3.23 (p. 266; with Definitions 2.3.3.6 and 2.3.3.20, pp. 260,
+265–266). Let `p : O ⟶ N(Fin∗)` and `q : O' ⟶ N(Fin∗)` be ∞-operads, and let `f : C ⟶ O` be a
+weak approximation to `O`. Let `C₁ = C ×_{N(Fin∗)} {⟨1⟩}`, `O₁ = O ×_{N(Fin∗)} {⟨1⟩}`, and
+`f₁ : C₁ ⟶ O₁` be the induced map on fibers over `⟨1⟩`.
+
+The proposition states both:
+* the direct categorical-fibration case (`IsCategoricalFibration f`, `cond1 p f`, `cond2' p f`),
+  where `Alg_C(O')` and `Alg_C^{loc}(O')` are the direct full subcategories of
+  `Fun_{N(Fin∗)}(C, O')` defined in Definition 2.3.3.20(a)–(c) (p. 265); and
+* the full arbitrary weak-approximation case (`[C.Quasicategory]`, for any factorization
+  `f = f' ≫ f''` through a categorical equivalence `f' : C ⟶ C'` and a categorical-fibration weak
+  approximation `f'' : C' ⟶ O`, Definition 2.3.3.6, p. 260), where `Alg_C(O')` and
+  `Alg_C^{loc}(O')` are defined as the full essential images of `Alg_{C'}(O')` and
+  `Alg_{C'}^{loc}(O')` under restriction `Fun_{N(Fin∗)}(C', O') ⟶ Fun_{N(Fin∗)}(C, O')` along
+  `f'` (Definition 2.3.3.20, p. 266).
+
+In each case:
 (1) If `f₁` is a categorical equivalence, then precomposition with `f` induces a categorical
     equivalence `θ : Alg_O(O') ⟶ Alg_C(O')`.
 (2) If `O₁` is a Kan complex and `f₁` is a weak homotopy equivalence, then precomposition with `f`
-    induces a categorical equivalence `θ_loc : Alg_O(O') ⟶ Alg_C^{loc}(O')`. -/
+    induces a categorical equivalence `θloc : Alg_O(O') ⟶ Alg_C^{loc}(O')`. -/
 def weakApproximationAlgebraEquivalence : Prop :=
   let inert {M N : FinitePointed.{u}} (f : M ⟶ N) : Prop :=
     ∀ i : ULift.{u} (Fin N.arity), ∃! x : Option (ULift.{u} (Fin M.arity)), f.toFun x = some i
@@ -135,36 +148,76 @@ def weakApproximationAlgebraEquivalence : Prop :=
     isCAlgebra p q f A ∧
       ∀ α : (Δ[1] : SSet.{u}) ⟶ C,
         α ≫ f ≫ p = nerveEdge (𝟙 (FinitePointed.obj 1)) → IsEquivalenceEdge (α ≫ A)
-  ∀ (O O' : SSet.{u}) [O.Quasicategory] [O'.Quasicategory]
-    (p : O ⟶ FinitePointed.nerve.{u}) (q : O' ⟶ FinitePointed.nerve.{u}),
-    isInfinityOperad O p → isInfinityOperad O' q →
-    ∀ (C : SSet.{u}) (f : C ⟶ O),
-      IsCategoricalFibration f → cond1 p f → cond2' p f →
-      let one : (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u} :=
-        SSet.const (ComposableArrows.mk₀ (FinitePointed.obj 1))
-      let O₁ : SSet.{u} := pullback p one
-      let C₁ : SSet.{u} := pullback (f ≫ p) one
-      let f₁ : C₁ ⟶ O₁ :=
-        pullback.lift (pullback.fst (f ≫ p) one ≫ f) (pullback.snd (f ≫ p) one)
-          (by rw [Category.assoc, pullback.condition])
-      let AlgO : (overMappingSpace (Over.mk p) (Over.mk q)).Subcomplex :=
-        fullSubcategory (overMappingSpace (Over.mk p) (Over.mk q)) fun F ↦
-          isOperadMap p q (overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q)
-            (HomotopyCategory.objEquiv F)).left
-      let AlgC : (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
-        fullSubcategory (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)) fun F ↦
-          isCAlgebra p q f (overMappingSpaceVertexEquiv (Over.mk (f ≫ p)) (Over.mk q)
-            (HomotopyCategory.objEquiv F)).left
-      let AlgCloc : (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
-        fullSubcategory (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)) fun F ↦
-          isLocallyConstantCAlgebra p q f (overMappingSpaceVertexEquiv
-            (Over.mk (f ≫ p)) (Over.mk q) (HomotopyCategory.objEquiv F)).left
-      ∃ θ : (AlgO : SSet.{u}) ⟶ (AlgC : SSet.{u}),
-        θ ≫ AlgC.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
-        (IsCategoricalEquivalence f₁ → IsCategoricalEquivalence θ) ∧
-        (O₁.KanComplex → simplicialGeometricWeakEquivalences f₁ →
-          ∃ θloc : (AlgO : SSet.{u}) ⟶ (AlgCloc : SSet.{u}),
-            θloc ≫ AlgCloc.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
-            IsCategoricalEquivalence θloc)
+  let one : (Δ[0] : SSet.{u}) ⟶ FinitePointed.nerve.{u} :=
+    SSet.const (ComposableArrows.mk₀ (FinitePointed.obj 1))
+  let AlgOOf {O O' : SSet.{u}} (p : O ⟶ FinitePointed.nerve.{u})
+      (q : O' ⟶ FinitePointed.nerve.{u}) :
+      (overMappingSpace (Over.mk p) (Over.mk q)).Subcomplex :=
+    fullSubcategory (overMappingSpace (Over.mk p) (Over.mk q)) fun F ↦
+      isOperadMap p q (overMappingSpaceVertexEquiv (Over.mk p) (Over.mk q)
+        (HomotopyCategory.objEquiv F)).left
+  let AlgCOf {C O O' : SSet.{u}} (p : O ⟶ FinitePointed.nerve.{u})
+      (q : O' ⟶ FinitePointed.nerve.{u}) (f : C ⟶ O) :
+      (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
+    fullSubcategory (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)) fun F ↦
+      isCAlgebra p q f (overMappingSpaceVertexEquiv (Over.mk (f ≫ p)) (Over.mk q)
+        (HomotopyCategory.objEquiv F)).left
+  let AlgClocOf {C O O' : SSet.{u}} (p : O ⟶ FinitePointed.nerve.{u})
+      (q : O' ⟶ FinitePointed.nerve.{u}) (f : C ⟶ O) :
+      (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
+    fullSubcategory (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)) fun F ↦
+      isLocallyConstantCAlgebra p q f (overMappingSpaceVertexEquiv
+        (Over.mk (f ≫ p)) (Over.mk q) (HomotopyCategory.objEquiv F)).left
+  let direct : Prop :=
+    ∀ (O O' : SSet.{u}) [O.Quasicategory] [O'.Quasicategory]
+      (p : O ⟶ FinitePointed.nerve.{u}) (q : O' ⟶ FinitePointed.nerve.{u}),
+      isInfinityOperad O p → isInfinityOperad O' q →
+      ∀ (C : SSet.{u}) (f : C ⟶ O),
+        IsCategoricalFibration f → cond1 p f → cond2' p f →
+        let O₁ : SSet.{u} := pullback p one
+        let C₁ : SSet.{u} := pullback (f ≫ p) one
+        let f₁ : C₁ ⟶ O₁ :=
+          pullback.lift (pullback.fst (f ≫ p) one ≫ f) (pullback.snd (f ≫ p) one)
+            (by rw [Category.assoc, pullback.condition])
+        let AlgO := AlgOOf p q
+        let AlgC := AlgCOf p q f
+        let AlgCloc := AlgClocOf p q f
+        ∃ θ : (AlgO : SSet.{u}) ⟶ (AlgC : SSet.{u}),
+          θ ≫ AlgC.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
+          (IsCategoricalEquivalence f₁ → IsCategoricalEquivalence θ) ∧
+          (O₁.KanComplex → simplicialGeometricWeakEquivalences f₁ →
+            ∃ θloc : (AlgO : SSet.{u}) ⟶ (AlgCloc : SSet.{u}),
+              θloc ≫ AlgCloc.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
+              IsCategoricalEquivalence θloc)
+  let general : Prop :=
+    ∀ (O O' : SSet.{u}) [O.Quasicategory] [O'.Quasicategory]
+      (p : O ⟶ FinitePointed.nerve.{u}) (q : O' ⟶ FinitePointed.nerve.{u}),
+      isInfinityOperad O p → isInfinityOperad O' q →
+      ∀ (C : SSet.{u}) [C.Quasicategory] (f : C ⟶ O)
+        (C' : SSet.{u}) (f' : C ⟶ C') (f'' : C' ⟶ O) (hfac : f' ≫ f'' = f),
+        IsCategoricalEquivalence f' → IsCategoricalFibration f'' → cond1 p f'' → cond2' p f'' →
+        let O₁ : SSet.{u} := pullback p one
+        let C₁ : SSet.{u} := pullback (f ≫ p) one
+        let f₁ : C₁ ⟶ O₁ :=
+          pullback.lift (pullback.fst (f ≫ p) one ≫ f) (pullback.snd (f ≫ p) one)
+            (by rw [Category.assoc, pullback.condition])
+        let AlgO := AlgOOf p q
+        let AlgC' := AlgCOf p q f''
+        let AlgC'loc := AlgClocOf p q f''
+        let resF' : overMappingSpace (Over.mk (f'' ≫ p)) (Over.mk q) ⟶
+            overMappingSpace (Over.mk (f ≫ p)) (Over.mk q) :=
+          sectionSpaceRestrictTo q f' (by simp [← Category.assoc, hfac])
+        let AlgC : (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
+          essentialImageSubcategory (AlgC'.ι ≫ resF')
+        let AlgCloc : (overMappingSpace (Over.mk (f ≫ p)) (Over.mk q)).Subcomplex :=
+          essentialImageSubcategory (AlgC'loc.ι ≫ resF')
+        ∃ θ : (AlgO : SSet.{u}) ⟶ (AlgC : SSet.{u}),
+          θ ≫ AlgC.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
+          (IsCategoricalEquivalence f₁ → IsCategoricalEquivalence θ) ∧
+          (O₁.KanComplex → simplicialGeometricWeakEquivalences f₁ →
+            ∃ θloc : (AlgO : SSet.{u}) ⟶ (AlgCloc : SSet.{u}),
+              θloc ≫ AlgCloc.ι ≫ pullback.fst _ _ = AlgO.ι ≫ pullback.fst _ _ ≫ (pre f).app O' ∧
+              IsCategoricalEquivalence θloc)
+  direct ∧ general
 
 end HASpec
