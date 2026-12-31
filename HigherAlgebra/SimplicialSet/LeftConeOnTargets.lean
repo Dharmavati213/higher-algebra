@@ -3,9 +3,9 @@ module
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import Mathlib.AlgebraicTopology.Quasicategory.Basic
 import HigherAlgebra.Fibrations.InnerHornPreimages
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherToposTheory.Chapter1.SimplicialJoinStructure
-import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter6.ToposSectionProperties
 
 /-!
@@ -18,6 +18,7 @@ from the cone point of the left cone on a constant simplicial set have this prop
 -/
 
 open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
+open HigherAlgebra.Quasicategories (edge_app_one edge_app_zero)
 open HigherAlgebra.Quasicategory (discreteConeLeg discreteVertex δ_one_discreteConeLeg
   δ_zero_discreteConeLeg existsUnique_discreteCone)
 open HigherAlgebra.Fibrations (const_app_zero yonedaEquiv_apply)
@@ -212,8 +213,8 @@ theorem isLeftConeOnTargets_simplicialLeftCone
         (e₀.trans (const_app_zero _ _).symm) (e₁.trans (const_app_zero _ _).symm),
         SSet.const_comp, hv]
   have hg (s) : SSet.yonedaEquiv.symm (g s).edge = ℓ s := uniq s _
-    (ColimitCompletion.edgeSource_yonedaEquiv_symm (g s))
-    (ColimitCompletion.edgeTarget_yonedaEquiv_symm (g s))
+    (edge_app_zero (g s))
+    (edge_app_one (g s))
   have mem {n : SimplexCategoryᵒᵖ} {s s' : I} (hs : s' ≠ s) {y y' : (Δ[1] : SSet.{u}).obj n}
       (h : (ℓ s).app n y = (ℓ s').app n y') : y ∈ (stdSimplex.face {(0 : Fin 2)}).obj n := by
     have e : y = (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u}) ⟶ Δ[1]).app n y' :=

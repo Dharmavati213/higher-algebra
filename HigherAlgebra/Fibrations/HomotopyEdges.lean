@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.CocartesianEdges
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
@@ -22,6 +23,7 @@ open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
 open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda homEdge_naturality)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
+open HigherAlgebra.Quasicategories (edge_app_one edge_app_zero exists_edge_eq)
 open HigherAlgebra.Quasicategory
 open scoped Simplicial
 
@@ -32,18 +34,6 @@ universe u
 namespace HigherAlgebra.Fibrations
 
 variable {K X Y S T : SSet.{u}}
-
-/-- A map from `Δ[1]` is an edge between its values at the two vertices. -/
-theorem exists_edge_eq (e : (Δ[1] : SSet.{u}) ⟶ X) {x y : X _⦋0⦌}
-    (h₀ : e.app _ (stdSimplex.obj₀Equiv.symm 0) = x)
-    (h₁ : e.app _ (stdSimplex.obj₀Equiv.symm 1) = y) :
-    ∃ d : Edge x y, SSet.yonedaEquiv.symm d.edge = e := by
-  refine ⟨Edge.mk (SSet.yonedaEquiv e) ?_ ?_, Equiv.symm_apply_apply _ _⟩ <;>
-  · apply SSet.yonedaEquiv.symm.injective
-    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply, SSet.yonedaEquiv_symm_zero]
-    first
-    | rw [stdSimplex.δ_one_eq_const, SSet.const_comp, h₀]
-    | rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, h₁]
 
 /-- A constant map from `Δ[1]` is given by the degenerate edge. -/
 private theorem yonedaEquiv_symm_id (y : X _⦋0⦌) :
@@ -67,11 +57,10 @@ theorem isCocartesianEdge_iff_of_cylinder [S.Quasicategory] {q : Y ⟶ S}
       rel := by
         ext d ⟨x, _⟩
         exact x.property.elim }
-  obtain ⟨x₀, e₀⟩ : ∃ x, e.app _ (stdSimplex.obj₀Equiv.symm 0) = x := ⟨_, rfl⟩
-  obtain ⟨x₁, e₁⟩ : ∃ x, e.app _ (stdSimplex.obj₀Equiv.symm 1) = x := ⟨_, rfl⟩
-  obtain ⟨d, rfl⟩ := exists_edge_eq e e₀ e₁
-  rw [e₀] at h₀
-  rw [e₁] at h₁
+  obtain ⟨x₀, x₁, d, rfl⟩ : ∃ (x y : K _⦋0⦌) (d : Edge x y), e = SSet.yonedaEquiv.symm d.edge :=
+    ⟨_, _, _, (exists_edge_eq e).choose_spec.symm⟩
+  rw [edge_app_zero] at h₀
+  rw [edge_app_one] at h₁
   rw [← homEdge_yoneda T] at h₀
   obtain ⟨I⟩ : Nonempty (homEdge T x₁).InvStruct := by
     refine ⟨(Edge.InvStruct.invStructId y).ofEq ?_⟩
@@ -99,9 +88,8 @@ theorem isCocartesianEdge_comp_of_comp_eq_const [X.Quasicategory] [S.Quasicatego
     [T.Quasicategory] {p : X ⟶ S} [InnerFibration p] {q : Y ⟶ T} [InnerFibration q]
     {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsCocartesianEdge p e) {s : S _⦋0⦌}
     (h : e ≫ p = SSet.const s) (g : X ⟶ Y) : IsCocartesianEdge q (e ≫ g) := by
-  obtain ⟨x₀, e₀⟩ : ∃ x, e.app _ (stdSimplex.obj₀Equiv.symm 0) = x := ⟨_, rfl⟩
-  obtain ⟨x₁, e₁⟩ : ∃ x, e.app _ (stdSimplex.obj₀Equiv.symm 1) = x := ⟨_, rfl⟩
-  obtain ⟨d, rfl⟩ := exists_edge_eq e e₀ e₁
+  obtain ⟨x₀, x₁, d, rfl⟩ : ∃ (x y : X _⦋0⦌) (d : Edge x y), e = SSet.yonedaEquiv.symm d.edge :=
+    ⟨_, _, _, (exists_edge_eq e).choose_spec.symm⟩
   rw [SSet.yonedaEquiv_symm_comp] at h
   obtain ⟨I⟩ := nonempty_invStruct_of_isCocartesianEdge (p := p) d he
     ⟨(Edge.InvStruct.invStructId s).ofEq (by

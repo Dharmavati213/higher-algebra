@@ -6,9 +6,9 @@ public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import HigherToposTheory.Chapter5.PresentableFibrations
 import HigherAlgebra.Fibrations.HomotopyEdges
 import HigherAlgebra.Fibrations.IntervalExtension
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.TransportFamilies
 import HigherAlgebra.SimplicialSet.HomOfRelation
-import HigherToposTheory.Chapter6.ColimitCompletion.Relations
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 
 /-!
@@ -28,6 +28,7 @@ this deformation. The extensions over the edges agree over `v`, so they form one
 
 open CategoryTheory MonoidalCategory Limits Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (lift fst snd)
+open HigherAlgebra.Quasicategories (edge_app_one edge_app_zero)
 open HigherAlgebra.Quasicategory (IsCocartesianFamily IsEdgeTransport
   exists_extension_of_categoricalEquivalences)
 open HigherAlgebra.SimplicialSet (IsLeftConeOnTargets exists_hom_of_relation)
@@ -244,9 +245,9 @@ theorem exists_extension_of_isLeftConeOnTargets [L.Quasicategory] (hp : IsCocart
         IsCocartesianEdge q (e ≫ lift (𝟙 _) (SSet.const m) ≫ G) := by
   let ℓ (s : I) : (Δ[1] : SSet.{u}) ⟶ L := SSet.yonedaEquiv.symm (g s).edge
   have hv (s : I) : (ℓ s).app _ (stdSimplex.obj₀Equiv.symm 0) = v :=
-    ColimitCompletion.edgeSource_yonedaEquiv_symm (g s)
+    edge_app_zero (g s)
   have ht (s : I) : (ℓ s).app _ (stdSimplex.obj₀Equiv.symm 1) = t s :=
-    ColimitCompletion.edgeTarget_yonedaEquiv_symm (g s)
+    edge_app_one (g s)
   choose c₀ hc₀ hc₀' using fun s ↦ exists_fiberMap (p := p) (ℓ s) 0 (hv s)
   choose c₁ hc₁ hc₁' using fun s ↦ exists_fiberMap (p := p) (ℓ s) 1 (ht s)
   choose x K₀ hK₀ hK₀₀ hK₀₁ hx using fun s ↦ exists_leg_extension hp hq (ℓ s) (hv s) (ht s) M₀
