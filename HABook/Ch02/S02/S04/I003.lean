@@ -1,15 +1,18 @@
 module
 
 public import HASpec.Ch02.S02.S04.I003
-import HigherAlgebra.Operad.InertActiveFactorization
 import HigherAlgebra.FinitePointed.Active
+import HigherAlgebra.Nerve.HomotopyCategoryFunctors
+import HigherAlgebra.Operad.InertActiveFactorization
+import HigherAlgebra.SimplicialCategory.NerveToOrdinary
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter2.HomotopySubcategories
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
-import all HigherToposTheory.Chapter2.NCategories
-import all HigherToposTheory.Chapter5.FactorizationSystems
-import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
+-- Use the edge formula and multiplicativity of the right class from the pinned proof.
+import all HigherToposTheory.Chapter5.FactorizationSystems
 import HigherToposTheory.Chapter5.LocalObjectLimits
 
 /-!
@@ -47,11 +50,11 @@ private theorem active_iff {C : SSet.{u}} (p : C ⟶ B) (e : (Δ[1] : SSet.{u}) 
     activeEdge p e ↔ active (SSet.yonedaEquiv (e ≫ p)).hom := by
   constructor
   · rintro ⟨M, N, f, hf, ha⟩
-    rw [hf, nerveEdge, Equiv.apply_symm_apply]
+    rw [hf, yonedaEquiv_nerveEdge]
     exact ha
   · intro h
     exact ⟨_, _, _, SSet.yonedaEquiv.injective (by
-      rw [nerveEdge, Equiv.apply_symm_apply, ComposableArrows.mk₁_hom]), h⟩
+      rw [yonedaEquiv_nerveEdge, ComposableArrows.mk₁_hom]), h⟩
 
 private def acts {C : SSet.{u}} (p : C ⟶ B) : C.Subcomplex where
   obj n := {s | ∀ e : ⦋1⦌ ⟶ n.unop, activeEdge p (SSet.yonedaEquiv.symm (C.map e.op s))}
@@ -99,15 +102,6 @@ private theorem fold_unique {M : FinitePointed.{u}} (f : M ⟶ one) (hf : active
   | none => exact f.map_point
   | some i => exact (hg i).trans (congrArg some (Subsingleton.elim (g i) ⟨0⟩))
 
-private theorem nerve_ext {Y : SSet.{u}} {f g : Y ⟶ B}
-    (h : ∀ s : Y _⦋1⦌, f.app (op ⦋1⦌) s = g.app (op ⦋1⦌) s) : f = g := by
-  have ht : (truncation 2).map f = (truncation 2).map g :=
-    SSet.Truncated.IsStrictSegal.hom_ext (fun s ↦ h s)
-  apply (nerveAdjunction.homEquiv Y (Cat.of FinitePointed.{u})).symm.injective
-  change Truncated.hoFunctor₂.map ((truncation 2).map f) ≫ _ =
-    Truncated.hoFunctor₂.map ((truncation 2).map g) ≫ _
-  rw [ht]
-
 -- The folds form a natural transformation on the homotopy category of the parameter.
 -- Its nerve gives a cylinder over the original simplicial set by the adjunction unit.
 private theorem active_cylinder {Y : SSet.{u}} (f : Y ⟶ B)
@@ -121,7 +115,7 @@ private theorem active_cylinder {Y : SSet.{u}} (f : Y ⟶ B)
     (nerveAdjunction.homEquiv Y (Cat.of FinitePointed.{u})).apply_symm_apply f
   have hv (s : Y _⦋1⦌) : v.app (op ⦋1⦌) s =
       ComposableArrows.mk₁ (SSet.HomotopyCategory.homMk (Edge.mk' s)) :=
-    nerveAdjunction_unit_edge s
+    HigherAlgebra.nerveAdjunction_unit_app_edge s
   have h (x y : Y.HomotopyCategory) (g : x ⟶ y) : active (F.map g) := by
     induction g using SSet.HomotopyCategory.hom_rec with
     | homMk e =>
@@ -142,7 +136,7 @@ private theorem active_cylinder {Y : SSet.{u}} (f : Y ⟶ B)
   refine ⟨v ▷ _ ≫ nerveNatTransCylinder α, ?_, ?_, ?_⟩
   · rw [ι₀_comp_assoc, ι₀_nerveNatTransCylinder, hF]
   · rw [ι₁_comp_assoc, ι₁_nerveNatTransCylinder]
-    apply nerve_ext
+    apply HigherAlgebra.nerve_hom_ext_of_edges (E := FinitePointed.{u})
     intro s
     rw [NatTrans.comp_app, ConcreteCategory.comp_apply]
     rw [hv, nerveMap_app_mk₁]
@@ -242,7 +236,7 @@ private theorem cylinder_unique {Y : SSet.{u}} (H G : Y ⊗ Δ[1] ⟶ B)
     (h : ι₀ ≫ H = ι₀ ≫ G) (ht : ι₁ ≫ H = SSet.const point) (gt : ι₁ ≫ G = SSet.const point)
     (hv : ∀ y : Y _⦋0⦌, active (cylinderEdge H y).hom)
     (gv : ∀ y : Y _⦋0⦌, active (cylinderEdge G y).hom) : H = G := by
-  apply nerve_ext
+  apply HigherAlgebra.nerve_hom_ext_of_edges (E := FinitePointed.{u})
   rintro ⟨s, t⟩
   rcases stdSimplex_one_edge_eq_id_or_const (SSet.yonedaEquiv.symm t) with e | ⟨i, e⟩
   · have et : t = intervalEdge := SSet.yonedaEquiv.symm.injective (e.trans
