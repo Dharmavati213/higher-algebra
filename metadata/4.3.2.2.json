@@ -1,6 +1,6 @@
 {
   "ref": "4.3.2.2",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.leftModuleOperadConstruction",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/356#issuecomment-8194330761",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.leftModuleOperadConstruction",
   "implementation": "CategoryTheory.MonoidalCategory.whiskerLeft_comp_assoc",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6159#issuecomment-8249055339",
+    "sha256": "964c22c521112bd7043f01dc362c3f0a3b6e77933a72f797cd3f65f79eba4dd8"
+  }
 }
