@@ -1,9 +1,16 @@
 {
   "ref": "4.5.1.3",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.commModuleToAInfLeftModule",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/352#issuecomment-8194202777",
     "sha256": "7c60c01fed03581b76b688f8289d04c2a8d76a0854581be51b89b533b3b187cc"
+  },
+  "proof": "HABook.commModuleToAInfLeftModule",
+  "implementation": "HigherAlgebra.Operad.HasInertLifts.categoricalFibrations",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6204#issuecomment-8258291829",
+    "sha256": "c3434e5d4001697bca50dec42852a61834c09887bb6e7b9773710e27e32ff4da"
   }
 }
