@@ -15,8 +15,8 @@ import Mathlib.Tactic.Abel
 
 Let `D` be a differential graded category with an underlying category `C`, such that every object
 has a cylinder. Let `W` be a set of morphisms of `C` that contains the inclusions into these
-cylinders and that is inverted in the differential graded nerve of `D`. Then the strict inclusion of the nerve
-of `C` in the differential graded nerve is the localization at `W`.
+cylinders and that is inverted in the differential graded nerve of `D`. Then the strict inclusion
+of the nerve of `C` in the differential graded nerve is the localization at `W`.
 
 The inclusions into a cylinder have homotopy inverses. So the strict inclusion is in particular the
 localization at the homotopy equivalences.

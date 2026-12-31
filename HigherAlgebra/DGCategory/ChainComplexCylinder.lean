@@ -2,6 +2,7 @@ module
 
 public import HigherAlgebra.DGCategory.ChainComplexes
 public import HigherAlgebra.DGCategory.Cylinder
+public import Mathlib.CategoryTheory.Preadditive.Biproducts
 import HigherAlgebra.Homology.MappingComplexChainMaps
 
 /-!
@@ -16,7 +17,7 @@ complexes.
 
 public section
 
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits
 
 universe v u
 
@@ -61,7 +62,7 @@ theorem nonempty_cylinder_chainComplex (i₀ i₁ : M ⟶ Z) (j : ∀ n : ℤ, M
       (h₀ : compose (add_zero p) z (ofHom i₀) = 0) (h₁ : compose (add_zero p) z (ofHom i₁) = 0)
       (h₂ : compose (rfl : p + 1 = p + 1) z h = 0) : z = 0 := by
     funext n
-    refine (hZ n 0 0 0).unique ⟨?_, ?_, ?_⟩ ⟨Limits.comp_zero, Limits.comp_zero, Limits.comp_zero⟩
+    refine (hZ n 0 0 0).unique ⟨?_, ?_, ?_⟩ ⟨comp_zero, comp_zero, comp_zero⟩
     · exact (compose_ofHom z i₀ n).symm.trans (congrFun h₀ n)
     · exact (compose_ofHom z i₁ n).symm.trans (congrFun h₁ n)
     · rw [← entry_rfl z, ← hh rfl z n (n + p) rfl, h₂, entry_zero]
@@ -77,7 +78,7 @@ theorem nonempty_cylinder_chainComplex (i₀ i₁ : M ⟶ Z) (j : ∀ n : ℤ, M
     refine family_ext fun a b hab => ?_
     obtain rfl : a = b - 1 := by lia
     rw [hh (zero_add 1) (ρ r) b b (add_zero b), entry_zero, entry, Category.assoc,
-      reassoc_of% hr b, Limits.zero_comp]
+      reassoc_of% hr b, zero_comp]
   refine nonempty_cylinder (D := chainComplexDGCategory A) (ofHom i₀) (ofHom i₁) h (ρ r₀) (ρ r₁)
     (hcycle i₀) (hcycle i₁) ?_ ?_ ?_ (hρ' r₀ fun n => (hr₀ n).2.2) ?_ ?_
     (hρ' r₁ fun n => (hr₁ n).2.2) ext
@@ -95,15 +96,48 @@ theorem nonempty_cylinder_chainComplex (i₀ i₁ : M ⟶ Z) (j : ∀ n : ℤ, M
     rfl
   · funext n
     refine (hρ r₀ i₁ n).trans ?_
-    rw [(hr₀ n).2.1, Limits.zero_comp]
+    rw [(hr₀ n).2.1, zero_comp]
     rfl
   · funext n
     refine (hρ r₁ i₀ n).trans ?_
-    rw [(hr₁ n).1, Limits.zero_comp]
+    rw [(hr₁ n).1, zero_comp]
     rfl
   · funext n
     refine (hρ r₁ i₁ n).trans ?_
     rw [(hr₁ n).2.1, Category.id_comp]
     rfl
+
+/-- Suppose that the terms of `Z` are isomorphic to `(M.X n ⊞ M.X n) ⊞ M.X (n - 1)`, and that the
+differential corresponds to that of `M` on the first two summands and sends an element `x` of the
+third summand to `(-x, x) - d x`. Then `Z` is a cylinder of `M`. -/
+theorem nonempty_cylinder_of_biprodIso [HasBinaryBiproducts A]
+    (e : ∀ n, Z.X n ≅ (M.X n ⊞ M.X n) ⊞ M.X (n - 1))
+    (he : ∀ n, (e n).inv ≫ Z.d n (n - 1) = biprod.desc
+      (biprod.desc (M.d n (n - 1) ≫ biprod.inl ≫ biprod.inl)
+        (M.d n (n - 1) ≫ biprod.inr ≫ biprod.inl))
+      ((biprod.inr - biprod.inl) ≫ biprod.inl - M.d (n - 1) (n - 1 - 1) ≫ biprod.inr) ≫
+        (e (n - 1)).inv) :
+    Nonempty ((chainComplexDGCategory A).Cylinder M Z) := by
+  have h₁ (n m : ℤ) (h : n - 1 = m) : (biprod.inl ≫ biprod.inl ≫ (e n).inv) ≫ Z.d n m =
+      M.d n m ≫ biprod.inl ≫ biprod.inl ≫ (e m).inv := by
+    subst h
+    simp [he]
+  have h₂ (n m : ℤ) (h : n - 1 = m) : (biprod.inr ≫ biprod.inl ≫ (e n).inv) ≫ Z.d n m =
+      M.d n m ≫ biprod.inr ≫ biprod.inl ≫ (e m).inv := by
+    subst h
+    simp [he]
+  refine nonempty_cylinder_chainComplex
+    { f n := biprod.inr ≫ biprod.inl ≫ (e n).inv
+      comm' n m h := h₂ n m (by simp only [ComplexShape.down_Rel] at h; lia) }
+    { f n := biprod.inl ≫ biprod.inl ≫ (e n).inv
+      comm' n m h := h₁ n m (by simp only [ComplexShape.down_Rel] at h; lia) }
+    (fun n => biprod.inr ≫ (e n).inv) (fun n => ?_) fun n T x y z => ?_
+  · simp [he, Preadditive.sub_comp]
+  · refine ⟨(e n).hom ≫ biprod.desc (biprod.desc y x) z, by simp, fun w hw => ?_⟩
+    rw [← Iso.inv_comp_eq]
+    ext
+    · simpa using hw.2.1
+    · simpa using hw.1
+    · simpa using hw.2.2
 
 end HigherAlgebra
