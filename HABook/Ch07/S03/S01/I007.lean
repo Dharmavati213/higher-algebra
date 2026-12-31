@@ -12,11 +12,11 @@ universe u
 
 namespace HABook
 
-/-- Higher Algebra, Proposition 7.3.1.7. Every presentable fibration `p` of ∞-categories has a stable
-envelope `u`. For every presentable fibration `q` over the same base with stable fibers, composition
-with `u` is a trivial Kan fibration between the cores of the ∞-categories of functors over the base
-that preserve Cartesian edges and have left adjoints on the fibers. Every stable envelope of `p`
-factors strictly through `u` by a categorical equivalence. -/
+/-- Higher Algebra, Proposition 7.3.1.7. Every presentable fibration `p` of ∞-categories has a
+stable envelope `u`. For every presentable fibration `q` over the same base with stable fibers,
+composition with `u` is a trivial Kan fibration between the cores of the ∞-categories of functors
+over the base that preserve Cartesian edges and have left adjoints on the fibers. Every stable
+envelope of `p` factors strictly through `u` by a categorical equivalence. -/
 theorem stableEnvelopeExistence : HASpec.stableEnvelopeExistence.{u} := by
   intro C D _ _ p hp
   obtain ⟨C', hC', u, hu, h, h'⟩ := exists_isStableEnvelopeOfFibration hp

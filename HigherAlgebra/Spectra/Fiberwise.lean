@@ -42,7 +42,8 @@ public section
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory
 open HigherAlgebra.FiniteSpaces HigherAlgebra.Quasicategory HigherAlgebra.Stable
-open HigherToposTheory.PresentableFibrations (IsPresentableFibration strictFiber)
+open HigherToposTheory.PresentableFibrations (IsPresentableFibration strictFiber
+  isPresentableFibration_iff_of_cartesian_associatedRight_hasLeftAdjoint)
 open LeanFormalizations.Quasicategories (IsStableQuasicategory)
 open scoped Simplicial
 
@@ -112,8 +113,9 @@ theorem isClosedUnderCartesianSources (hp : IsPresentableFibration.{u, u + 1} p)
       exact hend 0)
   have h₀ : ι₀ ≫ h = F₀ ≫ pullback.fst _ _ := (pullback.lift_fst _ _ _).symm
   have := hp.fiberQuasicategory (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))
-  exact ⟨_, F₀, h₀.symm, (hF₁.comp (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint hLG)).of_areHomotopic
-    (areHomotopic_comp_of_isAssociatedRight hp.isCartesian hG hg hc h₀ h₁.symm).symm⟩
+  exact ⟨_, F₀, h₀.symm, (hF₁.comp
+    (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint hLG)).of_areHomotopic
+      (areHomotopic_comp_of_isAssociatedRight hp.isCartesian hG hg hc h₀ h₁.symm).symm⟩
 
 /-- The spectrum objects in the fibers of a presentable fibration form a Cartesian fibration. -/
 theorem isCartesianFibration_proj (hp : IsPresentableFibration.{u, u + 1} p) :
@@ -194,7 +196,8 @@ zero-sphere has a left adjoint, then `G` has a left adjoint. -/
 theorem exists_leftAdjoint_of_forall_fiberEval {D : SSet.{u + 1}} [D.Quasicategory]
     (hD : IsPresentableQuasicategory.{u, u + 1} D) (hDs : IsStableQuasicategory D)
     (z : {x : (pointedFiniteSpaces.{u} : SSet.{u + 1}) _⦋0⦌ // IsZeroSphere x})
-    (G : D ⟶ strictFiber (proj p) s) (hG : ∀ x, HigherToposTheory.PreservesFiniteLimits (G ≫ fiberEval p x s))
+    (G : D ⟶ strictFiber (proj p) s)
+    (hG : ∀ x, HigherToposTheory.PreservesFiniteLimits (G ≫ fiberEval p x s))
     (h : ∃ L, IsQuasicategoryLeftAdjoint L (G ≫ fiberEval p z.1 s)) :
     ∃ L, IsQuasicategoryLeftAdjoint L G := by
   obtain ⟨e, -, he⟩ := exists_strictFiber_iso p s
@@ -210,8 +213,9 @@ end Fibers
 
 /-- The evaluation at a pointed finite space takes Cartesian edges to Cartesian edges. -/
 theorem isCartesianEdge_comp_eval [S.Quasicategory] (hp : IsPresentableFibration.{u, u + 1} p)
-    (x : (pointedFiniteSpaces.{u} : SSet.{u + 1}) _⦋0⦌) {e : (Δ[1] : SSet.{u + 1}) ⟶ fiberwiseSpectra p}
-    (he : IsCartesianEdge (proj p) e) : IsCartesianEdge p (e ≫ eval p x) :=
+    (x : (pointedFiniteSpaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    {e : (Δ[1] : SSet.{u + 1}) ⟶ fiberwiseSpectra p} (he : IsCartesianEdge (proj p) e) :
+    IsCartesianEdge p (e ≫ eval p x) :=
   (fiberwiseSubdiagrams.isCartesianEdge_proj_iff hp.isCartesian
     (isClosedUnderCartesianSources hp) e).1 he x
 
@@ -219,8 +223,8 @@ theorem isCartesianEdge_comp_eval [S.Quasicategory] (hp : IsPresentableFibration
 theorem isPresentableFibration_proj [S.Quasicategory] (hp : IsPresentableFibration.{u, u + 1} p) :
     IsPresentableFibration.{u, u + 1} (proj p) := by
   have hσ := isCartesianFibration_proj hp
-  refine (PresentableFibrations.isPresentableFibration_iff_of_cartesian_associatedRight_hasLeftAdjoint
-    hσ).2 ⟨isPresentableQuasicategory_strictFiber hp, fun e g' hg' ↦ ?_⟩
+  refine (isPresentableFibration_iff_of_cartesian_associatedRight_hasLeftAdjoint hσ).2
+    ⟨isPresentableQuasicategory_strictFiber hp, fun e g' hg' ↦ ?_⟩
   obtain ⟨L, g, -, hg, hLg⟩ := hp.exists_edge_adjointPair e
   obtain ⟨h, hh, h₀, h₁, hc⟩ := exists_cartesianFamily_of_isAssociatedRight hσ hg'
   have key (x) : AreHomotopic (g' ≫ fiberEval p x _) (fiberEval p x _ ≫ g) := by

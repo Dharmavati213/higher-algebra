@@ -55,7 +55,7 @@ variable {q : E ⟶ S} {p : X ⟶ S}
 /-- The universal family of maps over `S` that are fiberwise right adjoints. -/
 private noncomputable abbrev fam (q : E ⟶ S) (p : X ⟶ S) :
     E ⊗ (rightAdjointsOver q p : SSet.{u + 1}) ⟶ X :=
-  mapsOverEvaluation q p (IsFiberwiseRightAdjoint q p)
+  mapsOverFamily q p (IsFiberwiseRightAdjoint q p)
 
 /-- The value at a pointed finite space `x` of a map that corresponds to a family over `E`. -/
 private theorem comp_eval_eq {B : SSet.{u + 1}} {t : E ⟶ fiberwiseSpectra q}
@@ -91,7 +91,7 @@ private theorem exists_transpose [S.Quasicategory] (hp : IsPresentableFibration.
     rw [← w₀, ← Category.assoc t, (ht z.1).choose]
   obtain ⟨L, hL, hLp⟩ := fiberwiseSubdiagrams.exists_lift (Q := IsFiberSpectrum p)
     ((α_ P E _).inv ≫ (T ▷ _) ≫ fam q p) (fst _ _ ≫ q) (by
-      rw [Category.assoc, Category.assoc, mapsOverEvaluation_comp, whiskerRight_fst_assoc, hT]
+      rw [Category.assoc, Category.assoc, mapsOverFamily_comp, whiskerRight_fst_assoc, hT]
       simp) fun a ↦ by
     have h : lift (𝟙 P) (SSet.const a) ≫ (α_ P E _).inv ≫ (T ▷ _) ≫ fam q p =
         (lift (𝟙 P) (SSet.const (t.app (op ⦋0⦌) a.1)) ≫
@@ -109,8 +109,8 @@ private theorem exists_transpose [S.Quasicategory] (hp : IsPresentableFibration.
       rw [reassoc_of% h₁, lift_whiskerRight_assoc, ← Category.assoc _ (lift _ _) (fam q p),
         comp_lift, Category.comp_id, SSet.comp_const, lift_whiskerLeft_assoc, SSet.const_comp]
     rw [h]
-    exact IsFiberSpectrum.comp (fiberwiseSubdiagrams.prop_ev _) (prop_mapsOverEvaluation a.2)
-  obtain ⟨τ, hτ⟩ := exists_whiskerLeft_mapsOverEvaluation
+    exact IsFiberSpectrum.comp (fiberwiseSubdiagrams.prop_ev _) (prop_mapsOverFamily a.2)
+  obtain ⟨τ, hτ⟩ := exists_whiskerLeft_mapsOverFamily
     (Q := IsFiberwiseRightAdjoint q (fiberwiseSpectra.proj p)) L hLp fun b ↦ by
     refine isFiberwiseRightAdjoint_of_forall_eval hp hq hqs fun x ↦ ?_
     rw [Category.assoc, comp_eval_eq hL]
@@ -119,7 +119,7 @@ private theorem exists_transpose [S.Quasicategory] (hp : IsPresentableFibration.
       rw [lift_whiskerRight_assoc, Category.id_comp, ← Category.assoc _ (lift _ _), comp_lift,
         Category.comp_id, SSet.comp_const]
     rw [h]
-    exact (ht x).comp (prop_mapsOverEvaluation b)
+    exact (ht x).comp (prop_mapsOverFamily b)
   exact ⟨τ, by rw [hτ, hL]⟩
 
 /-- Let `p` and `q` be presentable fibrations and suppose that the fibers of `q` are stable.
@@ -134,8 +134,8 @@ theorem exists_categoricalEquivalences_rightAdjointsOver [E.Quasicategory] [X.Qu
           (rightAdjointsOver q p : SSet.{u + 1}))
         (τ : (rightAdjointsOver q p : SSet.{u + 1}) ⟶
           (rightAdjointsOver q (fiberwiseSpectra.proj p) : SSet.{u + 1})),
-      E ◁ ψ ≫ mapsOverEvaluation _ _ _ =
-          mapsOverEvaluation _ _ _ ≫ fiberwiseSpectra.eval p z.1 ∧
+      E ◁ ψ ≫ mapsOverFamily _ _ _ =
+          mapsOverFamily _ _ _ ≫ fiberwiseSpectra.eval p z.1 ∧
         τ ≫ ψ = 𝟙 _ ∧ SSet.categoricalEquivalences ψ := by
   let σ := fiberwiseSpectra.proj p
   have hσ := fiberwiseSpectra.isPresentableFibration_proj hp
@@ -144,11 +144,11 @@ theorem exists_categoricalEquivalences_rightAdjointsOver [E.Quasicategory] [X.Qu
   obtain ⟨t, ht, htx⟩ := exists_section_eval hq hqs z
   obtain ⟨τ, hτ⟩ := exists_transpose hp hq hqs htx
   obtain ⟨τ', hτ'⟩ := exists_transpose hσ hq hqs htx
-  obtain ⟨ψ, hψ⟩ := exists_whiskerLeft_mapsOverEvaluation (a := q) (p := p)
+  obtain ⟨ψ, hψ⟩ := exists_whiskerLeft_mapsOverFamily (a := q) (p := p)
     (Q := IsFiberwiseRightAdjoint q p) (fam q σ ≫ fiberwiseSpectra.eval p z.1)
-    (by rw [Category.assoc, hu.choose, mapsOverEvaluation_comp]) fun b ↦ by
+    (by rw [Category.assoc, hu.choose, mapsOverFamily_comp]) fun b ↦ by
       rw [← Category.assoc]
-      exact (prop_mapsOverEvaluation b).comp hu
+      exact (prop_mapsOverFamily b).comp hu
   have hz : E ◁ τ ≫ fam q σ ≫ fiberwiseSpectra.eval p z.1 = fam q p := by
     rw [← Category.assoc, comp_eval_eq hτ, ht, id_whiskerRight, Category.id_comp]
   have hz' : E ◁ τ' ≫ fam q (fiberwiseSpectra.proj σ) ≫ fiberwiseSpectra.eval σ z.1 = fam q σ := by
@@ -172,10 +172,10 @@ theorem exists_categoricalEquivalences_rightAdjointsOver [E.Quasicategory] [X.Qu
   obtain ⟨e₂, he₂, he₂'⟩ := exists_categoricalEquivalences_mapsOverSubcomplex q
     hσσ.isCartesian.quasicategoryIsofibrations hσ.isCartesian.quasicategoryIsofibrations hVp
       (fiberwiseSpectra.categoricalEquivalences_of_whiskerLeft_ev hp z hV hVp)
-  obtain ⟨e₁, he₁⟩ := exists_whiskerLeft_mapsOverEvaluation (a := q) (p := σ) (Q := fun _ ↦ True)
-    (mapsOverEvaluation q (fiberwiseSpectra.proj σ) (fun _ ↦ True) ≫ fiberwiseSpectra.eval σ z.1)
+  obtain ⟨e₁, he₁⟩ := exists_whiskerLeft_mapsOverFamily (a := q) (p := σ) (Q := fun _ ↦ True)
+    (mapsOverFamily q (fiberwiseSpectra.proj σ) (fun _ ↦ True) ≫ fiberwiseSpectra.eval σ z.1)
     (by rw [Category.assoc]; exact (congrArg (_ ≫ ·) (fiberwiseSubdiagrams.eval_comp z.1)).trans
-          mapsOverEvaluation_comp) fun _ ↦ trivial
+          mapsOverFamily_comp) fun _ ↦ trivial
   obtain ⟨j, hj, hjh⟩ := exists_mapsOverSubcomplex_inclusion q σ (IsFiberwiseRightAdjoint q σ)
   obtain ⟨j', hj', -⟩ := exists_mapsOverSubcomplex_inclusion q (fiberwiseSpectra.proj σ)
     (IsFiberwiseRightAdjoint q (fiberwiseSpectra.proj σ))
@@ -188,9 +188,9 @@ theorem exists_categoricalEquivalences_rightAdjointsOver [E.Quasicategory] [X.Qu
     simp only [MonoidalCategory.whiskerLeft_comp, Category.assoc]
     rw [he₂, reassoc_of% hj', hj]
     refine fiberwiseSubdiagrams.hom_ext ?_ ?_
-    · have h : fam q σ ≫ fiberwiseSpectra.proj p = fst _ _ ≫ q := mapsOverEvaluation_comp
+    · have h : fam q σ ≫ fiberwiseSpectra.proj p = fst _ _ ≫ q := mapsOverFamily_comp
       have h' : fam q (fiberwiseSpectra.proj σ) ≫ fiberwiseSpectra.proj σ = fst _ _ ≫ q :=
-        mapsOverEvaluation_comp
+        mapsOverFamily_comp
       refine Eq.trans (b := fst _ _ ≫ q) ?_ (Eq.symm ?_)
       · change (_ ≫ _ ≫ V) ≫ fiberwiseSpectra.proj p = _
         rw [Category.assoc, Category.assoc, hVp, h', whiskerLeft_fst_assoc]

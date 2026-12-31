@@ -94,8 +94,8 @@ theorem exists_section_eval [E.Quasicategory] [S.Quasicategory]
     rwa [Category.assoc, ht, Category.comp_id]
   · have := hq.fiberQuasicategory s
     have := fiberwiseSpectra.quasicategory_strictFiber hq s
-    refine ⟨fiberwiseSpectra.fiberEval q z.1 s, isQuasicategoryLeftAdjoint_of_section
-      (categoricalEquivalences_fiberEval hq (hqs s) z)
+    refine ⟨fiberwiseSpectra.fiberEval q z.1 s,
+      isQuasicategoryLeftAdjoint_section_of_categoricalEquivalences (categoricalEquivalences_fiberEval hq (hqs s) z)
       (pullback.hom_ext ?_ (stdSimplex.isTerminalObj₀.hom_ext _ _))⟩
     rw [Category.assoc, baseChangeMap_fst, reassoc_of% (baseChangeMap_fst w (SSet.const s)), ht,
       Category.comp_id, Category.id_comp]

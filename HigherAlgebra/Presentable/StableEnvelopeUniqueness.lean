@@ -14,10 +14,10 @@ import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 # Uniqueness of stable envelopes
 
 Let `u : C' ⟶ C` be a stable envelope of `C` and let `E` be a presentable stable ∞-category. Every
-functor from `E` to `C` with a left adjoint lifts along `u` to a functor from `E` to `C'` with a left
-adjoint, up to equivalence, and the lift is unique up to equivalence. It follows that a functor with
-a left adjoint between two stable envelopes of `C` is an equivalence if it is compatible with the
-two functors to `C`.
+functor from `E` to `C` with a left adjoint lifts along `u` to a functor from `E` to `C'` with a
+left adjoint, up to equivalence, and the lift is unique up to equivalence. It follows that a functor
+with a left adjoint between two stable envelopes of `C` is an equivalence if it is compatible with
+the two functors to `C`.
 -/
 
 public section

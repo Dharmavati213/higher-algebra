@@ -51,16 +51,19 @@ theorem exists_iso_spectrumObjects [C.Quasicategory] [D.Quasicategory] (e : C �
     refine ⟨Subcomplex.lift _ ((range_le_spectrumObjects_iff _).2 fun x ↦ ?_),
       Subcomplex.lift_ι _ _⟩
     have h := ((range_le_spectrumObjects_iff (spectrumObjects C).ι).1 (by simp) x).comp
-      (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint (isQuasicategoryLeftAdjoint_of_iso e.symm))
+      (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint
+        (isQuasicategoryLeftAdjoint_of_iso e.symm))
     refine (congrArg IsSpectrumObject ?_).mp h
     rw [Equiv.eq_symm_apply, ← functionSpaceVertexEquiv_post, Equiv.apply_symm_apply]
     rfl
   obtain ⟨φ, hφ⟩ := key e
   obtain ⟨φ', hφ'⟩ := key e.symm
   refine ⟨⟨φ, φ', ?_, ?_⟩, hφ⟩
-  · rw [← cancel_mono (spectrumObjects C).ι, Category.assoc, hφ', reassoc_of% hφ, ← Functor.map_comp]
+  · rw [← cancel_mono (spectrumObjects C).ι, Category.assoc, hφ', reassoc_of% hφ,
+      ← Functor.map_comp]
     simp
-  · rw [← cancel_mono (spectrumObjects D).ι, Category.assoc, hφ, reassoc_of% hφ', ← Functor.map_comp]
+  · rw [← cancel_mono (spectrumObjects D).ι, Category.assoc, hφ, reassoc_of% hφ',
+      ← Functor.map_comp]
     simp
 
 /-- Let `D` be a presentable ∞-category and let `u : C ⟶ D` be isomorphic to the functor `Ω^∞` from

@@ -34,7 +34,7 @@ theorem areHomotopic_of_comp_categoricalEquivalences {F : A ⟶ B} (hF : categor
     (CompactlyGeneratedLocalization.isFullyFaithful_of_categoricalEquivalences hF) h
 
 /-- If `F` is an equivalence, then every strict section of `F` is right adjoint to `F`. -/
-theorem isQuasicategoryLeftAdjoint_of_section {F : A ⟶ B} {G : B ⟶ A}
+theorem isQuasicategoryLeftAdjoint_section_of_categoricalEquivalences {F : A ⟶ B} {G : B ⟶ A}
     (hF : categoricalEquivalences F) (h : G ≫ F = 𝟙 B) : IsQuasicategoryLeftAdjoint F G := by
   refine isQuasicategoryLeftAdjoint_of_areHomotopic_id
     (areHomotopic_of_comp_categoricalEquivalences hF ?_) (h ▸ .refl _)

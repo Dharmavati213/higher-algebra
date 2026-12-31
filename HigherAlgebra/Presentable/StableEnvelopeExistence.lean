@@ -92,9 +92,9 @@ theorem exists_hasLiftingProperty_equivalenceCore [E.Quasicategory] [X.Quasicate
   have hψ' : ψ ≫ mapsOverInclusion q p _ = mapsOverInclusion q (fiberwiseSpectra.proj p) _ ≫
       (ihom E).map (fiberwiseSpectra.eval p z.1) := by
     apply uncurry_injective
-    rw [uncurry_comp_mapsOverInclusion, hψ, uncurry_natural_right, mapsOverEvaluation]
-  have hf := quasicategoryIsofibrations_rightAdjointsOver hp hq hσ (fiberwiseSubdiagrams.eval_comp z.1)
-    (isStableEnvelopeOfFibration_eval hp z).1 hψ'
+    rw [uncurry_comp_mapsOverInclusion, hψ, uncurry_natural_right, mapsOverFamily]
+  have hf := quasicategoryIsofibrations_rightAdjointsOver hp hq hσ
+    (fiberwiseSubdiagrams.eval_comp z.1) (isStableEnvelopeOfFibration_eval hp z).1 hψ'
   refine ⟨equivalenceCoreMap ψ, ?_, fun n ↦
     rlp_monomorphisms_equivalenceCoreMap_of_categoricalEquivalences hf hψe _
       (MorphismProperty.monomorphisms.infer_property _)⟩
@@ -113,16 +113,16 @@ theorem IsStableEnvelopeOfFibration.exists_comp_eval_eq [E.Quasicategory] [X.Qua
   obtain ⟨ψ, τ, hψ, hτψ, -⟩ :=
     exists_categoricalEquivalences_rightAdjointsOver hp hq (fun s ↦ (hf s).2.1) z
   let o : (Δ[0] : SSet.{u + 1}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
-  obtain ⟨b, hb⟩ := exists_whiskerLeft_mapsOverEvaluation (a := v ≫ p) (p := p)
+  obtain ⟨b, hb⟩ := exists_whiskerLeft_mapsOverFamily (a := v ≫ p) (p := p)
     (Q := IsFiberwiseRightAdjoint (v ≫ p) p) (T := Δ[0]) (fst _ _ ≫ v)
     (Category.assoc _ _ _) fun t ↦ by simpa using hv'
   have hl {A : SSet.{u + 1}} (k : (Δ[0] : SSet.{u + 1}) ⟶ A) :
       lift (𝟙 E) (SSet.const o) ≫ E ◁ k = lift (𝟙 E) (SSet.const (k.app (op ⦋0⦌) o)) := by
     rw [lift_whiskerLeft, SSet.const_comp]
   let g : E ⟶ fiberwiseSpectra p :=
-    lift (𝟙 E) (SSet.const ((b ≫ τ).app (op ⦋0⦌) o)) ≫ mapsOverEvaluation _ _ _
+    lift (𝟙 E) (SSet.const ((b ≫ τ).app (op ⦋0⦌) o)) ≫ mapsOverFamily _ _ _
   have hg : IsFiberwiseRightAdjoint (v ≫ p) (fiberwiseSpectra.proj p) g :=
-    prop_mapsOverEvaluation _
+    prop_mapsOverFamily _
   have hgv : g ≫ fiberwiseSpectra.eval p z.1 = v := by
     rw [Category.assoc, ← hψ, ← hl, Category.assoc, ← MonoidalCategory.whiskerLeft_comp_assoc,
       Category.assoc, hτψ, Category.comp_id, hb, lift_fst_assoc, Category.id_comp]
@@ -139,10 +139,10 @@ theorem IsStableEnvelopeOfFibration.exists_comp_eval_eq [E.Quasicategory] [X.Qua
   exact (pullback.lift_fst _ _ _).symm
 
 /-- **Existence and uniqueness of stable envelopes.** Every presentable fibration `p` has a stable
-envelope `u`. For every presentable fibration `q` with stable fibers, composition with `u` is a trivial Kan
-fibration between the cores of the ∞-categories of maps over the base that preserve Cartesian edges
-and have a left adjoint on each fiber. Every stable envelope of `p` factors strictly through `u` by
-a categorical equivalence. -/
+envelope `u`. For every presentable fibration `q` with stable fibers, composition with `u` is a
+trivial Kan fibration between the cores of the ∞-categories of maps over the base that preserve
+Cartesian edges and have a left adjoint on each fiber. Every stable envelope of `p` factors strictly
+through `u` by a categorical equivalence. -/
 theorem exists_isStableEnvelopeOfFibration [X.Quasicategory] [S.Quasicategory]
     (hp : IsPresentableFibration.{u, u + 1} p) :
     ∃ (X' : SSet.{u + 1}) (_ : X'.Quasicategory) (v : X' ⟶ X), IsStableEnvelopeOfFibration p v ∧

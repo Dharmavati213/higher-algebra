@@ -98,7 +98,8 @@ private theorem rightAdjointFunctors_le [C.Quasicategory] [D.Quasicategory] (hD 
     (rightAdjointFunctors D C) ≤ reducedExcisiveFunctors D C := by
   have h := (range_le_reducedExcisiveFunctors_iff (rightAdjointFunctors D C).ι).2 fun x ↦
     (reduced_excisive_iff_preservesFiniteLimits hD).2
-      (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint (Quasicategory.prop_fullSubcategory x).choose_spec)
+      (preservesFiniteLimits_of_isQuasicategoryLeftAdjoint
+        (Quasicategory.prop_fullSubcategory x).choose_spec)
   simpa using h
 
 /-- **Stable envelopes of presentable ∞-categories exist.** For a presentable ∞-category `C`, the

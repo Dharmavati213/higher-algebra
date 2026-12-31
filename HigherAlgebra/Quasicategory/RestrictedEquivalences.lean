@@ -34,8 +34,8 @@ variable {X Y : SSet.{u}}
 
 /-- A full subcategory of `X` that is contained in the simplicial subset `A` is a full subcategory
 of `A`. -/
-private theorem exists_iso_fullSubcategory {A : X.Subcomplex} {P : ObjectProperty X.HomotopyCategory}
-    (h : fullSubcategory X P ≤ A) :
+private theorem exists_iso_fullSubcategory {A : X.Subcomplex}
+    {P : ObjectProperty X.HomotopyCategory} (h : fullSubcategory X P ≤ A) :
     ∃ e : (fullSubcategory X P : SSet.{u}) ≅
         (fullSubcategory (A : SSet.{u}) (P.inverseImage (mapHomotopyCategory A.ι)) : SSet.{u}),
       e.hom ≫ (fullSubcategory (A : SSet.{u}) _).ι ≫ A.ι = (fullSubcategory X P).ι := by

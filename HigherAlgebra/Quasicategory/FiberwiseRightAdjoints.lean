@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.Quasicategory.MapsOverEvaluation
+public import HigherAlgebra.Quasicategory.MapsOverFamily
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.PresentableFibrations
@@ -70,8 +70,8 @@ theorem isFiberwiseRightAdjoint_iff {g : E ⟶ X} (w : g ≫ p = q) :
           IsQuasicategoryLeftAdjoint L (mapOnFibers w s) :=
   ⟨fun h ↦ h.choose_spec, fun h ↦ ⟨w, h⟩⟩
 
-/-- A description of the simplicial set of the fiberwise right adjoints in which the condition that a
-map lies over `S` is omitted. -/
+/-- A description of the simplicial set of the fiberwise right adjoints that omits the condition
+that a map lies over `S`. -/
 theorem mapsOverSubcomplex_isFiberwiseRightAdjoint_eq (q : E ⟶ S) (p : X ⟶ S) :
     mapsOverSubcomplex q p (IsFiberwiseRightAdjoint q p) =
       fullSubcategory (overMappingSpace (Over.mk q) (Over.mk p)) fun F ↦
@@ -133,7 +133,8 @@ private theorem isCartesianEdge_of_isEquivalenceEdge [X.Quasicategory] [S.Quasic
 /-- Constant edges are Cartesian. -/
 private theorem isCartesianEdge_const [X.Quasicategory] [S.Quasicategory] [InnerFibration p]
     (x : X _⦋0⦌) : IsCartesianEdge p (SSet.const x) := by
-  exact isCartesianEdge_of_isEquivalenceEdge (UniversalToposSheafMorphisms.isEquivalenceEdge_const x)
+  exact isCartesianEdge_of_isEquivalenceEdge
+    (UniversalToposSheafMorphisms.isEquivalenceEdge_const x)
 
 private theorem areHomotopic_baseChangeMap_aux [X.Quasicategory] [S.Quasicategory]
     (hp : IsCartesianFibration p) {f g : E ⟶ X} (hf : f ≫ p = q) (hg : g ≫ p = q)

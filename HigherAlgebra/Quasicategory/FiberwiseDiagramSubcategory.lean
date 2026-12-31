@@ -328,7 +328,8 @@ theorem exists_strictFiber_iso (s : S _⦋0⦌) (T : ((ihom K).obj (strictFiber 
   have key {A : SSet.{u}} (f : A ⟶ strictFiber (fiberwiseDiagrams.proj K p) s) (a : A _⦋0⦌) :
       (functionSpaceVertexEquiv K _).symm ((f ≫ c.hom).app (op ⦋0⦌) a) ≫ pullback.fst _ _ =
         (functionSpaceVertexEquiv K X).symm ((fiberwiseDiagrams.ι K p).app (op ⦋0⦌)
-          ((pullback.fst (fiberwiseDiagrams.proj K p) (SSet.const s)).app (op ⦋0⦌) (f.app (op ⦋0⦌) a))) := by
+          ((pullback.fst (fiberwiseDiagrams.proj K p) (SSet.const s)).app (op ⦋0⦌)
+            (f.app (op ⦋0⦌) a))) := by
     rw [LocalEquivalences.functionSpaceVertexEquiv_symm_app, Category.assoc,
       ← uncurry_natural_right, Category.assoc, hc, ← Category.assoc,
       ← LocalEquivalences.functionSpaceVertexEquiv_symm_app]
