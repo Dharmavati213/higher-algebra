@@ -11,7 +11,7 @@ import HigherAlgebra.FiniteSpaces.ZeroSphereArrow
 import HigherAlgebra.Presentable.ArrowTarget
 import HigherAlgebra.Presentable.FiberwiseSpectraEnvelope
 import HigherAlgebra.Presentable.StableEnvelopeInvariance
-import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherAlgebra.SimplicialSet.MonoEdge
 import HigherAlgebra.Spectra.ArrowTargetSpectra
 import HigherAlgebra.Spectra.Evaluation.ZeroSpherePushout
 import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
@@ -58,7 +58,7 @@ private theorem mono_of_isPushoutSquare
       (α.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).1 = squareRightEdge σ)
     (hz : IsFinal _ (α.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) : Mono α := by
   have : (finiteSpaces.{u} : SSet.{u + 1}).Quasicategory := finiteSpaces_quasicategory
-  refine mono_of_app_ne α fun h ↦ not_isFinal_of_isPushoutSquare hσ h00 h10 h01 ?_
+  refine SimplicialSet.mono_of_app_ne α fun h ↦ not_isFinal_of_isPushoutSquare hσ h00 h10 h01 ?_
   rw [← h] at hz
   have hz := (isFinal_pointedObjects_iff (C := (finiteSpaces.{u} : SSet.{u + 1})) _).1 hz
   have key : (pointedObjectsTarget _).app (op ⦋0⦌)

@@ -45,7 +45,7 @@ section Adjoints
 
 variable {X Y C : SSet.{v}} [X.Quasicategory] [Y.Quasicategory] [C.Quasicategory]
 
-/-- Precomposition with an equivalence does not change whether a functor has a left adjoint. -/
+/-- If a functor has a left adjoint, then so does its precomposition with an equivalence. -/
 private theorem exists_leftAdjoint_comp {φ : X ⟶ Y} (hφ : SSet.categoricalEquivalences φ)
     {g : Y ⟶ C} (h : ∃ L, IsQuasicategoryLeftAdjoint L g) :
     ∃ L, IsQuasicategoryLeftAdjoint L (φ ≫ g) := by

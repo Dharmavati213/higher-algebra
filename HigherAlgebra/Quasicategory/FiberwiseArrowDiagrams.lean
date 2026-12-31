@@ -3,13 +3,9 @@ module
 public import HigherAlgebra.Quasicategory.FiberwiseDiagramSubcategory
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import LeanFormalizations.Quasicategories.InitialObjects
-import HigherAlgebra.Quasicategories.RepresentedMorphisms
-import HigherAlgebra.Quasicategories.Triangles
-import HigherAlgebra.Quasicategory.Cylinders
+import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherAlgebra.Quasicategory.FinalContraction
-import HigherToposTheory.Chapter5.LeftKanExtensionComparison
-import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
-import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfinitePlusSheaf
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 
@@ -30,15 +26,15 @@ with value `z`: it takes `F` to the arrows `F(H(k, t))`. The functor in the othe
 the sources. One composite is the identity. For the other composite let `X` be a diagram of arrows
 with constant target, seen as a function `X(k, t)`. The two homotopies `X(H(k, t), min r t)` and
 `X(H(k, min r t), t)` in the variable `r` start at `X(H(k, t), 0)` and at `X(k, t)`, and both end at
-`X(H(k, t), t)`.
+`X(H(k, t), t)`. The sources `X(k, 0)` do not depend on `r`. To see that these are homotopies in the
+∞-category of diagrams, we regard a diagram of arrows with constant target as an arrow of
+`Fun(K, C)` whose target is a constant diagram.
 -/
 
 public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory
-open HigherToposTheory.GiraudDisjointness (interval_hom_ext lift_intervalMin_const_one
-  lift_intervalMin_const_zero vtx)
 open HigherToposTheory.HypercoverFiniteRefinement
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.UniversalToposSheafMorphisms (isEquivalenceEdge_const)
@@ -48,59 +44,6 @@ open scoped Simplicial
 universe u
 
 namespace HigherAlgebra.Quasicategory
-
-section Edges
-
-variable {X Y K : SSet.{u}} [X.Quasicategory]
-
-private theorem isEquivalenceEdge_iff_isIso (e : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsEquivalenceEdge e ↔ IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv e))) :=
-  Quasicategories.Represents.isEquivalenceEdge_iff ⟨_, Equiv.symm_apply_apply _ _, rfl⟩
-
-/-- An edge is an equivalence if and only if it is Cartesian and its image is an equivalence. -/
-private theorem isEquivalenceEdge_iff_isCartesianEdge [Y.Quasicategory] (p : X ⟶ Y)
-    [InnerFibration p] (e : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsEquivalenceEdge e ↔ IsCartesianEdge p e ∧ IsEquivalenceEdge (e ≫ p) := by
-  rw [isEquivalenceEdge_iff_isIso e, isIso_homMk_iff_isPCartesianEdge_and_isIso_homMk_map p]
-  refine and_congr ?_ (Iff.symm ?_)
-  · rw [isPCartesianEdge_iff_shared]
-    rw [Edge.mk'_edge, Equiv.symm_apply_apply, isCartesianEdge_iff_shared]
-  · refine Quasicategories.Represents.isEquivalenceEdge_iff ⟨_, (Equiv.symm_apply_eq _).2 ?_, rfl⟩
-    rw [SSet.Edge.map_edge, SSet.Edge.mk'_edge, SSet.yonedaEquiv_comp]
-
-/-- The two outer sides and the diagonal of a square form a triangle. -/
-private theorem isTriangle_diagonal {X : SSet.{u}} (F : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ X) :
-    Quasicategories.IsTriangle (lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ F)
-      (lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) ≫ F) (lift (𝟙 _) (𝟙 _) ≫ F) := by
-  refine Quasicategories.IsTriangle.map (F := F)
-    ⟨lift (stdSimplex.σ 1) (stdSimplex.σ 0), ?_, ?_, ?_⟩
-  · exact CartesianMonoidalCategory.hom_ext _ _
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (1 : Fin 2).predAbove ((2 : Fin 3).succAbove r) = r) (y k))
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (0 : Fin 2).predAbove ((2 : Fin 3).succAbove r) = 0) (y k))
-  · exact CartesianMonoidalCategory.hom_ext _ _
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (1 : Fin 2).predAbove ((0 : Fin 3).succAbove r) = 1) (y k))
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (0 : Fin 2).predAbove ((0 : Fin 3).succAbove r) = r) (y k))
-  · exact CartesianMonoidalCategory.hom_ext _ _
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (1 : Fin 2).predAbove ((1 : Fin 3).succAbove r) = r) (y k))
-      (interval_hom_ext fun n y k ↦ (by decide : ∀ r : Fin 2,
-        (0 : Fin 2).predAbove ((1 : Fin 3).succAbove r) = r) (y k))
-
-/-- An arrow between final objects is an equivalence. -/
-private theorem isEquivalenceEdge_of_isFinal (e : (Δ[1] : SSet.{u}) ⟶ X)
-    (h : ∀ i : Fin 2, IsFinal X (e.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i))) :
-    IsEquivalenceEdge e := by
-  obtain ⟨a, ha⟩ := Quasicategories.IsArrow.exists_edge (f := e) ⟨rfl, rfl⟩
-  have h' (i : Fin 2) :=
-    ((SimplicialMap.isHFinal_iff_isFinal _).2 (h i)).isTerminal_homotopyCategory
-  rw [← ha, EdgeClass.isEquivalenceEdge_edge_iff]
-  exact isIso_of_isTerminal (h' 0).some (h' 1).some _
-
-end Edges
 
 /-- A property `Q` of diagrams of arrows with constant target is given by a property `P` of the
 diagrams of the sources, together with the condition that the arrow at `z` is an equivalence. -/
@@ -123,16 +66,6 @@ private noncomputable def family (K C : SSet.{u})
 private theorem ι₁_family : SSet.ι₁ ≫ family K C Q = snd _ _ ≫ proj K (arrowEndpoint C 1) Q :=
   (ι₁_runcurry _).trans ev_comp
 
-private theorem hom_ext_family {L L' : A ⟶ fiberwiseSubdiagrams K (arrowEndpoint C 1) Q}
-    (k : K _⦋0⦌) (h : (K ◁ L) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q =
-      (K ◁ L') ▷ (Δ[1] : SSet.{u}) ≫ family K C Q) : L = L' := by
-  have h' : K ◁ L ≫ ev K _ Q = K ◁ L' ≫ ev K _ Q := by
-    apply runcurry_injective
-    rw [runcurry_comp_left, runcurry_comp_left]
-    exact h
-  refine hom_ext ?_ h'
-  rw [← eval_comp k, ← Category.assoc, ← Category.assoc, comp_eval, comp_eval, h']
-
 private theorem exists_lift_family (G : (K ⊗ A) ⊗ (Δ[1] : SSet.{u}) ⟶ C) (b : A ⟶ C)
     (hb : SSet.ι₁ ≫ G = snd _ _ ≫ b)
     (hQ : ∀ a : A _⦋0⦌, Q (rcurry (lift (𝟙 K) (SSet.const a) ▷ (Δ[1] : SSet.{u}) ≫ G))) :
@@ -145,34 +78,6 @@ private theorem exists_lift_family (G : (K ⊗ A) ⊗ (Δ[1] : SSet.{u}) ⟶ C) 
       rw [runcurry_comp_left, runcurry_rcurry, runcurry_rcurry])
   refine ⟨L, ?_⟩
   rw [family, ← runcurry_comp_left, hL, runcurry_rcurry]
-
-/-- An edge of the diagrams of arrows is an equivalence if it is an equivalence at the sources and
-at the targets of all arrows. -/
-private theorem isEquivalenceEdge_of_family [C.Quasicategory]
-    (hp : IsCartesianFibration (arrowEndpoint C 1))
-    (hQ : IsClosedUnderCartesianSources (arrowEndpoint C 1) Q) (k₀ : K _⦋0⦌)
-    (e : (Δ[1] : SSet.{u}) ⟶ fiberwiseSubdiagrams K (arrowEndpoint C 1) Q)
-    (h : ∀ (k : K _⦋0⦌) (i : Fin 2), IsEquivalenceEdge
-      (lift (lift (SSet.const k) e) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ family K C Q)) :
-    IsEquivalenceEdge e := by
-  have : ((ihom (Δ[1] : SSet.{u})).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
-  have := hp.innerFibration
-  have hc := isCartesianFibration_proj hp hQ
-  have := hc.innerFibration
-  have : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q : SSet.{u}).Quasicategory :=
-    quasicategory_of_innerFibration (proj K (arrowEndpoint C 1) Q)
-  have h' (k : K _⦋0⦌) : IsEquivalenceEdge (e ≫ eval K (arrowEndpoint C 1) Q k) := by
-    refine (isEquivalenceEdge_iff_pointwise _).2 fun v ↦ ?_
-    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-    convert h k i using 1
-    rw [eval, ← Category.assoc, uncurry_natural_left, family, runcurry]
-    simp only [← Category.assoc]
-    congr 1
-  refine (isEquivalenceEdge_iff_isCartesianEdge (proj K (arrowEndpoint C 1) Q) e).2
-    ⟨(isCartesianEdge_proj_iff hp hQ e).2 fun k ↦
-      ((isEquivalenceEdge_iff_isCartesianEdge (arrowEndpoint C 1) _).1 (h' k)).1, ?_⟩
-  rw [← eval_comp k₀, ← Category.assoc]
-  exact ((isEquivalenceEdge_iff_isCartesianEdge (arrowEndpoint C 1) _).1 (h' k₀)).2
 
 section Contraction
 
@@ -224,77 +129,9 @@ private theorem const_contract (a : A _⦋0⦌) :
     change (SSet.const a : K ⟶ A).app d x.1 = (SSet.const a : K ⟶ A).app d (H.app d x)
     simp)
 
-private theorem const_ι₀ (a : A _⦋0⦌) : (lift (𝟙 K) (SSet.const ((SSet.ι₀ : A ⟶ _).app _ a))) =
-      lift (𝟙 K) (SSet.const a) ≫ K ◁ SSet.ι₀ := by
-  rw [lift_whiskerLeft, SSet.const_comp]
-
-private theorem const_ι₁ (a : A _⦋0⦌) : (lift (𝟙 K) (SSet.const ((SSet.ι₁ : A ⟶ _).app _ a))) =
-      lift (𝟙 K) (SSet.const a) ≫ K ◁ SSet.ι₁ := by
-  rw [lift_whiskerLeft, SSet.const_comp]
-
 private theorem contract_whiskerLeft {A' : SSet.{u}} (f : A ⟶ A') :
     (K ◁ f) ▷ (Δ[1] : SSet.{u}) ≫ contract H A' = contract H A ≫ K ◁ f :=
   rfl
-
-private theorem const_lift_contract (a : A _⦋0⦌) :
-    lift (𝟙 K) (SSet.const a) ▷ (Δ[1] : SSet.{u}) ≫ lift (contract H A) (snd _ _) =
-      lift H (snd _ _) ≫ lift (𝟙 K) (SSet.const a) ▷ (Δ[1] : SSet.{u}) :=
-  CartesianMonoidalCategory.hom_ext _ _
-    (by rw [Category.assoc, lift_fst, const_contract, Category.assoc, whiskerRight_fst,
-      lift_fst_assoc])
-    (by rw [Category.assoc, lift_snd, Category.assoc, whiskerRight_snd, lift_snd])
-
-private theorem lift_const_const {X Y B : SSet.{u}} (x : X _⦋0⦌) (y : Y _⦋0⦌) :
-    lift (SSet.const x) (SSet.const y) = (SSet.const (X := B) (show (X ⊗ Y) _⦋0⦌ from (x, y))) :=
-  hom_ext_elements fun _ _ ↦ rfl
-
-private theorem edge_sweep₁ (k : K _⦋0⦌) (y : A _⦋0⦌) (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
-    lift (lift (SSet.const k) (intervalEdge y)) (SSet.const v) ≫ sweep₁ H A =
-      lift (lift (SSet.const (H.app _ (show (K ⊗ Δ[1]) _⦋0⦌ from (k, v)))) (SSet.const y))
-        (lift (𝟙 _) (SSet.const v) ≫ intervalMin) := by
-  have h : lift (SSet.const k) (SSet.const v) ≫ H = (SSet.const (X := Δ[1])
-      (H.app _ (show (K ⊗ Δ[1]) _⦋0⦌ from (k, v)))) := by
-    rw [lift_const_const, SSet.const_comp]
-  simp only [sweep₁, intervalEdge, comp_lift, comp_lift_assoc, lift_fst_assoc, lift_fst,
-    lift_snd_assoc, lift_snd, h]
-
-private theorem edge_sweep₂ (k : K _⦋0⦌) (y : A _⦋0⦌) (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
-    lift (lift (SSet.const k) (intervalEdge y)) (SSet.const v) ≫ sweep₂ H A =
-      lift (lift (lift (SSet.const k) (lift (𝟙 _) (SSet.const v) ≫ intervalMin) ≫ H)
-        (SSet.const y)) (SSet.const v) := by
-  simp only [sweep₂, intervalEdge, comp_lift, comp_lift_assoc, lift_fst_assoc, lift_fst,
-    lift_snd_assoc, lift_snd]
-
-private theorem edge_sweep₁_zero (k : K _⦋0⦌) (y : A _⦋0⦌) :
-    ∃ c, lift (lift (SSet.const k) (intervalEdge y)) (SSet.const (vtx 0)) ≫ sweep₁ H A =
-      SSet.const c := by
-  rw [edge_sweep₁, lift_intervalMin_const_zero, lift_const_const, lift_const_const]
-  exact ⟨_, rfl⟩
-
-private theorem edge_sweep₁_one (h₁ : SSet.ι₁ ≫ H = SSet.const z) (k : K _⦋0⦌) (y : A _⦋0⦌) :
-    lift (lift (SSet.const k) (intervalEdge y)) (SSet.const (vtx 1)) ≫ sweep₁ H A =
-      intervalEdge z ≫ lift (𝟙 K) (SSet.const y) ▷ (Δ[1] : SSet.{u}) := by
-  have hk : H.app (op ⦋0⦌) (k, vtx 1) = z := (app_ι₁ h₁ k (X := K) k).trans (by simp)
-  rw [edge_sweep₁, lift_intervalMin_const_one]
-  change lift (lift (SSet.const (H.app (op ⦋0⦌) (k, vtx 1))) _) _ = _
-  rw [hk, intervalEdge, lift_whiskerRight, comp_lift,
-    Category.comp_id, SSet.comp_const]
-
-private theorem edge_sweep₂_zero (k : K _⦋0⦌) (y : A _⦋0⦌) :
-    ∃ c, lift (lift (SSet.const k) (intervalEdge y)) (SSet.const (vtx 0)) ≫ sweep₂ H A =
-      SSet.const c := by
-  rw [edge_sweep₂, lift_intervalMin_const_zero, lift_const_const, SSet.const_comp,
-    lift_const_const, lift_const_const]
-  exact ⟨_, rfl⟩
-
-private theorem edge_sweep₂_one (k : K _⦋0⦌) (y : A _⦋0⦌) :
-    lift (lift (SSet.const k) (intervalEdge y)) (SSet.const (vtx 1)) ≫ sweep₂ H A =
-      (intervalEdge k ≫ H) ≫ SSet.ι₁ ≫ lift (𝟙 K) (SSet.const y) ▷ (Δ[1] : SSet.{u}) := by
-  have h : SSet.ι₁ ≫ lift (𝟙 K) (SSet.const y) ▷ (Δ[1] : SSet.{u}) =
-      lift (lift (𝟙 K) (SSet.const y)) (SSet.const (vtx 1)) := by
-    rw [SSet.ι₁, lift_whiskerRight, Category.id_comp]
-  rw [edge_sweep₂, lift_intervalMin_const_one, h, comp_lift, comp_lift, Category.comp_id,
-    SSet.comp_const, SSet.comp_const, intervalEdge]
 
 private theorem edge_contract (k : K _⦋0⦌) :
     lift (SSet.const k) (𝟙 A) ▷ (Δ[1] : SSet.{u}) ≫ contract H A =
@@ -330,6 +167,20 @@ private theorem ι₀_sweep₂ (h₀ : SSet.ι₀ ≫ H = 𝟙 K) :
   hom_ext_elements fun d x ↦ Prod.ext (Prod.ext ((congrArg (H.app d) (Prod.ext rfl
     (SSet.stdSimplex.ext _ _ fun _ ↦ min_eq_left (Fin.zero_le _)))).trans
       (app_ι₀ h₀ x.1.1)) rfl) rfl
+
+/-- The sources of the first homotopy are constant. -/
+private theorem source_sweep₁ (h₀ : SSet.ι₀ ≫ H = 𝟙 K) :
+    SSet.ι₀ ≫ sweep₁ H A = K ◁ fst _ _ ≫ SSet.ι₀ :=
+  hom_ext_elements fun _ x ↦ Prod.ext (Prod.ext (app_ι₀ h₀ x.1) rfl)
+    (SSet.stdSimplex.ext _ _ fun _ ↦ min_eq_right (Fin.zero_le _))
+
+/-- The sources of the second homotopy are constant. -/
+private theorem source_sweep₂ (h₀ : SSet.ι₀ ≫ H = 𝟙 K) :
+    SSet.ι₀ ≫ sweep₂ H A = K ◁ fst _ _ ≫ SSet.ι₀ :=
+  hom_ext_elements fun d x ↦ Prod.ext (Prod.ext (by
+    refine Eq.trans ?_ (app_ι₀ h₀ x.1)
+    exact congrArg (H.app d) (Prod.ext rfl
+      (SSet.stdSimplex.ext _ _ fun _ ↦ min_eq_right (Fin.zero_le _)))) rfl) rfl
 
 /-- The targets of the first homotopy do not depend on the vertex of `K`. -/
 private theorem target_sweep₁ (h₁ : SSet.ι₁ ≫ H = SSet.const z) : SSet.ι₁ ≫ sweep₁ H A =
@@ -370,138 +221,119 @@ private theorem ι₁_diagram (y : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q
       lift (𝟙 K) (SSet.const y) ≫ SSet.ι₁ ≫ family K C Q := rfl
   rw [this, ι₁_family, lift_snd_assoc, SSet.const_comp]
 
-section Equivalence
-
-variable [K.Quasicategory] [C.Quasicategory]
-
 /-- The composite of a functor with the contraction. -/
-private theorem prop_contraction (hz : IsFinal K z)
+private theorem prop_contraction [K.Quasicategory] (hz : IsFinal K z)
     (h₀ : SSet.ι₀ ≫ H = 𝟙 K) (h₁ : SSet.ι₁ ≫ H = SSet.const z)
-    (hQ : IsSourceProperty z P Q) :
-    IsEquivalenceEdge (intervalEdge z ≫ H) ∧
-      (∀ F : K ⟶ C, P F → Q (rcurry (H ≫ F))) ∧
-      ∀ (Y : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (c : C _⦋0⦌), SSet.ι₁ ≫ Y = SSet.const c →
-        Q (rcurry Y) → Q (rcurry (lift H (snd _ _) ≫ Y)) := by
-  have he : IsEquivalenceEdge (intervalEdge z ≫ H) := by
-    refine isEquivalenceEdge_of_isFinal _ fun i ↦ ?_
-    rw [app_intervalEdge]
-    fin_cases i
-    · exact (app_ι₀ h₀ z).symm ▸ hz
-    · exact (app_ι₁ h₁ z (X := K) z).symm ▸ (by simpa using hz)
-  refine ⟨he, fun F hF ↦ ?_, fun Y c hY hQY ↦ ?_⟩
-  · refine (prop_rcurry_iff hQ (c := F.app _ z) ?_).2 ⟨?_, ?_⟩
-    · rw [← Category.assoc, h₁, SSet.const_comp]
-    · rwa [← Category.assoc, h₀, Category.id_comp]
-    · rw [← Category.assoc]
-      exact isEquivalenceEdge_comp he F
-  · have hY' := (prop_rcurry_iff hQ hY).1 hQY
-    have e₀ : SSet.ι₀ ≫ lift H (snd _ _) = SSet.ι₀ := by
-      rw [comp_lift, h₀]; rfl
-    have e₁ : SSet.ι₁ ≫ lift H (snd _ _) = SSet.const z ≫ SSet.ι₁ := by
-      rw [comp_lift, h₁]; rfl
-    refine (prop_rcurry_iff hQ (c := c) ?_).2 ⟨?_, ?_⟩
-    · rw [← Category.assoc, e₁, Category.assoc, hY]
-      simp
-    · rw [← Category.assoc, e₀]
-      exact hY'.1
-    · have ht := isTriangle_diagonal ((intervalEdge z ≫ H) ▷ (Δ[1] : SSet.{u}) ≫ Y)
-      refine ht.isEquivalenceEdge_comp ?_ ?_
-      · exact isEquivalenceEdge_comp he (SSet.ι₀ ≫ Y)
-      · have hv : (intervalEdge z ≫ H).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = z := by
-          rw [app_intervalEdge]
-          exact (app_ι₁ h₁ z (X := K) z).trans (by simp)
-        rw [← Category.assoc, lift_whiskerRight, SSet.const_comp, hv]
-        exact hY'.2
+    (hQ : IsSourceProperty z P Q) (F : K ⟶ C) (hF : P F) : Q (rcurry (H ≫ F)) := by
+  refine (prop_rcurry_iff hQ (c := F.app _ z) ?_).2 ⟨?_, ?_⟩
+  · rw [← Category.assoc, h₁, SSet.const_comp]
+  · rwa [← Category.assoc, h₀, Category.id_comp]
+  · rw [← Category.assoc]
+    refine isEquivalenceEdge_comp (isEquivalenceEdge_of_isFinal ?_ ?_) F
+    · rw [app_intervalEdge]
+      exact (app_ι₀ h₀ z).symm ▸ hz
+    · rw [app_intervalEdge]
+      exact (app_ι₁ h₁ z (X := K) z).symm ▸ (by simpa using hz)
 
-omit [K.Quasicategory] [C.Quasicategory] in
-private theorem edge_family {B : SSet.{u}} (k : K _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ B)
-    (L : B ⟶ fiberwiseSubdiagrams K (arrowEndpoint C 1) Q) (v : (Δ[1] : SSet.{u}) _⦋0⦌) :
-    lift (lift (SSet.const k) (e ≫ L)) (SSet.const v) ≫ family K C Q =
-      lift (lift (SSet.const k) e) (SSet.const v) ≫ (K ◁ L) ▷ (Δ[1] : SSet.{u}) ≫
-        family K C Q := by
-  rw [← Category.assoc, lift_whiskerRight, lift_whiskerLeft]
+/-- A map to the diagrams of arrows with constant target is determined by its cylinder. -/
+private theorem hom_ext_cylinder (k₀ : K _⦋0⦌) {f g : A ⟶ fiberwiseDiagrams K (arrowEndpoint C 1)}
+    (h : runcurry (uncurry (f ≫ fiberwiseDiagrams.ι K _)) =
+      runcurry (uncurry (g ≫ fiberwiseDiagrams.ι K _))) : f = g := by
+  have h₁ := uncurry_injective (runcurry_injective h)
+  refine pullback.hom_ext h₁ ?_
+  change _ ≫ fiberwiseDiagrams.proj K _ = _ ≫ fiberwiseDiagrams.proj K _
+  rw [← fiberwiseDiagrams.ι_evalAtVertex_comp k₀]
+  simpa only [Category.assoc] using congrArg (· ≫ evalAtVertex k₀ _ ≫ arrowEndpoint C 1) h₁
+
+/-- A cylinder of diagrams of arrows whose sources are constant and whose targets are equivalences
+is a homotopy. We see the diagrams as arrows of `Fun(K, C)` whose targets are constant diagrams. -/
+private theorem exists_areHomotopic_of_cylinder [C.Quasicategory]
+    (S : (K ⊗ (A ⊗ (Δ[1] : SSet.{u}))) ⊗ (Δ[1] : SSet.{u}) ⟶ C) (T : A ⊗ (Δ[1] : SSet.{u}) ⟶ C)
+    (w : SSet.ι₁ ≫ S = snd _ _ ≫ T) (hS : ∃ F, SSet.ι₀ ≫ S = K ◁ fst _ _ ≫ F)
+    (hT : ∀ y, IsEquivalenceEdge (intervalEdge y ≫ T)) :
+    ∃ f g : A ⟶ fiberwiseDiagrams K (arrowEndpoint C 1), AreHomotopic f g ∧
+      runcurry (uncurry (f ≫ fiberwiseDiagrams.ι K _)) =
+        (K ◁ SSet.ι₀) ▷ (Δ[1] : SSet.{u}) ≫ S ∧
+      runcurry (uncurry (g ≫ fiberwiseDiagrams.ι K _)) =
+        (K ◁ SSet.ι₁) ▷ (Δ[1] : SSet.{u}) ≫ S := by
+  have : ((ihom K).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
+  let κ : C ⟶ (ihom K).obj C := curry (snd K C)
+  let G := runcurry (pullback.fst (arrowEndpoint ((ihom K).obj C) 1) κ)
+  have hG : SSet.ι₁ ≫ G = pullback.snd (arrowEndpoint ((ihom K).obj C) 1) κ ≫ κ :=
+    (ι₁_runcurry _).trans pullback.condition
+  obtain ⟨r, hr, -⟩ := fiberwiseDiagrams.exists_lift (K := K) (p := arrowEndpoint C 1)
+    (rcurry ((α_ K (arrowTargetPullback κ) Δ[1]).hom ≫ uncurry G)) (pullback.snd _ _) (by
+      rw [← ι₁_runcurry, runcurry_rcurry]
+      change K ◁ SSet.ι₁ ≫ uncurry G = _
+      rw [← uncurry_natural_left, hG, uncurry_natural_left, uncurry_curry, whiskerLeft_snd])
+  let S' : (A ⊗ (Δ[1] : SSet.{u})) ⊗ (Δ[1] : SSet.{u}) ⟶ (ihom K).obj C :=
+    curry ((α_ K _ _).inv ≫ S)
+  have w' : SSet.ι₁ ≫ S' = T ≫ κ := by
+    rw [← curry_natural_left, ← curry_natural_left, whiskerLeft_snd, ← w]
+    rfl
+  have key (j : A ⟶ A ⊗ (Δ[1] : SSet.{u})) :
+      runcurry (uncurry (((j ≫ liftCylinder S' T w') ≫ r) ≫ fiberwiseDiagrams.ι K _)) =
+        (K ◁ j) ▷ (Δ[1] : SSet.{u}) ≫ S := by
+    rw [Category.assoc, hr, uncurry_natural_left, uncurry_curry, runcurry_comp_left,
+      runcurry_rcurry]
+    change (α_ K A Δ[1]).hom ≫ K ◁ ((j ≫ liftCylinder S' T w') ▷ (Δ[1] : SSet.{u})) ≫
+      uncurry G = _
+    rw [← uncurry_natural_left, ← runcurry_comp_left, Category.assoc, liftCylinder_fst,
+      runcurry_comp_left, runcurry_rcurry, uncurry_natural_left, uncurry_curry]
+    rfl
+  refine ⟨_, _, (areHomotopic_liftCylinder κ w' (fun y ↦ ?_) hT).comp_right r, key _, key _⟩
+  obtain ⟨F, hF⟩ := hS
+  have : SSet.ι₀ ≫ S' = fst _ _ ≫ curry F := by
+    rw [← curry_natural_left, ← curry_natural_left, ← hF]
+    rfl
+  rw [this, ← Category.assoc, intervalEdge, lift_fst, SSet.const_comp]
+  exact isEquivalenceEdge_const _
 
 /-- The endomorphism of the diagrams of arrows that replaces the arrows by the values of the sources
 on the contraction is equivalent to the identity. -/
-private theorem functionSpaceIsoClass_eq_id (hz : IsFinal K z)
+private theorem areHomotopic_id [C.Quasicategory]
     (h₀ : SSet.ι₀ ≫ H = 𝟙 K) (h₁ : SSet.ι₁ ≫ H = SSet.const z)
     (hp : IsCartesianFibration (arrowEndpoint C 1))
-    (hcl : IsClosedUnderCartesianSources (arrowEndpoint C 1) Q)
     (hQ : IsSourceProperty z P Q)
     (Θ : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q : SSet.{u}) ⟶
       fiberwiseSubdiagrams K (arrowEndpoint C 1) Q)
     (hΘ : (K ◁ Θ) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q =
       contract H _ ≫ SSet.ι₀ ≫ family K C Q) :
-    functionSpaceIsoClass Θ = functionSpaceIsoClass (𝟙 _) := by
-  obtain ⟨-, hF, hD⟩ := prop_contraction hz h₀ h₁ hQ
-  obtain ⟨L₁, hL₁⟩ := exists_lift_family (Q := Q) (sweep₁ H _ ≫ family K C Q)
+    AreHomotopic Θ (𝟙 _) := by
+  have : ((ihom (Δ[1] : SSet.{u})).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
+  have := (fiberwiseDiagrams.isCartesianFibration_proj (K := K) hp).innerFibration
+  have := quasicategory_of_innerFibration (fiberwiseDiagrams.proj K (arrowEndpoint C 1))
+  obtain ⟨f₁, g₁, h, hf₁, hg₁⟩ := exists_areHomotopic_of_cylinder (sweep₁ H _ ≫ family K C Q)
     (lift (lift (SSet.const z) (fst _ _)) (snd _ _) ≫ family K C Q)
     (by rw [← Category.assoc, target_sweep₁ h₁, Category.assoc])
-    (forall_vertex_cylinder (fun y ↦ by
-      rw [const_ι₀, comp_whiskerRight, Category.assoc, ← Category.assoc (_ ▷ _) (sweep₁ H _),
-        ι₀_sweep₁, Category.assoc, ← Category.assoc, const_contract, Category.assoc]
-      exact hF _ ((prop_rcurry_iff hQ (ι₁_diagram y)).1 (prop_diagram y)).1) (fun y ↦ by
-      rw [const_ι₁, comp_whiskerRight, Category.assoc, ← Category.assoc (_ ▷ _) (sweep₁ H _),
-        ι₁_sweep₁, ← Category.assoc, const_lift_contract, Category.assoc]
-      exact hD _ _ (ι₁_diagram y) (prop_diagram y)))
-  obtain ⟨L₂, hL₂⟩ := exists_lift_family (Q := Q) (sweep₂ H _ ≫ family K C Q)
+    ⟨_, by rw [← Category.assoc, source_sweep₁ h₀, Category.assoc]⟩ fun y ↦ by
+      convert ((prop_rcurry_iff hQ (ι₁_diagram y)).1 (prop_diagram y)).2 using 1
+      rw [diagram, ← Category.assoc, ← Category.assoc]
+      congr 1
+  obtain ⟨f₂, g₂, h', hf₂, hg₂⟩ := exists_areHomotopic_of_cylinder (sweep₂ H _ ≫ family K C Q)
     (fst _ _ ≫ proj K (arrowEndpoint C 1) Q)
-    (by
-      rw [← Category.assoc, target_sweep₂, Category.assoc, ι₁_family, lift_snd_assoc,
-        Category.assoc])
-    (forall_vertex_cylinder (fun y ↦ by
-      rw [const_ι₀, comp_whiskerRight, Category.assoc, ← Category.assoc (_ ▷ _) (sweep₂ H _),
-        ι₀_sweep₂ h₀, Category.id_comp]
-      exact prop_diagram y) (fun y ↦ by
-      rw [const_ι₁, comp_whiskerRight, Category.assoc, ← Category.assoc (_ ▷ _) (sweep₂ H _),
-        ι₁_sweep₂, ← Category.assoc, const_lift_contract, Category.assoc]
-      exact hD _ _ (ι₁_diagram y) (prop_diagram y)))
-  have e₁ : SSet.ι₀ ≫ L₁ = Θ := by
-    refine hom_ext_family z ?_
-    rw [MonoidalCategory.whiskerLeft_comp, comp_whiskerRight, Category.assoc, hL₁,
-      ← Category.assoc, ι₀_sweep₁, hΘ, Category.assoc]
-  have e₂ : SSet.ι₁ ≫ L₁ = SSet.ι₁ ≫ L₂ := by
-    refine hom_ext_family z ?_
-    rw [MonoidalCategory.whiskerLeft_comp, comp_whiskerRight, Category.assoc, hL₁,
-      ← Category.assoc, ι₁_sweep₁, MonoidalCategory.whiskerLeft_comp, comp_whiskerRight,
-      Category.assoc, hL₂, ← Category.assoc, ι₁_sweep₂]
-  have e₃ : SSet.ι₀ ≫ L₂ = 𝟙 _ := by
-    refine hom_ext_family z ?_
-    rw [MonoidalCategory.whiskerLeft_comp, comp_whiskerRight, Category.assoc, hL₂,
-      ← Category.assoc, ι₀_sweep₂ h₀]
-    simp
-  have q₁ (y) : IsEquivalenceEdge (intervalEdge y ≫ L₁) := by
-    refine isEquivalenceEdge_of_family hp hcl z _ fun k i ↦ ?_
-    rw [edge_family, hL₁, ← Category.assoc]
-    revert i
-    refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
-    · obtain ⟨c, hc⟩ := edge_sweep₁_zero (H := H) k y
-      rw [hc, SSet.const_comp]
+    (by rw [← Category.assoc, target_sweep₂, Category.assoc, ι₁_family, lift_snd_assoc,
+      Category.assoc])
+    ⟨_, by rw [← Category.assoc, source_sweep₂ h₀, Category.assoc]⟩ fun y ↦ by
+      rw [← Category.assoc, intervalEdge, lift_fst, SSet.const_comp]
       exact isEquivalenceEdge_const _
-    · rw [edge_sweep₁_one h₁, Category.assoc]
-      exact ((prop_rcurry_iff hQ (ι₁_diagram y)).1 (prop_diagram y)).2
-  have q₂ (y) : IsEquivalenceEdge (intervalEdge y ≫ L₂) := by
-    refine isEquivalenceEdge_of_family hp hcl z _ fun k i ↦ ?_
-    rw [edge_family, hL₂, ← Category.assoc]
-    revert i
-    refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
-    · obtain ⟨c, hc⟩ := edge_sweep₂_zero (H := H) k y
-      rw [hc, SSet.const_comp]
-      exact isEquivalenceEdge_const _
-    · have h : (SSet.ι₁ ≫ lift (𝟙 K) (SSet.const y) ▷ (Δ[1] : SSet.{u})) ≫ family K C Q =
-          SSet.const ((proj K (arrowEndpoint C 1) Q).app (op ⦋0⦌) y) := ι₁_diagram y
-      rw [edge_sweep₂_one, Category.assoc, h, SSet.comp_const]
-      exact isEquivalenceEdge_const _
-  have : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q : SSet.{u}).Quasicategory := by
-    have : ((ihom (Δ[1] : SSet.{u})).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
-    have := (isCartesianFibration_proj hp hcl).innerFibration
-    exact quasicategory_of_innerFibration (proj K (arrowEndpoint C 1) Q)
-  have a₁ := LeftKanExtensionComparison.areHomotopic_of_forall_isIsoAt q₁
-  have a₂ := LeftKanExtensionComparison.areHomotopic_of_forall_isIsoAt q₂
-  rw [areHomotopic_iff_functionSpaceIsoClass_eq] at a₁ a₂
-  rw [← e₁, a₁, e₂, ← a₂, e₃]
+  have hL (L : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q : SSet.{u}) ⟶
+      fiberwiseSubdiagrams K (arrowEndpoint C 1) Q) : runcurry (uncurry ((L ≫
+        (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q).ι) ≫ fiberwiseDiagrams.ι K _)) =
+          (K ◁ L) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q := by
+    rw [Category.assoc, uncurry_natural_left, runcurry_comp_left]
+    rfl
+  have e₀ : f₁ = Θ ≫ (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q).ι := hom_ext_cylinder z (by
+    rw [hf₁, hL, hΘ, ← Category.assoc, ι₀_sweep₁, Category.assoc])
+  have e₁ : g₁ = g₂ := hom_ext_cylinder z (by
+    rw [hg₁, hg₂, ← Category.assoc, ← Category.assoc, ι₁_sweep₁, ι₁_sweep₂])
+  have e₂ : f₂ = 𝟙 _ ≫ (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q).ι := hom_ext_cylinder z (by
+    rw [hf₂, hL, ← Category.assoc, ι₀_sweep₂ h₀]
+    simp)
+  refine SliceClassification.areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩ ?_
+  rw [← e₀, ← e₂]
+  exact h.trans (e₁ ▸ h'.symm)
 
-omit [K.Quasicategory] [C.Quasicategory] in
 /-- The sources of the diagrams of arrows. -/
 private theorem exists_sources
     (hQ : IsSourceProperty z P Q)
@@ -517,7 +349,7 @@ private theorem exists_sources
   exact ⟨Subcomplex.lift _ hr, by rw [← uncurry_natural_left, Subcomplex.lift_ι, uncurry_curry]⟩
 
 /-- The values of functors on the contraction. -/
-private theorem exists_values (hz : IsFinal K z)
+private theorem exists_values [K.Quasicategory] (hz : IsFinal K z)
     (h₀ : SSet.ι₀ ≫ H = 𝟙 K) (h₁ : SSet.ι₁ ≫ H = SSet.const z)
     (hQ : IsSourceProperty z P Q)
     (T : ((ihom K).obj C).Subcomplex)
@@ -525,7 +357,7 @@ private theorem exists_values (hz : IsFinal K z)
       ∀ a : A _⦋0⦌, P (lift (𝟙 K) (SSet.const a) ≫ uncurry f)) :
     ∃ Φ : (T : SSet.{u}) ⟶ fiberwiseSubdiagrams K (arrowEndpoint C 1) Q,
       (K ◁ Φ) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q = contract H T ≫ uncurry T.ι := by
-  obtain ⟨-, hF, -⟩ := prop_contraction hz h₀ h₁ hQ
+  have hF := prop_contraction hz h₀ h₁ hQ
   exact exists_lift_family (Q := Q) (contract H T ≫ uncurry T.ι)
     (lift (SSet.const z) (𝟙 _) ≫ uncurry T.ι)
     (by rw [← Category.assoc, ι₁_contract h₁, Category.assoc])
@@ -538,7 +370,8 @@ of diagrams of arrows with constant target that is given by the property `P` of 
 the condition that the arrow at `z` is an equivalence. Then the diagrams with the property `Q` are
 equivalent to the full subcategory `T` of `Fun(K, C)` on the functors with the property `P`. Under
 the equivalence the evaluation at `s` is the restriction of functors along `α`. -/
-theorem exists_categoricalEquivalences_of_isFinal (hz : IsFinal K z)
+theorem exists_categoricalEquivalences_of_isFinal [K.Quasicategory] [C.Quasicategory]
+    (hz : IsFinal K z)
     (hp : IsCartesianFibration (arrowEndpoint C 1))
     (hcl : IsClosedUnderCartesianSources (arrowEndpoint C 1) Q)
     (hQ : IsSourceProperty z P Q)
@@ -560,14 +393,15 @@ theorem exists_categoricalEquivalences_of_isFinal (hz : IsFinal K z)
     have : K ◁ Φ ≫ SSet.ι₀ ≫ family K C Q =
       SSet.ι₀ ≫ (K ◁ Φ) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q := rfl
     rw [this, hΦ, ← Category.assoc, ι₀_contract h₀, Category.id_comp]
-  have hΨΦ := functionSpaceIsoClass_eq_id hz h₀ h₁ hp hcl hQ (Ψ ≫ Φ) (by
+  have hΨΦ := areHomotopic_id h₀ h₁ hp hQ (Ψ ≫ Φ) (by
     rw [MonoidalCategory.whiskerLeft_comp, comp_whiskerRight, Category.assoc, hΦ, ← hΨ,
       ← Category.assoc, contract_whiskerLeft, Category.assoc])
   have : (fiberwiseSubdiagrams K (arrowEndpoint C 1) Q : SSet.{u}).Quasicategory := by
     have : ((ihom (Δ[1] : SSet.{u})).obj C).Quasicategory := functorSimplicialSet_quasicategory _ C
     have := (isCartesianFibration_proj hp hcl).innerFibration
     exact quasicategory_of_innerFibration (proj K (arrowEndpoint C 1) Q)
-  refine ⟨Φ, (categoricalEquivalences_iff_exists_inverse Φ).2 ⟨Ψ, by rw [hΦΨ], hΨΦ⟩, ?_⟩
+  refine ⟨Φ, (categoricalEquivalences_iff_exists_inverse Φ).2 ⟨Ψ, by rw [hΦΨ],
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hΨΦ⟩, ?_⟩
   apply runcurry_injective
   rw [comp_eval, runcurry_comp_left, runcurry_comp_left, runcurry_comp_pre]
   change _ ≫ (K ◁ Φ) ▷ (Δ[1] : SSet.{u}) ≫ family K C Q = _
@@ -576,8 +410,6 @@ theorem exists_categoricalEquivalences_of_isFinal (hz : IsFinal K z)
   refine (edge_contract _).trans ?_
   rw [hHα]
   exact CartesianMonoidalCategory.hom_ext _ _ (by simp) (by simp)
-
-end Equivalence
 
 end Contraction
 

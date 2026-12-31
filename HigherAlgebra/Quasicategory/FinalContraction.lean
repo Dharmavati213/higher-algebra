@@ -1,15 +1,18 @@
 module
 
 public import HigherAlgebra.Quasicategory.Cylinders
+public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Quasicategories.CellExtension
+import HigherAlgebra.Quasicategories.Triangles
+import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 
 /-!
 # Contractions to a final object
 
 Let `S` be a simplicial set with a final vertex `z`, and let `α` be an arrow from `s` to `z`. We
 construct a homotopy from the identity of `S` to the constant map with value `z` whose component
-at `s` is the arrow `α`.
+at `s` is the arrow `α`. We also show that an arrow between final objects is an equivalence.
 -/
 
 public section
@@ -23,6 +26,18 @@ open scoped Simplicial
 universe u
 
 namespace HigherAlgebra.Quasicategory
+
+/-- An arrow between final objects of an ∞-category is an equivalence. -/
+theorem isEquivalenceEdge_of_isFinal {X : SSet.{u}} [X.Quasicategory]
+    {e : (Δ[1] : SSet.{u}) ⟶ X}
+    (h₀ : IsFinal X (e.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0)))
+    (h₁ : IsFinal X (e.app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 1))) :
+    IsEquivalenceEdge e := by
+  obtain ⟨a, ha⟩ := Quasicategories.IsArrow.exists_edge (f := e) ⟨rfl, rfl⟩
+  obtain ⟨t₀⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 h₀).isTerminal_homotopyCategory
+  obtain ⟨t₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 h₁).isTerminal_homotopyCategory
+  rw [← ha, EdgeClass.isEquivalenceEdge_edge_iff]
+  exact Limits.isIso_of_isTerminal t₀ t₁ _
 
 /-- A simplex of the interval is constant with value `0`, or its last vertex is `1`. -/
 private theorem interval_cases {m : ℕ} (t : (Δ[1] : SSet.{u}) _⦋m⦌) :

@@ -8,25 +8,22 @@ public import LeanFormalizations.Quasicategories.InitialObjects
 import HigherAlgebra.Excision.Reduction
 import HigherAlgebra.FiniteSpaces.Colimits
 import HigherAlgebra.Quasicategories.Triangles
-import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
+import HigherAlgebra.Quasicategory.FinalContraction
 import HigherToposTheory.Chapter5.CompactArrowObjects
 -- `upperLeftCorner` is not exposed, and the lemma that computes it is private.
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
-import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter6.SaturatedPushoutSquares
 import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
 import HigherToposTheory.Chapter7.ContinuousMapGeometricMorphism
-import HigherToposTheory.Chapter7.PointedGroupObjects
 import HigherToposTheory.Chapter7.PresheafHomotopyDimension
 
 /-!
 # The arrow from the zero-sphere to the point
 
 The zero-sphere is the pushout of two points over the empty space, with one of the points as base
-point. We show that it is not a final object, so that an arrow from the zero-sphere to a final
-pointed finite space is a monomorphism of simplicial sets. We also show that such an arrow exists.
+point. We show that it is not a final object, and that there is an arrow from the zero-sphere to a
+final pointed finite space.
 -/
 
 public section
@@ -40,40 +37,6 @@ universe u
 
 namespace HigherAlgebra.FiniteSpaces
 
-/-- An arrow with different endpoints is a monomorphism. -/
-theorem mono_of_app_ne {S : SSet.{u}} (α : (Δ[1] : SSet.{u}) ⟶ S)
-    (h : α.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) ≠
-      α.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) : Mono α := by
-  have hv : Function.Injective (α.app (op ⦋0⦌)) := by
-    intro v w hvw
-    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-    obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective w
-    fin_cases i <;> fin_cases j
-    · rfl
-    · exact absurd hvw h
-    · exact absurd hvw.symm h
-    · rfl
-  rw [NatTrans.mono_iff_mono_app]
-  rintro ⟨⟨n⟩⟩
-  rw [mono_iff_injective]
-  intro x y hxy
-  refine stdSimplex.ext _ _ fun k ↦ ?_
-  have := hv (a₁ := (Δ[1] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ k).op x)
-    (a₂ := (Δ[1] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ k).op y) (by
-      have h (z) := ConcreteCategory.congr_hom
-        (α.naturality (SimplexCategory.const ⦋0⦌ ⦋n⦌ k).op) z
-      exact (h x).trans ((congrArg _ hxy).trans (h y).symm))
-  exact congrArg (fun w : (Δ[1] : SSet.{u}) _⦋0⦌ ↦ w 0) this
-
-private theorem isIso_homMk_of_isFinal {C : SSet.{u}} [C.Quasicategory]
-    {e : (Δ[1] : SSet.{u}) ⟶ C} {x y : C _⦋0⦌} (he : Quasicategories.IsArrow e x y)
-    (hx : IsFinal C x) (hy : IsFinal C y) : IsEquivalenceEdge e := by
-  obtain ⟨a, rfl⟩ := he.exists_edge
-  rw [EdgeClass.isEquivalenceEdge_edge_iff]
-  obtain ⟨tx⟩ := ((SimplicialMap.isHFinal_iff_isFinal x).2 hx).isTerminal_homotopyCategory
-  obtain ⟨ty⟩ := ((SimplicialMap.isHFinal_iff_isFinal y).2 hy).isTerminal_homotopyCategory
-  exact isIso_of_isTerminal tx ty _
-
 /-- In a pullback square whose other corners are final, the first corner is final. -/
 private theorem isFinal_of_isPullbackSquare {C : SSet.{u}} [C.Quasicategory]
     {σ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (hσ : IsPullbackSquare σ)
@@ -82,7 +45,7 @@ private theorem isFinal_of_isPullbackSquare {C : SSet.{u}} [C.Quasicategory]
     (h11 : IsFinal C (σ.app (op ⦋0⦌) (squareShapeVertex 1 1))) :
     IsFinal C (σ.app (op ⦋0⦌) (squareShapeVertex 0 0)) := by
   have h := (isPullbackSquare_iff_isEquivalenceEdge_ι₀ σ
-    (isIso_homMk_of_isFinal ⟨rfl, rfl⟩ h01 h11)).1 hσ
+    (Quasicategory.isEquivalenceEdge_of_isFinal h01 h11)).1 hσ
   obtain ⟨a, ha⟩ := Quasicategories.IsArrow.exists_edge (f := SSet.ι₀ ≫ σ)
     (x := σ.app (op ⦋0⦌) (squareShapeVertex 0 0))
     (y := σ.app (op ⦋0⦌) (squareShapeVertex 1 0)) ⟨rfl, rfl⟩
