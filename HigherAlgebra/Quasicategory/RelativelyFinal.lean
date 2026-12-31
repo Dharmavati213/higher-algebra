@@ -28,7 +28,7 @@ dual condition, with the first vertex, describes relatively initial objects
 * If all objects of `X` are final relative to `p` and `p` is surjective on objects, then `p` has the
   lifting property against all inclusions `∂Δ[n] ⟶ Δ[n]`
   (`hasLiftingProperty_boundary_of_isRelativelyFinal`).
-* Suppose that `S₁ ⟶ S` is the inclusion of a coreflective part, in the sense that a homotopy moves
+* Suppose that `S₁ ⟶ S` is the inclusion of a reflective part, in the sense that a homotopy moves
   `S` into `S₁`. If this homotopy has coCartesian lifts and the restriction of `p` to `S₁` has the
   lifting property against the inclusions `∂Δ[n + 1] ⟶ Δ[n + 1]`, then the objects of `X` over `S₁`
   are final relative to `p` (`isRelativelyFinal_of_isPullback`).
@@ -235,7 +235,7 @@ private theorem isCartesianEdge_of_comp_eq_const [S.Quasicategory] [InnerFibrati
     rfl
 
 /-- The source of the edge `{k} ⊗ Δ[1]` of a cylinder lies at time `0`. -/
-theorem δ_one_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
+theorem δ_one_comp_lift_const_id {K : SSet.{u}} (k : K _⦋0⦌) :
     stdSimplex.δ 1 ≫ (lift (SSet.const k) (𝟙 _) : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1]) =
       SSet.const k ≫ ι₀ := by
   rw [SSet.const_comp]
@@ -246,7 +246,7 @@ theorem δ_one_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
     rfl
 
 /-- The target of the edge `{k} ⊗ Δ[1]` of a cylinder lies at time `1`. -/
-theorem δ_zero_lift_const {K : SSet.{u}} (k : K _⦋0⦌) :
+theorem δ_zero_comp_lift_const_id {K : SSet.{u}} (k : K _⦋0⦌) :
     stdSimplex.δ 0 ≫ (lift (SSet.const k) (𝟙 _) : (Δ[1] : SSet.{u}) ⟶ K ⊗ Δ[1]) =
       SSet.const k ≫ ι₁ := by
   rw [SSet.const_comp]
@@ -283,7 +283,7 @@ theorem isRelativelyFinal_of_isPullback [S.Quasicategory] [InnerFibration p]
       obtain ⟨e, he₀, he, he'⟩ := hH y
       refine ⟨e, by rw [he₀, SSet.yonedaEquiv_symm_zero], he.trans ?_, he'⟩
       rw [reassoc_of% lift_const_whiskerRight, reassoc_of% lift_const_whiskerRight] at hy ⊢
-      rw [reassoc_of% δ_one_lift_const, h₀, Category.comp_id, SSet.yonedaEquiv_symm_zero,
+      rw [reassoc_of% δ_one_comp_lift_const_id, h₀, Category.comp_id, SSet.yonedaEquiv_symm_zero,
         SSet.const_comp] at hy
       have hy' := congrArg SSet.yonedaEquiv hy
       rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hy'
@@ -320,7 +320,8 @@ theorem IsRelativelyFinal.of_isPullback {S₁ X₁ : SSet.{u}} {i : S₁ ⟶ S} 
   · rw [Category.assoc, sq.lift_snd, ha]
 
 /-- If all objects are final relative to `p` and `p` is surjective on objects, then `p` has the
-lifting property for boundaries of simplices. -/
+lifting property for boundaries of simplices. By `HigherToposTheory.trivialKanFibrations_iff`, this
+means that `p` is a trivial Kan fibration. -/
 theorem hasLiftingProperty_boundary_of_isRelativelyFinal (h : ∀ x, IsRelativelyFinal p x)
     (h₀ : ∀ s : S _⦋0⦌, ∃ x, p.app (op ⦋0⦌) x = s) (n : ℕ) :
     HasLiftingProperty (boundary.{u} n).ι p := by

@@ -10,23 +10,28 @@ import HigherAlgebra.Quasicategory.RelativeLimitPrism
 import HigherToposTheory.Chapter3.OppositeDiagramNotation
 import HigherToposTheory.Chapter6.ArrowClassLocalityCatClassifier
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
 
 /-!
 # CoCartesian sections over a cone
 
-Let `q : E ⟶ B` be a coCartesian fibration. For `b : A ⟶ B` we consider the ∞-category
-`sections hq b` of coCartesian sections of `q` over `b`, that is, of maps `A ⟶ E` over `B` that send
-each edge to a coCartesian edge. It is defined by the Cartesian sections of the opposite map. In the
-proofs we describe the maps from `T.op` to it as maps `A ⊗ T ⟶ E`.
+Let `q : E ⟶ B` be a coCartesian fibration. A coCartesian section of `q` over `b : A ⟶ B` is a map
+`A ⟶ E` over `B` that sends each edge to a coCartesian edge. We consider the simplicial set
+`cocartesianSectionsOp hq b` of Cartesian sections of the opposite map `q.op` over `b.op`. It is the
+opposite of the ∞-category of coCartesian sections: a map from `T.op` to it is a map `A ⊗ T ⟶ E`
+that is a coCartesian section for each object of `T`. A map of simplicial sets is a categorical
+equivalence if and only if its opposite is one, so the results below also hold for the ∞-categories
+of coCartesian sections themselves.
 
 ## Main results
 
-* `isLimitDiagram_iff_categoricalEquivalences_sectionsRestriction`: a coCartesian fibration over the
-  cone `K◁` is classified by a limit diagram if and only if its coCartesian sections over `K◁`
-  restrict to those over `K` by an equivalence. This is HTT, Proposition 3.3.3.1, for coCartesian
-  fibrations.
-* `categoricalEquivalences_sectionsRestriction`: the restriction is an equivalence if coCartesian
-  sections over `K◁` are relative limit diagrams and coCartesian sections over `K` extend to `K◁`.
+* `isLimitDiagram_iff_categoricalEquivalences_cocartesianSectionsOpRestriction`: a coCartesian
+  fibration over the cone `K◁` is classified by a limit diagram if and only if its coCartesian
+  sections over `K◁` restrict to those over `K` by an equivalence. This is HTT, Proposition 3.3.3.1,
+  for coCartesian fibrations.
+* `categoricalEquivalences_cocartesianSectionsOpRestriction`: the restriction is an equivalence if
+  coCartesian sections over `K◁` are relative limit diagrams and coCartesian sections over `K`
+  extend to `K◁`.
 * `exists_section_of_categoricalEquivalences`: if the restriction is an equivalence, then every
   coCartesian section over `K` extends to `K◁` up to homotopy.
 -/
@@ -74,10 +79,10 @@ private theorem IsSectionFamily.isCocartesianEdge_section {i : A ⟶ B} {φ : A 
 
 variable (hq : IsCartesianFibration (opFunctor.map q)) (b : A ⟶ B)
 
-/-- The simplicial set of coCartesian sections of `q` over `b : A ⟶ B`. It is described by the
-Cartesian sections of the opposite map, so a map `T.op ⟶ sections hq b` is a family of coCartesian
-sections with parameters in `T`. -/
-noncomputable abbrev sections : SSet.{u} :=
+/-- The opposite of the ∞-category of coCartesian sections of `q` over `b : A ⟶ B`. It is defined as
+the simplicial set of Cartesian sections of `q.op` over `b.op`. So a map
+`T.op ⟶ cocartesianSectionsOp hq b` is a family of coCartesian sections with parameters in `T`. -/
+noncomputable abbrev cocartesianSectionsOp : SSet.{u} :=
   flatMapOver (sharpDiagram (opFunctor.map b))
     (MarkedSSetOver.mk (natural (opFunctor.map q) hq) (opFunctor.map q))
 
@@ -86,21 +91,21 @@ private noncomputable abbrev target : MarkedSSetOver B.op :=
   MarkedSSetOver.mk (natural (opFunctor.map q) hq) (opFunctor.map q)
 
 /-- The marked map that corresponds to a family of sections. -/
-private noncomputable def markedFamily (g : T ⟶ sections hq b) :
+private noncomputable def markedFamily (g : T ⟶ cocartesianSectionsOp hq b) :
     sharp.obj A.op ⊗ flat.obj T ⟶ natural (opFunctor.map q) hq :=
   (markedMapOverEquiv (sharpDiagram (opFunctor.map b)) (target hq) (flat.obj T)
     ((flatHomEquiv T _).symm g)).1
 
 /-- The map of simplicial sets under `markedFamily`. -/
-private noncomputable def familyMap (g : T ⟶ sections hq b) : A.op ⊗ T ⟶ E.op :=
+private noncomputable def familyMap (g : T ⟶ cocartesianSectionsOp hq b) : A.op ⊗ T ⟶ E.op :=
   (markedFamily hq b g).hom
 
-private theorem familyMap_comp (g : T ⟶ sections hq b) :
+private theorem familyMap_comp (g : T ⟶ cocartesianSectionsOp hq b) :
     familyMap hq b g ≫ opFunctor.map q = fst _ _ ≫ opFunctor.map b :=
   congrArg Hom.hom (markedMapOverEquiv (sharpDiagram (opFunctor.map b)) (target hq) (flat.obj T)
     ((flatHomEquiv T _).symm g)).2
 
-private theorem isCartesianEdge_familyMap (g : T ⟶ sections hq b)
+private theorem isCartesianEdge_familyMap (g : T ⟶ cocartesianSectionsOp hq b)
     (e : (Δ[1] : SSet.{u}) ⟶ A.op ⊗ T) {v : T _⦋0⦌} (hv : e ≫ snd _ _ = SSet.const v) :
     IsCartesianEdge (opFunctor.map q) (e ≫ familyMap hq b g) :=
   (markedFamily hq b g).map_mem ((mem_tensorObj_marked_iff _ _ _).2
@@ -114,7 +119,7 @@ private theorem exists_familyMap_eq {φ : A.op ⊗ T ⟶ E.op}
     (h : φ ≫ opFunctor.map q = fst _ _ ≫ opFunctor.map b)
     (h' : ∀ (e : (Δ[1] : SSet.{u}) ⟶ A.op ⊗ T) (v : T _⦋0⦌), e ≫ snd _ _ = SSet.const v →
       IsCartesianEdge (opFunctor.map q) (e ≫ φ)) :
-    ∃ g : T ⟶ sections hq b, familyMap hq b g = φ := by
+    ∃ g : T ⟶ cocartesianSectionsOp hq b, familyMap hq b g = φ := by
   let F : (sharpDiagram (opFunctor.map b)).left ⊗ flat.obj T ⟶ (target hq).left :=
     { hom := φ
       map_mem := fun {c} hc ↦ by
@@ -125,18 +130,19 @@ private theorem exists_familyMap_eq {φ : A.op ⊗ T ⟶ E.op}
   refine ⟨flatHomEquiv _ _ ((markedMapOverEquiv _ (target hq) _).symm ⟨F, hF⟩), ?_⟩
   rw [familyMap, markedFamily, Equiv.symm_apply_apply, Equiv.apply_symm_apply]
 
-private theorem familyMap_precomp (j : T ⟶ T') (g : T' ⟶ sections hq b) :
+private theorem familyMap_precomp (j : T ⟶ T') (g : T' ⟶ cocartesianSectionsOp hq b) :
     familyMap hq b (j ≫ g) = A.op ◁ j ≫ familyMap hq b g :=
   congrArg Hom.hom (markedMapOverEquiv_comp (sharpDiagram (opFunctor.map b)) (target hq)
     (flat.map j) ((flatHomEquiv T' _).symm g))
 
-/-- The restriction of coCartesian sections along `i : A' ⟶ A`. -/
-noncomputable abbrev sectionsRestriction (i : A' ⟶ A) : sections hq b ⟶ sections hq (i ≫ b) :=
+/-- The restriction of coCartesian sections along `i : A' ⟶ A`, on the opposite ∞-categories. -/
+noncomputable abbrev cocartesianSectionsOpRestriction (i : A' ⟶ A) :
+    cocartesianSectionsOp hq b ⟶ cocartesianSectionsOp hq (i ≫ b) :=
   flatMapOverPrecomp (sharpDiagramRestriction (opFunctor.map i) (opFunctor.map b))
     (MarkedSSetOver.mk (natural (opFunctor.map q) hq) (opFunctor.map q))
 
-private theorem familyMap_restriction (i : A' ⟶ A) (g : T ⟶ sections hq b) :
-    familyMap hq (i ≫ b) (g ≫ sectionsRestriction hq b i) =
+private theorem familyMap_restriction (i : A' ⟶ A) (g : T ⟶ cocartesianSectionsOp hq b) :
+    familyMap hq (i ≫ b) (g ≫ cocartesianSectionsOpRestriction hq b i) =
       opFunctor.map i ▷ T ≫ familyMap hq b g :=
   congrArg Hom.hom (markedMapOverEquiv_comp_precomp (sharpDiagramRestriction (opFunctor.map i)
     (opFunctor.map b)) (target hq) ((flatHomEquiv T _).symm g))
@@ -160,15 +166,15 @@ private theorem opTensorIso_hom_snd : (opTensorIso A T).hom ≫ snd _ _ = opFunc
 
 /-- The family of coCartesian sections that corresponds to a map to the simplicial set of
 sections. -/
-private noncomputable def sectionFamily (g : T.op ⟶ sections hq b) : A ⊗ T ⟶ E :=
+private noncomputable def sectionFamily (g : T.op ⟶ cocartesianSectionsOp hq b) : A ⊗ T ⟶ E :=
   unopTensor (familyMap hq b g)
 
-private theorem op_sectionFamily (g : T.op ⟶ sections hq b) :
+private theorem op_sectionFamily (g : T.op ⟶ cocartesianSectionsOp hq b) :
     opFunctor.map (sectionFamily hq b g) = (opTensorIso A T).hom ≫ familyMap hq b g :=
   op_unopTensor _
 
 /-- The map of `sectionFamily` is a family of coCartesian sections. -/
-private theorem isSectionFamily_sectionFamily (g : T.op ⟶ sections hq b) :
+private theorem isSectionFamily_sectionFamily (g : T.op ⟶ cocartesianSectionsOp hq b) :
     IsSectionFamily q b (sectionFamily hq b g) := by
   constructor
   · apply opFunctor_map_injective
@@ -191,7 +197,7 @@ private theorem sectionFamily_injective : Function.Injective (sectionFamily (T :
 
 /-- Every family of coCartesian sections comes from a map to the simplicial set of sections. -/
 private theorem exists_sectionFamily_eq {φ : A ⊗ T ⟶ E} (hφ : IsSectionFamily q b φ) :
-    ∃ g : T.op ⟶ sections hq b, sectionFamily hq b g = φ := by
+    ∃ g : T.op ⟶ cocartesianSectionsOp hq b, sectionFamily hq b g = φ := by
   obtain ⟨g, hg⟩ := exists_familyMap_eq hq b (φ := (opTensorIso A T).inv ≫ opFunctor.map φ) (by
       rw [Category.assoc, ← Functor.map_comp, hφ.1, Functor.map_comp, ← opTensorIso_hom_fst,
         Category.assoc, Iso.inv_hom_id_assoc]) fun c v hv ↦ by
@@ -210,15 +216,15 @@ private theorem exists_sectionFamily_eq {φ : A ⊗ T ⟶ E} (hφ : IsSectionFam
   rw [op_sectionFamily, hg, Iso.hom_inv_id_assoc]
 
 /-- `sectionFamily` is natural in the parameters. -/
-private theorem sectionFamily_comp (j : T ⟶ T') (g : T'.op ⟶ sections hq b) :
+private theorem sectionFamily_comp (j : T ⟶ T') (g : T'.op ⟶ cocartesianSectionsOp hq b) :
     sectionFamily hq b (opFunctor.map j ≫ g) = A ◁ j ≫ sectionFamily hq b g := by
   apply opFunctor_map_injective
   rw [Functor.map_comp, op_sectionFamily, op_sectionFamily, familyMap_precomp]
   rfl
 
 /-- The family of a restriction is the restriction of the family. -/
-private theorem sectionFamily_restriction (i : A' ⟶ A) (g : T.op ⟶ sections hq b) :
-    sectionFamily hq (i ≫ b) (g ≫ sectionsRestriction hq b i) =
+private theorem sectionFamily_restriction (i : A' ⟶ A) (g : T.op ⟶ cocartesianSectionsOp hq b) :
+    sectionFamily hq (i ≫ b) (g ≫ cocartesianSectionsOpRestriction hq b i) =
       i ▷ T ≫ sectionFamily hq b g := by
   apply opFunctor_map_injective
   rw [Functor.map_comp, op_sectionFamily, op_sectionFamily, familyMap_restriction]
@@ -238,13 +244,13 @@ private theorem comp_comp_op {A X Y Z : SSet.{u}} {i : A.op ⟶ Z} {s : Z ⟶ X.
 
 /-- A coCartesian fibration over the cone `K◁` is classified by a limit diagram if and only if the
 restriction of its coCartesian sections to `K` is an equivalence. -/
-theorem isLimitDiagram_iff_categoricalEquivalences_sectionsRestriction
+theorem isLimitDiagram_iff_categoricalEquivalences_cocartesianSectionsOpRestriction
     {q : E ⟶ simplicialLeftCone K}
     {χ : (SSet.uliftFunctor.{u + 1, u}).obj (simplicialLeftCone K) ⟶ catInfinity.{u}}
     (hχ : ClassifiesCocartesianFibration q χ) :
     IsLimitDiagram ((uliftLeftConeIso.{u, u + 1} K).inv ≫ χ) ↔
       categoricalEquivalences
-        (sectionsRestriction hχ.2.1 (𝟙 _) (simplicialLeftConeDiagram.app K)) := by
+        (cocartesianSectionsOpRestriction hχ.2.1 (𝟙 _) (simplicialLeftConeDiagram.app K)) := by
   let L := SSet.uliftFunctor.{u + 1, u}
   let B := simplicialLeftCone K
   let hq := hχ.2.1
@@ -343,7 +349,7 @@ private theorem exists_family_extension {q : E ⟶ simplicialJoin Δ[0] K} [Inne
 /-- Let `q` be an inner fibration over the cone `K◁`. If each coCartesian section of `q` is a limit
 diagram relative to `q`, and each coCartesian section over `K` extends to `K◁`, then the restriction
 of coCartesian sections to `K` is an equivalence. -/
-theorem categoricalEquivalences_sectionsRestriction {q : E ⟶ simplicialLeftCone K}
+theorem categoricalEquivalences_cocartesianSectionsOpRestriction {q : E ⟶ simplicialLeftCone K}
     [InnerFibration q] (hq : IsCartesianFibration (opFunctor.map q))
     (h₁ : ∀ s : simplicialLeftCone K ⟶ E, s ≫ q = 𝟙 _ →
       (∀ e : (Δ[1] : SSet.{u}) ⟶ _, IsCocartesianEdge q (e ≫ s)) → IsRelativeLimitDiagram q s)
@@ -351,10 +357,11 @@ theorem categoricalEquivalences_sectionsRestriction {q : E ⟶ simplicialLeftCon
       (∀ e : (Δ[1] : SSet.{u}) ⟶ K, IsCocartesianEdge q (e ≫ t)) →
         ∃ s : simplicialLeftCone K ⟶ E, s ≫ q = 𝟙 _ ∧ simplicialLeftConeDiagram.app K ≫ s = t ∧
           ∀ e : (Δ[1] : SSet.{u}) ⟶ _, IsCocartesianEdge q (e ≫ s)) :
-    categoricalEquivalences (sectionsRestriction hq (𝟙 _) (simplicialLeftConeDiagram.app K)) := by
+    categoricalEquivalences
+      (cocartesianSectionsOpRestriction hq (𝟙 _) (simplicialLeftConeDiagram.app K)) := by
   have : InnerFibration (Y := simplicialJoin Δ[0] K) q := ‹_›
   let i := simplicialLeftConeDiagram.app K
-  let R := sectionsRestriction hq (𝟙 _) i
+  let R := cocartesianSectionsOpRestriction hq (𝟙 _) i
   have key (n : ℕ) : HasLiftingProperty (opFunctor.map (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex).ι)
       R := by
     refine ⟨fun {u v} sq ↦ ?_⟩
@@ -387,10 +394,6 @@ private theorem eq_const_of_isTerminal {P X : SSet.{u}} (hP : IsTerminal P) (o :
     (f : P ⟶ X) : f = SSet.const (f.app (op ⦋0⦌) o) := by
   rw [← SSet.const_comp, hP.hom_ext (SSet.const o) (𝟙 P), Category.id_comp]
 
-private theorem const_app_vertex {K X : SSet.{u}} (x : X _⦋0⦌) (k : K _⦋0⦌) :
-    (SSet.const x : K ⟶ X).app (op ⦋0⦌) k = x :=
-  const_vertex_injective (by rw [← SSet.const_comp, SSet.comp_const])
-
 /-- An edge of `X`, as an edge of the opposite simplicial set. -/
 private def opEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
     Edge (X := X.op) (opObjEquiv.symm y) (opObjEquiv.symm x) where
@@ -403,15 +406,15 @@ each coCartesian section `t` over `A'` is homotopic, through equivalences, to th
 coCartesian section `s` over `A`. -/
 theorem exists_section_of_categoricalEquivalences {A A' B : SSet.{u}} {q : E ⟶ B}
     (hq : IsCartesianFibration (opFunctor.map q)) (b : A ⟶ B) (i : A' ⟶ A)
-    (hR : categoricalEquivalences (sectionsRestriction hq b i)) {t : A' ⟶ E}
+    (hR : categoricalEquivalences (cocartesianSectionsOpRestriction hq b i)) {t : A' ⟶ E}
     (ht : t ≫ q = i ≫ b) (ht' : ∀ e : (Δ[1] : SSet.{u}) ⟶ A', IsCocartesianEdge q (e ≫ t)) :
     ∃ (s : A ⟶ E) (φ : A' ⊗ Δ[1] ⟶ E), s ≫ q = b ∧
       (∀ e : (Δ[1] : SSet.{u}) ⟶ A, IsCocartesianEdge q (e ≫ s)) ∧ φ ≫ q = fst _ _ ≫ i ≫ b ∧
         ι₀ ≫ φ = i ≫ s ∧ ι₁ ≫ φ = t ∧
           ∀ a : A' _⦋0⦌, Nonempty
             (Edge.mk' (SSet.yonedaEquiv (lift (SSet.const a) (𝟙 _) ≫ φ))).InvStruct := by
-  have : (sections hq b).Quasicategory := quasicategory_flatMapOver_natural _ hq
-  have : (sections hq (i ≫ b)).Quasicategory := quasicategory_flatMapOver_natural _ hq
+  have : (cocartesianSectionsOp hq b).Quasicategory := quasicategory_flatMapOver_natural _ hq
+  have : (cocartesianSectionsOp hq (i ≫ b)).Quasicategory := quasicategory_flatMapOver_natural _ hq
   obtain ⟨g, -, hg⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hR
   obtain ⟨H, hH₀, hH₁⟩ :=
     LeanFormalizations.Quasicategories.exists_coherentCylinder_of_functionSpaceIsoClass_eq hg
@@ -423,7 +426,7 @@ theorem exists_section_of_categoricalEquivalences {A A' B : SSet.{u}} {q : E ⟶
   let J := coherentIso.{u}
   let τ := t'.app (op ⦋0⦌) (opObjEquiv.symm o)
   have hτ : t' = SSet.const τ := eq_const_of_isTerminal hP _ _
-  let v : J.op.op ⟶ sections hq (i ≫ b) :=
+  let v : J.op.op ⟶ cocartesianSectionsOp hq (i ≫ b) :=
     opFunctorCompOpFunctorIso.hom.app J ≫ lift (SSet.const τ) (𝟙 J) ≫ H
   let F := sectionFamily hq (i ≫ b) v
   let S := sectionFamily hq b (t' ≫ g)
@@ -437,9 +440,9 @@ theorem exists_section_of_categoricalEquivalences {A A' B : SSet.{u}} {q : E ⟶
         t' ≫ lift (𝟙 _) (SSet.const x) ≫ H := by
       rw [eq_const_of_isTerminal hP (opObjEquiv.symm o) (_ ≫ v),
         eq_const_of_isTerminal hP (opObjEquiv.symm o) (t' ≫ _)]
-      have h₁ := const_app_vertex (K := (Δ[0] : SSet.{u})) (opObjEquiv.symm x : J.op _⦋0⦌) o
-      have h₂ (z : J _⦋0⦌) := const_app_vertex (K := J) τ z
-      have h₃ := const_app_vertex x τ
+      have h₁ := const_app_zero_vertex (A := (Δ[0] : SSet.{u})) (opObjEquiv.symm x : J.op _⦋0⦌) o
+      have h₂ (z : J _⦋0⦌) := const_app_zero_vertex (A := J) τ z
+      have h₃ := const_app_zero_vertex x τ
       refine congrArg SSet.const (congrArg (H.app (op ⦋0⦌)) ?_)
       refine Prod.ext ?_ ?_
       · exact h₂ _

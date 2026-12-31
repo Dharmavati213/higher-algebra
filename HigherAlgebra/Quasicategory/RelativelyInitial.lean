@@ -24,8 +24,9 @@ operations on this one condition.
 * They are stable under pushouts and coproducts (`IsRelativelyInitial.of_isPushout`,
   `IsRelativelyInitial.of_cofan`).
 
-The main consequence is `isRelativeLimitDiagram_map_iff`: if `k : A ⟶ B` is initial for the diagram
-of a cone on `B`, then the cone is a relative limit if and only if its restriction to `A` is one.
+The main consequence is `isRelativeLimitDiagram_map_iff`: if a monomorphism `k : A ⟶ B` is initial
+for the diagram of a cone on `B`, then the cone is a relative limit if and only if its restriction
+to `A` is one.
 -/
 
 public section

@@ -4,9 +4,9 @@ public import HigherToposTheory.Chapter2.CocartesianEdges
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.FactorizationHelpers
-import HigherAlgebra.Quasicategory.CocartesianLifts
-import HigherAlgebra.Quasicategory.EquivalenceEdges
+import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Quasicategory.RelativeLimit
+import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
 import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
@@ -42,23 +42,20 @@ namespace HigherAlgebra.Quasicategory
 variable {C D X S T : SSet.{u}}
 
 /-- Suppose that the image of an edge is coCartesian for the second map. Then the edge is
-coCartesian for the composite if and only if it is coCartesian for the first map. -/
+coCartesian for the composite if and only if it is coCartesian for the first map. One direction is
+`HigherAlgebra.Operads.isCocartesianEdge_comp`. There is a private copy of this statement in
+`HigherAlgebra.MarkedSimplicialSet.LocalFibrations`. -/
 theorem isCocartesianEdge_comp_iff_of_image (p : X ⟶ S) [InnerFibration p] (q : S ⟶ T)
     (e : (Δ[1] : SSet.{u}) ⟶ X) (h : IsCocartesianEdge q (e ≫ p)) :
     IsCocartesianEdge (p ≫ q) e ↔ IsCocartesianEdge p e := by
+  refine ⟨fun he ↦ ?_, fun he ↦ Operads.isCocartesianEdge_comp p q e he h⟩
   open LeanFormalizations.Quasicategories in
   have : InnerFibration (opFunctor.map p) := (innerFibration_iff _).2
     ((innerFibrations_iff_op_innerFibrations p).1 (mem_innerFibrations p))
   rw [HigherToposTheory.isCocartesianEdge_iff_shared,
-    isCocartesianEdge_iff_isCartesianEdge_op] at h ⊢
-  rw [HigherToposTheory.isCocartesianEdge_iff_shared, isCocartesianEdge_iff_isCartesianEdge_op,
-    opFunctor.map_comp]
-  exact isCartesianEdge_comp_iff _ _ _ (by rwa [← opEdgeMap_comp])
-
-private theorem quasicategory_terminal : (⊤_ SSet.{u}).Quasicategory := by
-  refine (quasicategory_iff_innerFibration _).2 ?_
-  rw [terminal.hom_ext (terminal.from _) (𝟙 _)]
-  exact (innerFibration_iff _).2 (innerFibrations.id_mem _)
+    isCocartesianEdge_iff_isCartesianEdge_op] at h he ⊢
+  rw [opFunctor.map_comp] at he
+  exact (isCartesianEdge_comp_iff _ _ _ (by rwa [← opEdgeMap_comp])).1 he
 
 variable [C.Quasicategory]
 
@@ -66,19 +63,10 @@ variable [C.Quasicategory]
 private theorem isCocartesianEdge_point_iff (e : (Δ[1] : SSet.{u}) ⟶ C) :
     IsCocartesianEdge (terminal.from C) e ↔ IsEquivalenceEdge e := by
   have : InnerFibration (terminal.from C) := (quasicategory_iff_innerFibration C).1 inferInstance
-  have : (⊤_ SSet.{u}).Quasicategory := quasicategory_terminal
-  constructor
-  · intro h
-    refine (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).2
-      (nonempty_invStruct_of_isCocartesianEdge (p := terminal.from C) _ ?_
-        ⟨(Edge.InvStruct.invStructId
-          ((terminal.from C).app _ (C.δ 1 (SSet.yonedaEquiv e)))).ofEq ?_⟩)
-    · rwa [Edge.mk'_edge, Equiv.symm_apply_apply]
-    · apply SSet.yonedaEquiv.symm.injective
-      exact terminal.hom_ext _ _
-  · intro h
-    have : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv e))) := h
-    simpa using isCocartesianEdge_of_isIso_homMk (terminal.from C) (Edge.mk' (SSet.yonedaEquiv e))
+  have : (⊤_ SSet.{u}).KanComplex := (HigherToposTheory.kanComplex_iff_hornFilling _).2
+    fun _ _ _ ↦ ⟨terminal.from _, terminal.hom_ext _ _⟩
+  exact (HigherToposTheory.isCocartesianEdge_iff_invStruct_of_kanBase (terminal.from C) e).trans
+    (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct _).symm
 
 omit [C.Quasicategory] in
 private theorem isPullback_prod :
