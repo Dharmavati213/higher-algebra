@@ -13,6 +13,19 @@ import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
 # The tower of excisive approximations
+
+We repeat the approximation step and get a sequence of functors `F_0 ⟶ F_1 ⟶ ⋯` that starts at a
+given functor `F_0 : C ⟶ D`. An approximation tower is such a sequence together with its pointwise
+colimit (`IsApproximationTower`). We prove two facts about it.
+
+* A functor that sends strongly cocartesian cubes to Cartesian cubes inverts the arrow from `F_0` to
+  the colimit, because it inverts every step
+  (`IsApproximationTower.isEquivalenceEdge_representedEdge`).
+* If `D` is differentiable, then the colimit sends strongly cocartesian cubes to Cartesian cubes
+  (`IsApproximationTower.isCubeExcisive`). For a strongly cocartesian cube `X`, every arrow
+  `F_n(X) ⟶ F_{n+1}(X)` factors through a Cartesian cube. So the sequence `F_n(X)` has the same
+  colimit as a sequence of Cartesian cubes, and this colimit is Cartesian because sequential
+  colimits commute with finite limits.
 -/
 
 public section
@@ -38,11 +51,6 @@ structure IsApproximationTower (J : nerve (Set S) ⟶ (ihom C).obj C)
     (X.app (op ⦋0⦌) (nerveVertex (stage n)))) (nerveLEEdge (stage_le_succ n) ≫ X)
   isColimitDiagram (c : C _⦋0⦌) : IsColimitDiagram (K := nerve (ULift.{u} ℕ))
     ((nerveWithTopIso (ULift.{u} ℕ)).hom ≫ X ≫ evalAtVertex c D)
-
-/-- The arrow of the nerve given by `a ≤ b`. -/
-private theorem isArrow_nerveLEEdge {P : Type u} [PartialOrder P] {a b : P} (h : a ≤ b) :
-    IsArrow (nerveLEEdge h) (nerveVertex a) (nerveVertex b) :=
-  ⟨ComposableArrows.ext₀ rfl, ComposableArrows.ext₀ rfl⟩
 
 /-- The arrow from `n` to `n + 1` in the base of the cone on the sequence `0 ≤ 1 ≤ ⋯`. -/
 private theorem natSuccEdge_comp_nerveWithTopIso (n : ℕ) :

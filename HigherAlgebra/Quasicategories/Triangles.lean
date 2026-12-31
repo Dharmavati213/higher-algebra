@@ -24,7 +24,8 @@ source of `f` factors through `f` if the target of `h` inverts `f`.
 public section
 
 open CategoryTheory Opposite SSet HigherToposTheory
-open HigherToposTheory.LocalEquivalences (representedEdge isIso_nativePrecomposition_iff_representedEdge)
+open HigherToposTheory.LocalEquivalences (representedEdge
+  isIso_nativePrecomposition_iff_representedEdge)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
@@ -49,7 +50,8 @@ theorem isArrow_const (x : X _⦋0⦌) : IsArrow (SSet.const x) x x := by
   constructor <;> simp
 
 /-- The arrow given by an edge goes from the source to the target of the edge. -/
-theorem isArrow_edge {x y : X _⦋0⦌} (e : Edge x y) : IsArrow (SSet.yonedaEquiv.symm e.edge) x y := by
+theorem isArrow_edge {x y : X _⦋0⦌} (e : Edge x y) :
+    IsArrow (SSet.yonedaEquiv.symm e.edge) x y := by
   have h {a : (Δ[1] : SSet.{u}) _⦋0⦌} {z : X _⦋0⦌}
       (h : SSet.const a ≫ SSet.yonedaEquiv.symm e.edge = (SSet.const z : Δ[0] ⟶ X)) :
       (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) a = z := by

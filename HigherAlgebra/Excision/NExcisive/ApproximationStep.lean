@@ -9,6 +9,22 @@ import HigherToposTheory.Chapter6.FunctorFamilies
 
 /-!
 # One step of the excisive approximation
+
+Let `C` have finite colimits and a final object, and let `J` be a join cube of `C`: a cube of
+endofunctors that is the identity at the empty set. For a functor `F : C ⟶ D`, the cube
+`T ↦ F(J_T)` has a Cartesian replacement with the same values at the nonempty subsets `T`. Its value
+at the empty set is a functor `F'` with an arrow `F ⟶ F'`. We call this arrow a step of the
+approximation (`IsApproximationStep`) and prove two facts.
+
+* Let `G` be a functor that sends strongly cocartesian cubes to Cartesian cubes. Then `G` inverts
+  the step (`IsApproximationStep.isEquivalenceEdge_representedEdge`). For this we apply the step to
+  the cube `J`. The arrow `F(J) ⟶ F'(J)` factors through the Cartesian replacement of `F(J)`. The
+  Cartesian cube `G(J)` inverts the first factor, and the second factor is an equivalence at the
+  empty set.
+* For every strongly cocartesian cube `X`, the arrow `F(X) ⟶ F'(X)` factors through a Cartesian cube
+  (`IsApproximationStep.exists_isTriangle`). This cube is the Cartesian replacement of `F(X)`. It has
+  an arrow to `F'(X)` because there are arrows `X_{T ∪ U} ⟶ J_T(X_U)` for a strongly cocartesian
+  cube `X`.
 -/
 
 public section
@@ -49,7 +65,8 @@ subsets. So `F'` is the limit of the functors `F(J_T)` over the nonempty subsets
 
 variable [D.Quasicategory]
 
-private theorem admitsFiniteLimits_functors (hD : AdmitsFiniteLimits D) (A : SSet.{u}) :
+/-- If `D` has finite limits, then so do the quasicategories of functors to `D`. -/
+theorem admitsFiniteLimits_functors (hD : AdmitsFiniteLimits D) (A : SSet.{u}) :
     AdmitsFiniteLimits ((ihom A).obj D) := by
   rw [admitsFiniteLimits_iff_exists_isLimitDiagram] at hD ⊢
   intro K _ p

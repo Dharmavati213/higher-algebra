@@ -23,7 +23,8 @@ public section
 open CategoryTheory MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
   HigherToposTheory
 open HigherAlgebra.Limits HigherAlgebra.Quasicategories
-open HigherToposTheory.LocalEquivalences (representedEdge isIso_nativePrecomposition_iff_representedEdge)
+open HigherToposTheory.LocalEquivalences (representedEdge
+  isIso_nativePrecomposition_iff_representedEdge)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
 open HigherToposTheory.UniversalToposSheafMorphisms (isEquivalenceEdge_const

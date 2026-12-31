@@ -48,8 +48,8 @@ theorem isEquivalenceEdge_representedEdge_of_isTriangle {f g h : (Δ[1] : SSet.{
     (fun y hy ↦ by obtain rfl := congrArg SSet.HomotopyCategory.objEquiv hy; exact hg)
   exact key z rfl
 
-/-- Let `f` be an arrow between two colimit cones. If `z` inverts the values of `f` at the objects of
-the base, then it inverts the value of `f` at the cone point. -/
+/-- Let `f` be an arrow between two colimit cones. If `z` inverts the values of `f` at the objects
+of the base, then it inverts the value of `f` at the cone point. -/
 theorem isEquivalenceEdge_representedEdge_of_isColimitDiagram {p q : simplicialRightCone K ⟶ C}
     (hp : IsColimitDiagram p) (hq : IsColimitDiagram q)
     {f : (Δ[1] : SSet.{u}) ⟶ (ihom (simplicialRightCone K)).obj C}
@@ -80,9 +80,15 @@ theorem isEquivalenceEdge_representedEdge_of_isColimitDiagram {p q : simplicialR
 
 /-! ### Sequences -/
 
+/-- For `a ≤ b` the arrow of the nerve goes from `a` to `b`. -/
+theorem isArrow_nerveLEEdge {P : Type u} [PartialOrder P] {a b : P} (h : a ≤ b) :
+    IsArrow (nerveLEEdge h) (nerveVertex a) (nerveVertex b) :=
+  ⟨ComposableArrows.ext₀ rfl, ComposableArrows.ext₀ rfl⟩
+
 /-- For `a ≤ b ≤ c` the arrows of the nerve form a triangle. -/
 theorem isTriangle_nerveLEEdge {P : Type u} [PartialOrder P] {a b c : P} (hab : a ≤ b)
-    (hbc : b ≤ c) : IsTriangle (nerveLEEdge hab) (nerveLEEdge hbc) (nerveLEEdge (hab.trans hbc)) := by
+    (hbc : b ≤ c) :
+    IsTriangle (nerveLEEdge hab) (nerveLEEdge hbc) (nerveLEEdge (hab.trans hbc)) := by
   refine ⟨nerveOrderHom ⟨![a, b, c], ?_⟩, ?_, ?_, ?_⟩
   · intro i j hij
     fin_cases i <;> fin_cases j <;> simp_all [hab.trans hbc]

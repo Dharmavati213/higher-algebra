@@ -163,8 +163,8 @@ structure IsUnionArrow (J : nerve (Set S) ⟶ (ihom C).obj C) (R : nerve (Set S)
     (functionSpaceVertexEquiv _ _ (J ≫ precompFamily R C))
   empty : f ≫ evalAtVertex (nerveVertex ∅) _ = SSet.const (functionSpaceVertexEquiv _ _ R)
 
-/-- Let `R` be a strongly cocartesian cube of functors `A ⟶ C` and let `J` be a join cube. Then there
-is an arrow with values `R_{T ∪ U} ⟶ J_U(R_T)` which is the identity for `U = ∅`. -/
+/-- Let `R` be a strongly cocartesian cube of functors `A ⟶ C` and let `J` be a join cube. Then
+there is an arrow with values `R_{T ∪ U} ⟶ J_U(R_T)` which is the identity for `U = ∅`. -/
 theorem IsJoinCube.exists_isUnionArrow [Finite S] (hJ : IsJoinCube J)
     {R : nerve (Set S) ⟶ (ihom A).obj C}
     (hR : ∀ a, IsStronglyCocartesianCube (R ≫ evalAtVertex a C)) :
@@ -180,7 +180,8 @@ theorem IsJoinCube.exists_isUnionArrow [Finite S] (hJ : IsJoinCube J)
       SliceClassification.isFinal_functor_of_pointwise fun a ↦ ?_
     have h := hJ.singleton s ((R ≫ evalAtVertex a C).app _ T)
     rwa [← precompFamily_evalAtVertex_evalAtVertex, ← Category.assoc] at h
-  have h₀ : (J ≫ precompFamily R C).app (op ⦋0⦌) (nerveVertex ∅) = functionSpaceVertexEquiv _ _ R := by
+  have h₀ : (J ≫ precompFamily R C).app (op ⦋0⦌) (nerveVertex ∅) =
+      functionSpaceVertexEquiv _ _ R := by
     change (precompFamily R C).app _ (J.app _ _) = _
     rw [hJ.empty, precompFamily_app, CategoryTheory.Functor.map_id, Category.comp_id]
   have h₀' : (unionFamily S ≫ (ihom _).map R).app (op ⦋0⦌) (nerveVertex ∅) =
@@ -195,7 +196,8 @@ theorem IsJoinCube.exists_isUnionArrow [Finite S] (hJ : IsJoinCube J)
     · exact absurd rfl hT'
     · exact h₂ s
   obtain ⟨f, hf, hf'⟩ := exists_isArrow_of_isFinal (Q := fun T : Set S ↦ T.encard ≤ 1)
-    (R := fun T : Set S ↦ T = ∅) (G := J ≫ precompFamily R C) (fun T h ↦ by simp [h]) (fun T T' h _ h' ↦ Set.eq_empty_of_subset h h')
+    (R := fun T : Set S ↦ T = ∅) (G := J ≫ precompFamily R C)
+    (fun T h ↦ by simp [h]) (fun T T' h _ h' ↦ Set.eq_empty_of_subset h h')
     ((isPointwiseLeftKan_iff_isStronglyCocartesianCube _).2 h₁) hfinal
     (f₀ := SSet.const (functionSpaceVertexEquiv _ _ (SSet.const (functionSpaceVertexEquiv _ _ R))))
     (by

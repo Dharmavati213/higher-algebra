@@ -22,8 +22,8 @@ right Kan extension of its restriction to the subset exactly when its value at e
 over the elements of the subset above `a` (`isPointwiseRightKan_iff_isLimitOver`).
 
 We extend arrows of diagrams from subsets of `P` to `P`. An arrow extends if its target is a right
-Kan extension from the subset. It also extends from a lower set `R` contained in `Q` if its source is
-a left Kan extension from `Q` and the values of its target are final on `Q` outside of `R`.
+Kan extension from the subset. It also extends from a lower set `R` contained in `Q` if its source
+is a left Kan extension from `Q` and the values of its target are final on `Q` outside of `R`.
 -/
 
 public section
@@ -110,7 +110,8 @@ theorem exists_isArrow_of_isPointwiseRightKan {Q : P → Prop} {F G : nerve P �
       refine (congrArg (· ▷ (Δ[1] : SSet.{u}) ≫ H.h) he.symm).trans ?_
       refine (congrArg (· ≫ H.h) (comp_whiskerRight _ _ _)).trans ((Category.assoc _ _ _).trans ?_)
       exact congrArg (e.hom ▷ (Δ[1] : SSet.{u}) ≫ ·) hH
-    rw [curry_comp_pre, h, ← comp_whiskerRight_assoc, e.hom_inv_id, id_whiskerRight, Category.id_comp, curry_uncurry]
+    rw [curry_comp_pre, h, ← comp_whiskerRight_assoc, e.hom_inv_id, id_whiskerRight,
+      Category.id_comp, curry_uncurry]
 
 /-- Let `R` be a lower set in the subset given by `Q`. An arrow of diagrams on `R` extends to an
 arrow from `F` to `G` if `F` is a left Kan extension from `Q` and the values of `G` on `Q` outside

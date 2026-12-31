@@ -36,9 +36,11 @@ theorem exists_isColimitDiagram_of_interleaving
     {f g : ℕ → ((Δ[1] : SSet.{u}) ⟶ C)} (hf : ∀ n, IsArrow (f n) (x n) (y n))
     (hg : ∀ n, IsArrow (g n) (y n) (x (n + 1)))
     (t : ∀ n, IsTriangle (f n) (g n)
-      (SSet.yonedaEquiv.symm (natSuccEdge n) ≫ simplicialRightConeDiagram.app (nerve (ULift.{u} ℕ)) ≫ c)) :
+      (SSet.yonedaEquiv.symm (natSuccEdge n) ≫
+        simplicialRightConeDiagram.app (nerve (ULift.{u} ℕ)) ≫ c)) :
     ∃ q : simplicialRightCone (nerve (ULift.{u} ℕ)) ⟶ C, IsColimitDiagram q ∧
-      (∀ n, (simplicialRightConeDiagram.app (nerve (ULift.{u} ℕ)) ≫ q).app (op ⦋0⦌) (nerveVertex (ULift.up n)) = y n) ∧
+      (∀ n, (simplicialRightConeDiagram.app (nerve (ULift.{u} ℕ)) ≫ q).app (op ⦋0⦌)
+        (nerveVertex (ULift.up n)) = y n) ∧
       ∃ e, IsEquivalenceEdge e ∧ IsArrow e (colimitConeApex c) (colimitConeApex q) := by
   choose f' hf' using fun n ↦ (hf n).exists_edge
   choose g' hg' using fun n ↦ (hg n).exists_edge

@@ -144,7 +144,8 @@ theorem precompFamily_map_evalAtVertex (R : P ⟶ (ihom A).obj C) (a : A _⦋0�
   erw [uncurry_pre _ D]
   rfl
 
-private theorem yonedaEquiv_curry_fst (g : A ⟶ C) :
+/-- The vertex of a function space given by a map `g`, written with the constant family. -/
+theorem yonedaEquiv_curry_fst (g : A ⟶ C) :
     SSet.yonedaEquiv (curry (fst A (Δ[0] : SSet.{u}) ≫ g)) = functionSpaceVertexEquiv A C g := by
   apply SSet.yonedaEquiv.symm.injective
   rw [Equiv.symm_apply_apply]
