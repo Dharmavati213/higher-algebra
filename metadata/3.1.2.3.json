@@ -1,9 +1,5 @@
 {
   "ref": "3.1.2.3",
-  "state": "reviewed",
-  "spec": "HASpec.operadicLeftKanExistence",
-  "review": {
-    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/324#issuecomment-8191718096",
-    "sha256": "3ed0e33032ac0dfa78fb1aff81c0c4bceddc0bc12dba70c68385ad667dd1617b"
-  }
+  "state": "draft",
+  "spec": "HASpec.operadicLeftKanExistence"
 }

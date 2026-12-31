@@ -309,7 +309,7 @@ def operadicLeftKanExistence : Prop :=
         f₀ ≫ q = pullback.fst _ _ ≫ g →
         isOperadMap (pullback.fst _ _ ≫ p ≫ CartesianMonoidalCategory.fst _ _) (q ≫ r) f₀ →
         isOperadMap (p ≫ CartesianMonoidalCategory.fst _ _) r g →
-        (∃ (f : M ⟶ C) (hf : isOperadMap (p ≫ CartesianMonoidalCategory.fst _ _) (q ≫ r) f),
+        ((∃ (f : M ⟶ C) (hf : isOperadMap (p ≫ CartesianMonoidalCategory.fst _ _) (q ≫ r) f),
           pullback.fst _ _ ≫ f = f₀ ∧ f ≫ q = g ∧ isOperadicLeftKan r q p f hf.1) ↔
         ∀ B : (actSub (p ≫ CartesianMonoidalCategory.fst _ _) : SSet.{u}) _⦋0⦌,
           p.app (op ⦋0⦌) B.val = (one, stdSimplex.obj₀Equiv.symm 1) →
@@ -329,7 +329,7 @@ def operadicLeftKanExistence : Prop :=
             simplicialRightConeDiagram.app K ≫ h ≫ (actSub (q ≫ r)).ι = d₀ ≫ f₀ ∧
             h ≫ (actSub (q ≫ r)).ι ≫ q =
               simplicialRightConeFunctor.map (pullback.fst kLeft kRight) ≫ overCone ≫ MAct.ι ≫ g ∧
-            isOperadicColimit r q h) ∧
+            isOperadicColimit r q h)) ∧
     (∀ (m : ℕ) (M : SSet.{u}) [M.Quasicategory]
       (p : M ⟶ FinitePointed.nerve.{u} ⊗ (Δ[m + 2] : SSet.{u})),
       isOperadFamily (Δ[m + 2] : SSet.{u}) M p →
