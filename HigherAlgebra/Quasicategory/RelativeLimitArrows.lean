@@ -3,7 +3,9 @@ module
 public import HigherAlgebra.Quasicategory.RelativeLimitExponent
 -- `boundary_last_vertex` and the simplicial set with two points are private in these files.
 import HigherAlgebra.Fibrations.EdgeHomotopies
+import HigherAlgebra.Operad.AlgebraLimits.Assembly
 import HigherAlgebra.Operad.AlgebraLimits.Families
+import HigherAlgebra.Quasicategory.RelativeLimitProductCones
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.CartesianFibrations
 import all HigherAlgebra.Operad.SmashWeakEquivalences
@@ -25,13 +27,14 @@ the cone of sources of any other limit cone is a limit relative to `q`.
 public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
-open HigherToposTheory (simplicialLeftCone simplicialLeftConeDiagram evalAtVertex AreHomotopic)
+open HigherToposTheory (AreHomotopic evalAtVertex leftConeBaseVertex simplicialLeftCone
+  simplicialLeftConeDiagram simplicialLeftConeVertex)
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceRight)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose transpose_evalAtVertex)
-open HigherAlgebra.Operad.AlgebraLimits (extendsLimitFamilies areHomotopic_of_isRelativeLimitDiagram
-  isRelativeLimitDiagram_of_areHomotopic)
+open HigherAlgebra.Operad.AlgebraLimits (areHomotopic_of_isRelativeLimitDiagram assemble
+  extendsLimitFamilies isRelativeLimitDiagram_of_areHomotopic)
 open LeanFormalizations.Quasicategories (boundaryLastVertex)
 open scoped Simplicial
 
@@ -253,6 +256,117 @@ theorem IsArrowLimitDiagram.isRelativeLimitDiagram_ι₀ [X.Quasicategory] [S.Qu
   have e₀ := e.comp_right (evalAtVertex (stdSimplex.obj₀Equiv.symm 0) X)
   rw [transpose_evalAtVertex, transpose_evalAtVertex] at e₀
   exact isRelativeLimitDiagram_of_areHomotopic q h e₀
+
+/-- Let `c` be a limit cone of arrows whose cone of targets is a limit relative to `q`. If the
+diagram of sources has a relative limit over the given cone in `S`, then the cone of sources is a
+limit relative to `q`. -/
+theorem IsArrowLimitDiagram.isRelativeLimitDiagram_ι₀_of_exists [X.Quasicategory]
+    [S.Quasicategory] {q : X ⟶ S} (hq : IsCategoricalFibration q)
+    {c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X} (hc : IsArrowLimitDiagram q c)
+    (h₁ : IsRelativeLimitDiagram q (ι₁ ≫ c))
+    (h₀ : ∃ c₀ : simplicialLeftCone K ⟶ X, simplicialLeftConeDiagram.app K ≫ c₀ =
+      simplicialLeftConeDiagram.app K ≫ ι₀ ≫ c ∧ c₀ ≫ q = ι₀ ≫ c ≫ q ∧
+      IsRelativeLimitDiagram q c₀) :
+    IsRelativeLimitDiagram q (ι₀ ≫ c) := by
+  obtain ⟨c₀, h, h', hl⟩ := h₀
+  obtain ⟨c', h₂, h₃, h₄, h₅, h₆⟩ := exists_isArrowLimitDiagram hq hl h₁
+    (simplicialLeftConeDiagram.app K ▷ Δ[1] ≫ c) (c ≫ q) (Category.assoc _ _ _)
+    ((ι₀_comp_assoc _ _).trans h.symm) (ι₁_comp_assoc _ _) h' (Category.assoc _ _ _)
+  exact hc.isRelativeLimitDiagram_ι₀ hq h₆ h₂.symm h₅.symm h₃.symm (h₄.symm ▸ hl)
+
+/-- Limit cones of arrows commute with each other. In a family of arrows over a product of two
+cones, let the restrictions to all vertices of the first cone and to the vertices of the base of the
+second cone be limit cones of arrows. Then the restriction to the cone point of the second cone is
+one too. -/
+theorem isArrowLimitDiagram_productLeftCones [X.Quasicategory] [S.Quasicategory] {q : X ⟶ S}
+    (hq : IsCategoricalFibration q) {J : SSet.{u}}
+    (F : (simplicialLeftCone K ⊗ simplicialLeftCone J) ⊗ (Δ[1] : SSet.{u}) ⟶ X)
+    (h₁ : ∀ v, IsArrowLimitDiagram q (lift (SSet.const v) (𝟙 (simplicialLeftCone J)) ▷ Δ[1] ≫ F))
+    (h₂ : ∀ y : J _⦋0⦌, IsArrowLimitDiagram q
+      (lift (𝟙 (simplicialLeftCone K)) (SSet.const (leftConeBaseVertex y)) ▷ Δ[1] ≫ F)) :
+    IsArrowLimitDiagram q
+      (lift (𝟙 (simplicialLeftCone K)) (SSet.const (simplicialLeftConeVertex J)) ▷ Δ[1] ≫ F) := by
+  have : InnerFibration q := hq.innerFibration
+  have : ((MonoidalClosed.internalHom.obj (op (Δ[1] : SSet.{u}))).obj X).Quasicategory :=
+    HigherToposTheory.functorSimplicialSet_quasicategory _ _
+  have := quasicategory_boundaryFamilyComparison (stdSimplex.δ.{u} (0 : Fin 2)) q
+  refine (congrArg (IsRelativeLimitDiagram (arrowTargetComparison q)) (comp_transpose _ F)).mp
+    (isRelativeLimitDiagram_productLeftCones _
+      (isCategoricalFibration_boundaryFamilyComparison _ hq) (transpose F) (fun v ↦ ?_) fun y ↦ ?_)
+  · exact (congrArg (IsRelativeLimitDiagram (arrowTargetComparison q)) (comp_transpose _ F)).mpr
+      (h₁ v)
+  · exact (congrArg (IsRelativeLimitDiagram (arrowTargetComparison q)) (comp_transpose _ F)).mpr
+      (h₂ y)
+
+/-- Let a family of arrows over the product of a discrete cone and `K` be given together with a cone
+of targets and a cone of images in `S`. Suppose that the restrictions to the vertices of `K` are
+limit cones of arrows, that relative limits of sources and targets exist along the discrete cone,
+and that limit cones of arrows over `K` exist at the vertices of the discrete base. Then such a cone
+exists at the cone point of the discrete cone. -/
+theorem exists_isArrowLimitDiagram_conePoint [X.Quasicategory] [S.Quasicategory] {q : X ⟶ S}
+    (hq : IsCategoricalFibration q) {J : Type u}
+    (f : (simplicialLeftCone (nerve (Discrete J)) ⊗ K) ⊗ (Δ[1] : SSet.{u}) ⟶ X)
+    (t : simplicialLeftCone (nerve (Discrete J)) ⊗ simplicialLeftCone K ⟶ X)
+    (σ : (simplicialLeftCone (nerve (Discrete J)) ⊗ simplicialLeftCone K) ⊗ (Δ[1] : SSet.{u}) ⟶ S)
+    (hf : f ≫ q = (_ ◁ simplicialLeftConeDiagram.app K) ▷ Δ[1] ≫ σ)
+    (hft : ι₁ ≫ f = _ ◁ simplicialLeftConeDiagram.app K ≫ t) (ht : t ≫ q = ι₁ ≫ σ)
+    (h₁ : ∀ k : K _⦋0⦌, IsArrowLimitDiagram q (lift (𝟙 _) (SSet.const k) ▷ Δ[1] ≫ f))
+    (h₂ : ∀ v, IsRelativeLimitDiagram q (sliceLeft t v))
+    (h₃ : ∀ v, ∀ z : nerve (Discrete J) ⟶ X,
+      z ≫ q = simplicialLeftConeDiagram.app _ ≫ sliceLeft (ι₀ ≫ σ) v →
+      ∃ c : simplicialLeftCone (nerve (Discrete J)) ⟶ X, simplicialLeftConeDiagram.app _ ≫ c = z ∧
+        c ≫ q = sliceLeft (ι₀ ≫ σ) v ∧ IsRelativeLimitDiagram q c)
+    (h₄ : ∀ y : (nerve (Discrete J)) _⦋0⦌, ∃ c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app K ▷ Δ[1] ≫ c =
+        lift (SSet.const (leftConeBaseVertex y)) (𝟙 _) ▷ Δ[1] ≫ f ∧
+      ι₁ ≫ c = sliceRight t (leftConeBaseVertex y) ∧
+      c ≫ q = lift (SSet.const (leftConeBaseVertex y)) (𝟙 _) ▷ Δ[1] ≫ σ ∧
+      IsArrowLimitDiagram q c) :
+    ∃ c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X,
+      simplicialLeftConeDiagram.app K ▷ Δ[1] ≫ c =
+        lift (SSet.const (simplicialLeftConeVertex _)) (𝟙 _) ▷ Δ[1] ≫ f ∧
+      ι₁ ≫ c = sliceRight t (simplicialLeftConeVertex _) ∧
+      c ≫ q = lift (SSet.const (simplicialLeftConeVertex _)) (𝟙 _) ▷ Δ[1] ≫ σ ∧
+      IsArrowLimitDiagram q c := by
+  have : InnerFibration q := hq.innerFibration
+  have : ((MonoidalClosed.internalHom.obj (op (Δ[1] : SSet.{u}))).obj X).Quasicategory :=
+    HigherToposTheory.functorSimplicialSet_quasicategory _ _
+  have := quasicategory_boundaryFamilyComparison (stdSimplex.δ.{u} (0 : Fin 2)) q
+  have hp : IsCategoricalFibration (arrowTargetComparison q) :=
+    isCategoricalFibration_boundaryFamilyComparison _ hq
+  have : InnerFibration (arrowTargetComparison q) := IsCategoricalFibration.innerFibration hp
+  -- Translate the statement about cones over a vertex `v` of the discrete cone.
+  have key (v) : (∃ c : simplicialLeftCone K ⟶ (ihom Δ[1]).obj X,
+      simplicialLeftConeDiagram.app K ≫ c = sliceRight (transpose f) v ∧
+      c ≫ arrowTargetComparison q = sliceRight (arrowTargetBase q t σ ht) v ∧
+      IsRelativeLimitDiagram (arrowTargetComparison q) c) ↔
+      ∃ c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X,
+        simplicialLeftConeDiagram.app K ▷ Δ[1] ≫ c = lift (SSet.const v) (𝟙 _) ▷ Δ[1] ≫ f ∧
+        ι₁ ≫ c = sliceRight t v ∧ c ≫ q = lift (SSet.const v) (𝟙 _) ▷ Δ[1] ≫ σ ∧
+        IsArrowLimitDiagram q c := by
+    rw [transpose_bijective.surjective.exists]
+    refine exists_congr fun c ↦ ?_
+    rw [sliceRight, sliceRight, comp_arrowTargetBase, comp_transpose, comp_transpose,
+      transpose_bijective.injective.eq_iff, transpose_comp_arrowTargetComparison_iff, and_assoc]
+    rfl
+  refine (key _).1 (assemble hp (extendsLimitFamilies _) (transpose f)
+    (arrowTargetBase q t σ ht) ?_ (fun k ↦ ?_) (fun v z hz ↦ ?_) fun y ↦ (key _).2 (h₄ y))
+  · rw [comp_arrowTargetBase]
+    exact (transpose_comp_arrowTargetComparison_iff _).2 ⟨hft, hf⟩
+  · rw [sliceLeft, comp_transpose]
+    exact h₁ k
+  · obtain ⟨z, rfl⟩ := transpose_bijective.2 z
+    rw [sliceLeft, comp_arrowTargetBase, comp_arrowTargetBase] at hz
+    obtain ⟨hz₁, hz₂⟩ := (transpose_comp_arrowTargetComparison_iff _).1 hz
+    obtain ⟨c₀, h₅, h₆, h₇⟩ := h₃ v (ι₀ ≫ z) (by
+      rw [Category.assoc, hz₂, ι₀_comp_assoc, sliceLeft, ι₀_comp_assoc])
+    obtain ⟨c, h₈, h₉, -, h₁₀, h₁₁⟩ := exists_isArrowLimitDiagram hq h₇ (h₂ v) z
+      (lift (𝟙 _) (SSet.const v) ▷ Δ[1] ≫ σ) hz₂ h₅.symm hz₁
+      (h₆.trans (ι₀_comp_assoc _ _).symm)
+      (by rw [sliceLeft, Category.assoc, ht, ι₁_comp_assoc])
+    refine ⟨transpose c, (comp_transpose _ _).trans (congrArg transpose h₈), ?_, h₁₁⟩
+    rw [sliceLeft, comp_arrowTargetBase]
+    exact (transpose_comp_arrowTargetComparison_iff _).2 ⟨h₁₀, h₉⟩
 
 end
 

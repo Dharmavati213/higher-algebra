@@ -95,6 +95,34 @@ theorem comp_retraction [Mono i] : i ≫ h.retraction = 𝟙 P := by
   rw [← cancel_mono i, Category.assoc, ← h.ι₁_homotopy, ← ι₁_comp_assoc, h.whiskerRight_homotopy,
     ι₁_fst_assoc, Category.id_comp]
 
+/-- The arrow at a vertex of the subobject is constant. -/
+theorem unit_app (y : P _⦋0⦌) : h.unit (i.app (op ⦋0⦌) y) = SSet.const (i.app (op ⦋0⦌) y) := by
+  have : lift (SSet.const (i.app (op ⦋0⦌) y)) (𝟙 (Δ[1] : SSet.{u})) =
+      lift (SSet.const y) (𝟙 _) ≫ i ▷ Δ[1] := by
+    rw [lift_whiskerRight, SSet.const_comp]
+  rw [unit, this, Category.assoc, h.whiskerRight_homotopy, lift_fst_assoc, SSet.const_comp]
+
+theorem whiskerLeft_unit_app (y : P _⦋0⦌) (F : Z ⊗ O ⟶ X) :
+    Z ◁ h.unit (i.app (op ⦋0⦌) y) ≫ F = fst _ _ ≫ sliceLeft F (i.app (op ⦋0⦌) y) := by
+  rw [h.unit_app]
+  refine Eq.trans ?_ (Category.assoc _ _ _)
+  congr 1
+
+theorem ι₀_whiskerLeft_unit (x : O _⦋0⦌) (F : Z ⊗ O ⟶ X) :
+    ι₀ ≫ Z ◁ h.unit x ≫ F = sliceLeft F x := by
+  rw [← h.lift_arrows, ι₀_comp_assoc, h.ι₀_arrows]
+  rfl
+
+theorem ι₁_whiskerLeft_unit (x : O _⦋0⦌) (F : Z ⊗ O ⟶ X) :
+    ι₁ ≫ Z ◁ h.unit x ≫ F = sliceLeft F (i.app _ (h.retraction.app _ x)) := by
+  rw [← h.lift_arrows, ι₁_comp_assoc, h.ι₁_arrows, lift_whiskerLeft_assoc, lift_whiskerLeft_assoc,
+    SSet.const_comp, SSet.const_comp]
+  rfl
+
+theorem retraction_app_app [Mono i] (y : P _⦋0⦌) :
+    h.retraction.app (op ⦋0⦌) (i.app (op ⦋0⦌) y) = y :=
+  ConcreteCategory.congr_hom (congr_app h.comp_retraction (op ⦋0⦌)) y
+
 end ReflectionHomotopy
 
 variable {i : P ⟶ O}
