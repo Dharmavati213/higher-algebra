@@ -3,12 +3,9 @@ module
 public import HigherAlgebra.Presentable.StableEnvelope
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherAlgebra.Quasicategory.FullSubcategory
-import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter5.IdempotentCompletionKappaColimits
-import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
 
 /-!
 # Uniqueness of stable envelopes
@@ -38,7 +35,7 @@ omit [C.Quasicategory] [E.Quasicategory] in
 /-- A functor with a left adjoint gives a vertex of `rightAdjointFunctors E C`. -/
 private theorem exists_vertex {g : E ⟶ C} (hg : ∃ L, IsQuasicategoryLeftAdjoint L g) :
     ∃ x : (rightAdjointFunctors E C : SSet.{u + 1}) _⦋0⦌, x.1 = functionSpaceVertexEquiv E C g :=
-  ⟨⟨functionSpaceVertexEquiv E C g, (mem_fullSubcategory_obj_zero _ _).2 
+  ⟨⟨functionSpaceVertexEquiv E C g, (mem_fullSubcategory_obj_zero _ _).2
     ((congrArg (fun F ↦ ∃ L : C ⟶ E, IsQuasicategoryLeftAdjoint L F)
       (Equiv.symm_apply_apply _ g)).mpr hg)⟩, rfl⟩
 

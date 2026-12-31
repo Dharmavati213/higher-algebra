@@ -6,11 +6,8 @@ public import LeanFormalizations.Quasicategories.CategoricalInverses
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter6.ColimitCompletion.EssentialImage
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
-import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
-import LeanFormalizations.Quasicategories.SectionSpaceRestriction
 
 /-!
 # The universal family of maps over a base

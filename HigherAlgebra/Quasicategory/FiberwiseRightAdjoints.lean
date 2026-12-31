@@ -10,16 +10,12 @@ import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.RelativeProduct
 import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
-import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
-import HigherToposTheory.Chapter6.ArrowSquares
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
-import LeanFormalizations.Quasicategories.CartesianInverseEdges
 
 /-!
 # Maps between Cartesian fibrations that are right adjoints on the fibers

@@ -8,16 +8,11 @@ public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import LeanFormalizations.Quasicategories.StableQuasicategories
 import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.Quasicategory.CartesianFamilies
-import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Spectra.PointwiseExactness
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.FiniteLimits
-import HigherToposTheory.Chapter2.LocallyCartesianConsequences
-import HigherToposTheory.Chapter5.AdjunctionComposition
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
 import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
-import HigherToposTheory.Chapter6.SlicePresentability
 import HigherToposTheory.Chapter6.ToposSectionProperties
 
 /-!

@@ -3,7 +3,6 @@ module
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import LeanFormalizations.Quasicategories.CategoricalInverses
-import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.IdempotentCompletionKappaColimits
 import HigherToposTheory.Chapter6.ColimitCompletion.EssentialImage
 

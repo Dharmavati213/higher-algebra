@@ -9,7 +9,6 @@ import HigherAlgebra.Presentable.FiberwiseSpectraEnvelope
 import HigherAlgebra.Presentable.StableEnvelopeUniqueness
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
-import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
 /-!

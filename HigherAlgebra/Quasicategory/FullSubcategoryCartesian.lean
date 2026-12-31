@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter1.FullSubcategory
 public import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
-import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 
 /-!

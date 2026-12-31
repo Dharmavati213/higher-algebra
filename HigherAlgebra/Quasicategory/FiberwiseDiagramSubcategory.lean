@@ -7,14 +7,10 @@ import HigherAlgebra.Quasicategory.FiberFullSubcategory
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Quasicategory.RelativeProduct
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
-import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
-import LeanFormalizations.InfinityCosmos.CoherentBoundaryLeibnizLifting
-import LeanFormalizations.Quasicategories.CartesianInverseEdges
-import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 
 /-!
 # Diagrams with a property in the fibers of a Cartesian fibration

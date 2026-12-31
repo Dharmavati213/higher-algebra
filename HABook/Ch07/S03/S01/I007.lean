@@ -2,7 +2,6 @@ module
 
 public import HASpec.Ch07.S03.S01.I007
 import HigherAlgebra.Presentable.StableEnvelopeExistence
-import HigherAlgebra.Quasicategory.FiberwiseRightAdjoints
 
 public section
 

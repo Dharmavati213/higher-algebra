@@ -6,10 +6,7 @@ import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.Quasicategory.SectionEquivalences
 import HigherAlgebra.Spectra.FiberwiseFunctoriality
 import HigherAlgebra.Spectra.PointwiseExactness
-import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Spectra.StabilityEvaluation
-import HigherToposTheory.Chapter2.CartesianFiberSequences
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import LeanFormalizations.Quasicategories.CategoricalTrivialFibrations
 
@@ -95,7 +92,8 @@ theorem exists_section_eval [E.Quasicategory] [S.Quasicategory]
   · have := hq.fiberQuasicategory s
     have := fiberwiseSpectra.quasicategory_strictFiber hq s
     refine ⟨fiberwiseSpectra.fiberEval q z.1 s,
-      isQuasicategoryLeftAdjoint_section_of_categoricalEquivalences (categoricalEquivalences_fiberEval hq (hqs s) z)
+      isQuasicategoryLeftAdjoint_section_of_categoricalEquivalences
+        (categoricalEquivalences_fiberEval hq (hqs s) z)
       (pullback.hom_ext ?_ (stdSimplex.isTerminalObj₀.hom_ext _ _))⟩
     rw [Category.assoc, baseChangeMap_fst, reassoc_of% (baseChangeMap_fst w (SSet.const s)), ht,
       Category.comp_id, Category.id_comp]

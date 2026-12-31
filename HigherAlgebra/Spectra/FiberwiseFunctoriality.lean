@@ -3,13 +3,10 @@ module
 public import HigherAlgebra.Quasicategory.FiberwiseRightAdjoints
 public import HigherAlgebra.Spectra.Fiberwise
 import HigherAlgebra.FiniteSpaces.Colimits
-import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Spectra.ExcisiveUniversal
 import HigherAlgebra.Spectra.PointwiseExactness
 import HigherAlgebra.Spectra.Stability
-import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.PresentableSmallLimits
 
 /-!

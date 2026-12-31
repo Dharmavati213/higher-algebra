@@ -2,7 +2,6 @@ module
 
 public import HigherAlgebra.Presentable.StableEnvelope
 public import HigherAlgebra.Spectra.Evaluation.Defs
-import HigherAlgebra.Excision.ChangeOfSource
 import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Quasicategory.RestrictedEquivalences
@@ -12,11 +11,7 @@ import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter4.FullSubcategoryIsofibration
-import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter5.PresentableSmallLimits
-import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
-import HigherToposTheory.Chapter6.GeometricMorphismUniqueness
 import HigherToposTheory.Chapter7.CellLikePullback.RTopSquareCriterion
 
 /-!

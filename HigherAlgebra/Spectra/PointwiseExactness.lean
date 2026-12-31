@@ -5,17 +5,11 @@ public import HigherAlgebra.Spectra.Evaluation.Defs
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherToposTheory.Chapter5.PresentableFibrations
 public import HigherToposTheory.Chapter6.SmallLimitReduction
-import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Interchange
-import HigherAlgebra.FiniteSpaces.Colimits
-import HigherAlgebra.FiniteSpaces.Smallness
-import HigherAlgebra.Limits.SquareInvariance
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.FiniteLimits
 import HigherToposTheory.Chapter4.FiniteProductDiagrams
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter5.PresentableSmallLimits
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter7.LeftAdjointableReflections
