@@ -176,12 +176,9 @@ theorem limitClosed_leftModulesOver (a : (LeftModuleAlgebras q) _⦋0⦌)
     refine C.mor_comp (C.mor_of_categoricalEquivalence m hO hSO hm) ?_
     have h₁ := (hSM hSO (𝟙 _)).1 (C.mor_id hSO) moduleVertex
     have h₂ : C.Mor (FixedAlgebra.fiberObject hA moduleVertex) := by
-      have hF := isEdgeTransport_id q moduleVertex.{u}
-      have hE : operatorEdge (𝟙 moduleColor.{u}) = Edge.id _ := nerve.edgeMk_id _
-      rw [← hE] at hF
       have h := (fiber_mem hA hq hX C hC moduleColor).2.1
         ((congrArg FinitePointed.IsInert (projection.map_id _)).mpr
-          fun i ↦ ⟨some i, rfl, fun _ h ↦ h⟩) hF
+          fun i ↦ ⟨some i, rfl, fun _ h ↦ h⟩) (isEdgeTransport_edgeMk_id q moduleColor.{u})
       exact (congrArg C.Mor (Category.comp_id _)).mp h
     rw [Category.id_comp] at h₁
     exact (congrArg C.Mor (Category.assoc _ _ _)).mp (C.mor_comp h₁ h₂)

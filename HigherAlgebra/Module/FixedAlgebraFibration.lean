@@ -778,11 +778,8 @@ theorem isLocallyCocartesianEdge_base_iff {s : (nerve LeftModuleOperators.{u}) _
       ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ U) (hface 0)).trans
         (Category.assoc _ _ _))))
   have hid : IsEdgeTransport q (operatorEdge (𝟙 moduleColor.{u})) (𝟙 (strictFiber q moduleVertex))
-      (fst _ _ ≫ pullback.fst _ _) := by
-    have h := isEdgeTransport_id q moduleVertex.{u}
-    have h' : operatorEdge (𝟙 moduleColor.{u}) = Edge.id _ := nerve.edgeMk_id _
-    rw [h']
-    exact h
+      (fst _ _ ≫ pullback.fst _ _) :=
+    isEdgeTransport_edgeMk_id q moduleColor.{u}
   rw [HigherToposTheory.isLocallyCocartesianEdge_iff_of_isPullback (isPullback hA), ← hσ₁,
     isLocallyCocartesianEdge_target_iff hq hX σ hσ₂ e hσ₀]
   have key : IsEquivalenceEdge (e ≫ fiberSource moduleVertex) ↔

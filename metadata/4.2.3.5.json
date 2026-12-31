@@ -1,9 +1,12 @@
 {
   "ref": "4.2.3.5",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.leftModuleColimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/342#issuecomment-8193458047",
     "sha256": "825db4ae99cbb1c6abd9e65e43760e601c07d10b92e714046c2639e31103ee59"
-  }
+  },
+  "proof": "HABook.leftModuleColimits",
+  "implementation": "HigherAlgebra.isColimitDiagram_leftModulesOver_iff",
+  "mode": "derived"
 }

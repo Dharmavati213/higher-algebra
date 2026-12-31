@@ -34,4 +34,11 @@ theorem isEdgeTransport_id {Y S : SSet.{u}} [S.Quasicategory] (p : Y ⟶ S) [Inn
     exact (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
       (LeanFormalizations.Quasicategories.isCocartesianEdge_const p _)
 
+/-- Over the nerve of a category, the identity functor is a transport along the edge given by an
+identity morphism. -/
+theorem isEdgeTransport_edgeMk_id {X : SSet.{u}} {C : Type u} [Category.{u} C] (p : X ⟶ nerve C)
+    [InnerFibration p] (c : C) :
+    IsEdgeTransport p (nerve.edgeMk (𝟙 c)) (𝟙 _) (fst _ _ ≫ pullback.fst _ _) :=
+  nerve.edgeMk_id c ▸ isEdgeTransport_id p _
+
 end HigherAlgebra.Quasicategory
