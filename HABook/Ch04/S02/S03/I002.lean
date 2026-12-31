@@ -17,8 +17,8 @@ universe u
 
 namespace HABook
 
-/-- Higher Algebra, Corollary 4.2.3.2. The map from left modules to algebras is a Cartesian fibration,
-and its Cartesian edges are the maps that are equivalences on underlying modules. -/
+/-- Higher Algebra, Corollary 4.2.3.2. The map from left modules to algebras is a Cartesian
+fibration, and its Cartesian edges are the maps that are equivalences on underlying modules. -/
 theorem leftModuleForgetfulCartesian : HASpec.leftModuleForgetfulCartesian.{u} := by
   unfold HASpec.leftModuleForgetfulCartesian
   intro IsLinOrd LinOrd AssocObj toFP fiber idLinOrd compLinOrd assocCat assocProj LMObj lmCat

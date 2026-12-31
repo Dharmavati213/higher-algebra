@@ -1,13 +1,13 @@
 module
 
 public import HigherAlgebra.Quasicategory.RelativeLimitExponent
--- `boundary_last_vertex` and the simplicial set with two points are private in these files.
 import HigherAlgebra.Fibrations.EdgeHomotopies
 import HigherAlgebra.Operad.AlgebraLimits.Assembly
 import HigherAlgebra.Operad.AlgebraLimits.Families
 import HigherAlgebra.Quasicategory.RelativeLimitProductCones
 import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter2.CartesianFibrations
+-- `boundary_last_vertex` and the simplicial set with two points are private in these files.
 import all HigherAlgebra.Operad.SmashWeakEquivalences
 import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
@@ -68,7 +68,8 @@ def arrowTargetBase (q : X ⟶ S) (t : Z ⟶ X) (σ : Z ⊗ (Δ[1] : SSet.{u}) �
 
 variable {q : X ⟶ S}
 
-private theorem fst_comp_injective {f g : Z ⟶ X} (h : fst Z (Δ[0] : SSet.{u}) ≫ f = fst Z Δ[0] ≫ g) :
+private theorem fst_comp_injective {f g : Z ⟶ X}
+    (h : fst Z (Δ[0] : SSet.{u}) ≫ f = fst Z Δ[0] ≫ g) :
     f = g := by
   have := congrArg (lift (𝟙 Z) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ ·) h
   simpa using this
@@ -112,6 +113,7 @@ end Base
 def IsArrowLimitDiagram (q : X ⟶ S) (c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
   IsRelativeLimitDiagram (arrowTargetComparison q) (transpose c)
 
+/-- The definition of a limit cone of arrows. -/
 theorem isArrowLimitDiagram_iff (q : X ⟶ S) (c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X) :
     IsArrowLimitDiagram q c ↔ IsRelativeLimitDiagram (arrowTargetComparison q) (transpose c) :=
   Iff.rfl

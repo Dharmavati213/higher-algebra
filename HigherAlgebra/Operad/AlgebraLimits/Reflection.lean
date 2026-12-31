@@ -59,15 +59,20 @@ inert edges that partition the arity of its reflection, and if each object over 
 or has its reflection over `⟨0⟩`. -/
 structure IsOperadicReflection (r : O ⟶ FinitePointed.nerve.{u}) (h : ReflectionHomotopy i) :
     Prop where
+  /-- The map `i` preserves inert edges. -/
   isOperadMap : IsOperadMap (i ≫ r) r i
-  exists_partition (N : FinitePointed.{u}) (d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O) (hd : d ≫ r = inertCone N)
-    (hd' : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
+  /-- The reflection of an inert decomposition consists of inert edges that partition the arity. -/
+  exists_partition (N : FinitePointed.{u})
+    (d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O)
+    (hd : d ≫ r = inertCone N) (hd' : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
     ∃ (M : FinitePointed.{u}) (S : ULift.{u} (Fin N.arity) → FinitePointed.{u}) (g : ∀ j, M ⟶ S j)
-      (α : (Σ j, ULift.{u} (Fin (S j).arity)) ≃ ULift.{u} (Fin M.arity)), (∀ s, (g s.1).toFun (some (α s)) = some s.2) ∧
+      (α : (Σ j, ULift.{u} (Fin (S j).arity)) ≃ ULift.{u} (Fin M.arity)),
+      (∀ s, (g s.1).toFun (some (α s)) = some s.2) ∧
       (d ≫ h.retraction ≫ i ≫ r).app (op ⦋0⦌) (simplicialLeftConeVertex _) =
         ComposableArrows.mk₀ M ∧
       ∀ j, IsInertEdge (i ≫ r) (discreteConeLeg j ≫ d ≫ h.retraction) ∧
         discreteConeLeg j ≫ d ≫ h.retraction ≫ i ≫ r = nerveEdge (g j)
+  /-- An object over `⟨1⟩` comes from `P` or has its reflection over `⟨0⟩`. -/
   mem_or_over_zero (x : O _⦋0⦌)
     (hx : r.app (op ⦋0⦌) x = ComposableArrows.mk₀ (FinitePointed.obj 1)) :
     (∃ y, i.app (op ⦋0⦌) y = x) ∨ (h.retraction ≫ i ≫ r).app (op ⦋0⦌) x =
@@ -158,8 +163,9 @@ variable {h : ReflectionHomotopy i}
 /-- The reflection of an inert decomposition is a relative limit for algebras over `P`. -/
 theorem IsOperadicReflection.isRelativeLimitDiagram_target (H : IsOperadicReflection r h)
     (hp : IsOperadFibration sC sD p) (hc : IsInfinityOperad sC) (hd : IsInfinityOperad sD)
-    {t : P ⟶ C} (ht : IsOperadMap (i ≫ r) sC t) {d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O} (hd₀ : d ≫ r = inertCone N)
-    (hd₁ : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
+    {t : P ⟶ C} (ht : IsOperadMap (i ≫ r) sC t)
+    {d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O}
+    (hd₀ : d ≫ r = inertCone N) (hd₁ : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
     IsRelativeLimitDiagram p (d ≫ h.retraction ≫ t) := by
   obtain ⟨M, S, g, α, hα, hM, hg⟩ := H.exists_partition N d hd₀ hd₁
   refine hp.isRelativeLimitDiagram_of_isInertEdge (g := g) hc.1 hc.2.1 hd.1 hd.2.1 α hα ?_
@@ -175,8 +181,9 @@ theorem IsOperadicReflection.isRelativeLimitDiagram_target (H : IsOperadicReflec
 values on its reflection form a limit cone of arrows. -/
 theorem IsOperadicReflection.isArrowLimitDiagram_row (H : IsOperadicReflection r h)
     (hp : IsOperadFibration sC sD p) (hc : IsInfinityOperad sC) (hd : IsInfinityOperad sD)
-    {s : O ⟶ C} (hs : IsOperadMap r sC s) {d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O} (hd₀ : d ≫ r = inertCone N)
-    (hd₁ : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
+    {s : O ⟶ C} (hs : IsOperadMap r sC s)
+    {d : simplicialLeftCone (nerve (Discrete (ULift.{u} (Fin N.arity)))) ⟶ O}
+    (hd₀ : d ≫ r = inertCone N) (hd₁ : ∀ j, IsInertEdge r (discreteConeLeg j ≫ d)) :
     IsArrowLimitDiagram p (d ▷ Δ[1] ≫ h.homotopy ≫ s) := by
   have hs' : IsOperadMap (i ≫ r) sC (i ≫ s) := H.isOperadMap.comp hs
   refine isArrowLimitDiagram_of_ends hp.2 ?_ ?_
@@ -379,7 +386,8 @@ theorem IsOperadicReflection.exists_algebraCone (H : IsOperadicReflection r h)
   refine ⟨ι₀ ≫ G, e₁, ?_, e₂, fun v ↦ ?_, fun x hx₁ hx₀ ↦ ?_⟩
   · rw [← ι₀_comp_assoc, h₂, ι₀_fst_assoc]
   · obtain rfl | ⟨k, rfl⟩ : v = simplicialLeftConeVertex K ∨ ∃ k, leftConeBaseVertex k = v := by
-      rcases HigherToposTheory.MarkedSSet.leftCone_vertex_cases K (SSet.yonedaEquiv.symm v) with hv | ⟨k, hk⟩
+      rcases HigherToposTheory.MarkedSSet.leftCone_vertex_cases K (SSet.yonedaEquiv.symm v) with
+        hv | ⟨k, hk⟩
       · exact .inl ((Equiv.apply_symm_apply _ v).symm.trans (congrArg SSet.yonedaEquiv hv))
       · refine .inr ⟨SSet.yonedaEquiv k, ?_⟩
         rw [← Equiv.apply_symm_apply SSet.yonedaEquiv v, ← hk, SSet.yonedaEquiv_comp]

@@ -97,6 +97,7 @@ theorem isRelativeLimitDiagram_forgetModule_iff (hq : IsCocartesianFibration q)
   have := quasicategory_moduleFiber hq
   have := innerFibration_forgetModule hq
   exact (HigherToposTheory.isLimitDiagram_iff_of_areHomotopic
-    ((HigherAlgebra.Operad.AlgebraLimits.areHomotopic_of_isRelativeLimitDiagram (forgetModule q) h₃ h h₁ h₂).comp_right _)).1 h₄
+    ((AlgebraLimits.areHomotopic_of_isRelativeLimitDiagram (forgetModule q) h₃ h h₁ h₂).comp_right
+      _)).1 h₄
 
 end HigherAlgebra

@@ -58,6 +58,7 @@ def Hom.rel (f : Hom S T) (a b : ULift.{u} (Fin (toFinitePointed S).arity)) : Pr
   ∃ (j : _) (ha : f.1.toFun (some a) = some j) (hb : f.1.toFun (some b) = some j),
     (f.2 j).1 ⟨a, ha⟩ ⟨b, hb⟩
 
+/-- The union of the orderings restricts to the ordering of each fiber. -/
 theorem Hom.rel_iff (f : Hom S T) {a b : ULift.{u} (Fin (toFinitePointed S).arity)} {j}
     (ha : f.1.toFun (some a) = some j) (hb : f.1.toFun (some b) = some j) :
     f.rel a b ↔ (f.2 j).1 ⟨a, ha⟩ ⟨b, hb⟩ := by
@@ -82,6 +83,7 @@ def Hom.ofRel (α : toFinitePointed S ⟶ toFinitePointed T)
   ⟨α, fun j ↦ ⟨fun a b ↦ le a.1 b.1, fun a ↦ h.2.1 _ j a.2, fun _ _ _ ↦ h.2.2.1 _ _ _,
     fun _ _ h₁ h₂ ↦ Subtype.ext (h.2.2.2.1 _ _ h₁ h₂), fun a b ↦ h.2.2.2.2 _ _ j a.2 b.2⟩⟩
 
+/-- The orderings of the fibers given by a fiberwise ordering have this ordering as union. -/
 theorem Hom.rel_ofRel {α : toFinitePointed S ⟶ toFinitePointed T}
     {le : ULift.{u} (Fin (toFinitePointed S).arity) → ULift.{u} (Fin (toFinitePointed S).arity) →
       Prop} (h : IsFiberwiseOrder α le) (a b) : (Hom.ofRel α le h).rel a b ↔ le a b := by
@@ -89,6 +91,7 @@ theorem Hom.rel_ofRel {α : toFinitePointed S ⟶ toFinitePointed T}
   obtain ⟨j, ha, hb⟩ := h.1 a b h'
   exact ⟨j, ha, hb, h'⟩
 
+/-- A morphism is determined by the map of finite pointed sets and the union of the orderings. -/
 theorem Hom.ext_rel {f g : Hom S T} (h : f.1 = g.1) (h' : ∀ a b, f.rel a b ↔ g.rel a b) :
     f = g := by
   obtain ⟨α, r⟩ := f
@@ -104,6 +107,7 @@ def Hom.toAssociative (f : Hom S T) :
     AssociativeOperators.of (toFinitePointed S) ⟶ AssociativeOperators.of (toFinitePointed T) :=
   ⟨(f.1, f.rel), f.isFiberwiseOrder_rel⟩
 
+/-- A morphism is determined by the corresponding morphism of `AssociativeOperators`. -/
 theorem Hom.toAssociative_injective :
     Function.Injective (Hom.toAssociative : Hom S T → _) := fun _ _ h ↦
   Hom.ext_rel (congrArg (fun t ↦ t.1.1) h) fun a b ↦
@@ -114,6 +118,7 @@ def id (S : FiberOrderedOperators.{u}) : Hom S S :=
   ⟨𝟙 _, fun _ ↦ ⟨fun _ _ ↦ True, fun _ ↦ trivial, fun _ _ _ _ _ ↦ trivial,
     fun a b _ _ ↦ Subtype.ext (Option.some.inj (a.2.trans b.2.symm)), fun _ _ ↦ .inl trivial⟩⟩
 
+/-- The identity corresponds to the identity of `AssociativeOperators`. -/
 theorem toAssociative_id (S : FiberOrderedOperators.{u}) :
     (id S).toAssociative = 𝟙 (AssociativeOperators.of (toFinitePointed S)) := by
   refine Subtype.ext (Prod.ext rfl (funext fun a ↦ funext fun b ↦ propext ⟨?_, ?_⟩))
@@ -130,6 +135,7 @@ def compRel (f : Hom S T) (g : Hom T U) (k : ULift.{u} (Fin (toFinitePointed U).
     ∀ h : ja = jb,
       (f.2 jb.1).1 ⟨a.1, ha.trans (congrArg (fun x ↦ some x.1) h)⟩ ⟨b.1, hb⟩
 
+/-- The lexicographic ordering in terms of the unions of the orderings of the fibers. -/
 theorem compRel_iff (f : Hom S T) (g : Hom T U) {k} (a b : OrdinaryFiber (f.1 ≫ g.1) k) :
     compRel f g k a b ↔ ∃ i j, f.1.toFun (some a.1) = some i ∧ f.1.toFun (some b.1) = some j ∧
       g.rel i j ∧ (i = j → f.rel a.1 b.1) := by
@@ -158,6 +164,7 @@ def comp (f : Hom S T) (g : Hom T U) : Hom S U :=
         (h.2.2.2.1 _ _ ((compRel_iff f g a b).1 h₁) ((compRel_iff f g b a).1 h₂))
     · exact (h.2.2.2.2 _ _ k a.2 b.2).imp (compRel_iff f g a b).2 (compRel_iff f g b a).2⟩⟩
 
+/-- The composite corresponds to the composite in `AssociativeOperators`. -/
 theorem toAssociative_comp (f : Hom S T) (g : Hom T U) :
     (comp f g).toAssociative = f.toAssociative ≫ g.toAssociative := by
   refine Subtype.ext (Prod.ext rfl (funext fun a ↦ funext fun b ↦ propext ⟨?_, fun h ↦ ?_⟩))
@@ -186,9 +193,11 @@ def toAssociativeOperators : FiberOrderedOperators.{u} ⥤ AssociativeOperators.
   map_id S := toAssociative_id S
   map_comp f g := toAssociative_comp f g
 
+/-- The functor to `AssociativeOperators` is faithful. -/
 instance : toAssociativeOperators.{u}.Faithful where
   map_injective h := Hom.toAssociative_injective h
 
+/-- The functor to `AssociativeOperators` is full. -/
 instance : toAssociativeOperators.{u}.Full where
   map_surjective f := ⟨Hom.ofRel f.1.1 f.1.2 f.2, Subtype.ext (Prod.ext rfl
     (funext fun a ↦ funext fun b ↦ propext (Hom.rel_ofRel f.2 a b)))⟩
@@ -198,6 +207,7 @@ def projection : FiberOrderedOperators.{u} ⥤ FinitePointed.{u} where
   obj S := toFinitePointed S
   map f := f.1
 
+/-- The functor to `AssociativeOperators` is compatible with the projections. -/
 theorem toAssociativeOperators_comp_projection :
     toAssociativeOperators.{u} ⋙ AssociativeOperators.projection = projection :=
   rfl

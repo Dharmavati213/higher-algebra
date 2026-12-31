@@ -48,9 +48,10 @@ private theorem isColimitDiagram_comp_iso {L X' Y' : SSet.{u}} [X'.Quasicategory
     (.of_horiz_isIso ⟨terminal.hom_ext _ _⟩ :
       IsPullback e.inv (terminal.from Y') (terminal.from X') (𝟙 _)) (c ≫ e.hom)
   rw [Category.assoc, e.hom_inv_id, Category.comp_id,
-    HigherToposTheory.isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal terminalIsTerminal,
-    HigherToposTheory.isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal terminalIsTerminal]
-      at key
+    HigherToposTheory.isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
+      terminalIsTerminal,
+    HigherToposTheory.isRelativeColimitDiagram_iff_isColimitDiagram_of_isTerminal
+      terminalIsTerminal] at key
   exact key h
 
 /-- A cone in a fiber of a coCartesian fibration is a limit in the fiber if and only if it is a

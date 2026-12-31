@@ -65,6 +65,7 @@ noncomputable abbrev relativeAlgebraInclusion (r : O ⟶ FinitePointed.nerve.{u}
     (p : X ⟶ O) : (relativeAlgebraSubcomplex r i p : SSet.{u}) ⟶ (ihom P).obj X :=
   mapsOverInclusion i p (IsOperadMap (i ≫ r) (p ≫ r))
 
+/-- The inclusion of the relative algebras is a monomorphism. -/
 instance mono_relativeAlgebraInclusion (r : O ⟶ FinitePointed.nerve.{u}) (i : P ⟶ O)
     (p : X ⟶ O) : Mono (relativeAlgebraInclusion r i p) :=
   mono_mapsOverInclusion _ _ _
@@ -167,7 +168,8 @@ theorem innerFibration_restriction [Mono i] (hp : IsOperadFibration (p ≫ r) r 
       Category.assoc, Category.assoc, hθ]
 
 variable [O.Quasicategory] [X.Quasicategory] {h : ReflectionHomotopy i}
-  {θ : (relativeAlgebraSubcomplex r (𝟙 O) p : SSet.{u}) ⟶ (relativeAlgebraSubcomplex r i p : SSet.{u})}
+  {θ : (relativeAlgebraSubcomplex r (𝟙 O) p : SSet.{u}) ⟶
+    (relativeAlgebraSubcomplex r i p : SSet.{u})}
 
 /-- A cone of algebras over `O` is a limit relative to the restriction to `P` if its values at the
 exterior colors are limits relative to `p`. -/

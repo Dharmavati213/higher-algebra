@@ -63,7 +63,8 @@ theorem isCartesianFibration_forgetModule (hq : IsCocartesianFibration q)
     (Iso.eq_comp_inv _).1 HigherToposTheory.stdSimplex_δ_zero_joinStdIso_inv.symm
   obtain ⟨g, h₁, h₂, h₃, -⟩ := exists_isRelativeLimitDiagram_forgetModule hq hX y
     ((simplicialJoinStdIso 0 0).hom ≫ e)
-    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ e) hδ).trans hy.symm)) (exists_isLimitDiagram_of_point _)
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ e) hδ).trans hy.symm))
+    (exists_isLimitDiagram_of_point _)
   refine ⟨(simplicialJoinStdIso 0 0).inv ≫ g, ?_, ?_, ?_⟩
   · rw [← h₁, ← hδ]
     exact (Category.assoc _ _ _).trans (congrArg _ (Iso.hom_inv_id_assoc _ g))

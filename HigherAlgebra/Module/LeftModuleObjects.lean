@@ -41,6 +41,7 @@ abbrev leftModuleOperad : nerve LeftModuleOperators.{u} ⟶ FinitePointed.nerve.
 abbrev associativeInclusion : nerve FiberOrderedOperators.{u} ⟶ nerve LeftModuleOperators.{u} :=
   nerveMap.{u, u} ofAssociative
 
+/-- The inclusion of the associative ∞-operad is a monomorphism. -/
 instance : Mono associativeInclusion.{u} :=
   HigherToposTheory.ReedyStage.mono_nerveMap_of_obj_injective _ fun _ _ h ↦ congrArg Sigma.fst h
 

@@ -17,8 +17,8 @@ universe u
 
 namespace HABook
 
-/-- Higher Algebra, Proposition 4.2.3.1. Limits of left modules relative to the algebras exist and are
-detected on underlying modules. -/
+/-- Higher Algebra, Proposition 4.2.3.1. Limits of left modules relative to the algebras exist and
+are detected on underlying modules. -/
 theorem leftModuleRelativeLimits : HASpec.leftModuleRelativeLimits.{u} := by
   unfold HASpec.leftModuleRelativeLimits
   intro IsLinOrd LinOrd AssocObj toFP fiber idLinOrd compLinOrd assocCat assocProj LMObj lmCat

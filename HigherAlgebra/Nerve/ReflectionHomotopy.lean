@@ -40,8 +40,11 @@ structure StrictReflection (i : D ⥤ C) where
   obj : C → D
   /-- The universal morphism. -/
   unit (x : C) : x ⟶ i.obj (obj x)
+  /-- Composition with the universal morphism is a bijection. -/
   bijective (x : C) (z : D) : Function.Bijective fun g : obj x ⟶ z ↦ unit x ≫ i.map g
+  /-- The reflection of an object of the image is this object. -/
   obj_obj (d : D) : obj (i.obj d) = d
+  /-- The universal morphism of an object of the image is the identity. -/
   unit_obj (d : D) : unit (i.obj d) = eqToHom (congrArg i.obj (obj_obj d).symm)
 
 /-- A strict reflection exists if every object has a universal morphism to the image. All its
@@ -74,7 +77,8 @@ theorem nerveMap_whiskerRight_nerveNatTransCylinder {E : Type u} [Category.{u} E
   rw [HigherToposTheory.nerveNatTransCylinder_eq, HigherToposTheory.nerveNatTransCylinder_eq]
   have h : i.prod (𝟭 _) ⋙ HigherToposTheory.natTransCylinderFunctor α =
       HigherToposTheory.natTransCylinderFunctor (Functor.whiskerLeft i α) :=
-    CategoryTheory.Functor.ext (fun ⟨_, ⟨j⟩⟩ ↦ by fin_cases j <;> rfl) fun ⟨_, ⟨j⟩⟩ ⟨_, ⟨k⟩⟩ ⟨g, l⟩ ↦ by
+    CategoryTheory.Functor.ext (fun ⟨_, ⟨j⟩⟩ ↦ by fin_cases j <;> rfl) fun ⟨_, ⟨j⟩⟩ ⟨_, ⟨k⟩⟩
+        ⟨g, l⟩ ↦ by
       have hl : j ≤ k := l.down.down
       have h {x y : E} (t : x ⟶ y) : t = 𝟙 x ≫ t ≫ 𝟙 y := by simp
       fin_cases j <;> fin_cases k
@@ -91,7 +95,8 @@ theorem nerveNatTransCylinder_eqToHom {F G : C ⥤ D} (h : F = G) :
   subst h
   rw [HigherToposTheory.nerveNatTransCylinder_eq]
   have h : HigherToposTheory.natTransCylinderFunctor (𝟙 F) = CategoryTheory.Prod.fst _ _ ⋙ F :=
-    CategoryTheory.Functor.ext (fun ⟨_, ⟨j⟩⟩ ↦ by fin_cases j <;> rfl) fun ⟨_, ⟨j⟩⟩ ⟨_, ⟨k⟩⟩ ⟨g, l⟩ ↦ by
+    CategoryTheory.Functor.ext (fun ⟨_, ⟨j⟩⟩ ↦ by fin_cases j <;> rfl) fun ⟨_, ⟨j⟩⟩ ⟨_, ⟨k⟩⟩
+        ⟨g, l⟩ ↦ by
       have hl : j ≤ k := l.down.down
       have h {x y : D} (t : x ⟶ y) : t ≫ 𝟙 y = 𝟙 x ≫ t ≫ 𝟙 y := (Category.id_comp _).symm
       fin_cases j <;> fin_cases k
@@ -110,10 +115,12 @@ variable {i : D ⥤ C} (R : StrictReflection i)
 def lift {x : C} {z : D} (f : x ⟶ i.obj z) : R.obj x ⟶ z :=
   ((R.bijective x z).2 f).choose
 
+/-- The morphism given by the universal property factors `f`. -/
 @[reassoc (attr := simp)]
 theorem unit_lift {x : C} {z : D} (f : x ⟶ i.obj z) : R.unit x ≫ i.map (R.lift f) = f :=
   ((R.bijective x z).2 f).choose_spec
 
+/-- Morphisms from a reflection are equal if their composites with the universal morphism are. -/
 theorem hom_ext {x : C} {z : D} {f g : R.obj x ⟶ z}
     (h : R.unit x ≫ i.map f = R.unit x ≫ i.map g) : f = g :=
   (R.bijective x z).1 h
@@ -130,6 +137,7 @@ def unitNatTrans : 𝟭 C ⟶ R.functor ⋙ i where
   app := R.unit
   naturality _ _ _ := (R.unit_lift _).symm
 
+/-- The universal morphisms of objects in the subcategory are identities. -/
 theorem whiskerLeft_unitNatTrans :
     ∃ h : i ⋙ 𝟭 C = i ⋙ R.functor ⋙ i, Functor.whiskerLeft i R.unitNatTrans = eqToHom h := by
   have h : i ⋙ 𝟭 C = i ⋙ R.functor ⋙ i := by

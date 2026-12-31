@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Operad.AssociativeFiberOrders
 import HigherAlgebra.Operad.NerveCriterion
 import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
+-- Use the private descriptions of inert morphisms and of lifts in the associative operad.
 import all HigherAlgebra.Operad.Associative
 
 /-!
@@ -57,6 +58,7 @@ def IsOperationRel {M N : FinitePointed.{u}} (S : Set (ULift.{u} (Fin M.arity)))
   ∀ j ∈ T, ∃ i ∈ S, α.toFun (some i) = some j ∧
     (∀ i' ∈ S, α.toFun (some i') = some j → i' = i) ∧ ∀ x, α.toFun (some x) = some j → le x i
 
+/-- The two forms of the condition on operations agree. -/
 theorem isOperation_iff (f : X.1 ⟶ Y.1) :
     IsOperation X Y f ↔ IsOperationRel (M := toFinitePointed X.1) (N := toFinitePointed Y.1)
       X.2 Y.2 f.1 (FiberOrderedOperators.Hom.rel f) := by
@@ -69,6 +71,7 @@ theorem isOperation_iff (f : X.1 ⟶ Y.1) :
     obtain rfl : i' = ⟨i, hij⟩ := Subtype.ext (hu _ hi' i'.2)
     exact (FiberOrderedOperators.Hom.rel_iff f x.2 hij).1 (h _ x.2)
 
+/-- The condition on operations is stable under composition. -/
 theorem IsOperationRel.comp {A B C : AssociativeOperators.{u}} {S : Set (ULift.{u} (Fin A.1.arity))}
     {T : Set (ULift.{u} (Fin B.1.arity))} {U : Set (ULift.{u} (Fin C.1.arity))} {f : A ⟶ B}
     {g : B ⟶ C} (hf : IsOperationRel S T f.1.1 f.1.2) (hg : IsOperationRel T U g.1.1 g.1.2) :
@@ -91,10 +94,12 @@ theorem IsOperationRel.comp {A B C : AssociativeOperators.{u}} {S : Set (ULift.{
       rintro rfl
       exact him x hy
 
+/-- Identities are operations. -/
 theorem isOperation_id (X : LeftModuleOperators.{u}) : IsOperation X X (𝟙 X.1) :=
   ⟨fun _ hi _ hj ↦ Option.some.inj hj ▸ hi, fun j hj ↦
     ⟨⟨⟨j, rfl⟩, hj, fun x _ ↦ Subtype.ext (Option.some.inj x.2)⟩, fun _ _ _ ↦ trivial⟩⟩
 
+/-- Composites of operations are operations. -/
 theorem IsOperation.comp {f : X.1 ⟶ Y.1} {g : Y.1 ⟶ Z.1} (hf : IsOperation X Y f)
     (hg : IsOperation Y Z g) : IsOperation X Z (f ≫ g) := by
   rw [isOperation_iff] at hf hg ⊢
@@ -122,9 +127,11 @@ def ofAssociative : FiberOrderedOperators.{u} ⥤ LeftModuleOperators.{u} where
   obj n := ⟨n, ∅⟩
   map f := ⟨f, ⟨fun _ h ↦ False.elim h, fun _ h ↦ False.elim h⟩⟩
 
+/-- The inclusion of the associative operad is full. -/
 instance : ofAssociative.{u}.Full where
   map_surjective f := ⟨f.1, Subtype.ext rfl⟩
 
+/-- The inclusion of the associative operad is faithful. -/
 instance : ofAssociative.{u}.Faithful where
   map_injective h := congrArg Subtype.val h
 
@@ -221,7 +228,8 @@ theorem isStronglyCocartesian_of_isInert (φ : X ⟶ Y) (hφ : IsInert (projecti
     have hψ := (isHomLift_iff ψ).1 hψ
     have := AssociativeOperators.isStronglyCocartesian_of_isInert (toAssociative.map φ) hφ
     have hl : AssociativeOperators.projection.IsHomLift
-        (AssociativeOperators.projection.map (toAssociative.map φ) ≫ g) (toAssociative.map ψ) := (AssociativeOperators.isHomLift_iff _).2 hψ
+        (AssociativeOperators.projection.map (toAssociative.map φ) ≫ g) (toAssociative.map ψ) :=
+      (AssociativeOperators.isHomLift_iff _).2 hψ
     obtain ⟨χ, ⟨hχ, hχ'⟩, hu⟩ := @Functor.IsStronglyCocartesian.universal_property'
       _ _ _ _ _ _ _ _ _ _ _ this (toAssociative.obj Z) g (toAssociative.map ψ) hl
     obtain ⟨χ, rfl⟩ := exists_toAssociative_map_eq χ
@@ -276,7 +284,8 @@ private theorem existsUnique_lift {A : LeftModuleOperators.{u}} {N : FinitePoint
     (hg : ∀ i, projection.map (g i) = f ≫ ρ N i) :
     ∃! h : A ⟶ withColors N S,
       projection.IsHomLift f h ∧ ∀ i, h ≫ e i = g i := by
-  have hg' (i a j) : (projection.map (g i)).toFun (some a) = some j ↔ f.toFun (some a) = some i := by
+  have hg' (i a j) : (projection.map (g i)).toFun (some a) = some j ↔
+      f.toFun (some a) = some i := by
     rw [hg]
     exact comp_ρ_toFun_eq_some_iff f i j _
   have hf (i) : toAssociative.map (e i) = AssociativeOperators.ofInert (ρ N i) (isInert_ρ N i) :=

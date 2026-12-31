@@ -41,8 +41,11 @@ structure ReflectionHomotopy (i : P ⟶ O) where
   retraction : O ⟶ P
   /-- The homotopy from the identity to the retraction. -/
   homotopy : O ⊗ (Δ[1] : SSet.{u}) ⟶ O
+  /-- The homotopy starts at the identity. -/
   ι₀_homotopy : ι₀ ≫ homotopy = 𝟙 O
+  /-- The homotopy ends at the retraction. -/
   ι₁_homotopy : ι₁ ≫ homotopy = retraction ≫ i
+  /-- The homotopy is constant on the subobject. -/
   whiskerRight_homotopy : i ▷ Δ[1] ≫ homotopy = fst P Δ[1] ≫ i
 
 namespace ReflectionHomotopy
@@ -57,6 +60,7 @@ variable {i : P ⟶ O} (h : ReflectionHomotopy i)
 @[expose] def arrows (F : Z ⊗ O ⟶ X) : (Z ⊗ O) ⊗ (Δ[1] : SSet.{u}) ⟶ X :=
   (α_ Z O Δ[1]).hom ≫ Z ◁ h.homotopy ≫ F
 
+/-- The sources of the arrows are the values of the family. -/
 theorem ι₀_arrows (F : Z ⊗ O ⟶ X) : ι₀ ≫ h.arrows F = F := by
   have : (ι₀ : Z ⊗ O ⟶ _) ≫ (α_ Z O Δ[1]).hom = Z ◁ ι₀ := by
     apply CartesianMonoidalCategory.hom_ext
@@ -65,6 +69,7 @@ theorem ι₀_arrows (F : Z ⊗ O ⟶ X) : ι₀ ≫ h.arrows F = F := by
   rw [arrows, reassoc_of% this, ← whiskerLeft_comp_assoc, h.ι₀_homotopy, whiskerLeft_id,
     Category.id_comp]
 
+/-- The targets of the arrows are the values on the image of the retraction. -/
 theorem ι₁_arrows (F : Z ⊗ O ⟶ X) :
     ι₁ ≫ h.arrows F = Z ◁ h.retraction ≫ Z ◁ i ≫ F := by
   have : (ι₁ : Z ⊗ O ⟶ _) ≫ (α_ Z O Δ[1]).hom = Z ◁ ι₁ := by
@@ -73,24 +78,29 @@ theorem ι₁_arrows (F : Z ⊗ O ⟶ X) :
     · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
   rw [arrows, reassoc_of% this, ← whiskerLeft_comp_assoc, h.ι₁_homotopy, whiskerLeft_comp_assoc]
 
+/-- The arrows are natural in the parameters of the family. -/
 theorem whiskerRight_arrows (e : Z' ⟶ Z) (F : Z ⊗ O ⟶ X) :
     (e ▷ O) ▷ Δ[1] ≫ h.arrows F = h.arrows (e ▷ O ≫ F) := by
   simp only [arrows, associator_naturality_left_assoc, whisker_exchange_assoc]
 
+/-- The arrows are natural in the target of the family. -/
 theorem arrows_comp (F : Z ⊗ O ⟶ X) (q : X ⟶ S) : h.arrows F ≫ q = h.arrows (F ≫ q) := by
   simp only [arrows, Category.assoc]
 
+/-- The arrows at the subobject are constant. -/
 theorem whiskerLeft_arrows (F : Z ⊗ O ⟶ X) :
     (Z ◁ i) ▷ Δ[1] ≫ h.arrows F = fst _ _ ≫ Z ◁ i ≫ F := by
   rw [arrows, associator_naturality_middle_assoc, ← whiskerLeft_comp_assoc,
     h.whiskerRight_homotopy, whiskerLeft_comp_assoc, ← Category.assoc]
   congr 1
 
+/-- The arrows at a vertex `x` are the values of the family on the edge `h.unit x`. -/
 theorem lift_arrows (F : Z ⊗ O ⟶ X) (x : O _⦋0⦌) :
     lift (𝟙 Z) (SSet.const x) ▷ Δ[1] ≫ h.arrows F = Z ◁ h.unit x ≫ F := by
   rw [arrows, unit, whiskerLeft_comp_assoc, ← Category.assoc]
   congr 1
 
+/-- The retraction is the identity on the subobject. -/
 theorem comp_retraction [Mono i] : i ≫ h.retraction = 𝟙 P := by
   rw [← cancel_mono i, Category.assoc, ← h.ι₁_homotopy, ← ι₁_comp_assoc, h.whiskerRight_homotopy,
     ι₁_fst_assoc, Category.id_comp]
@@ -102,23 +112,27 @@ theorem unit_app (y : P _⦋0⦌) : h.unit (i.app (op ⦋0⦌) y) = SSet.const (
     rw [lift_whiskerRight, SSet.const_comp]
   rw [unit, this, Category.assoc, h.whiskerRight_homotopy, lift_fst_assoc, SSet.const_comp]
 
+/-- The value of a family on the arrow at a vertex of the subobject is constant. -/
 theorem whiskerLeft_unit_app (y : P _⦋0⦌) (F : Z ⊗ O ⟶ X) :
     Z ◁ h.unit (i.app (op ⦋0⦌) y) ≫ F = fst _ _ ≫ sliceLeft F (i.app (op ⦋0⦌) y) := by
   rw [h.unit_app]
   refine Eq.trans ?_ (Category.assoc _ _ _)
   congr 1
 
+/-- The arrows at a vertex `x` start at the value at `x`. -/
 theorem ι₀_whiskerLeft_unit (x : O _⦋0⦌) (F : Z ⊗ O ⟶ X) :
     ι₀ ≫ Z ◁ h.unit x ≫ F = sliceLeft F x := by
   rw [← h.lift_arrows, ι₀_comp_assoc, h.ι₀_arrows]
   rfl
 
+/-- The arrows at a vertex `x` end at the value at the image of `x`. -/
 theorem ι₁_whiskerLeft_unit (x : O _⦋0⦌) (F : Z ⊗ O ⟶ X) :
     ι₁ ≫ Z ◁ h.unit x ≫ F = sliceLeft F (i.app _ (h.retraction.app _ x)) := by
   rw [← h.lift_arrows, ι₁_comp_assoc, h.ι₁_arrows, lift_whiskerLeft_assoc, lift_whiskerLeft_assoc,
     SSet.const_comp, SSet.const_comp]
   rfl
 
+/-- The retraction fixes the vertices of the subobject. -/
 theorem retraction_app_app [Mono i] (y : P _⦋0⦌) :
     h.retraction.app (op ⦋0⦌) (i.app (op ⦋0⦌) y) = y :=
   ConcreteCategory.congr_hom (congr_app h.comp_retraction (op ⦋0⦌)) y
@@ -176,8 +190,9 @@ arrows from the value of `f` at `x` to its value at the image of `x` in `P` have
 targets in `b`. Then these limit cones can be chosen as a family `G`, so that `G` consists of
 identities over `P`. The sources of `G` form a cone that extends `f` and `b`. -/
 theorem exists_family_of_arrows [Mono i] (h : ReflectionHomotopy i) {q : X ⟶ S}
-    [S.Quasicategory] (hq : IsCategoricalFibration q) (f : K ⊗ O ⟶ X) (b : simplicialLeftCone K ⊗ P ⟶ X)
-    (σ : simplicialLeftCone K ⊗ O ⟶ S) (hf : f ≫ q = simplicialLeftConeDiagram.app K ▷ O ≫ σ)
+    [S.Quasicategory] (hq : IsCategoricalFibration q) (f : K ⊗ O ⟶ X)
+    (b : simplicialLeftCone K ⊗ P ⟶ X) (σ : simplicialLeftCone K ⊗ O ⟶ S)
+    (hf : f ≫ q = simplicialLeftConeDiagram.app K ▷ O ≫ σ)
     (hb : b ≫ q = simplicialLeftCone K ◁ i ≫ σ)
     (hfb : K ◁ i ≫ f = simplicialLeftConeDiagram.app K ▷ P ≫ b)
     (hx : ∀ x : O _⦋0⦌, ∃ c : simplicialLeftCone K ⊗ (Δ[1] : SSet.{u}) ⟶ X,

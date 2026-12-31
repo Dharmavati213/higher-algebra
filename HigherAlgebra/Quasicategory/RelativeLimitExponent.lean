@@ -22,8 +22,7 @@ Let `p : X ⟶ S` be a categorical fibration and `j : A ⟶ E` a monomorphism. A
 limit relative to this comparison map if its value at each vertex of `E` is a limit relative
 to `p`.
 
-We also show that relative limits pass to retracts, and that a cone is a relative limit if all its
-vertices are relative final objects.
+We also show that a cone is a relative limit if all its vertices are relative final objects.
 -/
 
 public section
@@ -229,24 +228,6 @@ theorem isRelativeLimitDiagram_boundaryFamilyComparison_iff :
       (transpose_comp_boundaryFamilyComparison_iff _).2 h₄⟩
 
 end Transpose
-
-/-- Relative limits pass to retracts. Let `f : X ⟶ Y` and `b : S ⟶ T` be maps over `q : Y ⟶ T`,
-and suppose that `X` is a retract over `S` of the base change of `q` along `b`. A cone in `X` is a
-limit relative to `p` if its image in `Y` is a limit relative to `q`. -/
-theorem isRelativeLimitDiagram_of_retract {Y T P : SSet.{u}} {p : X ⟶ S} {q : Y ⟶ T} {b : S ⟶ T}
-    {g : P ⟶ Y} {p' : P ⟶ S} (sq : IsPullback g p' q b) (s : X ⟶ P) (r : P ⟶ X)
-    (hs : s ≫ p' = p) (hr : r ≫ p = p') (hsr : s ≫ r = 𝟙 X) {c : simplicialLeftCone K ⟶ X}
-    (h : IsRelativeLimitDiagram q (c ≫ s ≫ g)) : IsRelativeLimitDiagram p c := by
-  refine of_boundary_lifts p c fun n a t ht ha ↦ ?_
-  obtain ⟨l, h₁, h₂⟩ := exists_extension_joinBoundary h n (a ≫ s ≫ g) (t ≫ b) (by
-    rw [Category.assoc, Category.assoc, sq.w, reassoc_of% hs, reassoc_of% ht])
-    (by rw [← Category.assoc]; exact congrArg (· ≫ s ≫ g) ha)
-  refine ⟨sq.lift l t h₂ ≫ r, ?_, by rw [Category.assoc, hr, sq.lift_snd]⟩
-  have : simplicialJoinBifunctor.map ((boundary (n + 1)).ι ×ₘ 𝟙 K) ≫ sq.lift l t h₂ = a ≫ s := by
-    apply sq.hom_ext
-    · rw [Category.assoc, sq.lift_fst, h₁, Category.assoc]
-    · rw [Category.assoc, sq.lift_snd, Category.assoc, hs, ht]
-  rw [reassoc_of% this, hsr, Category.comp_id]
 
 private theorem joinMap_inl {A B : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
     (simplicialJoinBifunctor.map (f ×ₘ 𝟙 K)).app (op ⦋0⦌)
