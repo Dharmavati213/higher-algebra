@@ -72,14 +72,17 @@ variable (K : SSet.{u}) (p : X ⟶ S) (Q : (K ⟶ X) → Prop)
 
 variable {K p Q}
 
+/-- The universal family lies over the projection to the base. -/
 @[reassoc]
 theorem ev_comp : ev K p Q ≫ p = snd _ _ ≫ proj K p Q :=
   fiberwiseDiagrams.uncurry_comp _
 
+/-- The evaluation at a vertex of `K` is a map over the base. -/
 @[reassoc]
 theorem eval_comp (k : K _⦋0⦌) : eval K p Q k ≫ p = proj K p Q := by
   rw [eval, Category.assoc, ev_comp, lift_snd_assoc, Category.id_comp]
 
+/-- The evaluation at a vertex of `K` is the restriction of the evaluation of all diagrams. -/
 theorem eval_eq (k : K _⦋0⦌) : eval K p Q k =
     (fiberwiseSubdiagrams K p Q).ι ≫ fiberwiseDiagrams.ι K p ≫ evalAtVertex k X := by
   rw [eval, ev, ← comp_evalAtVertex, Category.assoc]
