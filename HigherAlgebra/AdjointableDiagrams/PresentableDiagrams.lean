@@ -1,8 +1,8 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
-public import HigherAlgebra.AdjointableDiagrams.PresentableIntersections
-import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
+public import HigherAlgebra.Presentable.PresentableIntersections
+import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
 import HigherToposTheory.Chapter5.PresentableSmallLimits
@@ -26,6 +26,7 @@ extension.
 @[expose] public section
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
+open HigherAlgebra.Presentable
 open scoped Simplicial
 
 universe u

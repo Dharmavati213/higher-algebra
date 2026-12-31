@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.PresentablePullbacks
+public import HigherAlgebra.Presentable.PresentablePullbacks
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.PresentableAdjointFunctor
 import HigherToposTheory.Chapter5.PresentableJoyalPullbacks
@@ -31,7 +31,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Presentable
 
 /-- A functor from a presentable ∞-category to a small product of presentable ∞-categories is a
 right adjoint if all its components are right adjoints. -/
@@ -120,4 +120,4 @@ theorem isPresentableQuasicategory_and_rightAdjoint_iInf_preimage {I : Type (u +
     rw [h]
     exact ⟨_, isQuasicategoryLeftAdjoint_comp _ _ _ _ hF hE⟩
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Presentable

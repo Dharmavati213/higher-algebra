@@ -1,8 +1,8 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
-public import HigherAlgebra.AdjointableDiagrams.SimplicialRightAdjoints
-import HigherAlgebra.AdjointableDiagrams.StrictArrowsComparison
+public import HigherAlgebra.SimplicialCategory.SimplicialRightAdjoints
+import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
 import LeanFormalizations.Quasicategories.FilteredUniverse
 
 /-!
@@ -24,9 +24,9 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
-
 noncomputable section
+
+namespace HigherAlgebra.AdjointableDiagrams
 
 private abbrev L : SSet.{u} ⥤ SSet.{u + 1} := SSet.uliftFunctor.{u + 1, u}
 
@@ -38,7 +38,11 @@ private theorem functorHom_injective {C D : SmallQuasicategory.{u}} {f g : C.1 �
   (catInfinity.homPointEquiv C D).injective ((eHomEquiv_functorHom f).symm.trans
     ((congrArg (eHomEquiv SSet.{u + 1}) h).trans (eHomEquiv_functorHom g)))
 
-namespace FibrantArrow
+end HigherAlgebra.AdjointableDiagrams
+
+namespace HigherAlgebra.SimplicialCategory.FibrantArrow
+
+open AdjointableDiagrams
 
 /-- The source of an arrow in the simplicial category of small ∞-categories is an ∞-category. -/
 instance (G : FibrantArrow catInfinitySimplicial.{u}) :
@@ -66,9 +70,11 @@ theorem toFunctor_eq {G : FibrantArrow catInfinitySimplicial.{u}}
     (h : functorHom (C := G.src) (D := G.tgt) g = G.hom) : G.toFunctor = g :=
   functorHom_injective (C := G.src) (D := G.tgt) (G.functorHom_toFunctor.trans h.symm)
 
-end FibrantArrow
+end HigherAlgebra.SimplicialCategory.FibrantArrow
 
-namespace MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
 
 /-- The Cartesian cylinder of an arrow of ∞-categories. -/
 abbrev cylinderObj (G : FibrantArrow catInfinitySimplicial.{u}) :
@@ -249,8 +255,6 @@ theorem exists_isQuasicategoryLeftAdjoint_cylinderFunctor :
     (FibrantArrow.kanComplex_hom catInfinity.kanComplex_hom) fiberInclusion cylinderObj
       cylinderCounit
 
-end MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration
 
 end
-
-end HigherAlgebra.AdjointableDiagrams

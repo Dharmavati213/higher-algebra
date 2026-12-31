@@ -1,7 +1,7 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.CylinderEdges
-import HigherAlgebra.AdjointableDiagrams.EdgeDeterminedSubcomplexes
+import HigherAlgebra.Quasicategories.EdgeDeterminedSubcomplexes
 import HigherToposTheory.Chapter2.JoyalNotRightProper
 import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 import HigherToposTheory.Chapter5.PresentableSubcategories
@@ -21,11 +21,14 @@ open CategoryTheory EnrichedCategory HigherAlgebra.MarkedOver HigherAlgebra.Simp
 open HigherAlgebra.CoherentNerve HigherToposTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory.catInfinity (homVertexEquiv)
 open SSet.HomotopyCategory (homMk)
+open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams.MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
 
 /-- An invertible edge of the ∞-category of ∞-categories over the interval is a categorical
 equivalence. -/
@@ -85,4 +88,4 @@ theorem categoricalFibrations_nerve_forgetCocartesian :
   exact isCocartesianMap_of_categoricalEquivalences (vertexMap_comp (Z := obj e.edge 0)
     (Z' := obj e.edge 1) _) (categoricalEquivalences_edgeMap e he) h₀.source
 
-end HigherAlgebra.AdjointableDiagrams.MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration

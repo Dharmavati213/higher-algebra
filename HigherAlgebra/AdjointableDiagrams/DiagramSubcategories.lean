@@ -24,6 +24,7 @@ for functors with a right adjoint and right adjointable squares it is `rightAdjo
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
 open CartesianMonoidalCategory (lift)
 open HigherAlgebra.Quasicategories (LeftAdjointable RightAdjointable)
+open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe u

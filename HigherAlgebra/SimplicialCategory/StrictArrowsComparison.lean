@@ -1,9 +1,9 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.FibrantArrows
+public import HigherAlgebra.SimplicialCategory.FibrantArrows
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter1.SimplicialCones
-import HigherAlgebra.AdjointableDiagrams.ArrowMappingSpaces
+import HigherAlgebra.Quasicategories.ArrowMappingSpaces
 import HigherAlgebra.Quasicategories.ConstantArrows
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter1.FibrantSimplicialCategories
@@ -40,7 +40,7 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams.FibrantArrow
+namespace HigherAlgebra.SimplicialCategory.FibrantArrow
 
 variable {B : SmallSimplicialCategory.{u}}
 
@@ -517,4 +517,4 @@ theorem categoricalEquivalences_toArrows
 
 end Pushout
 
-end HigherAlgebra.AdjointableDiagrams.FibrantArrow
+end HigherAlgebra.SimplicialCategory.FibrantArrow

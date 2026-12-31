@@ -26,7 +26,7 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.SimplicialCategory
 
 noncomputable section
 
@@ -150,4 +150,4 @@ theorem fibration_eHomWhiskerLeft_functorHom (A : SmallQuasicategory.{u})
 
 end
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.SimplicialCategory

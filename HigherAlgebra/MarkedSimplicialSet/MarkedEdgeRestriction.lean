@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.MarkedFibrations
+public import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 public import HigherAlgebra.MarkedSimplicialSet.MappingSpaceInclusion
 import HigherAlgebra.MarkedSimplicialSet.LocalMappingSpaces
 import HigherAlgebra.SimplicialCategory.NerveInjective
@@ -27,7 +27,7 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.MarkedOver
 
 noncomputable section
 
@@ -216,4 +216,4 @@ end MarkedFibration
 
 end
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.MarkedOver

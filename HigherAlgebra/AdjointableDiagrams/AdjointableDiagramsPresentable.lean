@@ -6,8 +6,8 @@ import HigherAlgebra.AdjointableDiagrams.AdjointableArrowsPresentable
 import HigherAlgebra.AdjointableDiagrams.CatInfinityArrows
 import HigherAlgebra.AdjointableDiagrams.CatInfinityOppositeSquares
 import HigherAlgebra.AdjointableDiagrams.CatInfinityStrictSquares
-import HigherAlgebra.AdjointableDiagrams.OppositeAdjointableSquares
-import HigherAlgebra.AdjointableDiagrams.StrictArrowsComparison
+import HigherAlgebra.Quasicategories.OppositeAdjointableSquares
+import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
@@ -37,6 +37,7 @@ open CategoryTheory HigherAlgebra.SimplicialCategory HigherToposTheory Limits Op
 open HigherAlgebra.Quasicategories (LeftAdjointable RightAdjointable)
 open LeanFormalizations.Quasicategories MonoidalCategory
 open MonoidalClosed (curry uncurry)
+open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe u

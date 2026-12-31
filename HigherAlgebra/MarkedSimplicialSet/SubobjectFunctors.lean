@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.MarkedFibrations
+public import HigherAlgebra.MarkedSimplicialSet.MarkedFibrations
 public import HigherAlgebra.MarkedSimplicialSet.FiberRestriction
 public import HigherToposTheory.Chapter3.CatInfinity
 import HigherAlgebra.Monoidal.InternalHomComposition
@@ -25,7 +25,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams.MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
 
 noncomputable section
 
@@ -188,4 +188,4 @@ end SubobjectFamily
 
 end
 
-end HigherAlgebra.AdjointableDiagrams.MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration

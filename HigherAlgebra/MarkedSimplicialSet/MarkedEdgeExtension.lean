@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRestriction
+public import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeRestriction
 public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 import HigherToposTheory.Chapter5.CocompletionInclusionAdjoint
 import HigherToposTheory.Chapter4.GeometricUniverseLift
@@ -22,7 +22,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.MarkedOver
 
 private abbrev L : SSet.{u} ⥤ SSet.{u + 1} := SSet.uliftFunctor.{u + 1, u}
 
@@ -106,4 +106,4 @@ theorem exists_isQuasicategoryLeftAdjoint_restrict (h : T₀ ⊆ T₁)
 
 end MarkedFibration
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.MarkedOver

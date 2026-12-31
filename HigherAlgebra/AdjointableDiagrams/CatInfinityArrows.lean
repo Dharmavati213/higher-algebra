@@ -1,8 +1,8 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.CatInfinityStrictSquares
-import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
-import HigherAlgebra.AdjointableDiagrams.StrictArrowsComparison
+import HigherAlgebra.Presentable.CatInfinityPresentable
+import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
 import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 import HigherToposTheory.Chapter6.ConnectivityInvariance
 import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
@@ -29,6 +29,7 @@ open HigherAlgebra.CoherentNerve (arrow)
 open HigherToposTheory.catInfinity (homInclusion homPointEquiv homVertexEquiv)
 open MonoidalClosed (curry uncurry)
 open SSet.HomotopyCategory (homMk)
+open HigherAlgebra.Presentable HigherAlgebra.SimplicialCategory
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u

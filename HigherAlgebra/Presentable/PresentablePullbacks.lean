@@ -31,7 +31,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Presentable
 
 private theorem mem_prR {C D : SmallQuasicategory.{u + 1}}
     (hC : IsPresentableQuasicategory.{u, u + 1} C.1)
@@ -163,4 +163,4 @@ theorem isPresentableQuasicategory_and_rightAdjoints_of_isPullback {P X B Y : SS
     ⟨F₂ ≫ e.inv, h₂.of_endpointIso (Iso.refl B) e ?_ ?_⟩⟩
   all_goals simp [e]
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Presentable

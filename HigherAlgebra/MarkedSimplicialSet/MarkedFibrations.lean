@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
-import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
+import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherToposTheory.Chapter4.NecklaceColimit
 import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter1.SimplicialModelCriterion
@@ -33,11 +33,12 @@ open Limits MonoidalCategory MorphismProperty Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsCombinatorialModelCategory IsSimplicialModelCategory
   bifibrantSimplicialCategory simplicialGeometricWeakEquivalences simplicialNerveFunctor
   trivialKanFibrations)
+open HigherAlgebra.Presentable
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.MarkedOver
 
 variable {S : SSet.{u}} {T : Set ((Δ[1] : SSet.{u}) ⟶ S)}
 
@@ -96,7 +97,7 @@ fibrations, and the weak equivalences are the maps that induce weak homotopy equ
 mapping spaces into all marked fibrations. -/
 theorem exists_modelCategory (hT : ∀ s : S _⦋0⦌, SSet.const s ∈ T) :
     ∃ M : ModelCategory (MarkedOver T), letI := M
-      cofibrations (MarkedOver T) = MarkedOver.cofibrations T ∧
+      HomotopicalAlgebra.cofibrations (MarkedOver T) = MarkedOver.cofibrations T ∧
         IsCombinatorialModelCategory.{u} (MarkedOver T) ∧
         IsSimplicialModelCategory.{u} (MarkedOver T) ∧
         (∀ Z : MarkedOver T, IsFibrant Z ↔ IsMarkedFibration Z) ∧
@@ -196,4 +197,4 @@ theorem isPresentableQuasicategory_nerve (hT : ∀ s : S _⦋0⦌, SSet.const s 
 
 end MarkedFibration
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.MarkedOver

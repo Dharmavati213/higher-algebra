@@ -1,6 +1,7 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.UniversalArrows
+public import HigherAlgebra.Quasicategories.UniversalArrows
+import HigherAlgebra.CategoryTheory.UniversalArrows
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherToposTheory.Chapter7.LeftAdjointableSquares
 import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
@@ -29,7 +30,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Quasicategories
 
 section
 
@@ -148,4 +149,4 @@ theorem rightAdjointable_of_categoricalEquivalences
 
 end
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Quasicategories

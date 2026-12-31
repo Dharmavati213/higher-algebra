@@ -28,7 +28,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Presentable
 
 /-- Lifting the type of objects does not change a simplicial category up to isomorphism. -/
 private noncomputable def liftObjectsIso (A : Type (u + 1)) [EnrichedCategory SSet.{u} A] :
@@ -106,4 +106,4 @@ theorem isPresentableQuasicategory_catInfinity :
   have : (bifibrantNerve SharpEnrichment.{u}).Quasicategory := quasicategory_of_iso i.symm
   exact isPresentableQuasicategory_of_iso i.symm h
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Presentable

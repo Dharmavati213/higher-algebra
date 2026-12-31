@@ -1,35 +1,26 @@
 module
 
-public import HigherAlgebra.Quasicategories.AdjointableSquares
-import HigherAlgebra.Quasicategories.TransformationComponents
-import HigherToposTheory.Chapter7.LeftAdjointableSquares
-import Mathlib.CategoryTheory.Adjunction.Comma
+public import HigherToposTheory.Chapter7.LeftAdjointableSquares
+public import Mathlib.CategoryTheory.Adjunction.Comma
 
 /-!
-# Adjointable squares and universal arrows
+# Universal arrows and squares of functors
 
 An arrow `u : X ⟶ R.obj Y` is universal if it is initial among the arrows from `X` to values of `R`.
-We show that a square of ∞-categories is left adjointable if and only if its horizontal functors
-have left adjoints and the square preserves universal arrows (`leftAdjointable_iff_isUniversal`),
-and we show the dual statement (`rightAdjointable_iff_isUniversal`). No choice of adjoints or units
-appears in these conditions.
+Universal arrows are described by bijections of morphisms, and they stay universal when source and
+target are changed by isomorphisms. A square of functors whose horizontal functors have left
+adjoints is left adjointable if and only if it preserves universal arrows
+(`isLeftAdjointable_iff_isUniversal`), and the dual statement holds for right adjoints
+(`isIso_mateEquiv_iff_isUniversal`).
 -/
 
 public section
 
-open CategoryTheory HigherToposTheory Limits Opposite
-open HigherAlgebra.Quasicategories
-open SSet (mapHomotopyCategory)
-open SSet.HomotopyCategory (mk)
-open scoped Simplicial
+open CategoryTheory HigherToposTheory Limits
 
-universe u v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
+universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
-namespace HigherAlgebra.AdjointableDiagrams
-
-/-! ### Ordinary categories -/
-
-section Ordinary
+namespace HigherAlgebra
 
 variable {𝒜 : Type u₁} {ℬ : Type u₂} {𝒜' : Type u₃} {ℬ' : Type u₄} [Category.{v₁} 𝒜]
   [Category.{v₂} ℬ] [Category.{v₃} 𝒜'] [Category.{v₄} ℬ']
@@ -116,7 +107,9 @@ theorem isUniversal_of_iso' {L : ℬ ⥤ 𝒜} {X X' : ℬ} {Y Y' : 𝒜} {v : L
   ext g
   simp [h]
 
-private theorem isLeftAdjointable_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {R : 𝒜 ⥤ ℬ} {Q : ℬ ⥤ ℬ'}
+/-- Let `R` and `R'` have left adjoints. A square of functors is left adjointable if and only if it
+sends arrows that are universal for `R` to arrows that are universal for `R'`. -/
+theorem isLeftAdjointable_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {R : 𝒜 ⥤ ℬ} {Q : ℬ ⥤ ℬ'}
     {R' : 𝒜' ⥤ ℬ'} {L : ℬ ⥤ 𝒜} {L' : ℬ' ⥤ 𝒜'} (adj : L ⊣ R) (adj' : L' ⊣ R') (η : R ⋙ Q ≅ P ⋙ R') :
     IsLeftAdjointable η ↔ ∀ (X : ℬ) (Y : 𝒜) (u : X ⟶ R.obj Y),
       Nonempty (StructuredArrow.mk u).IsUniversal →
@@ -143,7 +136,10 @@ private theorem isLeftAdjointable_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {R : 𝒜
     exact (isUniversal_iff_isIso adj' (Y := P.obj (L.obj X)) _).1
       (h _ _ _ ⟨mkInitialOfLeftAdjoint R adj X⟩)
 
-private theorem isIso_mateEquiv_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {L : 𝒜 ⥤ ℬ} {Q : ℬ ⥤ ℬ'}
+/-- Let `L` and `L'` have right adjoints. The mate of a transformation is an isomorphism if and only
+if the transformation sends arrows that are couniversal for `L` to arrows that are couniversal for
+`L'`. -/
+theorem isIso_mateEquiv_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {L : 𝒜 ⥤ ℬ} {Q : ℬ ⥤ ℬ'}
     {L' : 𝒜' ⥤ ℬ'} {R : ℬ ⥤ 𝒜} {R' : ℬ' ⥤ 𝒜'} (adj : L ⊣ R) (adj' : L' ⊣ R')
     (η : TwoSquare P L L' Q) :
     IsIso (show R ⋙ P ⟶ Q ⋙ R' from mateEquiv adj adj' η) ↔
@@ -174,85 +170,4 @@ private theorem isIso_mateEquiv_iff_isUniversal {P : 𝒜 ⥤ 𝒜'} {L : 𝒜 �
     exact (isUniversal_iff_isIso' adj' (X := P.obj (R.obj Y)) _).1
       (h _ _ _ ⟨mkTerminalOfRightAdjoint R adj Y⟩)
 
-end Ordinary
-
-/-! ### Quasicategories -/
-
-section Quasicategories
-
-variable {C D C' D' : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [C'.Quasicategory]
-  [D'.Quasicategory] {G : C ⟶ D} {U : C ⟶ C'} {V : D ⟶ D'} {G' : C' ⟶ D'}
-  {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
-
-/-- A square of quasicategories is left adjointable if and only if `G` and `G'` have left adjoints
-and the square sends arrows that are universal for `G` to arrows that are universal for `G'`. -/
-theorem leftAdjointable_iff_isUniversal :
-    LeftAdjointable α ↔ (∃ F : D ⟶ C, IsQuasicategoryLeftAdjoint F G) ∧
-      (∃ F' : D' ⟶ C', IsQuasicategoryLeftAdjoint F' G') ∧
-        ∀ (d : D _⦋0⦌) (c : C _⦋0⦌) (u : mk d ⟶ (mapHomotopyCategory G).obj (mk c)),
-          Nonempty (StructuredArrow.mk u).IsUniversal →
-            Nonempty (StructuredArrow.mk (T := mapHomotopyCategory G') (Y := mk (U.app _ c))
-              ((mapHomotopyCategory V).map u ≫ natTransComponent α.hom c)).IsUniversal := by
-  rw [leftAdjointable_iff]
-  refine and_congr_right fun hG ↦ and_congr_right fun hG' ↦ ?_
-  simp only [isQuasicategoryLeftAdjoint_iff_exists_unitTransformation] at hG hG'
-  obtain ⟨F, η, hη⟩ := hG
-  obtain ⟨F', η', hη'⟩ := hG'
-  obtain ⟨adj, -⟩ := exists_adjunction_natTransComponent hη
-  obtain ⟨adj', -⟩ := exists_adjunction_natTransComponent hη'
-  rw [isLeftAdjointable_iff_isUniversal adj adj']
-  constructor
-  · intro h d c u hu
-    have := h _ _ u hu
-    rwa [homotopySquareIso_hom_app] at this
-  · intro h X Y u hu
-    induction X using SSet.HomotopyCategory.rec with
-    | mk d =>
-      induction Y using SSet.HomotopyCategory.rec with
-      | mk c =>
-        rw [homotopySquareIso_hom_app]
-        exact h d c u hu
-
-/-- A square of quasicategories is right adjointable if and only if `G` and `G'` have right adjoints
-and the inverse of the square sends arrows that are couniversal for `G` to arrows that are
-couniversal for `G'`. -/
-theorem rightAdjointable_iff_isUniversal :
-    RightAdjointable α ↔ (∃ H : D ⟶ C, IsQuasicategoryLeftAdjoint G H) ∧
-      (∃ H' : D' ⟶ C', IsQuasicategoryLeftAdjoint G' H') ∧
-        ∀ (c : C _⦋0⦌) (d : D _⦋0⦌) (v : (mapHomotopyCategory G).obj (mk c) ⟶ mk d),
-          Nonempty (CostructuredArrow.mk v).IsUniversal →
-            Nonempty (CostructuredArrow.mk (S := mapHomotopyCategory G') (Y := mk (U.app _ c))
-              (natTransComponent α.inv c ≫ (mapHomotopyCategory V).map v)).IsUniversal := by
-  rw [rightAdjointable_iff]
-  refine and_congr_right fun hG ↦ and_congr_right fun hG' ↦ ?_
-  simp only [isQuasicategoryLeftAdjoint_iff_exists_unitTransformation] at hG hG'
-  obtain ⟨F, η, hη⟩ := hG
-  obtain ⟨F', η', hη'⟩ := hG'
-  obtain ⟨adj, -⟩ := exists_adjunction_natTransComponent hη
-  obtain ⟨adj', -⟩ := exists_adjunction_natTransComponent hη'
-  constructor
-  · rintro ⟨R, R', a, a', h⟩ c d v hv
-    have := (isIso_mateEquiv_iff_isUniversal a a' _).1 h _ _ v hv
-    rwa [homotopySquareIso_inv_app] at this
-  · intro h
-    refine ⟨_, _, adj, adj', (isIso_mateEquiv_iff_isUniversal adj adj' _).2 fun X Y v hv ↦ ?_⟩
-    induction X using SSet.HomotopyCategory.rec with
-    | mk c =>
-      induction Y using SSet.HomotopyCategory.rec with
-      | mk d =>
-        rw [homotopySquareIso_inv_app]
-        exact h c d v hv
-
-/-- The identity isomorphism of two equal functors does not change the underlying edge. -/
-theorem exists_edge_eqToHom {C D : SSet.{u}} [D.Quasicategory] {f₁ f₂ : C ⟶ D} (h : f₁ = f₂)
-    (x : C _⦋0⦌) {y : D _⦋0⦌} (v : SSet.Edge y (f₁.app _ x)) :
-    ∃ v' : SSet.Edge y (f₂.app _ x), v'.edge = v.edge ∧
-      SSet.HomotopyCategory.homMk v ≫ natTransComponent
-        (eqToIso (congrArg functorHomotopyObj h)).hom x = SSet.HomotopyCategory.homMk v' := by
-  subst h
-  exact ⟨v, rfl, (congrArg (SSet.HomotopyCategory.homMk v ≫ ·) (natTransComponent_id f₁ x)).trans
-    (Category.comp_id _)⟩
-
-end Quasicategories
-
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra

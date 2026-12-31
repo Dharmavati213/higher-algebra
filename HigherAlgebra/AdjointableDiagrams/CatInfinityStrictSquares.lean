@@ -2,15 +2,14 @@ module
 
 public import HigherAlgebra.AdjointableDiagrams.CatInfinityPrisms
 public import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
-public import HigherAlgebra.AdjointableDiagrams.FibrantArrows
+public import HigherAlgebra.SimplicialCategory.FibrantArrows
 public import HigherAlgebra.SimplicialCategory.StrictTriangles
+import HigherAlgebra.SimplicialCategory.CylinderTriangles
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter5.LocalObjectLimits
 -- The edge that belongs to a homotopy is not exposed.
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
--- The construction of the cylinder of a collage is not exposed.
-import all HigherToposTheory.Chapter5.CoherentCollageCylinder
 
 /-!
 # Strictly commutative squares of ∞-categories
@@ -27,6 +26,7 @@ open CartesianMonoidalCategory (lift fst snd)
 open HigherAlgebra.CoherentNerve HigherAlgebra.Quasicategories
 open HigherToposTheory.catInfinity (homInclusion homVertexEquiv)
 open LeanFormalizations.Quasicategories
+open HigherAlgebra.SimplicialCategory
 open scoped Simplicial
 
 universe u
@@ -124,58 +124,6 @@ theorem exists_isTriangle_of_isStrictTriangle (τ : (Δ[2] : SSet.{u + 1}) ⟶ c
 
 end Triangles
 
-/-! ### Triangles of the cylinder -/
-
-section Filler
-variable {C : SmallSimplicialCategory.{u}}
-
-private instance mono_identityCollageFst_map (x y : simplicialCollage (𝟙 C)) :
-    Mono ((SimplicialEnrichedCollage.identityCollageFst C).map x y) := by
-  rcases x with a | a <;> rcases y with b | b
-  · exact inferInstanceAs (Mono (𝟙 _))
-  · exact inferInstanceAs (Mono (𝟙 _))
-  · refine ⟨fun f g _ ↦ ?_⟩
-    ext n x
-    exact (f.app n x).property.elim
-  · exact inferInstanceAs (Mono (𝟙 _))
-
-open FibrantArrow in
-/-- The cylinder sends a 2-simplex whose component in the nerve repeats its first or its last vertex
-to a strict triangle. -/
-theorem FibrantArrow.isStrictTriangle_cylinder (B : SmallSimplicialCategory.{u}) {l : ℕ}
-    (s : (simplicialNerveFunctor.obj (FibrantArrow.category B)) _⦋l⦌) (θ : ⦋2⦌ ⟶ ⦋l⦌)
-    (hθ : θ.toOrderHom 1 = θ.toOrderHom 0 ∨ θ.toOrderHom 1 = θ.toOrderHom 2)
-    (z : (simplicialNerveFunctor.obj (FibrantArrow.category B) ⊗ (Δ[1] : SSet.{u})) _⦋2⦌)
-    (hz : z.1 = (simplicialNerveFunctor.obj (FibrantArrow.category B)).map θ.op s) :
-    IsStrictTriangle ((FibrantArrow.cylinder B).app _ z) := by
-  let t := (coherentIdentityCollageIso (FibrantArrow.category B)).inv.app _ z
-  have ht : (simplicialNerveFunctor.map (identityCollageCategoryProjection _)).app _ t =
-      (simplicialNerveFunctor.obj (FibrantArrow.category B)).map θ.op s := by
-    have h : (coherentIdentityCollageIso (FibrantArrow.category B)).inv ≫
-        simplicialNerveFunctor.map (identityCollageCategoryProjection _) = fst _ _ := by
-      rw [Iso.inv_comp_eq, coherentIdentityCollageIso_hom_fst]
-    exact (ConcreteCategory.congr_hom (NatTrans.congr_app h (op ⦋2⦌)) z).trans
-      (show NatTrans.app (fst (simplicialNerveFunctor.obj (FibrantArrow.category B))
-        (Δ[1] : SSet.{u}))
-        (op ⦋2⦌) z = _ from hz)
-  have h : IsStrictTriangle t := .of_map (identityCollageCategoryProjection _)
-    mono_identityCollageFst_map (ht ▸ isStrictTriangle_map s θ hθ)
-  let F : simplicialCollage (𝟙 (FibrantArrow.category B)) ⟶ B :=
-    (show simplicialCollage (𝟙 (FibrantArrow.category B)) ⟶ simplicialCollage (𝟙 _) from
-      SimplicialEnrichedCollage.identityCollageMap (𝟙 (FibrantArrow.category B))) ≫
-      (show simplicialCollage (𝟙 (FibrantArrow.category B)) ⟶ B from
-        SimplicialEnrichedCollage.desc (𝟙 (category B)) (srcFunctor B) (tgtFunctor B)
-          (transformation B))
-  have hF : (FibrantArrow.cylinder B).app _ z = (simplicialNerveFunctor.map F).app _ t := by
-    have h : FibrantArrow.cylinder B = (coherentIdentityCollageIso (FibrantArrow.category B)).inv ≫
-        simplicialNerveFunctor.map F :=
-      (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (simplicialNerveFunctor.map_comp _ _).symm)
-    rw [h]
-    rfl
-  exact hF ▸ h.map F
-
-end Filler
-
 /-! ### Strict squares -/
 
 section Squares
@@ -211,7 +159,8 @@ private theorem exists_homotopy_of_eq {C₀ C₁ C₂ : SmallQuasicategory.{u}}
   subst e
   exact ⟨h, H, hh⟩
 
-/-- If both triangles of a square in `Cat∞` are strict, then the square is represented by the identity isomorphism of a strictly commutative square. -/
+/-- If both triangles of a square in `Cat∞` are strict, then the square is represented by the
+identity isomorphism of a strictly commutative square. -/
 theorem exists_represents_eqToIso (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u})
     (h₁ : IsStrictTriangle (SSet.yonedaEquiv (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ)))
     (h₂ : IsStrictTriangle (SSet.yonedaEquiv (lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ σ))) :

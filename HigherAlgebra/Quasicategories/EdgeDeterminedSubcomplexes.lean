@@ -34,7 +34,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Quasicategories
 
 variable {S : SSet.{u}} {A : S.Subcomplex}
 
@@ -240,4 +240,4 @@ theorem categoricalFibrations_of_mono {T : SSet.{u}} (U : T ⟶ S) [S.Quasicateg
   rw [← hA]
   exact MorphismProperty.comp_mem _ _ _ (categoricalFibrations.of_isIso _) h
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Quasicategories

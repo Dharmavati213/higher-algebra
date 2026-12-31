@@ -3,9 +3,9 @@ module
 public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 public import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 public import HigherAlgebra.Quasicategories.TransformationComponents
-import HigherAlgebra.AdjointableDiagrams.AdjointableSquareInvariance
+import HigherAlgebra.Quasicategories.AdjointableSquareInvariance
 import HigherAlgebra.AdjointableDiagrams.CatInfinityPrisms
-import HigherAlgebra.AdjointableDiagrams.EdgeDeterminedSubcomplexes
+import HigherAlgebra.Quasicategories.EdgeDeterminedSubcomplexes
 import HigherToposTheory.Chapter5.PresentableSubcategories
 import HigherToposTheory.Chapter6.ArrowSquares
 

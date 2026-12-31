@@ -1,7 +1,8 @@
 module
 
 public import HigherAlgebra.Quasicategories.AdjointableSquares
-import HigherAlgebra.AdjointableDiagrams.UniversalArrows
+import HigherAlgebra.CategoryTheory.UniversalArrows
+import HigherAlgebra.Quasicategories.UniversalArrows
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 -- The functor of `opHomotopyEquiv` and the edge of `edgeOpFlip` are not exposed.
@@ -25,7 +26,7 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Quasicategories
 
 variable {C D C' D' : SSet.{u}}
 
@@ -159,4 +160,4 @@ theorem rightAdjointable_iff_leftAdjointable_opFunctor {G : C ⟶ D} {U : C ⟶ 
       edgeToOpFlip v
     exact (key u).2 (h _ _ _ ((isUniversal_iff_edgeOpFlip G u).2 hφ))
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Quasicategories

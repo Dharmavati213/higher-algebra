@@ -1,8 +1,8 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.CatInfinityFunctorComposition
-public import HigherAlgebra.AdjointableDiagrams.FibrantArrows
-public import HigherAlgebra.AdjointableDiagrams.SubobjectFunctors
+public import HigherAlgebra.SimplicialCategory.CatInfinityFunctorComposition
+public import HigherAlgebra.SimplicialCategory.FibrantArrows
+public import HigherAlgebra.MarkedSimplicialSet.SubobjectFunctors
 
 /-!
 # Arrows of ∞-categories from marked fibrations
@@ -13,13 +13,14 @@ public section
 open CategoryTheory HigherAlgebra.MarkedOver Limits MonoidalCategory MonoidalClosed SSet
 open HigherToposTheory (SmallQuasicategory catInfinity catInfinitySimplicial
   simplicialULiftExpComparison)
+open HigherAlgebra.SimplicialCategory
 open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
-
 noncomputable section
+
+namespace HigherAlgebra.AdjointableDiagrams
 
 private abbrev L : SSet.{u} ⥤ SSet.{u + 1} := SSet.uliftFunctor.{u + 1, u}
 
@@ -44,7 +45,11 @@ private theorem comp_aux {H H' K K' M M' N N' : SSet.{u}} {a : H ⟶ K} {b : H' 
     ((a ⊗ₘ b) ≫ c) ≫ r = (a' ⊗ₘ b') ≫ m := by
   rw [Category.assoc, hc, tensorHom_comp_tensorHom_assoc, ha, hb]
 
-namespace MarkedFibration.SubobjectFamily
+end HigherAlgebra.AdjointableDiagrams
+
+namespace HigherAlgebra.MarkedOver.MarkedFibration.SubobjectFamily
+
+open AdjointableDiagrams
 
 variable {S : SSet.{u}} {T : Set ((Δ[1] : SSet.{u}) ⟶ S)} (W W' : SubobjectFamily T)
   (i : ∀ Z, (W.obj Z).1 ⟶ (W'.obj Z).1) (hi : ∀ Z, i Z ≫ W'.ι Z = W.ι Z)
@@ -116,8 +121,6 @@ def arrowFunctor : simplicialCategory T ⟶ FibrantArrow.category catInfinitySim
         ((W'.eComp_comp_map P Q R).trans (comp_aux (pullback.lift_snd _ _ _)
           (pullback.lift_snd _ _ _) (pullback.lift_snd _ _ _)).symm))
 
-end MarkedFibration.SubobjectFamily
+end HigherAlgebra.MarkedOver.MarkedFibration.SubobjectFamily
 
 end
-
-end HigherAlgebra.AdjointableDiagrams

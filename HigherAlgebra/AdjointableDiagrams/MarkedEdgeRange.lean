@@ -20,7 +20,9 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams.MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
 
 noncomputable section
 
@@ -188,4 +190,4 @@ end Interval
 
 end
 
-end HigherAlgebra.AdjointableDiagrams.MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration

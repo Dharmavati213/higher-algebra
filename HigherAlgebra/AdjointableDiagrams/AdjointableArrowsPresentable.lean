@@ -3,12 +3,12 @@ module
 public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 import HigherAlgebra.AdjointableDiagrams.AdjointableArrows
 import HigherAlgebra.AdjointableDiagrams.CatInfinityArrows
-import HigherAlgebra.AdjointableDiagrams.CatInfinityPresentable
-import HigherAlgebra.AdjointableDiagrams.StrictArrowsComparison
+import HigherAlgebra.Presentable.CatInfinityPresentable
+import HigherAlgebra.SimplicialCategory.StrictArrowsComparison
 import HigherAlgebra.AdjointableDiagrams.CocartesianSubcategory
-import HigherAlgebra.AdjointableDiagrams.EdgeDeterminedSubcomplexes
-import HigherAlgebra.AdjointableDiagrams.MarkedEdgeExtension
-import HigherAlgebra.AdjointableDiagrams.PresentablePullbacks
+import HigherAlgebra.Quasicategories.EdgeDeterminedSubcomplexes
+import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeExtension
+import HigherAlgebra.Presentable.PresentablePullbacks
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
@@ -32,6 +32,7 @@ open CategoryTheory HigherAlgebra.SimplicialCategory HigherToposTheory Limits Op
 open HigherAlgebra.Quasicategories (LeftAdjointable RightAdjointable)
 open LeanFormalizations.Quasicategories MonoidalCategory
 open MonoidalClosed (curry uncurry)
+open HigherAlgebra.Presentable HigherAlgebra.MarkedOver HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe u

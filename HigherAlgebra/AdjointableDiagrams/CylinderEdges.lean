@@ -23,11 +23,14 @@ open HigherAlgebra.Quasicategories (LeftAdjointable)
 open HigherAlgebra.CoherentNerve HigherToposTheory Limits MonoidalCategory MonoidalClosed Opposite
 open HigherToposTheory.catInfinity (homPointEquiv homVertexEquiv)
 open LeanFormalizations.Quasicategories SSet
+open HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe v u
 
-namespace HigherAlgebra.AdjointableDiagrams.MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
 
 noncomputable section
 
@@ -208,4 +211,4 @@ end
 
 end
 
-end HigherAlgebra.AdjointableDiagrams.MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration

@@ -25,7 +25,7 @@ open scoped Simplicial Prod
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.Quasicategories
 
 variable {X : SSet.{u}} [X.Quasicategory]
 
@@ -140,4 +140,4 @@ theorem hasSimplicialHomotopyInverse_evalAtVertex_one {F : (Î”[1] : SSet.{u}) âŸ
       (trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan last F G
         (isPointwiseLeftKan hF)))
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.Quasicategories

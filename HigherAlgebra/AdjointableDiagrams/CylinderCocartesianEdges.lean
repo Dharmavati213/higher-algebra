@@ -1,7 +1,8 @@
 module
 
 public import HigherAlgebra.AdjointableDiagrams.CartesianCylinder
-public import HigherAlgebra.AdjointableDiagrams.UniversalArrows
+public import HigherAlgebra.Quasicategories.UniversalArrows
+import HigherAlgebra.CategoryTheory.UniversalArrows
 import HigherAlgebra.Quasicategory.CocartesianEdgeUnique
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges

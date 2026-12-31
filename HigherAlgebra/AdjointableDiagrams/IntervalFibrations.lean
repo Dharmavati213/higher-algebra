@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRestriction
+public import HigherAlgebra.MarkedSimplicialSet.MarkedEdgeRestriction
 public import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherToposTheory.Chapter2.JoyalNotRightProper
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
@@ -21,13 +21,12 @@ public section
 open CategoryTheory HigherAlgebra.MarkedOver Limits MonoidalCategory MonoidalClosed SSet
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration MarkedSSet MarkedSSetOver
   SmallQuasicategory catInfinitySimplicial)
+open HigherAlgebra.SimplicialCategory
 open scoped Simplicial
 
 universe u
 
 namespace HigherAlgebra.AdjointableDiagrams
-
-noncomputable section
 
 /-- The degenerate edges of the interval. -/
 @[expose]
@@ -41,7 +40,13 @@ theorem const_mem_degenerateEdges (s : (Δ[1] : SSet.{u}) _⦋0⦌) :
 theorem const_mem_univ (s : (Δ[1] : SSet.{u}) _⦋0⦌) :
     SSet.const s ∈ (Set.univ : Set ((Δ[1] : SSet.{u}) ⟶ Δ[1])) := trivial
 
-namespace MarkedFibration
+end HigherAlgebra.AdjointableDiagrams
+
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
+
+noncomputable section
 
 variable {T : Set ((Δ[1] : SSet.{u}) ⟶ Δ[1])} (hT : ∀ s : (Δ[1] : SSet.{u}) _⦋0⦌, SSet.const s ∈ T)
 
@@ -168,8 +173,6 @@ def fiberInclusion : simplicialCategory degenerateEdges.{u} ⟶
       (fun _ ↦ Category.comp_id _)
     (fun Z ↦ Z.categoricalFibrations_fiberι _)
 
-end MarkedFibration
-
 end
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.MarkedOver.MarkedFibration

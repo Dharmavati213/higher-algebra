@@ -26,7 +26,7 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
+namespace HigherAlgebra.SimplicialCategory
 
 variable (C : Type u) [EnrichedCategory SSet.{u} C]
 
@@ -314,4 +314,4 @@ theorem toArrows_vertex (G : FibrantArrow B) :
 
 end FibrantArrow
 
-end HigherAlgebra.AdjointableDiagrams
+end HigherAlgebra.SimplicialCategory

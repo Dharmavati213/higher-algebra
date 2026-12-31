@@ -28,9 +28,9 @@ open scoped Simplicial SSet.modelCategoryQuillen
 
 universe u
 
-namespace HigherAlgebra.AdjointableDiagrams
-
 noncomputable section
+
+namespace HigherAlgebra.AdjointableDiagrams
 
 namespace CartesianCylinder
 
@@ -47,9 +47,11 @@ abbrev markedCylinder : MarkedFibration degenerateEdges.{u} := .ofMap (projectio
 
 end CartesianCylinder
 
-open CartesianCylinder
+end HigherAlgebra.AdjointableDiagrams
 
-namespace MarkedFibration
+namespace HigherAlgebra.MarkedOver.MarkedFibration
+
+open AdjointableDiagrams
 
 /-- The marked edges of an ∞-category over the interval are invertible. -/
 theorem edge_mem_equivalenceCore (K : MarkedFibration degenerateEdges.{u})
@@ -77,7 +79,11 @@ theorem mem_marked_of_mem_equivalenceCore (K : MarkedFibration degenerateEdges.{
   exact K.2.2.1.ge ⟨h, (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
     (isCocartesianEdge_of_invStruct _ a (edge_mem_equivalenceCore_iff.1 ha))⟩
 
-end MarkedFibration
+end HigherAlgebra.MarkedOver.MarkedFibration
+
+namespace HigherAlgebra.AdjointableDiagrams
+
+open CartesianCylinder
 
 variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] {g : C ⟶ D}
 
@@ -217,6 +223,6 @@ theorem isPullback_mappingSpace_cylinder (K : MarkedFibration degenerateEdges.{u
     (hm (markedCylinder g)) (fun h ↦ uncurry_comp_homInclusion_comp h)
     (fun H hH ↦ exists_of_kanComplex K (markedCylinder g) H hH) κ₀ h₀ κ₁ h₁
 
-end
-
 end HigherAlgebra.AdjointableDiagrams
+
+end
