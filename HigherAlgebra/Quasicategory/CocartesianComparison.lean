@@ -49,19 +49,8 @@ private theorem lift_curry_associator_evalAtVertex (V : (P ⊗ T) ⊗ Δ[1] ⟶ 
     (t : T _⦋0⦌) :
     lift (SSet.const t) (𝟙 _) ≫ curry ((α_ P T Δ[1]).inv ≫ V) ≫ evalAtVertex v X =
       lift (SSet.const ((v, t) : (P ⊗ T) _⦋0⦌)) (𝟙 _) ≫ V := by
-  rw [comp_evalAtVertex, uncurry_curry]
-  simp only [← Category.assoc]
-  refine congrArg (· ≫ V) ?_
-  apply CartesianMonoidalCategory.hom_ext
-  · apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, CartesianMonoidalCategory.associator_inv_fst_fst,
-        CartesianMonoidalCategory.lift_fst, SSet.comp_const]
-      exact (SSet.const_comp (Y := P ⊗ T) (v, t) (fst P T)).symm
-    · simp only [Category.assoc, CartesianMonoidalCategory.associator_inv_fst_snd,
-        CartesianMonoidalCategory.lift_snd_assoc, Category.id_comp,
-        CartesianMonoidalCategory.lift_fst]
-      exact (SSet.const_comp (Y := P ⊗ T) (v, t) (snd P T)).symm
-  · simp
+  rw [← Category.assoc, comp_evalAtVertex, uncurry_natural_left, uncurry_curry]
+  rfl
 
 /-- Two natural transformations with the same source, the same image in the base and coCartesian
 components differ by a natural transformation over the identity with invertible components. -/
