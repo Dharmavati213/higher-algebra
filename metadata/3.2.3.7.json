@@ -1,9 +1,12 @@
 {
   "ref": "3.2.3.7",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.siftedColimitPreservationOfOperadicTransports",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6173#issuecomment-8250235085",
     "sha256": "8fa587efbe1cd13f15ad698da80cb236309675205f5a3824eb30d3ee6280e88d"
-  }
+  },
+  "proof": "HABook.siftedColimitPreservationOfOperadicTransports",
+  "implementation": "HigherAlgebra.Operad.IsInfinityOperad.exists_isTensorFunctor",
+  "mode": "derived"
 }

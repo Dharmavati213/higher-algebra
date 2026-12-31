@@ -1,7 +1,7 @@
 module
 
 public import HASpec.Ch03.S02.S03.I007
-import HASpec.Ch03.S02.S03.I006
+import HABook.Ch03.S02.S03.I006
 import HABook.Ch02.S01.S02.I012
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.InertActiveFactorization
@@ -197,8 +197,9 @@ private theorem colimit_of_folds
     IsColimitDiagram t) (Category.assoc d L (F i)))
   exact colimit_after_inert hr hp hq hv δ hv' (fold N V _ w hw) hb d hd
 
-/-- HA 3.2.3.7, conditional on the finite-family statement of HA 3.2.3.6. -/
-private theorem transport_of_joint (joint : HASpec.jointPreservationOfSiftedColimits.{u}) :
+/-- Higher Algebra, Lemma 3.2.3.7. Every operadic transport preserves the given
+sifted colimits under separate preservation by the tensor functors. -/
+public theorem siftedColimitPreservationOfOperadicTransports :
     HASpec.siftedColimitPreservationOfOperadicTransports.{u} := by
   intro O X _ _ r p hr hp hq fiber isSum multimorphism induced isTensor sliceMap compatible
     K hK compat T U f G hG c hc
@@ -222,7 +223,7 @@ private theorem transport_of_joint (joint : HASpec.jointPreservationOfSiftedColi
       hB.imp fun _ ⟨h₀, h₁, h, hco⟩ ↦ ⟨h₀, h₁, h, hco⟩, e⟩
   refine colimit_of_tensor F (sum_equivalence hr' hp hq' hs hF) D L
     (e.trans (hB.choose_spec.areHomotopic hp hL.choose_spec)) ?_ d hd
-  exact joint K hK _ (fun i ↦ strictFiber p (Z i)) _ D
+  exact jointPreservationOfSiftedColimits K hK _ (fun i ↦ strictFiber p (Z i)) _ D
     (fun i ↦ compat.1 _ (hZ i)) (compat.1 _ hk.target)
     (fun i ↦ preserve_slice_of_total D i inferInstance (sep i))
 
