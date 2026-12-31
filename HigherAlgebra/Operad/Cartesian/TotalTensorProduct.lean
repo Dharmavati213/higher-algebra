@@ -121,8 +121,8 @@ private theorem nerveMap_const_one :
   ext x
   exact CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ rfl
 
-/-- The functor `T` from `X` to the fiber over `⟨1⟩` takes the tensor product of all components. This
-is expressed by a functor `R` over `adjoinLast`, a natural transformation `K` from `R` to the
+/-- The functor `T` from `X` to the fiber over `⟨1⟩` takes the tensor product of all components.
+This is expressed by a functor `R` over `adjoinLast`, a natural transformation `K` from `R` to the
 identity over `dropLast` with Cartesian components, and a natural transformation `L` from `R` to `T`
 over `adjoinLastToOne` with coCartesian components. If the unit is final, then `R` adds a unit to
 the components of each object. The restriction of `T` to the fiber is homotopic to the identity. -/

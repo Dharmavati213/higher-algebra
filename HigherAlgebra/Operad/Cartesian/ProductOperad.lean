@@ -84,7 +84,8 @@ private theorem areHomotopic_transport_comp_valueAt [D.Quasicategory]
         SSet.const_comp]
       exact congrArg SSet.const (ComposableArrows.ext₀ rfl)
   have hG₁ : ι₁ ≫ G = F ≫ pullback.lift (nerveFiberι (W.ι ≫ q) (.obj 1))
-      (SSet.const (nerveVertex (ChosenSubset.mk (.obj 1) Set.univ))) (nerveFiberι_comp_eq _ _ _) := by
+      (SSet.const (nerveVertex (ChosenSubset.mk (.obj 1) Set.univ)))
+        (nerveFiberι_comp_eq _ _ _) := by
     apply pullback.hom_ext
     · rw [Category.assoc, Category.assoc, pullback.lift_fst, pullback.lift_fst, h₁]
     · rw [Category.assoc, Category.assoc, pullback.lift_snd, pullback.lift_snd, SSet.comp_const,

@@ -31,7 +31,8 @@ open CartesianMonoidalCategory (fst snd lift)
 open HigherAlgebra.FinitePointed (ChosenSubset)
 open HigherAlgebra.FinitePointed.ChosenSubset hiding lift
 open HigherAlgebra.Limits (HasProductValues singletonArrow singletonFunctor)
-open HigherToposTheory (fullSubcategory nerveEdge pre_app_comp_evalAtVertex AdmitsFiniteProducts evalAtVertex comp_evalAtVertex nerveVertex)
+open HigherToposTheory (AdmitsFiniteProducts comp_evalAtVertex evalAtVertex fullSubcategory
+  nerveEdge nerveVertex pre_app_comp_evalAtVertex)
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceLeft_curry sliceLeft_uncurry)
 open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors
   restrictFunctors_ι_assoc)
@@ -67,6 +68,19 @@ theorem valueAt_eq (ev : pullback q (nerveMap projection.{u}) ⟶ D) (M : Finite
       pullback.lift (nerveFiberι q M) (SSet.const (nerveVertex (ChosenSubset.mk M S)))
         (nerveFiberι_comp_eq q M S) ≫ ev := by
   rfl
+
+/-- The value at the subset of all elements, in terms of the section `allInputsSection q`. -/
+theorem valueAt_univ (ev : pullback q (nerveMap projection.{u}) ⟶ D) (M : FinitePointed.{u}) :
+    valueAt ev M Set.univ = nerveFiberι q M ≫ allInputsSection q ≫ ev := by
+  rw [valueAt_eq, ← Category.assoc]
+  congr 1
+  apply pullback.hom_ext
+  · rw [pullback.lift_fst, Category.assoc, allInputsSection, pullback.lift_fst, Category.comp_id]
+  · rw [pullback.lift_snd, Category.assoc, allInputsSection, pullback.lift_snd]
+    refine Eq.trans ?_ (Category.assoc _ _ _)
+    refine Eq.trans ?_ (congrArg (· ≫ _) (nerveFiberι_comp q M)).symm
+    exact ((SSet.const_comp _ _).trans
+      (congrArg SSet.const (nerveMap_app_mk₀ allInputs M))).symm
 
 /-- The pairs of an object of the fiber over `M` and a subset of the elements of `M`. -/
 noncomputable def fiberPairs (q : E ⟶ FinitePointed.nerve.{u}) (M : FinitePointed.{u}) :
