@@ -289,6 +289,7 @@ import HigherAlgebra.FilteredObjects.SkeletonColimits
 import HigherAlgebra.FilteredObjects.SkeletonLayers
 import HigherAlgebra.FilteredObjects.StrictPairGluing
 import HigherAlgebra.FinitePointed.Active
+import HigherAlgebra.FinitePointed.AdjoinLast
 import HigherAlgebra.FinitePointed.ChosenSubset
 import HigherAlgebra.FinitePointed.ChosenSubsetFiber
 import HigherAlgebra.FinitePointed.Defs
@@ -444,7 +445,9 @@ import HigherAlgebra.Limits.PointUndercategory
 import HigherAlgebra.Limits.PosetConePoints
 import HigherAlgebra.Limits.PosetDiagrams
 import HigherAlgebra.Limits.PosetKanExtensions
+import HigherAlgebra.Limits.ProductCones
 import HigherAlgebra.Limits.ProductDiagrams
+import HigherAlgebra.Limits.ProductsOfComponents
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.PullbackColimits
 import HigherAlgebra.Limits.PullbackSquareFamilies
@@ -541,6 +544,7 @@ import HigherAlgebra.Module.LeftModuleObjects
 import HigherAlgebra.Module.LeftModuleOperad
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Module.RelativeLimits
+import HigherAlgebra.Monoidal.FinalUnit
 import HigherAlgebra.Monoidal.InternalHomComposition
 import HigherAlgebra.Monoidal.IteratedMultiplication
 import HigherAlgebra.Monoidal.LaxListTensor
@@ -591,6 +595,14 @@ import HigherAlgebra.Operad.AssociativeFiberOrders
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.Bifunctor
+import HigherAlgebra.Operad.Cartesian.CanonicalStructure
+import HigherAlgebra.Operad.Cartesian.CartesianMonoidal
+import HigherAlgebra.Operad.Cartesian.FinalUnit
+import HigherAlgebra.Operad.Cartesian.TotalTensorProduct
+import HigherAlgebra.Operad.Cartesian.UnitExtension
+import HigherAlgebra.Operad.Cartesian.WeakCartesianHomotopyCategory
+import HigherAlgebra.Operad.Cartesian.WeakCartesianRestriction
+import HigherAlgebra.Operad.Cartesian.WeakCartesianStructures
 import HigherAlgebra.Operad.ChosenInputColocalization
 import HigherAlgebra.Operad.ChosenInputSections
 import HigherAlgebra.Operad.CocartesianCommutativeAlgebras
@@ -838,6 +850,8 @@ import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
 import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
+import HigherAlgebra.Quasicategory.CartesianEdgeMappingSpaces
+import HigherAlgebra.Quasicategory.CartesianHomotopyExtension
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
 import HigherAlgebra.Quasicategory.CocartesianCommaObject
 import HigherAlgebra.Quasicategory.CocartesianCone
@@ -849,6 +863,7 @@ import HigherAlgebra.Quasicategory.CocartesianFamilies
 import HigherAlgebra.Quasicategory.CocartesianFamilyExtension
 import HigherAlgebra.Quasicategory.CocartesianFunctors
 import HigherAlgebra.Quasicategory.CocartesianHomotopies
+import HigherAlgebra.Quasicategory.CocartesianHomotopyFactorization
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.CocartesianPrecomposition
 import HigherAlgebra.Quasicategory.CocartesianTransport
@@ -895,6 +910,7 @@ import HigherAlgebra.Quasicategory.MappingSpaceOver
 import HigherAlgebra.Quasicategory.MappingSpacePrecomposition
 import HigherAlgebra.Quasicategory.MappingSpaceProduct
 import HigherAlgebra.Quasicategory.MappingSpaceProductComposition
+import HigherAlgebra.Quasicategory.MappingSpaceProductSigma
 import HigherAlgebra.Quasicategory.MappingSpaceProductTransfer
 import HigherAlgebra.Quasicategory.MappingSpacePullback
 import HigherAlgebra.Quasicategory.MapsOver
@@ -919,6 +935,7 @@ import HigherAlgebra.Quasicategory.NerveSections
 import HigherAlgebra.Quasicategory.OvercategoryEvaluation
 import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
+import HigherAlgebra.Quasicategory.PrecompositionHomotopies
 import HigherAlgebra.Quasicategory.ProductProjection
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitArrows
