@@ -50,11 +50,11 @@ namespace ReflectionHomotopy
 variable {i : P ⟶ O} (h : ReflectionHomotopy i)
 
 /-- The edge from a vertex `x` of `O` to its image in `P`. -/
-def unit (x : O _⦋0⦌) : (Δ[1] : SSet.{u}) ⟶ O :=
+@[expose] def unit (x : O _⦋0⦌) : (Δ[1] : SSet.{u}) ⟶ O :=
   lift (SSet.const x) (𝟙 _) ≫ h.homotopy
 
 /-- The arrows from the values of a family to its values on the image of the retraction. -/
-def arrows (F : Z ⊗ O ⟶ X) : (Z ⊗ O) ⊗ (Δ[1] : SSet.{u}) ⟶ X :=
+@[expose] def arrows (F : Z ⊗ O ⟶ X) : (Z ⊗ O) ⊗ (Δ[1] : SSet.{u}) ⟶ X :=
   (α_ Z O Δ[1]).hom ≫ Z ◁ h.homotopy ≫ F
 
 theorem ι₀_arrows (F : Z ⊗ O ⟶ X) : ι₀ ≫ h.arrows F = F := by
