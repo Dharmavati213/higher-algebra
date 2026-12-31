@@ -5,21 +5,17 @@ public import HigherAlgebra.Spectra.Evaluation.Defs
 public import HigherAlgebra.Stable.ExactFunctor
 public import HigherToposTheory.Chapter5.PresentableFibrations
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+import HigherAlgebra.Excision.FiniteLimitPreservation
 import HigherAlgebra.Excision.Interchange
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Stable.FiniteLimits
-import HigherToposTheory.Chapter4.FiniteProductDiagrams
 import HigherToposTheory.Chapter5.PresentableSmallLimits
-import HigherToposTheory.Chapter6.ToposAdjointFunctors
-import HigherToposTheory.Chapter7.LeftAdjointableReflections
-import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 
 /-!
 # Functors to spectrum objects that are exact at each pointed finite space
 
-Composition with a functor that preserves finite limits takes reduced functors to reduced functors
-and excisive functors to excisive functors. So it takes spectrum objects to spectrum objects.
+Composition with a functor that preserves finite limits takes spectrum objects to spectrum objects.
 
 Let `C` be a presentable ∞-category. Limits of spectrum objects of `C` are computed at each
 pointed finite space. Let `G` be a functor from a stable ∞-category to the spectrum objects of `C`.
@@ -33,62 +29,10 @@ public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open HigherAlgebra.FiniteSpaces HigherAlgebra.Stable
-open LeanFormalizations.Quasicategories (IsFinal IsStableQuasicategory)
+open LeanFormalizations.Quasicategories (IsStableQuasicategory)
 open scoped Simplicial
 
-universe u
-
-namespace HigherAlgebra.Excision
-
-variable {A C D : SSet.{u}}
-
-/-- A functor that preserves finite limits preserves final objects. -/
-private theorem isFinal_app {G : C ⟶ D} (hG : PreservesFiniteLimits G) {x : C _⦋0⦌}
-    (hx : IsFinal C x) : IsFinal D (G.app (op ⦋0⦌) x) := by
-  have key {E : SSet.{u}} (y : E _⦋0⦌) :
-      IsLimitDiagram (SSet.const (X := simplicialJoin (Δ[0] : SSet.{u}) (⊥_ SSet.{u})) y) ↔
-        IsFinal E y := by
-    have e := isLimitDiagram_iff_isFinal_of_isInitial (K := ⊥_ SSet.{u}) initialIsInitial
-      (SSet.const y)
-    rwa [SSet.comp_const, SSet.yonedaEquiv_const] at e
-  have h := hG (⊥_ SSet.{u}) _ ((key x).2 hx)
-  rwa [SSet.const_comp, key] at h
-
-/-- The composite of a reduced functor and a functor that preserves finite limits is reduced. -/
-theorem IsReduced.comp {F : A ⟶ C} (hF : IsReduced F) {G : C ⟶ D}
-    (hG : PreservesFiniteLimits G) : IsReduced (F ≫ G) :=
-  fun x hx ↦ isFinal_app hG (hF x hx)
-
-/-- The composite of an excisive functor and a functor that preserves finite limits is excisive. -/
-theorem IsExcisive.comp {F : A ⟶ C} (hF : IsExcisive F) {G : C ⟶ D}
-    (hG : PreservesFiniteLimits G) : IsExcisive (F ≫ G) := by
-  intro σ hσ
-  have h := hG (Λ[2, 2] : SSet.{u}) _ (hF σ hσ)
-  rwa [Category.assoc, Category.assoc] at h
-
-/-- A functor that is equivalent to a reduced functor is reduced. -/
-theorem IsReduced.of_areHomotopic [D.Quasicategory] {F G : A ⟶ D} (hF : IsReduced F)
-    (h : AreHomotopic F G) : IsReduced G := by
-  obtain ⟨i⟩ := h.nonempty_mapHomotopyCategory_iso
-  exact fun x hx ↦ isFinal_of_nonempty_iso (hF x hx) ⟨i.app (HomotopyCategory.mk x)⟩
-
-/-- A functor that is equivalent to an excisive functor is excisive. -/
-theorem IsExcisive.of_areHomotopic [D.Quasicategory] {F G : A ⟶ D} (hF : IsExcisive F)
-    (h : AreHomotopic F G) : IsExcisive G :=
-  fun σ hσ ↦ (Limits.isPullbackSquare_iff_of_areHomotopic (h.comp_left σ)).1 (hF σ hσ)
-
-/-- A map to the functor category has values in the reduced excisive functors if and only if its
-vertices are reduced and excisive. -/
-theorem range_le_reducedExcisiveFunctors_iff {K : SSet.{u}} (f : K ⟶ (ihom A).obj D) :
-    Subcomplex.range f ≤ reducedExcisiveFunctors A D ↔ ∀ x : K _⦋0⦌,
-      IsReduced ((functionSpaceVertexEquiv A D).symm (f.app (op ⦋0⦌) x)) ∧
-        IsExcisive ((functionSpaceVertexEquiv A D).symm (f.app (op ⦋0⦌) x)) := by
-  refine ⟨fun h x ↦ ?_, fun h ↦ le_inf (range_le_fullSubcategory_of_vertices _ _ fun x ↦ (h x).2)
-    (range_le_fullSubcategory_of_vertices _ _ fun x ↦ (h x).1)⟩
-  have hx := h (op ⦋0⦌) ⟨x, rfl⟩
-  exact ⟨(mem_fullSubcategory_obj_zero _ _).1 hx.2, (mem_fullSubcategory_obj_zero _ _).1 hx.1⟩
-
-end HigherAlgebra.Excision
+universe u v
 
 namespace HigherAlgebra.Spectra
 
@@ -116,15 +60,17 @@ theorem range_le_spectrumObjects_iff {K : SSet.{u + 1}}
       IsSpectrumObject ((functionSpaceVertexEquiv _ C).symm (f.app (op ⦋0⦌) x)) :=
   range_le_reducedExcisiveFunctors_iff f
 
-variable [C.Quasicategory] [D.Quasicategory]
-
-omit [C.Quasicategory] [D.Quasicategory] in
-/-- A functor with a left adjoint preserves finite limits. -/
-theorem preservesFiniteLimits_of_isQuasicategoryLeftAdjoint {L : C ⟶ D} {G : D ⟶ C}
-    (h : IsQuasicategoryLeftAdjoint L G) : PreservesFiniteLimits G :=
+/-- A functor with a left adjoint preserves finite limits. This is
+`IsQuasicategoryLeftAdjoint.isLimitDiagram_comp` for all finite diagrams, in the form of the
+predicate `PreservesFiniteLimits`. -/
+theorem preservesFiniteLimits_of_isQuasicategoryLeftAdjoint {C D : SSet.{v}} {L : C ⟶ D}
+    {G : D ⟶ C} (h : IsQuasicategoryLeftAdjoint L G) : PreservesFiniteLimits G :=
   fun _ _ q hq ↦ h.isLimitDiagram_comp q hq
 
-/-- A presentable ∞-category has all finite limits. -/
+variable [C.Quasicategory] [D.Quasicategory]
+
+/-- A presentable ∞-category has all finite limits. This is
+`IsPresentableQuasicategory.exists_limitDiagram` for finite diagrams, which are small. -/
 theorem exists_limitDiagram_of_finite (hC : IsPresentableQuasicategory.{u, u + 1} C)
     {K : SSet.{u + 1}} [K.Finite] (d : K ⟶ C) :
     ∃ q : simplicialLeftCone K ⟶ C, simplicialLeftConeDiagram.app K ≫ q = d ∧ IsLimitDiagram q :=

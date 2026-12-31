@@ -60,7 +60,10 @@ theorem exists_cartesianFamily_of_isAssociatedRight (hp : IsCartesianFibration p
   · rw [← Category.assoc]
     exact (hp.isCartesianEdge_iff_of_isPullback (IsPullback.of_hasPullback p g) _).1 (hH x)
 
-/-- Two families of Cartesian edges over `g` with the same target have equivalent sources. -/
+/-- Two families of Cartesian edges over `g` with the same target have equivalent sources. In
+`SliceClassification.areHomotopic_source_of_isCartesianEdge` the sources are equivalent as functors
+to the total space; here they are equivalent as functors to the fiber, and the base is any
+simplicial set. -/
 theorem areHomotopic_of_cartesianFamilies (hp : IsCartesianFibration p) {B : SSet.{u}}
     {h h' : B ⊗ Δ[1] ⟶ X} (hh : h ≫ p = snd _ _ ≫ g) (hh' : h' ≫ p = snd _ _ ≫ g)
     (ht : ι₁ ≫ h = ι₁ ≫ h') (hc : ∀ x, IsCartesianEdge p (lift (SSet.const x) (𝟙 _) ≫ h))

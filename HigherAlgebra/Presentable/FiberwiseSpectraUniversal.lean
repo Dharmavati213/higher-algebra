@@ -122,6 +122,27 @@ private theorem exists_transpose [S.Quasicategory] (hp : IsPresentableFibration.
     exact (ht x).comp (prop_mapsOverFamily b)
   exact ⟨τ, by rw [hτ, hL]⟩
 
+/-- Let `t` be a strict section of `F : A ⟶ B` and let `j : A ⟶ C` be a functor such that functors
+to `A` are equivalent if their composites with `j` are. Suppose that there is a functor `h : A ⟶ Z`
+and functors `e₁, e₂ : Z ⟶ C` such that `h ≫ e₁ = j` and `h ≫ e₂ = F ≫ t ≫ j`. If `e₂` is an
+equivalence, then so is `F`. -/
+private theorem categoricalEquivalences_of_section {A B C Z : SSet.{u}} [A.Quasicategory]
+    [B.Quasicategory] [C.Quasicategory] [Z.Quasicategory] {F : A ⟶ B} {t : B ⟶ A}
+    (ht : t ≫ F = 𝟙 B) {j : A ⟶ C}
+    (hj : ∀ f g : A ⟶ A, AreHomotopic (f ≫ j) (g ≫ j) → AreHomotopic f g) {h : A ⟶ Z}
+    {e₁ e₂ : Z ⟶ C} (h₁ : h ≫ e₁ = j) (h₂ : h ≫ e₂ = F ≫ t ≫ j)
+    (he : SSet.categoricalEquivalences e₂) : SSet.categoricalEquivalences F := by
+  have k₁ : AreHomotopic ((F ≫ t) ≫ h) h := by
+    refine areHomotopic_of_comp_categoricalEquivalences he ?_
+    rw [Category.assoc, h₂, Category.assoc, reassoc_of% ht]
+    exact .refl _
+  have k₂ : AreHomotopic (F ≫ t) (𝟙 A) := by
+    refine hj _ _ ?_
+    have := k₁.comp_right e₁
+    rwa [Category.assoc, h₁, ← Category.id_comp j] at this
+  refine (categoricalEquivalences_iff_exists_inverse F).2 ⟨t,
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 k₂, by rw [ht]⟩
+
 /-- Let `p` and `q` be presentable fibrations and suppose that the fibers of `q` are stable.
 Composition with the evaluation of the spectrum objects in the fibers of `p` at a zero-sphere is an
 equivalence between the maps from `q` that preserve Cartesian edges and have a left adjoint on each

@@ -1,6 +1,6 @@
 module
 
-public import HigherAlgebra.Quasicategory.MapsOverFamily
+public import HigherAlgebra.Quasicategory.UniversalMapsOver
 public import HigherToposTheory.Chapter2.LocallyCartesianConsequences
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 public import HigherToposTheory.Chapter5.PresentableFibrations
@@ -208,7 +208,9 @@ theorem isClosedUnderIsomorphisms_isFiberwiseRightAdjoint [X.Quasicategory] [S.Q
 /-! ### Equivalences over the base -/
 
 /-- A map over `S` between Cartesian fibrations that preserves Cartesian edges is an equivalence if
-it is an equivalence on the fiber over each vertex of `S`. -/
+it is an equivalence on the fiber over each vertex of `S`. This is
+`categoricalEquivalence_of_cartesianFibration_vertexFibers`, stated for a map with any proof that it
+lies over `S` and for the class `categoricalEquivalences`. -/
 theorem categoricalEquivalences_of_mapOnFibers {g : E ⟶ X} (w : g ≫ p = q)
     (hq : IsCartesianFibration q) (hp : IsCartesianFibration p)
     (hc : ∀ e, IsCartesianEdge q e → IsCartesianEdge p (e ≫ g))

@@ -3,6 +3,7 @@ module
 public import HigherAlgebra.Presentable.StableEnvelope
 public import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Excision.Exactness
+import HigherAlgebra.Excision.FiniteLimitPreservation
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Quasicategory.RestrictedEquivalences
 import HigherAlgebra.Spectra.ExcisiveUniversal

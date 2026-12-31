@@ -54,7 +54,10 @@ private theorem exists_iso_fullSubcategory {A : X.Subcomplex}
   · rfl
 
 /-- An equivalence between simplicial subsets restricts to an equivalence between smaller full
-subcategories that correspond to each other. -/
+subcategories that correspond to each other. In
+`isCategoricalEquivalence_of_restrict_fullSubcategory` the larger simplicial subsets are full
+subcategories and the restricted map is given; here they are any simplicial subsets that are
+quasicategories, and the restricted map is constructed. -/
 theorem exists_categoricalEquivalences_of_le {A : X.Subcomplex} {B : Y.Subcomplex}
     [(A : SSet.{u}).Quasicategory] [(B : SSet.{u}).Quasicategory] {Φ : X ⟶ Y}
     {θ : (A : SSet.{u}) ⟶ (B : SSet.{u})} (hθ : θ ≫ B.ι = A.ι ≫ Φ)

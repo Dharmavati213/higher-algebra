@@ -4,8 +4,8 @@ public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import LeanFormalizations.Quasicategories.CategoricalInverses
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
+import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
-import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.PresheafToposCotensorExistence
 
@@ -17,6 +17,11 @@ Let `a : P ⟶ S` and `p : X ⟶ S` be maps of simplicial sets and let `Q` be a 
 whose restriction to each vertex of `T` has the property `Q`. The universal such map is
 `mapsOverFamily a p Q`.
 
+The file `HigherAlgebra.Quasicategory.MapsOverFamilies` says when the transpose of a single family
+`P ⊗ T ⟶ X` factors through `mapsOverSubcomplex a p Q`. Here we apply this criterion to define and
+use the universal family, so that maps to `mapsOverSubcomplex a p Q` can be handled without
+transposes.
+
 If `F : X ⟶ Y` is a categorical equivalence between isofibrations over `S`, then composition with
 `F` is a categorical equivalence between the simplicial sets of all maps over `S`.
 -/
@@ -26,8 +31,7 @@ public section
 open CategoryTheory CartesianMonoidalCategory HomotopicalAlgebra Limits MonoidalCategory
 open MonoidalClosed Opposite SSet
 open HigherToposTheory (AreHomotopic fullSubcategory)
-open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint
-  uncurry_functionSpaceDiagramPoint)
+open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint)
 open scoped Simplicial
 
 universe u
@@ -43,20 +47,33 @@ variable {P X S T : SSet.{u}}
 
 variable {a : P ⟶ S} {p : X ⟶ S} {Q : (P ⟶ X) → Prop}
 
-private theorem uncurry_point (a : P ⟶ S) (T : SSet.{u}) :
-    uncurry (stdSimplex.isTerminalObj₀.from T ≫ functionSpaceDiagramPoint a) = fst P T ≫ a := by
-  rw [stdSimplex.isTerminalObj₀.hom_ext (stdSimplex.isTerminalObj₀.from T)
-    (SSet.const (stdSimplex.obj₀Equiv.symm 0)), uncurry_functionSpaceDiagramPoint]
+private theorem mapsOverFamily_spec : mapsOverFamily a p Q ≫ p = fst _ _ ≫ a ∧
+    ∀ t : (mapsOverSubcomplex a p Q : SSet.{u}) _⦋0⦌,
+      Q (lift (𝟙 P) (SSet.const t) ≫ mapsOverFamily a p Q) :=
+  (exists_comp_mapsOverInclusion_iff _).1 ⟨𝟙 _, by rw [mapsOverFamily, curry_uncurry,
+    Category.id_comp]⟩
 
 /-- The universal family lies over `S`. -/
 @[reassoc]
-theorem mapsOverFamily_comp : mapsOverFamily a p Q ≫ p = fst _ _ ≫ a := by
-  rw [mapsOverFamily, ← uncurry_natural_right, mapsOverInclusion_comp_map, uncurry_point]
+theorem mapsOverFamily_comp : mapsOverFamily a p Q ≫ p = fst _ _ ≫ a :=
+  mapsOverFamily_spec.1
+
+/-- The restriction of the universal family to a vertex has the property `Q`. -/
+theorem prop_mapsOverFamily (t : (mapsOverSubcomplex a p Q : SSet.{u}) _⦋0⦌) :
+    Q (lift (𝟙 P) (SSet.const t) ≫ mapsOverFamily a p Q) :=
+  mapsOverFamily_spec.2 t
 
 /-- A composite with the inclusion into all maps, as a family of maps. -/
 theorem uncurry_comp_mapsOverInclusion (L : T ⟶ (mapsOverSubcomplex a p Q : SSet.{u})) :
     uncurry (L ≫ mapsOverInclusion a p Q) = P ◁ L ≫ mapsOverFamily a p Q :=
   uncurry_natural_left _ _
+
+/-- A family of maps over `S` with the property `Q` gives a map to `mapsOverSubcomplex a p Q`. -/
+theorem exists_whiskerLeft_mapsOverFamily (h : P ⊗ T ⟶ X) (w : h ≫ p = fst _ _ ≫ a)
+    (hQ : ∀ t : T _⦋0⦌, Q (lift (𝟙 P) (SSet.const t) ≫ h)) :
+    ∃ L : T ⟶ (mapsOverSubcomplex a p Q : SSet.{u}), P ◁ L ≫ mapsOverFamily a p Q = h := by
+  obtain ⟨L, hL⟩ := (exists_comp_mapsOverInclusion_iff h).2 ⟨w, hQ⟩
+  exact ⟨L, by rw [← uncurry_comp_mapsOverInclusion, hL, uncurry_curry]⟩
 
 /-- Two maps to `mapsOverSubcomplex a p Q` are equal if they give the same family of maps. -/
 theorem mapsOverSubcomplex_hom_ext {L L' : T ⟶ (mapsOverSubcomplex a p Q : SSet.{u})}
@@ -64,23 +81,6 @@ theorem mapsOverSubcomplex_hom_ext {L L' : T ⟶ (mapsOverSubcomplex a p Q : SSe
   rw [← cancel_mono (mapsOverInclusion a p Q)]
   apply uncurry_injective
   rwa [uncurry_comp_mapsOverInclusion, uncurry_comp_mapsOverInclusion]
-
-/-- The restriction of the universal family to a vertex has the property `Q`. -/
-theorem prop_mapsOverFamily (t : (mapsOverSubcomplex a p Q : SSet.{u}) _⦋0⦌) :
-    Q (lift (𝟙 P) (SSet.const t) ≫ mapsOverFamily a p Q) := by
-  have h := prop_of_mapsOverSubcomplex t
-  rwa [HigherToposTheory.LocalEquivalences.functionSpaceVertexEquiv_symm_app] at h
-
-/-- A family of maps over `S` with the property `Q` gives a map to `mapsOverSubcomplex a p Q`. -/
-theorem exists_whiskerLeft_mapsOverFamily (h : P ⊗ T ⟶ X) (w : h ≫ p = fst _ _ ≫ a)
-    (hQ : ∀ t : T _⦋0⦌, Q (lift (𝟙 P) (SSet.const t) ≫ h)) :
-    ∃ L : T ⟶ (mapsOverSubcomplex a p Q : SSet.{u}), P ◁ L ≫ mapsOverFamily a p Q = h := by
-  obtain ⟨L, hL⟩ := exists_comp_mapsOverInclusion (a := a) (p := p) (Q := Q) (curry h)
-    (uncurry_injective (by rw [uncurry_natural_right, uncurry_curry, w, uncurry_point]))
-    fun t ↦ by
-      rw [HigherToposTheory.LocalEquivalences.functionSpaceVertexEquiv_symm_app, uncurry_curry]
-      exact hQ t
-  exact ⟨L, by rw [← uncurry_comp_mapsOverInclusion, hL, uncurry_curry]⟩
 
 /-- Let `p` be an inner fibration. Two maps to `mapsOverSubcomplex a p Q` are equivalent if their
 composites with the inclusion into the simplicial set of all maps over `S` are equivalent. -/
