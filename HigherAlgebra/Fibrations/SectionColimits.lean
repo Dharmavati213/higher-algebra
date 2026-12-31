@@ -54,9 +54,11 @@ variable {X S A K : SSet.{u}} {p : X ⟶ S}
 
 /-- Let `a` and `b` be families of objects in the fibers of `p` over `s` and `t`. The cylinder `H`
 exhibits `b` as a transport of `a` along the edge `f` if it goes from `a` to `b`, lies over `f` and
-consists of locally coCartesian edges. The predicate `Quasicategory.IsTransport` is
-different: it asks for any homotopy over `f`, without a condition on its edges. The predicate
-`Quasicategory.IsEdgeTransport` asks for coCartesian edges, which is stronger. -/
+consists of locally coCartesian edges.
+
+The predicate `Quasicategory.IsTransport` is different: it asks for any homotopy over `f`, without a
+condition on its edges. The predicate `Quasicategory.IsEdgeTransport` asks for coCartesian edges,
+which is stronger. -/
 structure IsLocallyCocartesianTransport {s t : S _⦋0⦌} (f : Edge s t) (a : A ⟶ strictFiber p s)
     (b : A ⟶ strictFiber p t) (H : A ⊗ Δ[1] ⟶ X) : Prop where
   /-- The cylinder starts at `a`. -/

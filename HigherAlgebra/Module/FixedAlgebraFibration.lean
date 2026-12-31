@@ -198,7 +198,7 @@ include hq hX in
 private theorem exists_lift_target (s : (nerve LeftModuleOperators.{u}) _⦋0⦌) :
     ∃ (D : SSet.{u}) (_ : D.Quasicategory)
       (π : strictFiber (cocartesianArrows.base q unitHomotopy) s ⟶ D),
-      categoricalEquivalences 
+      categoricalEquivalences
         (lift π (baseChangeMap (arrowTarget_comp (q := q)) (SSet.const s))) := by
   obtain ⟨x, rfl⟩ : ∃ x, ComposableArrows.mk₀ x = s := ⟨s.obj 0, ComposableArrows.ext₀ rfl⟩
   obtain ⟨J, _, g, -, -, h⟩ := exists_inertLegs hq hX x
