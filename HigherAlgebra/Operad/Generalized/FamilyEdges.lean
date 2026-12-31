@@ -71,12 +71,6 @@ private theorem exists_edge_eq (f : (Δ[1] : SSet.{u}) ⟶ O) :
     ∃ (x y : O _⦋0⦌) (e : Edge x y), SSet.yonedaEquiv.symm e.edge = f :=
   ⟨_, _, Edge.mk' (SSet.yonedaEquiv f), by rw [Edge.mk'_edge, Equiv.symm_apply_apply]⟩
 
-omit [C.Quasicategory] in
-private theorem const_injective {x y : O _⦋0⦌}
-    (h : (SSet.const x : (Δ[0] : SSet.{u}) ⟶ O) = SSet.const y) : x = y := by
-  rw [← SSet.yonedaEquiv_symm_zero, ← SSet.yonedaEquiv_symm_zero] at h
-  exact SSet.yonedaEquiv.symm.injective h
-
 private theorem isEquivalenceEdge_comp_iff {x y : O _⦋0⦌} (e : Edge x y) (F : O ⟶ C) :
     IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge ≫ F) ↔ IsIso (homMk (e.map F)) := by
   rw [SSet.yonedaEquiv_symm_comp]
@@ -93,7 +87,7 @@ theorem HasFiberwiseInertLifts.exists_edge [InnerFibration p] (h : HasFiberwiseI
           SSet.const ((p ≫ fst C FinitePointed.nerve.{u}).app (op ⦋0⦌) x) := by
   obtain ⟨f, hf, h₁, h₂, h₃⟩ := h _ M N α hα x rfl hx
   obtain ⟨x', y, e, rfl⟩ := exists_edge_eq f
-  obtain rfl : x' = x := const_injective (by
+  obtain rfl : x' = x := const_vertex_injective (by
     rw [← hf, e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero])
   have h' : IsFamilyInertEdge p (SSet.yonedaEquiv.symm e.edge) :=
     ⟨h₃, ⟨M, N, α, h₂, hα⟩, by rw [h₁]; exact HigherToposTheory.isEquivalenceEdge_const _⟩
@@ -132,7 +126,7 @@ theorem hasFiberwiseInertLifts_iff (hp : IsCategoricalFibration p) : HasFiberwis
     let g : (Δ[1] : SSet.{u}) ⟶ C ⊗ FinitePointed.nerve.{u} :=
       lift (SSet.const ((p ≫ fst C FinitePointed.nerve.{u}).app (op ⦋0⦌) x)) (nerveEdge α)
     obtain ⟨x', y, d, hd⟩ := exists_edge_eq g
-    obtain rfl : x' = p.app _ x := const_injective (by
+    obtain rfl : x' = p.app _ x := const_vertex_injective (by
       rw [← SSet.yonedaEquiv_symm_zero x', ← d.δ_one_yonedaEquiv_symm, hd]
       apply CartesianMonoidalCategory.hom_ext
       · rw [Category.assoc, lift_fst, SSet.comp_const, SSet.const_comp]
@@ -172,7 +166,7 @@ theorem hasInertRelativeProducts_iff_hasInertProducts [InnerFibration p]
   · intro h' c₀ N x f _ hN hf
     have key (i) : ∃ (z : O _⦋0⦌) (e : Edge x z), SSet.yonedaEquiv.symm e.edge = f i := by
       obtain ⟨x', z, e, he⟩ := exists_edge_eq (f i)
-      obtain rfl : x' = x := const_injective (by
+      obtain rfl : x' = x := const_vertex_injective (by
         rw [← (hf i).1, ← he, e.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero])
       exact ⟨z, e, he⟩
     choose z e he using key
