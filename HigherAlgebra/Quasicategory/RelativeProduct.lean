@@ -4,8 +4,7 @@ public import HigherAlgebra.Quasicategory.DiscreteCone
 public import HigherAlgebra.Quasicategory.RelativelyInitial
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
-import HigherToposTheory.Chapter6.SquareShapeCharts
-import HigherToposTheory.Chapter6.ArrowPullbacks
+import HigherAlgebra.Limits.SquareCone
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import LeanFormalizations.Quasicategories.ConeApexLeftAnodyne
 import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
@@ -423,122 +422,8 @@ section Square
 
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareBottomEdge squareLeftEdge
   squareRightEdge)
-open HigherToposTheory (productSquareCospan productSquareCospan_first productSquareCospan_second
-  productSquareCospan_eq horn22LeftConeIsoSquare_hom_eq cospanConeProductIso squareShapeVertex)
-
-/-- The two coordinates of a vertex of an edge of the square. -/
-private abbrev squareValue {n : ℕ} (f : Δ[n] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) :
-    Fin (n + 1) →o Fin 2 × Fin 2 :=
-  prodStdSimplex.objEquiv (SSet.yonedaEquiv f)
-
-private theorem squareValue_δ (f : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]) (i : Fin 2) :
-    squareValue (stdSimplex.δ i ≫ f) 0 = squareValue f (i.succAbove 0) := by
-  have h : SSet.yonedaEquiv (stdSimplex.δ i ≫ f) =
-      (Δ[1] ⊗ Δ[1] : SSet.{u}).δ i (SSet.yonedaEquiv f) :=
-    stdSimplex.yonedaEquiv_δ_comp f i
-  rw [squareValue, h]
-  rfl
-
-/-- An edge of a product of two intervals is determined by its two vertices. -/
-private theorem squareEdge_ext {f g : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
-    (h₁ : stdSimplex.δ 1 ≫ f = stdSimplex.δ 1 ≫ g) (h₀ : stdSimplex.δ 0 ≫ f = stdSimplex.δ 0 ≫ g) :
-    f = g := by
-  apply SSet.yonedaEquiv.injective
-  apply prodStdSimplex.objEquiv.injective
-  apply DFunLike.ext
-  intro i
-  fin_cases i
-  · exact (squareValue_δ f 1).symm.trans ((congrArg (squareValue · 0) h₁).trans (squareValue_δ g 1))
-  · exact (squareValue_δ f 0).symm.trans ((congrArg (squareValue · 0) h₀).trans (squareValue_δ g 0))
-
-private theorem squarePoint_ext {f g : (Δ[0] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
-    (h : squareValue f 0 = squareValue g 0) : f = g := by
-  apply SSet.yonedaEquiv.injective
-  apply prodStdSimplex.objEquiv.injective
-  apply DFunLike.ext
-  intro i
-  fin_cases i
-  exact h
-
-private theorem inr_squareIso : simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-    horn22LeftConeIsoSquare.hom = productSquareCospan ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom := by
-  rw [horn22LeftConeIsoSquare_hom_eq, ← productSquareCospan_eq, Category.assoc]
-  rfl
-
-private theorem right_squareIso : horn₂₂.ι₀₂ ≫ simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-    horn22LeftConeIsoSquare.hom =
-      CartesianMonoidalCategory.lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) := by
-  rw [inr_squareIso, ← Category.assoc, productSquareCospan_first]
-  rfl
-
-private theorem bottom_squareIso : horn₂₂.ι₁₂ ≫ simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-    horn22LeftConeIsoSquare.hom =
-      CartesianMonoidalCategory.lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) := by
-  rw [inr_squareIso, ← Category.assoc, productSquareCospan_second]
-  rfl
-
-/-- The edge of the square from the cone point to a vertex of the horn. -/
-private noncomputable def squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
-  (simplicialJoinStdIso 0 0).inv ≫ simplicialLeftConeFunctor.map v ≫ horn22LeftConeIsoSquare.hom
-
-private theorem δ_zero_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 0 ≫ squareLeg v = v ≫ simplicialJoinInr Δ[0] _ ≫ horn22LeftConeIsoSquare.hom := by
-  have h : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ 0 := by
-    rw [simplicialJoinStdIso_inr, show AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌ =
-      SimplexCategory.δ (0 : Fin 2) by decide]
-    rfl
-  rw [squareLeg, ← h, Category.assoc, Iso.hom_inv_id_assoc]
-  exact congrArg (· ≫ horn22LeftConeIsoSquare.hom) (simplicialJoinInr_naturality (𝟙 _) v)
-
-private theorem δ_one_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 1 ≫ squareLeg v = simplicialJoinInl Δ[0] _ ≫ horn22LeftConeIsoSquare.hom := by
-  have h : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ 1 := by
-    rw [simplicialJoinStdIso_inl, show AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ =
-      SimplexCategory.δ (1 : Fin 2) by decide]
-    rfl
-  rw [squareLeg, ← h, Category.assoc, Iso.hom_inv_id_assoc]
-  exact congrArg (· ≫ horn22LeftConeIsoSquare.hom) 
-    ((simplicialJoinInl_naturality (𝟙 _) v).trans (Category.id_comp _))
-
-private theorem inl_squareIso : simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-    horn22LeftConeIsoSquare.hom = SSet.const (squareShapeVertex 0 0) := by
-  let c : (Δ[0] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
-    simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫ horn22LeftConeIsoSquare.hom
-  have hm (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-      squareValue c 0 ≤ squareValue (stdSimplex.δ 0 ≫ squareLeg v) 0 := by
-    have h := (squareValue (squareLeg v)).monotone (show (0 : Fin 2) ≤ 1 by decide)
-    rw [squareValue_δ, show c = _ from (δ_one_squareLeg v).symm, squareValue_δ]
-    exact h
-  have h₁ := hm (stdSimplex.δ 1 ≫ horn₂₂.ι₀₂)
-  have h₂ := hm (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂)
-  rw [δ_zero_squareLeg, Category.assoc, right_squareIso] at h₁
-  rw [δ_zero_squareLeg, Category.assoc, bottom_squareIso] at h₂
-  change c = _
-  apply SSet.yonedaEquiv.injective
-  apply prodStdSimplex.objEquiv.injective
-  apply DFunLike.ext
-  intro i
-  fin_cases i
-  exact Prod.ext (le_antisymm h₂.1 (Fin.zero_le _)) (le_antisymm h₁.2 (Fin.zero_le _))
-
-private theorem squareLeg_top : squareLeg.{u} (stdSimplex.δ 1 ≫ horn₂₂.ι₀₂) =
-    CartesianMonoidalCategory.lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) := by
-  apply squareEdge_ext
-  · rw [δ_one_squareLeg, inl_squareIso]
-    exact squarePoint_ext rfl
-  · rw [δ_zero_squareLeg, Category.assoc, right_squareIso]
-    exact squarePoint_ext rfl
-
-private theorem squareLeg_left : squareLeg.{u} (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂) =
-    CartesianMonoidalCategory.lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) := by
-  apply squareEdge_ext
-  · rw [δ_one_squareLeg, inl_squareIso]
-    exact squarePoint_ext rfl
-  · rw [δ_zero_squareLeg, Category.assoc, bottom_squareIso]
-    exact squarePoint_ext rfl
+open Limits (δ_one_squareLeg inl_horn22LeftConeIsoSquare_hom squareHorn squareLeg squareLeg_left
+  squareLeg_top ι₁₂_squareHorn)
 
 /-- Adding a base point: replacing one point of a discrete simplicial set by `B`. -/
 private theorem exists_isPushout_option {A : Type u} {B : SSet.{u}} (b : Δ[0] ⟶ B) :
@@ -616,8 +501,8 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
   obtain ⟨F₀, hF₀⟩ := exists_coneOf (x := x) (T := (Λ[2, 2] : SSet.{u}))
     (horn22LeftConeIsoSquare.hom ≫ σ) (by
     rw [← hx]
-    refine (congrArg (· ≫ σ) inl_squareIso).trans ?_
-    rw [squareTopEdge, ← squareLeg_top, ← Category.assoc, δ_one_squareLeg, inl_squareIso])
+    refine (congrArg (· ≫ σ) inl_horn22LeftConeIsoSquare_hom).trans ?_
+    rw [squareTopEdge, ← squareLeg_top, ← Category.assoc, δ_one_squareLeg])
   have hproj : F₀ ≫ simplicialUndercategoryProjection _ =
       simplicialJoinInr Δ[0] _ ≫ horn22LeftConeIsoSquare.hom ≫ σ := by
     rw [← diagram_coneOf, hF₀]
@@ -627,7 +512,7 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
     rw [hF₀] at h
     exact congrArg ((simplicialJoinStdIso 0 0).inv ≫ ·) h.symm
   have hbottom : (horn₂₂.ι₁₂ ≫ F₀) ≫ simplicialUndercategoryProjection _ = d none := by
-    rw [Category.assoc, hproj, hd₀, squareBottomEdge, ← bottom_squareIso, Category.assoc,
+    rw [Category.assoc, hproj, hd₀, squareBottomEdge, ← ι₁₂_squareHorn, squareHorn, Category.assoc,
       Category.assoc]
   have hleft : simplexOf (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂ ≫ F₀) = squareLeftEdge σ := by
     rw [← Category.assoc, hleg, squareLeg_left, squareLeftEdge]

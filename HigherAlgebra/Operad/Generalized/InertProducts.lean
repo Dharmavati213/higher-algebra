@@ -11,9 +11,28 @@ import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
-# Products along inert edges
+# Relative products along inert morphisms
 
-TODO
+Let `q : X ⟶ N(Fin∗)` be a map from a quasicategory such that inert morphisms have coCartesian
+lifts, and let `p : X ⟶ S` be an inner fibration. An object `x` over `⟨n⟩` has coCartesian edges
+`x ⟶ x i` over the morphisms `ρ i : ⟨n⟩ ⟶ ⟨1⟩`. We say that `x` is an inert product relative to `p`
+if these edges exhibit `x` as a product relative to `p` (`IsInertProduct`).
+
+More generally, a family of inert morphisms `N ⟶ K j` is an inert partition if each ordinary element
+of `N` is kept by exactly one of them (`FinitePointed.IsInertPartition`). If the targets of
+coCartesian lifts `x ⟶ y j` of such a family are inert products, then `x` is an inert product if and
+only if it is a product relative to `p` with the edges `x ⟶ y j`
+(`isRelativeProduct_iff_isInertProduct`).
+
+## Main results
+
+* `HasInertProducts.hasRelativeLimitSquares`: if all objects are inert products relative to `p`,
+  then squares of coCartesian edges over inert pushout squares are limits relative to `p`.
+* `HasRelativeLimitSquares.hasInertProducts`: the converse holds if the objects over `⟨0⟩` are inert
+  products. The proof is by induction on `n`, with the square of the inert morphisms from `⟨n + 1⟩`
+  to `⟨n⟩`, `⟨1⟩` and `⟨0⟩`.
+* `exists_isCocartesianSquare`: coCartesian edges `x ⟶ y`, `x ⟶ y'` and `y ⟶ w` over three sides of a
+  commutative square of inert morphisms extend to a square of coCartesian edges.
 -/
 
 @[expose] public section
