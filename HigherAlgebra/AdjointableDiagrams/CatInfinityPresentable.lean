@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter3.CatInfinity
 public import HigherToposTheory.Chapter6.SlicePresentability
+public import HigherToposTheory.Chapter1.CombinatorialModelCategory
+public import HigherToposTheory.Chapter1.SimplicialQuillenEquivalenceNerve
 import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 import HigherToposTheory.Chapter4.CatInfinityMarkedSimplicialModel
 import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizationsUnconditional
@@ -58,6 +60,26 @@ private noncomputable def bifibrantNerveIso (A : Type (u + 1)) [Category.{u} A]
   (simplicialNerveFunctor.mapIso (liftObjectsIso (BifibrantObject A))).trans
     (simplicialNerveEnrichmentULiftIso.{u, u + 1} (BifibrantObject A))
 
+/-- Presentability is invariant under isomorphism. -/
+theorem isPresentableQuasicategory_of_iso {X Y : SSet.{u + 1}} [X.Quasicategory] (e : X ≅ Y)
+    (h : IsPresentableQuasicategory.{u, u + 1} X) : IsPresentableQuasicategory.{u, u + 1} Y := by
+  have := quasicategory_of_iso e.symm
+  exact (isPresentableQuasicategory_iff_of_categoricalEquivalences
+    (categoricalEquivalences.of_isIso e.hom)).1 h
+
+/-- The coherent nerve of the bifibrant objects of a combinatorial simplicial model category is
+presentable. -/
+theorem isPresentableQuasicategory_nerve_bifibrantSimplicialCategory {A : Type (u + 1)}
+    [Category.{u} A] [SimplicialCategory A] [ModelCategory A]
+    (hcomb : IsCombinatorialModelCategory.{u} A) (hS : IsSimplicialModelCategory.{u} A)
+    [(simplicialNerveFunctor.obj
+      (bifibrantSimplicialCategory.{u, u + 1, u, 0} A)).Quasicategory] :
+    IsPresentableQuasicategory.{u, u + 1}
+      (simplicialNerveFunctor.obj (bifibrantSimplicialCategory.{u, u + 1, u, 0} A)) :=
+  have := quasicategory_of_iso (bifibrantNerveIso A).symm
+  isPresentableQuasicategory_of_iso (bifibrantNerveIso A).symm
+    (isPresentableQuasicategory_bifibrantNerve hcomb hS)
+
 /-- The ∞-category of small ∞-categories is presentable. -/
 theorem isPresentableQuasicategory_catInfinity :
     IsPresentableQuasicategory.{u, u + 1} catInfinity.{u} := by
@@ -81,9 +103,7 @@ theorem isPresentableQuasicategory_catInfinity :
   have h := isPresentableQuasicategory_bifibrantNerve hcomb hS
   have i : catInfinity.{u} ≅ bifibrantNerve SharpEnrichment.{u} :=
     e.trans (bifibrantNerveIso SharpEnrichment.{u})
-  have : (bifibrantNerve SharpEnrichment.{u}).Quasicategory :=
-    quasicategory_of_iso i.symm
-  exact (isPresentableQuasicategory_iff_of_categoricalEquivalences
-    (categoricalEquivalences.of_isIso i.hom)).2 h
+  have : (bifibrantNerve SharpEnrichment.{u}).Quasicategory := quasicategory_of_iso i.symm
+  exact isPresentableQuasicategory_of_iso i.symm h
 
 end HigherAlgebra.AdjointableDiagrams
