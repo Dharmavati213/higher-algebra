@@ -361,6 +361,7 @@ import HABook.Ch05.S02.S01.I011
 import HABook.Ch06.S01.S01.I002
 import HABook.Ch06.S01.S01.I003
 import HABook.Ch06.S01.S01.I006
+import HABook.Ch06.S01.S01.I010
 import HABook.Ch06.S01.S01.I013
 import HABook.Ch06.S01.S01.I014
 import HABook.Ch06.S01.S01.I015
