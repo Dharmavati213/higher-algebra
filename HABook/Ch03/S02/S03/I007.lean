@@ -142,4 +142,56 @@ private theorem colimit_inert {M N : FinitePointed.{u}} {a : M ⟶ N} (ha : IsIn
     IsColimitDiagram d) (Category.assoc c G (F i)))
   exact colimit_projection hr hp hq he (hG.choose_spec.exists_comp σ (hF i).choose_spec) c hc
 
+include hr hp hq in
+/-- Remove the inert leg of a specified factorization, comparing the composite
+transport with the cylinder originally supplied for the long edge. -/
+private theorem colimit_after_inert {M N : FinitePointed.{u}} {a : M ⟶ N} (ha : IsInert a)
+    {T S U : O _⦋0⦌} {e : Edge T S} {k : Edge S U} {f : Edge T U}
+    (τ : Edge.CompStruct e k f) (he : IsCocartesianLift r e a)
+    (hk : ∀ (L : strictFiber p S ⟶ strictFiber p U), (∃ H, IsEdgeTransport p k L H) →
+      ∀ d : simplicialRightCone K ⟶ strictFiber p S,
+        IsColimitDiagram d → IsColimitDiagram (d ≫ L))
+    {G : strictFiber p T ⟶ strictFiber p U} (hG : ∃ H, IsEdgeTransport p f G H)
+    (c : simplicialRightCone K ⟶ strictFiber p T) (hc : IsColimitDiagram c) :
+    IsColimitDiagram (c ≫ G) := by
+  have := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have qf := quasicategory_strictFiber (p := p)
+  obtain ⟨A, hA⟩ := exists_isEdgeTransport hp e
+  obtain ⟨L, hL⟩ := exists_isEdgeTransport hp k
+  obtain ⟨_, hAL⟩ := hA.choose_spec.exists_comp τ hL.choose_spec
+  apply (isColimitDiagram_comp_iff_of_areHomotopic (hAL.areHomotopic hp hG.choose_spec) c).mp
+  apply Eq.mp (congrArg (fun d : simplicialRightCone K ⟶ strictFiber p U ↦
+    IsColimitDiagram d) (Category.assoc c A L))
+  exact hk L hL _ (colimit_inert hr hp hq ha he hA c hc)
+
+include hr hp hq in
+/-- Reduce an arbitrary transport to fold maps. Projecting the active leg onto
+one output may discard inputs, so factor the projected composite once more. -/
+private theorem colimit_of_folds
+    (fold : ∀ (N : FinitePointed.{u}) (T U : O _⦋0⦌) (f : Edge T U),
+      EdgeOver r f N.allToOne → ∀ (L : strictFiber p T ⟶ strictFiber p U),
+      (∃ H, IsEdgeTransport p f L H) → ∀ d : simplicialRightCone K ⟶ strictFiber p T,
+        IsColimitDiagram d → IsColimitDiagram (d ≫ L))
+    {T U : O _⦋0⦌} {f : Edge T U} {G : strictFiber p T ⟶ strictFiber p U}
+    (hG : ∃ H, IsEdgeTransport p f G H)
+    (c : simplicialRightCone K ⟶ strictFiber p T) (hc : IsColimitDiagram c) :
+    IsColimitDiagram (c ≫ G) := by
+  have := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have qf := quasicategory_strictFiber (p := p)
+  obtain ⟨S, e, k, ⟨τ⟩, ⟨_, _, _, ha, he⟩, _, _, _, hk, -⟩ :=
+    IsStableUnderOperations.exists_factorization hr.1 f
+  refine colimit_after_inert hr hp hq ha τ he ?_ hG c hc
+  intro L hL d hd
+  obtain ⟨Z, g, hZ, hs⟩ := hr.1.exists_isDirectSum hk.target
+  choose F hF using fun i ↦ exists_isEdgeTransport hp (g i)
+  have : (∏ᶜ fun i ↦ strictFiber p (Z i)).Quasicategory :=
+    quasicategory_pi_of_factors fun _ ↦ inferInstance
+  refine (colimit_iff_projections F (sum_equivalence hr hp hq hs hF) (d ≫ L)).mpr fun i ↦ ?_
+  obtain ⟨b, ⟨σ⟩⟩ := exists_compStruct k (g i)
+  have hb := hL.choose_spec.exists_comp σ (hF i).choose_spec
+  obtain ⟨V, v, w, _, N, _, ⟨δ⟩, hv, hv', hw⟩ := Operad.exists_factorization hr.1 b (hZ i)
+  apply Eq.mpr (congrArg (fun t : simplicialRightCone K ⟶ strictFiber p (Z i) ↦
+    IsColimitDiagram t) (Category.assoc d L (F i)))
+  exact colimit_after_inert hr hp hq hv δ hv' (fold N V _ w hw) hb d hd
+
 end HABook
