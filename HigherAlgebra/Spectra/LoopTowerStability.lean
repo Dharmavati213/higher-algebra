@@ -4,32 +4,24 @@ public import HigherAlgebra.Pointed.LoopTower
 public import HigherAlgebra.Stable.StableQuasicategory
 public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherAlgebra.Excision.LoopComparison
-import HigherAlgebra.Limits.TowerColimits
-import HigherAlgebra.Limits.TowerLimits
+import HigherAlgebra.Limits.EndofunctorTower
+import HigherAlgebra.Limits.SquareMapTransport
 import HigherAlgebra.Limits.TowerProjection
-import HigherAlgebra.Pointed.FiberPullbacks
 import HigherAlgebra.Pointed.LoopFunctor
-import HigherAlgebra.Pointed.SuspensionColimits
+import HigherAlgebra.Pointed.FullyFaithfulSuspension
+import HigherAlgebra.Pointed.LoopTowerZero
 import HigherAlgebra.Pointed.ZeroObjects
-import HigherAlgebra.Quasicategories.HomotopyExtension
 import HigherAlgebra.Quasicategories.SimplexVertices
-import HigherAlgebra.Quasicategories.TransformationComponents
+import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Spectra.DoubleLoopSymmetry
-import HigherAlgebra.Stable.FiniteLimits
-import HigherAlgebra.Stable.SuspensionEquivalence
+import HigherAlgebra.Stable.LoopEquivalence
 import HigherToposTheory.Chapter1.HomotopyGroupoids
 import HigherToposTheory.Chapter2.CoherentIsomorphismGluing
 import HigherToposTheory.Chapter2.HomotopicMorphisms
-import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 import HigherToposTheory.Chapter4.FiniteProductDiagrams
-import HigherToposTheory.Chapter4.Idempotents
-import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter5.PostnikovTowerLimits
-import HigherToposTheory.Chapter6.PresheafToposCotensors
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
-import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionKanEdges
 import HigherToposTheory.Chapter7.CoefficientSheafIntersection
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
@@ -42,27 +34,32 @@ import all HigherToposTheory.Chapter5.AssociatedRelativeOvercategory
 /-!
 # Stability of the loop tower
 
-Let `D` be a pointed quasicategory admitting finite limits and let `t` be a loop section on `D`
-with loop functor `Ω = loopFunctor t`. We show that the homotopy limit `T = lim (⋯ → D → D)` of
-the loop tower `Ω` is a stable quasicategory (`isStable_loopTower`).
+Let `D` be a pointed quasicategory with finite limits, and let `t` be a loop section on `D` with
+loop functor `Ω = loopFunctor t`. The homotopy limit `T` of the tower `⋯ ⟶ D ⟶ D` with all maps
+equal to `Ω` is a stable quasicategory (`isStable_loopTower`).
 
-Key ingredients:
-1. `T` is pointed and admits pullbacks, and equivalences in `T` are detected levelwise.
-2. Compatible families of natural isomorphisms `(F ≫ π_n ≅ G ≫ π_n)_n` into `T` lift to a
-   homotopy `AreHomotopic F G` into `T` (`areHomotopic_into_loopTower`).
-3. Levelwise `Ω` (`Ω_star`) is a categorical equivalence on `T`, with inverse `shift_T`.
-4. Any intrinsic loop functor `Ω_T` on `T` is homotopic to `Ω_star`: using `doubleLoop_symmetry`
-   (`swap = Ω(inv) = inv(Ω)` and `swap² = 𝟙`), twisting the levelwise comparison `β_n : Ω_T ≫ π_n ≅ π_n ≫ Ω`
-   by `inv` at odd levels cancels the sign discrepancy `swap` between consecutive levels.
-5. Dualizing to `Tᵒᵖ` and applying `isStable_of_categoricalEquivalences_suspension` yields
-   `IsStable T`.
+The proof has these steps.
+1. Equivalences in `T` are detected at all levels, because limits in `T` are.
+2. A family of isomorphisms `F ≫ level n ≅ G ≫ level n` that is compatible with the comparisons
+   between adjacent levels gives a homotopy from `F` to `G` (`areHomotopic_into_loopTower`).
+3. The functor that applies `Ω` at each level is an equivalence of `T`. Its composite with the shift
+   of the tower is homotopic to the identity, and the shift is a trivial Kan fibration.
+4. A loop functor of `T` is homotopic to the functor of step 3. At each level there is a canonical
+   comparison, but adjacent comparisons differ by the symmetry of the double loop functor. By
+   `doubleLoop_symmetry` this symmetry comes from the inversion of loops. So the comparisons become
+   compatible when the ones at odd levels are composed with the inversion.
+5. Hence the loop functor of `T` is an equivalence, and `T` is stable by
+   `isStable_of_categoricalEquivalences_loopFunctor`.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
-open HigherAlgebra.Limits HigherAlgebra.Pointed HigherAlgebra.Quasicategories HigherAlgebra.Stable
+open HigherAlgebra.Limits HigherAlgebra.Limits.EndofunctorTower
+open HigherAlgebra.Pointed HigherAlgebra.Quasicategories HigherAlgebra.Stable
+open HigherAlgebra.Quasicategory
+  (exists_isLimitDiagram_of_point isLimitDiagram_iff_isEquivalenceEdge)
 open HigherToposTheory.CoefficientSheafIntersection
   (functorSwapIso functorSwapIso_hom_evalAtVertex)
 open HigherToposTheory.LeftExactInfinityCategories
@@ -100,20 +97,6 @@ private theorem natTransWhiskerRight_eq {K Y Z : SSet.{u}} (h : Y ⟶ Z) {f g : 
       fun φ ↦ eqToHom p ≫ (mapHomotopyCategory ((ihom K).map h)).map φ ≫ eqToHom q :=
   ⟨_, _, rfl⟩
 
-private theorem hasSquareMap_eqToHom {C : SSet.{u}}
-    {q q' : ((ihom Q).obj C) _⦋0⦌}
-    {X₁ X₂ X₁' X₂' Y₁ Y₂ Y₁' Y₂' : C _⦋0⦌}
-    {φ : mk X₁ ⟶ mk X₁'} {ψ : mk Y₁ ⟶ mk Y₁'}
-    (h : HasSquareMap q q' φ ψ)
-    (hX : mk X₂ = mk X₁) (hX' : mk X₁' = mk X₂')
-    (hY : mk Y₂ = mk Y₁) (hY' : mk Y₁' = mk Y₂') :
-    HasSquareMap q q' (eqToHom hX ≫ φ ≫ eqToHom hX') (eqToHom hY ≫ ψ ≫ eqToHom hY') := by
-  obtain rfl : X₂ = X₁ := HomotopyCategory.objEquiv.symm.injective hX
-  obtain rfl : X₁' = X₂' := HomotopyCategory.objEquiv.symm.injective hX'
-  obtain rfl : Y₂ = Y₁ := HomotopyCategory.objEquiv.symm.injective hY
-  obtain rfl : Y₁' = Y₂' := HomotopyCategory.objEquiv.symm.injective hY'
-  simpa using h
-
 /-- In a binary product of quasicategories, two edges represent the same morphism in the homotopy
 category iff their two projections do. -/
 private theorem homMk_prod_eq_iff {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
@@ -136,8 +119,10 @@ private theorem homMk_prod_eq_iff {A B : SSet.{u}} [A.Quasicategory] [B.Quasicat
       rw [HomotopyCategory.homMk_id, Category.comp_id]; exact h1
     have h2' : homMk (e.map (snd A B)) ≫ homMk (Edge.id y2) = homMk (e'.map (snd A B)) := by
       rw [HomotopyCategory.homMk_id, Category.comp_id]; exact h2
-    obtain ⟨c1⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq h1'
-    obtain ⟨c2⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq h2'
+    obtain ⟨c1⟩ :=
+        LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq h1'
+    obtain ⟨c2⟩ :=
+        LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq h2'
     have hcomp : homMk e ≫ homMk (Edge.id y) = homMk e' :=
       HomotopyCategory.homMk_comp_homMk
         (Edge.CompStruct.mk (c1.simplex, c2.simplex)
@@ -172,566 +157,7 @@ private theorem innerFibration_ihom_coherentEval (K D : SSet.{u}) [D.Quasicatego
   rw [SSet.innerFibration_iff] at h1 h2
   exact MorphismProperty.comp_mem _ _ _ h1 h2
 
-/-- Commutative square in a quasicategory yields equal composite paths in the homotopy category. -/
-private theorem square_homotopyCategory_comm {E : SSet.{u}} [E.Quasicategory]
-    (σ : Q ⟶ E) :
-    let eTop : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 0 0))
-        (σ.app (op ⦋0⦌) (squareShapeVertex 1 0)) :=
-      Edge.mk (SSet.yonedaEquiv (SSet.ι₀ ≫ σ))
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫ SSet.ι₀ =
-                SSet.const (squareShapeVertex 0 0) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.ι₀, SSet.const_comp]; rfl) (by simp [SSet.ι₀, SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫ SSet.ι₀ =
-                SSet.const (squareShapeVertex 1 0) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.ι₀, SSet.const_comp]; rfl) (by simp [SSet.ι₀, SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-    let eRight : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 1 0))
-        (σ.app (op ⦋0⦌) (squareShapeVertex 1 1)) :=
-      Edge.mk (SSet.yonedaEquiv (lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1]) ≫ σ))
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫
-                lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1]) =
-                SSet.const (squareShapeVertex 1 0) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.const_comp]; rfl) (by simp [SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫
-                lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1]) =
-                SSet.const (squareShapeVertex 1 1) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.const_comp]; rfl) (by simp [SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-    let eLeft : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 0 0))
-        (σ.app (op ⦋0⦌) (squareShapeVertex 0 1)) :=
-      Edge.mk (SSet.yonedaEquiv (lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1]) ≫ σ))
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫
-                lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1]) =
-                SSet.const (squareShapeVertex 0 0) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.const_comp]; rfl) (by simp [SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫
-                lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1]) =
-                SSet.const (squareShapeVertex 0 1) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.const_comp]; rfl) (by simp [SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-    let eBot : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 0 1))
-        (σ.app (op ⦋0⦌) (squareShapeVertex 1 1)) :=
-      Edge.mk (SSet.yonedaEquiv (SSet.ι₁ ≫ σ))
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫ SSet.ι₁ =
-                SSet.const (squareShapeVertex 0 1) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.ι₁, SSet.const_comp]; rfl) (by simp [SSet.ι₁, SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-        (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-              ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫ SSet.ι₁ =
-                SSet.const (squareShapeVertex 1 1) from CartesianMonoidalCategory.hom_ext _ _
-                  (by simp [SSet.ι₁, SSet.const_comp]; rfl) (by simp [SSet.ι₁, SSet.const_comp]; rfl),
-              SSet.const_comp, SSet.yonedaEquiv_const])
-    homMk eTop ≫ homMk eRight = homMk eLeft ≫ homMk eBot := by
-  intro eTop eRight eLeft eBot
-  let f1 : (Δ[2] : SSet.{u}) ⟶ Q :=
-    lift (SSet.stdSimplex.σ (1 : Fin 2)) (SSet.stdSimplex.σ (0 : Fin 2))
-  let f2 : (Δ[2] : SSet.{u}) ⟶ Q :=
-    lift (SSet.stdSimplex.σ (0 : Fin 2)) (SSet.stdSimplex.σ (1 : Fin 2))
-  let diag : Edge (σ.app (op ⦋0⦌) (squareShapeVertex 0 0))
-      (σ.app (op ⦋0⦌) (squareShapeVertex 1 1)) :=
-    Edge.mk (SSet.yonedaEquiv (lift (𝟙 (Δ[1] : SSet.{u})) (𝟙 Δ[1]) ≫ σ))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-            ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) ≫
-              lift (𝟙 (Δ[1] : SSet.{u})) (𝟙 Δ[1]) = SSet.const (squareShapeVertex 0 0) from
-                CartesianMonoidalCategory.hom_ext _ _ (by simp [SSet.const_comp]; rfl)
-                  (by simp [SSet.const_comp]; rfl),
-            SSet.const_comp, SSet.yonedaEquiv_const])
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-            ← Category.assoc, show SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) ≫
-              lift (𝟙 (Δ[1] : SSet.{u})) (𝟙 Δ[1]) = SSet.const (squareShapeVertex 1 1) from
-                CartesianMonoidalCategory.hom_ext _ _ (by simp [SSet.const_comp]; rfl)
-                  (by simp [SSet.const_comp]; rfl),
-            SSet.const_comp, SSet.yonedaEquiv_const])
-  have h1 : homMk eTop ≫ homMk eRight = homMk diag :=
-    HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk (SSet.yonedaEquiv (f1 ≫ σ))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl)))
-  have h2 : homMk eLeft ≫ homMk eBot = homMk diag :=
-    HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk (SSet.yonedaEquiv (f2 ≫ σ))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl))
-      (by rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]; congr 2
-          apply CartesianMonoidalCategory.hom_ext <;>
-            exact LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-              (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by fin_cases j <;> rfl)))
-  exact h1.trans h2.symm
-
-/-- Two-categorical interchange law in `h(Fun(K, D))`: for `φ : F ⟶ G` and `ψ : Ω₁ ⟶ Ω₂`,
-`(φ ▷ Ω₁) ≫ (G ◁ ψ) = (F ◁ ψ) ≫ (φ ▷ Ω₂)`. -/
-private theorem natTransWhisker_interchange {K C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
-    {F G : K ⟶ C} {Ω₁ Ω₂ : C ⟶ D}
-    (φ : functorHomotopyObj F ⟶ functorHomotopyObj G)
-    (ψ : functorHomotopyObj Ω₁ ⟶ functorHomotopyObj Ω₂) :
-    natTransWhiskerRight Ω₁ rfl rfl φ ≫ natTransWhiskerLeft G rfl rfl ψ =
-      natTransWhiskerLeft F rfl rfl ψ ≫ natTransWhiskerRight Ω₂ rfl rfl φ := by
-  have : ((ihom K).obj D).Quasicategory := functorSimplicialSet_quasicategory K D
-  obtain ⟨Hφ, rfl⟩ := exists_natTransHom_eq φ
-  obtain ⟨Hψ, rfl⟩ := exists_natTransHom_eq ψ
-  let S : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ D := (Hφ.h ▷ Δ[1]) ≫ Hψ.h
-  let σ : Q ⟶ (ihom K).obj D := curry ((α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ S)
-  have hσ_v (i j : Fin 2) :
-      σ.app (op ⦋0⦌) (squareShapeVertex i j) =
-        functionSpaceVertexEquiv K D
-          ((if i = 0 then F else G) ≫ (if j = 0 then Ω₁ else Ω₂)) := by
-    apply (functionSpaceVertexEquiv K D).symm.injective
-    rw [Equiv.symm_apply_apply, LocalEquivalences.functionSpaceVertexEquiv_symm_app]
-    dsimp only [σ, S]
-    rw [uncurry_curry, ← Category.assoc, ← Category.assoc]
-    have h1 : lift (𝟙 K) (SSet.const (squareShapeVertex i j)) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv =
-        lift (lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)))
-          (SSet.const (stdSimplex.obj₀Equiv.symm j)) := by
-      have hc1 : SSet.const (X := K) (Y := (Δ[1] : SSet.{u}) ⊗ Δ[1]) (squareShapeVertex i j) ≫
-          fst (Δ[1] : SSet.{u}) Δ[1] = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
-        rw [SSet.const_comp]; rfl
-      have hc2 : SSet.const (X := K) (Y := (Δ[1] : SSet.{u}) ⊗ Δ[1]) (squareShapeVertex i j) ≫
-          snd (Δ[1] : SSet.{u}) Δ[1] = SSet.const (stdSimplex.obj₀Equiv.symm j) := by
-        rw [SSet.const_comp]; rfl
-      apply CartesianMonoidalCategory.hom_ext
-      · apply CartesianMonoidalCategory.hom_ext
-        · simp [squareShapeVertex]
-        · simp only [Category.assoc, CartesianMonoidalCategory.associator_inv_fst_snd,
-            CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_snd]
-          rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, hc1]
-      · simp only [Category.assoc, CartesianMonoidalCategory.associator_inv_snd,
-          CartesianMonoidalCategory.lift_snd]
-        rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, hc2]
-    rw [h1]
-    have h2 : lift (lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)))
-        (SSet.const (stdSimplex.obj₀Equiv.symm j)) ≫ (Hφ.h ▷ Δ[1]) =
-        lift (lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ Hφ.h)
-          (SSet.const (stdSimplex.obj₀Equiv.symm j)) := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp
-    rw [h2]
-    fin_cases i <;> fin_cases j
-    · change lift (SSet.ι₀ ≫ Hφ.h) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ Hψ.h = F ≫ Ω₁
-      rw [Hφ.h₀]
-      have h3 : lift F (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) = F ≫ SSet.ι₀ := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
-      rw [h3, Category.assoc, Hψ.h₀]
-    · change lift (SSet.ι₀ ≫ Hφ.h) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ Hψ.h = F ≫ Ω₂
-      rw [Hφ.h₀]
-      have h3 : lift F (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) = F ≫ SSet.ι₁ := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
-      rw [h3, Category.assoc, Hψ.h₁]
-    · change lift (SSet.ι₁ ≫ Hφ.h) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) ≫ Hψ.h = G ≫ Ω₁
-      rw [Hφ.h₁]
-      have h3 : lift G (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) = G ≫ SSet.ι₀ := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
-      rw [h3, Category.assoc, Hψ.h₀]
-    · change lift (SSet.ι₁ ≫ Hφ.h) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) ≫ Hψ.h = G ≫ Ω₂
-      rw [Hφ.h₁]
-      have h3 : lift G (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) = G ≫ SSet.ι₁ := by
-        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
-      rw [h3, Category.assoc, Hψ.h₁]
-  have hcomm := square_homotopyCategory_comm σ
-  have hEdgeEq {f₁ g₁ : K ⟶ D} {v₁ v₂ : ((ihom K).obj D) _⦋0⦌}
-      (hv₁ : v₁ = functionSpaceVertexEquiv K D f₁) (hv₂ : v₂ = functionSpaceVertexEquiv K D g₁)
-      (e : Edge v₁ v₂) (H : SSet.Homotopy f₁ g₁) (hE : SSet.yonedaEquiv.symm e.edge = curry H.h) :
-      homMk e = eqToHom (congrArg mk hv₁) ≫ natTransHom H ≫ eqToHom (congrArg mk hv₂.symm) := by
-    subst hv₁ hv₂
-    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-    change homMk e = homMk (natTransEdge H)
-    congr 1
-    exact Edge.ext (SSet.yonedaEquiv.symm.injective (hE.trans (Equiv.symm_apply_apply _ _).symm))
-  have hTop : SSet.ι₀ ≫ σ = curry (homotopyPostcomp Ω₁ Hφ).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc]
-    have h1 : (K ◁ SSet.ι₀) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv = SSet.ι₀ := by
-      apply CartesianMonoidalCategory.hom_ext
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-      · simp [SSet.ι₀]
-    rw [h1, show S = (Hφ.h ▷ Δ[1]) ≫ Hψ.h from rfl, ← Category.assoc]
-    have h2 : SSet.ι₀ ≫ (Hφ.h ▷ Δ[1]) = Hφ.h ≫ SSet.ι₀ := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
-    rw [h2, Category.assoc, Hψ.h₀]
-    rfl
-  have hBot : SSet.ι₁ ≫ σ = curry (homotopyPostcomp Ω₂ Hφ).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc]
-    have h1 : (K ◁ SSet.ι₁) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv = SSet.ι₁ := by
-      apply CartesianMonoidalCategory.hom_ext
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-      · simp [SSet.ι₁]
-    rw [h1, show S = (Hφ.h ▷ Δ[1]) ≫ Hψ.h from rfl, ← Category.assoc]
-    have h2 : SSet.ι₁ ≫ (Hφ.h ▷ Δ[1]) = Hφ.h ≫ SSet.ι₁ := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
-    rw [h2, Category.assoc, Hψ.h₁]
-    rfl
-  have hLeft : lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1]) ≫ σ =
-      curry (homotopyPrecomp F Hψ).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc]
-    have h1 : (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1])) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv = SSet.ι₀ ▷ Δ[1] := by
-      apply CartesianMonoidalCategory.hom_ext
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-      · simp
-    rw [h1, show S = (Hφ.h ▷ Δ[1]) ≫ Hψ.h from rfl, ← Category.assoc, ← comp_whiskerRight, Hφ.h₀]
-    rfl
-  have hRight : lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1]) ≫ σ =
-      curry (homotopyPrecomp G Hψ).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, ← Category.assoc]
-    have h1 : (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1])) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv = SSet.ι₁ ▷ Δ[1] := by
-      apply CartesianMonoidalCategory.hom_ext
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-      · simp
-    rw [h1, show S = (Hφ.h ▷ Δ[1]) ≫ Hψ.h from rfl, ← Category.assoc, ← comp_whiskerRight, Hφ.h₁]
-    rfl
-  dsimp only at hcomm
-  rw [hEdgeEq (hσ_v 0 0) (hσ_v 1 0) _ (homotopyPostcomp Ω₁ Hφ) ((Equiv.symm_apply_apply _ _).trans hTop),
-    hEdgeEq (hσ_v 1 0) (hσ_v 1 1) _ (homotopyPrecomp G Hψ) ((Equiv.symm_apply_apply _ _).trans hRight),
-    hEdgeEq (hσ_v 0 0) (hσ_v 0 1) _ (homotopyPrecomp F Hψ) ((Equiv.symm_apply_apply _ _).trans hLeft),
-    hEdgeEq (hσ_v 0 1) (hσ_v 1 1) _ (homotopyPostcomp Ω₂ Hφ) ((Equiv.symm_apply_apply _ _).trans hBot)] at hcomm
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hcomm
-  have hcomm' : eqToHom (congrArg mk (hσ_v 0 0)) ≫
-      (natTransHom (homotopyPostcomp Ω₁ Hφ) ≫ natTransHom (homotopyPrecomp G Hψ)) ≫
-      eqToHom (congrArg mk (hσ_v 1 1).symm) =
-      eqToHom (congrArg mk (hσ_v 0 0)) ≫
-      (natTransHom (homotopyPrecomp F Hψ) ≫ natTransHom (homotopyPostcomp Ω₂ Hφ)) ≫
-      eqToHom (congrArg mk (hσ_v 1 1).symm) := by
-    simpa only [Category.assoc] using hcomm
-  have hcancel := (cancel_mono (eqToHom (congrArg mk (hσ_v 1 1).symm))).mp
-    ((cancel_epi (eqToHom (congrArg mk (hσ_v 0 0)))).mp hcomm')
-  rw [← natTransWhiskerRight_natTransHom Ω₁ rfl rfl Hφ (homotopyPostcomp Ω₁ Hφ) rfl,
-    ← natTransWhiskerLeft_natTransHom G rfl rfl Hψ (homotopyPrecomp G Hψ) rfl,
-    ← natTransWhiskerLeft_natTransHom F rfl rfl Hψ (homotopyPrecomp F Hψ) rfl,
-    ← natTransWhiskerRight_natTransHom Ω₂ rfl rfl Hφ (homotopyPostcomp Ω₂ Hφ) rfl] at hcancel
-  exact hcancel
-
-/-! ### Part 1: Pointedness, pullbacks, and levelwise equivalence detection in the loop tower -/
-
-private theorem isZero_loopFunctor {D : SSet.{u}} [D.Quasicategory]
-    (hD : IsPointed D) (hpD : AdmitsPullbacks D)
-    {t : D ⟶ (ihom Q).obj D} (ht : IsLoopSection t)
-    {z : D _⦋0⦌} (hz : IsZero D z) :
-    IsZero D ((loopFunctor t).app (op ⦋0⦌) z) := by
-  have hfin : IsFinal D ((loopFunctor t).app (op ⦋0⦌) z) := by
-    let c_z : simplicialJoin (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ⟶ D := SSet.const z
-    have hlim_z : IsLimitDiagram c_z :=
-      (isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u})) c_z).mpr (by
-        rw [SSet.comp_const, SSet.yonedaEquiv_const]; exact hz.2)
-    have hlim_Ω := ht.isLimitDiagram_comp hD hpD c_z hlim_z
-    simpa only [c_z, SSet.const_comp, SSet.comp_const, SSet.yonedaEquiv_const] using
-      (isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u}))
-        (c_z ≫ loopFunctor t)).mp hlim_Ω
-  obtain ⟨o, ho⟩ := hD
-  obtain ⟨t₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).mpr hfin).isTerminal_homotopyCategory
-  obtain ⟨t₂⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).mpr ho.2).isTerminal_homotopyCategory
-  exact isZero_of_nonempty_iso ho ⟨t₂.uniqueUpToIso t₁⟩
-
-private theorem isPointed_loopTower {D : SSet.{u}} [D.Quasicategory]
-    (hD : IsPointed D) (hpD : AdmitsPullbacks D)
-    {t : D ⟶ (ihom Q).obj D} (ht : IsLoopSection t) :
-    IsPointed (AmbientTower.towerHomotopyEqualizer
-      (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t))) := by
-  let Ω := loopFunctor t
-  let Y : ℕᵒᵖ ⥤ SSet.{u} := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
-  let T := AmbientTower.towerHomotopyEqualizer Y
-  have : ∀ n, (Y.obj (op n)).Quasicategory := fun _ => inferInstanceAs D.Quasicategory
-  have : T.Quasicategory := quasicategory_towerHomotopyEqualizer Y
-  obtain ⟨zD, hzD⟩ := hD
-  have hlim_empty := ht.limitDiagrams_loopTower (K := ⊥_ SSet.{u}) ⟨zD, hzD⟩ hpD fun p => by
-    refine ⟨SSet.const zD, (initialIsInitial (C := SSet.{u})).hom_ext _ _, ?_⟩
-    change IsLimitDiagram (SSet.const zD : simplicialJoin (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ⟶ D)
-    rw [isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u})),
-      SSet.comp_const, SSet.yonedaEquiv_const]
-    exact hzD.2
-  obtain ⟨cT, -, hcT_lim⟩ := hlim_empty.1 (initial.to T)
-  let cT' : simplicialJoin (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ⟶ T := cT
-  let zT : T _⦋0⦌ := SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ≫ cT')
-  have hzT_fin : IsFinal T zT :=
-    (isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u})) cT').mp hcT_lim
-  have hzT_lvl_zero (n : ℕ) :
-      IsZero D ((pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-        Pi.π (fun m : ULift.{u} ℕ => Y.obj (op m.down)) ⟨n⟩).app (op ⦋0⦌) zT) := by
-    have hlim_n := (hlim_empty.2 cT).mp hcT_lim n
-    have hfin_n := (isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u}))
-      (cT' ≫ pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-        Pi.π (fun m : ULift.{u} ℕ => Y.obj (op m.down)) ⟨n⟩)).mp hlim_n
-    have heq : SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ≫
-        cT' ≫ pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-        Pi.π (fun m : ULift.{u} ℕ => Y.obj (op m.down)) ⟨n⟩) =
-        (pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-        Pi.π (fun m : ULift.{u} ℕ => Y.obj (op m.down)) ⟨n⟩).app (op ⦋0⦌) zT := by
-      dsimp only [zT]
-      rw [← Category.assoc, SSet.yonedaEquiv_comp]
-    rw [heq] at hfin_n
-    exact isZero_of_isFinal hzD hfin_n
-  have hcol_empty := colimitDiagrams_towerHomotopyEqualizer Y (initial.to T)
-    (fun _ p => by
-      refine ⟨(simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).inv ≫
-        SSet.const zD, (initialIsInitial (C := SSet.{u})).hom_ext _ _, ?_⟩
-      exact (isInitial_iff_isColimitDiagram_empty zD).mp hzD.1)
-    (fun n c _ hc => by
-      have hmap : Y.map (homOfLE (Nat.le_succ n)).op = Ω :=
-        Functor.ofOpSequence_map_homOfLE_succ (X := fun _ => D) (fun _ => Ω) n
-      rw [hmap]
-      let c' : simplicialJoin (⊥_ SSet.{u}) (Δ[0] : SSet.{u}) ⟶ D := c
-      let x : D _⦋0⦌ := SSet.yonedaEquiv (simplicialJoinInr (⊥_ SSet.{u}) (Δ[0] : SSet.{u}) ≫ c')
-      have hc_eq : c' = (simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).inv ≫
-          SSet.const x := by
-        apply (cancel_epi (simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).hom).mp
-        rw [Iso.hom_inv_id_assoc]
-        apply SSet.yonedaEquiv.injective
-        rw [SSet.yonedaEquiv_const]
-        rfl
-      have hx_init : IsInitial D x := (isInitial_iff_isColimitDiagram_empty x).mpr (hc_eq ▸ hc)
-      have hx_zero : IsZero D x := isZero_of_isInitial ⟨zD, hzD⟩ hx_init
-      have hΩx_zero : IsZero D (Ω.app (op ⦋0⦌) x) := isZero_loopFunctor ⟨zD, hzD⟩ hpD ht hx_zero
-      change IsColimitDiagram (c' ≫ Ω)
-      rw [hc_eq, Category.assoc, SSet.const_comp]
-      exact (isInitial_iff_isColimitDiagram_empty _).mp hΩx_zero.1)
-  have hzT_init : IsInitial T zT := by
-    rw [isInitial_iff_isColimitDiagram_empty]
-    refine (hcol_empty.2 _ ((initialIsInitial (C := SSet.{u})).hom_ext _ _)).mpr fun n => ?_
-    rw [Category.assoc, SSet.const_comp]
-    exact (isInitial_iff_isColimitDiagram_empty _).mp (hzT_lvl_zero n).1
-  exact ⟨zT, hzT_init, hzT_fin⟩
-
-private theorem admitsPullbacks_loopTower {D : SSet.{u}} [D.Quasicategory]
-    (hD : IsPointed D) (hpD : AdmitsPullbacks D)
-    {t : D ⟶ (ihom Q).obj D} (ht : IsLoopSection t) :
-    AdmitsPullbacks (AmbientTower.towerHomotopyEqualizer
-      (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t))) :=
-  (ht.limitDiagrams_loopTower hD hpD hpD).1
-
-private theorem ofOpSequence_obj_eq {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)).obj (op n) = D := rfl
-
-private noncomputable def towerProdProj {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    AmbientTower.towerProduct (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ⟶ D :=
-  Pi.π (fun m : ULift.{u} ℕ =>
-    (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)).obj (op m.down)) ⟨n⟩ ≫
-    eqToHom (ofOpSequence_obj_eq Ω n)
-
-private noncomputable def towerProdLift {D X : SSet.{u}} (Ω : D ⟶ D) (f : ℕ → (X ⟶ D)) :
-    X ⟶ AmbientTower.towerProduct (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) :=
-  Pi.lift fun m : ULift.{u} ℕ => f m.down ≫ eqToHom (ofOpSequence_obj_eq Ω m.down).symm
-
-private theorem towerProdLift_comp_proj {D X : SSet.{u}} (Ω : D ⟶ D) (f : ℕ → (X ⟶ D)) (n : ℕ) :
-    towerProdLift Ω f ≫ towerProdProj Ω n = f n := by
-  dsimp only [towerProdLift, towerProdProj]
-  rw [← Category.assoc, Pi.lift_comp_π, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
-
-private theorem towerProd_hom_ext {D X : SSet.{u}} (Ω : D ⟶ D)
-    {f g : X ⟶ AmbientTower.towerProduct (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω))}
-    (h : ∀ n, f ≫ towerProdProj Ω n = g ≫ towerProdProj Ω n) : f = g := by
-  apply Pi.hom_ext
-  rintro ⟨n⟩
-  have hn := h n
-  dsimp only [towerProdProj] at hn
-  rw [← Category.assoc, ← Category.assoc] at hn
-  exact (cancel_mono (eqToHom (ofOpSequence_obj_eq Ω n))).mp hn
-
-private theorem towerShift_comp_proj {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    AmbientTower.towerShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ≫
-      towerProdProj Ω n =
-    towerProdProj Ω (n + 1) ≫ Ω := by
-  let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
-  have hmap : Y.map (homOfLE (Nat.le_succ n)).op ≫ eqToHom (ofOpSequence_obj_eq Ω n) =
-      eqToHom (ofOpSequence_obj_eq Ω (n + 1)) ≫ Ω := by
-    have h : Y.map (homOfLE (Nat.le_succ n)).op = Ω :=
-      Functor.ofOpSequence_map_homOfLE_succ (X := fun _ => D) (fun _ => Ω) n
-    have h1 : Y.map (homOfLE (Nat.le_succ n)).op ≫ eqToHom (ofOpSequence_obj_eq Ω n) =
-        Y.map (homOfLE (Nat.le_succ n)).op := Category.comp_id _
-    have h2 : eqToHom (ofOpSequence_obj_eq Ω (n + 1)) ≫ Ω = Ω := Category.id_comp _
-    exact h1.trans (h.trans h2.symm)
-  dsimp only [AmbientTower.towerShift, towerProdProj]
-  rw [← Category.assoc, Pi.lift_comp_π, Category.assoc, hmap, ← Category.assoc]
-
-private noncomputable def loopTowerProj {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    AmbientTower.towerHomotopyEqualizer (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ⟶ D :=
-  pullback.fst _ _ ≫ towerProdProj Ω n
-
-private theorem loopTowerProj_eq_pi {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    loopTowerProj Ω n =
-      pullback.fst (AmbientTower.towerDiagShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)))
-        (AmbientTower.towerCoherentEval (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω))) ≫
-        Pi.π (fun m : ULift.{u} ℕ =>
-          (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)).obj (op m.down)) ⟨n⟩ := by
-  dsimp only [loopTowerProj, towerProdProj]
-  exact congrArg (pullback.fst _ _ ≫ ·) (Category.comp_id _)
-
-private noncomputable def loopTowerIso {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    AmbientTower.towerHomotopyEqualizer (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ⟶
-      (ihom J).obj D :=
-  pullback.snd _ _ ≫ (ihom J).map (towerProdProj Ω n)
-
-private theorem loopTowerIso_comp_ev0 {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    loopTowerIso Ω n ≫ evalAtVertex SSet.coherentIso.x₀ D = loopTowerProj Ω n := by
-  let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
-  have hcond := congrArg (· ≫ fst _ _ ≫ towerProdProj Ω n)
-    (pullback.condition (f := AmbientTower.towerDiagShift Y) (g := AmbientTower.towerCoherentEval Y))
-  dsimp only [AmbientTower.towerDiagShift, AmbientTower.towerCoherentEval] at hcond
-  rw [Category.assoc, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp,
-    Category.assoc, CartesianMonoidalCategory.lift_fst_assoc] at hcond
-  dsimp only [loopTowerIso, loopTowerProj]
-  rw [Category.assoc, ihom_map_comp_evalAtVertex]
-  exact hcond.symm
-
-private theorem loopTowerIso_comp_ev1 {D : SSet.{u}} (Ω : D ⟶ D) (n : ℕ) :
-    loopTowerIso Ω n ≫ evalAtVertex SSet.coherentIso.x₁ D = loopTowerProj Ω (n + 1) ≫ Ω := by
-  let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
-  have hcond := congrArg (· ≫ snd (AmbientTower.towerProduct Y) (AmbientTower.towerProduct Y) ≫ towerProdProj Ω n)
-    (pullback.condition (f := AmbientTower.towerDiagShift Y) (g := AmbientTower.towerCoherentEval Y))
-  have hd : AmbientTower.towerDiagShift Y ≫ snd (AmbientTower.towerProduct Y) (AmbientTower.towerProduct Y) =
-      AmbientTower.towerShift Y := CartesianMonoidalCategory.lift_snd _ _
-  have hc : AmbientTower.towerCoherentEval Y ≫ snd (AmbientTower.towerProduct Y) (AmbientTower.towerProduct Y) =
-      evalAtVertex SSet.coherentIso.x₁ (AmbientTower.towerProduct Y) := CartesianMonoidalCategory.lift_snd _ _
-  rw [Category.assoc, Category.assoc, ← Category.assoc (AmbientTower.towerDiagShift Y), hd,
-    towerShift_comp_proj,
-    ← Category.assoc (AmbientTower.towerCoherentEval Y), hc] at hcond
-  dsimp only [loopTowerIso, loopTowerProj]
-  rw [Category.assoc, ihom_map_comp_evalAtVertex, ← hcond, Category.assoc]
-
-private theorem towerEndo_compat {D : SSet.{u}} (Ω : D ⟶ D)
-    (g : AmbientTower.towerProduct (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ⟶
-      AmbientTower.towerProduct (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)))
-    (hg : g ≫ AmbientTower.towerShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) =
-      AmbientTower.towerShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)) ≫ g) :
-    (pullback.fst (AmbientTower.towerDiagShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)))
-      (AmbientTower.towerCoherentEval _) ≫ g) ≫
-      AmbientTower.towerDiagShift _ =
-    (pullback.snd (AmbientTower.towerDiagShift (Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)))
-      (AmbientTower.towerCoherentEval _) ≫ (ihom J).map g) ≫
-      AmbientTower.towerCoherentEval _ := by
-  let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
-  apply CartesianMonoidalCategory.hom_ext
-  · have hl : (pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫ g) ≫
-        AmbientTower.towerDiagShift Y ≫ fst _ _ =
-        pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫ g := by
-      dsimp only [AmbientTower.towerDiagShift]
-      rw [CartesianMonoidalCategory.lift_fst, Category.comp_id]
-    have hr : (pullback.snd (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫ (ihom J).map g) ≫
-        AmbientTower.towerCoherentEval Y ≫ fst _ _ =
-        pullback.snd (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-          evalAtVertex SSet.coherentIso.x₀ _ ≫ g := by
-      dsimp only [AmbientTower.towerCoherentEval]
-      rw [CartesianMonoidalCategory.lift_fst, Category.assoc, ← ihom_map_comp_evalAtVertex]
-    rw [Category.assoc, hl, Category.assoc, hr]
-    have hc := congrArg (· ≫ fst _ _ ≫ g)
-      (pullback.condition (f := AmbientTower.towerDiagShift Y) (g := AmbientTower.towerCoherentEval Y))
-    dsimp only [AmbientTower.towerDiagShift, AmbientTower.towerCoherentEval] at hc
-    rw [Category.assoc, CartesianMonoidalCategory.lift_fst_assoc, Category.id_comp,
-      Category.assoc, CartesianMonoidalCategory.lift_fst_assoc] at hc
-    exact hc
-  · have hl : (pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫ g) ≫
-        AmbientTower.towerDiagShift Y ≫ snd _ _ =
-        pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-          AmbientTower.towerShift Y ≫ g := by
-      dsimp only [AmbientTower.towerDiagShift]
-      rw [CartesianMonoidalCategory.lift_snd, Category.assoc, hg]
-    have hr : (pullback.snd (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫ (ihom J).map g) ≫
-        AmbientTower.towerCoherentEval Y ≫ snd _ _ =
-        pullback.snd (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-          evalAtVertex SSet.coherentIso.x₁ _ ≫ g := by
-      dsimp only [AmbientTower.towerCoherentEval]
-      rw [CartesianMonoidalCategory.lift_snd, Category.assoc, ← ihom_map_comp_evalAtVertex]
-    rw [Category.assoc, hl, Category.assoc, hr]
-    have hc := congrArg (· ≫ snd _ _ ≫ g)
-      (pullback.condition (f := AmbientTower.towerDiagShift Y) (g := AmbientTower.towerCoherentEval Y))
-    dsimp only [AmbientTower.towerDiagShift, AmbientTower.towerCoherentEval] at hc
-    rw [Category.assoc, CartesianMonoidalCategory.lift_snd_assoc,
-      Category.assoc, CartesianMonoidalCategory.lift_snd_assoc] at hc
-    exact hc
-
-private theorem isLimitDiagram_stdSimplexZero_iff {X : SSet.{u}} [X.Quasicategory]
-    (w : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsLimitDiagram (((simplicialJoinStdIso.{u} 0 0).hom ≫ w : simplicialJoin (Δ[0] : SSet.{u}) Δ[0] ⟶ X) :
-      simplicialLeftCone (Δ[0] : SSet.{u}) ⟶ X) ↔ IsEquivalenceEdge w := by
-  constructor
-  · intro hlim
-    have hiso := isIso_homMk_of_isLimitDiagram_stdSimplexZero
-      ((simplicialJoinStdIso.{u} 0 0).hom ≫ w) hlim
-    have heq : (simplicialJoinStdIso.{u} 0 0).inv ≫ (simplicialJoinStdIso.{u} 0 0).hom ≫ w = w :=
-      Iso.inv_hom_id_assoc _ _
-    exact heq ▸ hiso
-  · intro heq
-    refine isLimitDiagram_of_forall_isEquivalenceEdge
-      (HigherToposTheory.isWeaklyContractible_stdSimplex ⦋0⦌) _ fun ε => ?_
-    change IsEquivalenceEdge ((ε ≫ (simplicialJoinStdIso.{u} 0 0).hom) ≫ w)
-    let g : (Δ[1] : SSet.{u}) ⟶ Δ[1] := ε ≫ (simplicialJoinStdIso.{u} 0 0).hom
-    obtain ⟨a, ha_def⟩ : ∃ a : Fin 2, a = stdSimplex.obj₀Equiv (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) :=
-      ⟨_, rfl⟩
-    obtain ⟨b, hb_def⟩ : ∃ b : Fin 2, b = stdSimplex.obj₀Equiv (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) :=
-      ⟨_, rfl⟩
-    have hle : a ≤ b := by
-      let φ : ⦋1⦌ ⟶ ⦋1⦌ := SSet.stdSimplex.objEquiv (SSet.yonedaEquiv g)
-      have ha : a = φ.toOrderHom 0 := by
-        rw [ha_def]; dsimp only [φ]
-        rw [← SSet.yonedaEquiv_const (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)),
-          ← SSet.const_comp, ← SSet.stdSimplex.δ_one_eq_const,
-          SSet.stdSimplex.yonedaEquiv_δ_comp]
-        rfl
-      have hb : b = φ.toOrderHom 1 := by
-        rw [hb_def]; dsimp only [φ]
-        rw [← SSet.yonedaEquiv_const (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)),
-          ← SSet.const_comp, ← SSet.stdSimplex.δ_zero_eq_const,
-          SSet.stdSimplex.yonedaEquiv_δ_comp]
-        rfl
-      rw [ha, hb]
-      exact φ.toOrderHom.monotone (by decide)
-    have hg0 : g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = stdSimplex.obj₀Equiv.symm a := by
-      rw [ha_def, Equiv.symm_apply_apply]
-    have hg1 : g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = stdSimplex.obj₀Equiv.symm b := by
-      rw [hb_def, Equiv.symm_apply_apply]
-    fin_cases a <;> fin_cases b
-    · have hg_const : g = SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) :=
-        LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-          (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by
-            fin_cases j
-            · exact hg0
-            · exact hg1)
-      change IsEquivalenceEdge (g ≫ w)
-      rw [hg_const, SSet.const_comp]
-      exact HigherToposTheory.UniversalToposSheafMorphisms.isEquivalenceEdge_const _
-    · have hg_id : g = 𝟙 (Δ[1] : SSet.{u}) :=
-        LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-          (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by
-            fin_cases j
-            · exact hg0
-            · exact hg1)
-      change IsEquivalenceEdge (g ≫ w)
-      rw [hg_id, Category.id_comp]
-      exact heq
-    · exact absurd hle (by decide)
-    · have hg_const : g = SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) :=
-        LeanFormalizations.Quasicategories.stdSimplex_hom_ext_on_vertices
-          (stdSimplex.obj₀Equiv.symm.surjective.forall.mpr fun j => by
-            fin_cases j
-            · exact hg0
-            · exact hg1)
-      change IsEquivalenceEdge (g ≫ w)
-      rw [hg_const, SSet.const_comp]
-      exact HigherToposTheory.UniversalToposSheafMorphisms.isEquivalenceEdge_const _
+/-! ### Part 1: Levelwise detection of equivalences in the loop tower -/
 
 private theorem isEquivalenceEdge_loopTower_iff {D : SSet.{u}} [D.Quasicategory]
     (hD : IsPointed D) (hpD : AdmitsPullbacks D)
@@ -739,31 +165,19 @@ private theorem isEquivalenceEdge_loopTower_iff {D : SSet.{u}} [D.Quasicategory]
     (w : (Δ[1] : SSet.{u}) ⟶ AmbientTower.towerHomotopyEqualizer
       (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t))) :
     IsEquivalenceEdge w ↔
-      ∀ n : ℕ, IsEquivalenceEdge (w ≫ loopTowerProj (loopFunctor t) n) := by
+      ∀ n : ℕ, IsEquivalenceEdge (w ≫ level (loopFunctor t) n) := by
   let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t)
   have : ∀ n, (Y.obj (op n)).Quasicategory := fun _ => inferInstanceAs D.Quasicategory
-  have : (AmbientTower.towerHomotopyEqualizer Y).Quasicategory := quasicategory_towerHomotopyEqualizer Y
-  have hl0 : ∀ p : (Δ[0] : SSet.{u}) ⟶ D, ∃ c : simplicialLeftCone (Δ[0] : SSet.{u}) ⟶ D,
-      simplicialLeftConeDiagram.app (Δ[0] : SSet.{u}) ≫ c = p ∧ IsLimitDiagram c := by
-    intro p
-    let d : D _⦋0⦌ := SSet.yonedaEquiv p
-    refine ⟨((simplicialJoinStdIso.{u} 0 0).hom ≫ SSet.const d :
-        simplicialJoin (Δ[0] : SSet.{u}) Δ[0] ⟶ D), ?_, ?_⟩
-    · apply SSet.yonedaEquiv.injective
-      change SSet.yonedaEquiv ((simplicialLeftConeDiagram.app Δ[0] ≫
-        (simplicialJoinStdIso.{u} 0 0).hom) ≫ SSet.const d) = _
-      rw [SSet.comp_const, SSet.yonedaEquiv_const]
-    · rw [isLimitDiagram_stdSimplexZero_iff]
-      exact HigherToposTheory.UniversalToposSheafMorphisms.isEquivalenceEdge_const d
-  rw [← isLimitDiagram_stdSimplexZero_iff w]
-  have hlim_iff := (ht.limitDiagrams_loopTower hD hpD hl0).2
+  have : (AmbientTower.towerHomotopyEqualizer Y).Quasicategory :=
+      quasicategory_towerHomotopyEqualizer Y
+  rw [← isLimitDiagram_iff_isEquivalenceEdge w]
+  have hlim_iff := (ht.limitDiagrams_loopTower hD hpD exists_isLimitDiagram_of_point).2
     (((simplicialJoinStdIso.{u} 0 0).hom ≫ w : simplicialJoin (Δ[0] : SSet.{u}) Δ[0] ⟶ _) :
       simplicialLeftCone (Δ[0] : SSet.{u}) ⟶ _)
   rw [hlim_iff]
   refine forall_congr' fun n => ?_
-  rw [loopTowerProj_eq_pi (loopFunctor t) n]
   change IsLimitDiagram (((simplicialJoinStdIso.{u} 0 0).hom ≫ w) ≫ _) ↔ _
-  rw [Category.assoc, isLimitDiagram_stdSimplexZero_iff]
+  rw [Category.assoc, isLimitDiagram_iff_isEquivalenceEdge]
   rfl
 
 /-! ### Part 2: Lifting compatible families of homotopies into the loop tower -/
@@ -771,7 +185,8 @@ private theorem isEquivalenceEdge_loopTower_iff {D : SSet.{u}} [D.Quasicategory]
 private noncomputable def coherentHomotopy {K D : SSet.{u}} (k : K ⟶ (ihom J).obj D) :
     SSet.Homotopy (k ≫ evalAtVertex SSet.coherentIso.x₀ D)
       (k ≫ evalAtVertex SSet.coherentIso.x₁ D) where
-  h := (β_ K (Δ[1] : SSet.{u})).hom ≫ (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫
+  h := (β_ K (Δ[1] : SSet.{u})).hom ≫
+      (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫
     uncurry k
   h₀ := by
     rw [← Category.assoc, ← Category.assoc]
@@ -791,13 +206,15 @@ private noncomputable def coherentHomotopy {K D : SSet.{u}} (k : K ⟶ (ihom J).
       · simp [SSet.ι₁, SSet.const_comp]; rfl
       · simp [SSet.ι₁]
     rw [Category.assoc SSet.ι₁, h1, ← comp_evalAtVertex]; rfl
-  rel := ((Subcomplex.isInitialBot (X := K)).isInitialObj (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _
+  rel := ((Subcomplex.isInitialBot (X := K)).isInitialObj (tensorRight (Δ[1] :
+      SSet.{u}))).hom_ext _ _
 
 private theorem isIso_natTransHom_coherentHomotopy {K D : SSet.{u}} [D.Quasicategory]
     (k : K ⟶ (ihom J).obj D) : IsIso (natTransHom (coherentHomotopy k)) := by
   have : (J : SSet.{u}).KanComplex := HigherToposTheory.coherentIso_kanComplex
   have : (J : SSet.{u}).Quasicategory := inferInstance
-  have : IsGroupoid (J : SSet.{u}).HomotopyCategory := HigherToposTheory.homotopyCategory_isGroupoid_of_kanComplex
+  have : IsGroupoid (J : SSet.{u}).HomotopyCategory :=
+      HigherToposTheory.homotopyCategory_isGroupoid_of_kanComplex
   rw [isIso_iff_isIso_natTransComponent]
   intro v
   rw [natTransComponent_natTransHom]
@@ -826,7 +243,7 @@ private theorem isIso_natTransHom_coherentHomotopy {K D : SSet.{u}} [D.Quasicate
     apply SSet.yonedaEquiv.symm.injective
     rw [SliceClassification.homEdge_yoneda, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
     change lift (SSet.const v) (𝟙 Δ[1]) ≫ (coherentHomotopy k).h =
-      SSet.yonedaEquiv.symm (SSet.yonedaEquiv HigherToposTheory.CoherentIsomorphismGluing.forwardEdge) ≫ g
+      SSet.yonedaEquiv.symm (SSet.yonedaEquiv CoherentIsomorphismGluing.forwardEdge) ≫ g
     rw [Equiv.symm_apply_apply]
     dsimp only [g, coherentHomotopy]
     rw [LocalEquivalences.functionSpaceVertexEquiv_symm_app]
@@ -845,238 +262,6 @@ private theorem isIso_natTransHom_coherentHomotopy {K D : SSet.{u}} [D.Quasicate
   rw [heq]
   have : IsIso (homMk (fwd.map g)) := hmap_iso
   exact IsIso.comp_isIso
-
-/-- Naturality of `coherentHomotopy` along any morphism `w : mk k₁ ⟶ mk k₂` in `h(Fun(K, Fun(J, D)))`. -/
-private theorem coherentHomotopy_naturality {K D : SSet.{u}} [D.Quasicategory]
-    {k₁ k₂ : K ⟶ (ihom J).obj D} (w : functorHomotopyObj k₁ ⟶ functorHomotopyObj k₂) :
-    natTransWhiskerRight (evalAtVertex SSet.coherentIso.x₀ D) rfl rfl w ≫
-        natTransHom (coherentHomotopy k₂) =
-      natTransHom (coherentHomotopy k₁) ≫
-        natTransWhiskerRight (evalAtVertex SSet.coherentIso.x₁ D) rfl rfl w := by
-  have : ((ihom K).obj D).Quasicategory := functorSimplicialSet_quasicategory K D
-  have : ((ihom J).obj D).Quasicategory := functorSimplicialSet_quasicategory J D
-  obtain ⟨Hw, rfl⟩ := exists_natTransHom_eq w
-  let S : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ D :=
-    (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-    (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-    (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-    ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-    (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-    (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) ≫
-    (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D))
-  let σ : Q ⟶ (ihom K).obj D := curry ((α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ S)
-  have hσ_v (i j : Fin 2) :
-      σ.app (op ⦋0⦌) (squareShapeVertex i j) =
-        functionSpaceVertexEquiv K D
-          ((if i = 0 then k₁ else k₂) ≫
-            evalAtVertex (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁) D) := by
-    apply (functionSpaceVertexEquiv K D).symm.injective
-    rw [Equiv.symm_apply_apply, LocalEquivalences.functionSpaceVertexEquiv_symm_app]
-    dsimp only [σ, S]
-    rw [uncurry_curry]
-    have hpre : lift (𝟙 K) (SSet.const (squareShapeVertex i j)) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-        (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-        (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) =
-        lift (SSet.const (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁))
-          (lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i))) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · fin_cases j <;> simp [squareShapeVertex] <;> rfl
-      · apply CartesianMonoidalCategory.hom_ext
-        · simp [squareShapeVertex]
-        · have hc1 : SSet.const (X := K) (Y := (Δ[1] : SSet.{u}) ⊗ Δ[1]) (squareShapeVertex i j) ≫
-              fst (Δ[1] : SSet.{u}) Δ[1] = SSet.const (stdSimplex.obj₀Equiv.symm i) := by
-            rw [SSet.const_comp]; rfl
-          simp only [Category.assoc, Iso.inv_hom_id_assoc, CartesianMonoidalCategory.whiskerRight_snd,
-            CartesianMonoidalCategory.associator_hom_snd_snd, CartesianMonoidalCategory.associator_inv_snd,
-            CartesianMonoidalCategory.whiskerLeft_snd_assoc, CartesianMonoidalCategory.braiding_hom_snd,
-            CartesianMonoidalCategory.lift_snd]
-          rw [← Category.assoc, CartesianMonoidalCategory.lift_snd, hc1]
-    calc lift (𝟙 K) (SSet.const (squareShapeVertex i j)) ≫
-          (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ _
-        = (lift (𝟙 K) (SSet.const (squareShapeVertex i j)) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-            (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-            (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1]))) ≫
-          (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D)) := by simp only [Category.assoc]
-      _ = lift (SSet.const (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁))
-            (lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ Hw.h) ≫
-          uncurry (𝟙 ((ihom J).obj D)) := by
-            rw [hpre, ← Category.assoc]
-            refine congrArg (· ≫ _) ?_
-            apply CartesianMonoidalCategory.hom_ext <;> simp
-      _ = (if i = 0 then k₁ else k₂) ≫
-            evalAtVertex (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁) D := by
-            have hface : lift (𝟙 K) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ Hw.h =
-                (if i = 0 then k₁ else k₂) := by
-              fin_cases i
-              · exact Hw.h₀
-              · exact Hw.h₁
-            rw [hface]
-            have hfac : lift (SSet.const (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁))
-                (if i = 0 then k₁ else k₂) =
-                (if i = 0 then k₁ else k₂) ≫
-                  lift (SSet.const (if j = 0 then SSet.coherentIso.x₀ else SSet.coherentIso.x₁)) (𝟙 _) := by
-              apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-            rw [hfac, Category.assoc, ← comp_evalAtVertex, Category.id_comp]
-  have hcomm := square_homotopyCategory_comm σ
-  have hEdgeEq {f₁ g₁ : K ⟶ D} {v₁ v₂ : ((ihom K).obj D) _⦋0⦌}
-      (hv₁ : v₁ = functionSpaceVertexEquiv K D f₁) (hv₂ : v₂ = functionSpaceVertexEquiv K D g₁)
-      (e : Edge v₁ v₂) (H : SSet.Homotopy f₁ g₁) (hE : SSet.yonedaEquiv.symm e.edge = curry H.h) :
-      homMk e = eqToHom (congrArg mk hv₁) ≫ natTransHom H ≫ eqToHom (congrArg mk hv₂.symm) := by
-    subst hv₁ hv₂
-    simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
-    change homMk e = homMk (natTransEdge H)
-    congr 1
-    exact Edge.ext (SSet.yonedaEquiv.symm.injective (hE.trans (Equiv.symm_apply_apply _ _).symm))
-  have hTop : SSet.ι₀ ≫ σ = curry (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₀ D) Hw).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry]
-    dsimp only [S]
-    have h1 : (K ◁ SSet.ι₀) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫ (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-        (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) =
-        lift (SSet.const SSet.coherentIso.x₀) (𝟙 (K ⊗ Δ[1])) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp [SSet.ι₀, SSet.const_comp]; rfl
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-    calc (K ◁ SSet.ι₀) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ _
-        = ((K ◁ SSet.ι₀) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫ (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-            (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1]))) ≫
-          (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D)) := by simp only [Category.assoc]
-      _ = lift (SSet.const SSet.coherentIso.x₀) Hw.h ≫ uncurry (𝟙 ((ihom J).obj D)) := by
-            rw [h1, ← Category.assoc]; refine congrArg (· ≫ _) ?_; apply CartesianMonoidalCategory.hom_ext <;> simp
-      _ = (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₀ D) Hw).h := by
-            have hfac : lift (SSet.const SSet.coherentIso.x₀) Hw.h =
-                Hw.h ≫ lift (SSet.const SSet.coherentIso.x₀) (𝟙 _) := by
-              apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-            rw [hfac, Category.assoc, ← comp_evalAtVertex, Category.id_comp]; rfl
-  have hBot : SSet.ι₁ ≫ σ = curry (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₁ D) Hw).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry]
-    dsimp only [S]
-    have h1 : (K ◁ SSet.ι₁) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫ (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-        (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) =
-        lift (SSet.const SSet.coherentIso.x₁) (𝟙 (K ⊗ Δ[1])) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp [SSet.ι₁, SSet.const_comp]; rfl
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-    calc (K ◁ SSet.ι₁) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ _
-        = ((K ◁ SSet.ι₁) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫ (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫
-            (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1]))) ≫
-          (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D)) := by simp only [Category.assoc]
-      _ = lift (SSet.const SSet.coherentIso.x₁) Hw.h ≫ uncurry (𝟙 ((ihom J).obj D)) := by
-            rw [h1, ← Category.assoc]; refine congrArg (· ≫ _) ?_; apply CartesianMonoidalCategory.hom_ext <;> simp
-      _ = (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₁ D) Hw).h := by
-            have hfac : lift (SSet.const SSet.coherentIso.x₁) Hw.h =
-                Hw.h ≫ lift (SSet.const SSet.coherentIso.x₁) (𝟙 _) := by
-              apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-            rw [hfac, Category.assoc, ← comp_evalAtVertex, Category.id_comp]; rfl
-  have hLeft : lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1]) ≫ σ =
-      curry (coherentHomotopy k₁).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry]
-    dsimp only [S, coherentHomotopy]
-    have h1 : (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1])) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-        (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫ (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) =
-        (β_ K (Δ[1] : SSet.{u})).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫ (J ◁ SSet.ι₀) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-    calc (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1])) ≫
-          (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ _
-        = ((K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) (𝟙 Δ[1])) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-            (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫ (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1]))) ≫
-          (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D)) := by simp only [Category.assoc]
-      _ = (β_ K (Δ[1] : SSet.{u})).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫
-            (J ◁ k₁) ≫ uncurry (𝟙 ((ihom J).obj D)) := by
-            rw [h1, Category.assoc, Category.assoc, ← Category.assoc (J ◁ SSet.ι₀),
-              ← whiskerLeft_comp, Hw.h₀]
-      _ = (β_ K (Δ[1] : SSet.{u})).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫ uncurry k₁ := by
-            rw [← uncurry_natural_left, Category.comp_id]
-  have hRight : lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1]) ≫ σ =
-      curry (coherentHomotopy k₂).h := by
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry]
-    dsimp only [S, coherentHomotopy]
-    have h1 : (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1])) ≫
-        (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-        (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-        ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫ (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1])) =
-        (β_ K (Δ[1] : SSet.{u})).hom ≫
-        (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫ (J ◁ SSet.ι₁) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp
-      · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-    calc (K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1])) ≫
-          (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ _
-        = ((K ◁ lift (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) (𝟙 Δ[1])) ≫
-            (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).hom ≫
-            (K ◁ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom) ≫ (α_ K (Δ[1] : SSet.{u}) Δ[1]).inv ≫
-            ((β_ K (Δ[1] : SSet.{u})).hom ▷ Δ[1]) ≫ (α_ (Δ[1] : SSet.{u}) K Δ[1]).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ (K ⊗ Δ[1]))) ≫
-          (J ◁ Hw.h) ≫ uncurry (𝟙 ((ihom J).obj D)) := by simp only [Category.assoc]
-      _ = (β_ K (Δ[1] : SSet.{u})).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫
-            (J ◁ k₂) ≫ uncurry (𝟙 ((ihom J).obj D)) := by
-            rw [h1, Category.assoc, Category.assoc, ← Category.assoc (J ◁ SSet.ι₁),
-              ← whiskerLeft_comp, Hw.h₁]
-      _ = (β_ K (Δ[1] : SSet.{u})).hom ≫
-            (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫ uncurry k₂ := by
-            rw [← uncurry_natural_left, Category.comp_id]
-  dsimp only at hcomm
-  rw [hEdgeEq (hσ_v 0 0) (hσ_v 1 0) _ (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₀ D) Hw)
-      ((Equiv.symm_apply_apply _ _).trans hTop),
-    hEdgeEq (hσ_v 1 0) (hσ_v 1 1) _ (coherentHomotopy k₂)
-      ((Equiv.symm_apply_apply _ _).trans hRight),
-    hEdgeEq (hσ_v 0 0) (hσ_v 0 1) _ (coherentHomotopy k₁)
-      ((Equiv.symm_apply_apply _ _).trans hLeft),
-    hEdgeEq (hσ_v 0 1) (hσ_v 1 1) _ (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₁ D) Hw)
-      ((Equiv.symm_apply_apply _ _).trans hBot)] at hcomm
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp] at hcomm
-  have hcomm' : eqToHom (congrArg mk (hσ_v 0 0)) ≫
-      (natTransHom (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₀ D) Hw) ≫
-        natTransHom (coherentHomotopy k₂)) ≫
-      eqToHom (congrArg mk (hσ_v 1 1).symm) =
-      eqToHom (congrArg mk (hσ_v 0 0)) ≫
-      (natTransHom (coherentHomotopy k₁) ≫
-        natTransHom (homotopyPostcomp (evalAtVertex SSet.coherentIso.x₁ D) Hw)) ≫
-      eqToHom (congrArg mk (hσ_v 1 1).symm) := by
-    simpa only [Category.assoc] using hcomm
-  have hcancel := (cancel_mono (eqToHom (congrArg mk (hσ_v 1 1).symm))).mp
-    ((cancel_epi (eqToHom (congrArg mk (hσ_v 0 0)))).mp hcomm')
-  rw [← natTransWhiskerRight_natTransHom (evalAtVertex SSet.coherentIso.x₀ D) rfl rfl Hw _ rfl,
-    ← natTransWhiskerRight_natTransHom (evalAtVertex SSet.coherentIso.x₁ D) rfl rfl Hw _ rfl] at hcancel
-  exact hcancel
 
 private theorem isIso_natTransHom_homotopyCast {K D : SSet.{u}} [D.Quasicategory]
     {f f' g g' : K ⟶ D} (hf : f = f') (hg : g = g') (H : SSet.Homotopy f g)
@@ -1099,13 +284,32 @@ private theorem coherentHomotopy_precomp_h {K T D : SSet.{u}}
     (F : K ⟶ T) (α : T ⟶ (ihom J).obj D) :
     (F ▷ Δ[1]) ≫ (coherentHomotopy α).h = (coherentHomotopy (F ≫ α)).h := by
   dsimp only [coherentHomotopy]
-  have h1' : (F ▷ Δ[1]) ≫ (β_ T (Δ[1] : SSet.{u})).hom = (β_ K (Δ[1] : SSet.{u})).hom ≫ (Δ[1] ◁ F) := by
+  have h1' : (F ▷ Δ[1]) ≫ (β_ T (Δ[1] : SSet.{u})).hom = (β_ K (Δ[1] : SSet.{u})).hom ≫
+      (Δ[1] ◁ F) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp
   have h2' : (Δ[1] ◁ F) ≫ (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ T) =
       (HigherToposTheory.CoherentIsomorphismGluing.forwardEdge ▷ K) ≫ (J ◁ F) := by
     apply CartesianMonoidalCategory.hom_ext <;> simp
   rw [← Category.assoc, h1', Category.assoc, ← Category.assoc (Δ[1] ◁ F), h2',
     Category.assoc, ← uncurry_natural_left]
+
+/-- Naturality of `coherentHomotopy` along any morphism `w : mk k₁ ⟶
+    mk k₂` in `h(Fun(K, Fun(J, D)))`. -/
+private theorem coherentHomotopy_naturality {K D : SSet.{u}} [D.Quasicategory]
+    {k₁ k₂ : K ⟶ (ihom J).obj D} (w : functorHomotopyObj k₁ ⟶ functorHomotopyObj k₂) :
+    natTransWhiskerRight (evalAtVertex SSet.coherentIso.x₀ D) rfl rfl w ≫
+        natTransHom (coherentHomotopy k₂) =
+      natTransHom (coherentHomotopy k₁) ≫
+        natTransWhiskerRight (evalAtVertex SSet.coherentIso.x₁ D) rfl rfl w := by
+  let H := homotopyCast (Category.id_comp (evalAtVertex SSet.coherentIso.x₀ D))
+    (Category.id_comp (evalAtVertex SSet.coherentIso.x₁ D)) (coherentHomotopy (𝟙 ((ihom J).obj D)))
+  have hH (k : K ⟶ (ihom J).obj D) :
+      natTransWhiskerLeft k rfl rfl (natTransHom H) = natTransHom (coherentHomotopy k) :=
+    natTransWhiskerLeft_natTransHom k rfl rfl H _ <| by
+      rw [homotopyCast_h, coherentHomotopy_precomp_h]
+      exact congrArg (fun a => (coherentHomotopy a).h) (Category.comp_id k).symm
+  have h := natTransWhisker_exchange rfl rfl rfl rfl w (natTransHom H)
+  rwa [hH, hH] at h
 
 private theorem exists_lift_evalAtVertex_x₀ {K D : SSet.{u}} [D.Quasicategory]
     {α₁ α₂ : K ⟶ (ihom J).obj D} {f₁ f₂ : K ⟶ D}
@@ -1122,13 +326,15 @@ private theorem exists_lift_evalAtVertex_x₀ {K D : SSet.{u}} [D.Quasicategory]
     rw [← functorSwapIso_hom_evalAtVertex K J D SSet.coherentIso.x₀]
     exact MorphismProperty.comp_mem _ _ _ (categoricalEquivalences.of_isIso _)
       (categoricalEquivalence_of_rlp_monomorphisms
-        (AssociatedRelativeOvercategory.coherentEvaluation_rlp ((ihom K).obj D) SSet.coherentIso.x₀))
+        (AssociatedRelativeOvercategory.coherentEvaluation_rlp ((ihom K).obj D)
+          SSet.coherentIso.x₀))
   have hev₀_eq := SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hce_K
   obtain ⟨p, q, hwr⟩ := natTransWhiskerRight_eq (evalAtVertex SSet.coherentIso.x₀ D)
     (f := α₁) (g := α₂) hf₁ hf₂
   have hff := hev₀_eq.isEquivalence_mapHomotopyCategory
   let : (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).Full := hff.full
-  obtain ⟨w, hw⟩ := (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).map_surjective
+  obtain ⟨w, hw⟩ :=
+      (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).map_surjective
     (eqToHom p.symm ≫ u ≫ eqToHom q.symm)
   refine ⟨w, ?_⟩
   rw [hwr]
@@ -1137,45 +343,6 @@ private theorem exists_lift_evalAtVertex_x₀ {K D : SSet.{u}} [D.Quasicategory]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
     Category.id_comp, Category.comp_id]
 
-private theorem hasSquareMap_map_cast {C C' : SSet.{u}} (F : C ⟶ C')
-    {q₁ q₂ : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) _⦋0⦌}
-    {r₁ r₂ : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C') _⦋0⦌}
-    {X₁ X₂ Y₁ Y₂ : C _⦋0⦌} {X₁' X₂' Y₁' Y₂' : C' _⦋0⦌}
-    {φ : mk X₁ ⟶ mk X₂} {ψ : mk Y₁ ⟶ mk Y₂}
-    (h : HasSquareMap q₁ q₂ φ ψ)
-    (hr₁ : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map F).app (op ⦋0⦌) q₁ = r₁)
-    (hr₂ : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map F).app (op ⦋0⦌) q₂ = r₂)
-    (hX₁ : mk X₁' = (mapHomotopyCategory F).obj (mk X₁))
-    (hX₂ : (mapHomotopyCategory F).obj (mk X₂) = mk X₂')
-    (hY₁ : mk Y₁' = (mapHomotopyCategory F).obj (mk Y₁))
-    (hY₂ : (mapHomotopyCategory F).obj (mk Y₂) = mk Y₂') :
-    HasSquareMap r₁ r₂
-      (eqToHom hX₁ ≫ (mapHomotopyCategory F).map φ ≫ eqToHom hX₂)
-      (eqToHom hY₁ ≫ (mapHomotopyCategory F).map ψ ≫ eqToHom hY₂) := by
-  subst hr₁ hr₂
-  have hx1 : X₁' = F.app (op ⦋0⦌) X₁ := HomotopyCategory.objEquiv.symm.injective hX₁
-  have hx2 : F.app (op ⦋0⦌) X₂ = X₂' := HomotopyCategory.objEquiv.symm.injective hX₂
-  have hy1 : Y₁' = F.app (op ⦋0⦌) Y₁ := HomotopyCategory.objEquiv.symm.injective hY₁
-  have hy2 : F.app (op ⦋0⦌) Y₂ = Y₂' := HomotopyCategory.objEquiv.symm.injective hY₂
-  subst hx1 hx2 hy1 hy2
-  have hφ : (eqToHom hX₁ ≫ (mapHomotopyCategory F).map φ ≫ eqToHom hX₂ :
-      (mapHomotopyCategory F).obj (mk X₁) ⟶ (mapHomotopyCategory F).obj (mk X₂)) =
-      (mapHomotopyCategory F).map φ := by
-    change 𝟙 _ ≫ (mapHomotopyCategory F).map φ ≫ 𝟙 _ = _
-    rw [Category.id_comp, Category.comp_id]
-  have hψ : (eqToHom hY₁ ≫ (mapHomotopyCategory F).map ψ ≫ eqToHom hY₂ :
-      (mapHomotopyCategory F).obj (mk Y₁) ⟶ (mapHomotopyCategory F).obj (mk Y₂)) =
-      (mapHomotopyCategory F).map ψ := by
-    change 𝟙 _ ≫ (mapHomotopyCategory F).map ψ ≫ 𝟙 _ = _
-    rw [Category.id_comp, Category.comp_id]
-  change HasSquareMap _ _
-    (eqToHom hX₁ ≫ (mapHomotopyCategory F).map φ ≫ eqToHom hX₂ :
-      (mapHomotopyCategory F).obj (mk X₁) ⟶ (mapHomotopyCategory F).obj (mk X₂))
-    (eqToHom hY₁ ≫ (mapHomotopyCategory F).map ψ ≫ eqToHom hY₂ :
-      (mapHomotopyCategory F).obj (mk Y₁) ⟶ (mapHomotopyCategory F).obj (mk Y₂))
-  rw [hφ, hψ]
-  exact h.map F
-
 /-- Lifting a compatible family of levelwise natural isomorphisms `(F ≫ π_n ≅ G ≫ π_n)_n` into the
 loop tower `T` to a homotopy `AreHomotopic F G`. -/
 private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
@@ -1183,25 +350,27 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
     {t : D ⟶ (ihom Q).obj D} (ht : IsLoopSection t)
     {F G : K ⟶ AmbientTower.towerHomotopyEqualizer
       (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t))}
-    (u : ∀ n, functorHomotopyObj (F ≫ loopTowerProj (loopFunctor t) n) ⟶
-      functorHomotopyObj (G ≫ loopTowerProj (loopFunctor t) n))
+    (u : ∀ n, functorHomotopyObj (F ≫ level (loopFunctor t) n) ⟶
+      functorHomotopyObj (G ≫ level (loopFunctor t) n))
     (hu : ∀ n, IsIso (u n))
     (hcoh : ∀ n,
-      let α_nat := natTransHom (homotopyCast (loopTowerIso_comp_ev0 (loopFunctor t) n)
-        (loopTowerIso_comp_ev1 (loopFunctor t) n) (coherentHomotopy (loopTowerIso (loopFunctor t) n)))
-      u n ≫ natTransWhiskerLeft G rfl (Category.assoc G (loopTowerProj (loopFunctor t) (n + 1)) (loopFunctor t)).symm α_nat =
-        natTransWhiskerLeft F rfl (Category.assoc F (loopTowerProj (loopFunctor t) (n + 1)) (loopFunctor t)).symm α_nat ≫
+      let α_nat := natTransHom (homotopyCast (path_start (loopFunctor t) n)
+        (path_end (loopFunctor t) n) (coherentHomotopy (path (loopFunctor t) n)))
+      u n ≫ natTransWhiskerLeft G rfl (Category.assoc G (level (loopFunctor t) (n + 1))
+          (loopFunctor t)).symm α_nat =
+        natTransWhiskerLeft F rfl (Category.assoc F (level (loopFunctor t) (n + 1))
+          (loopFunctor t)).symm α_nat ≫
           natTransWhiskerRight (loopFunctor t) rfl rfl (u (n + 1))) :
     AreHomotopic F G := by
   let Ω := loopFunctor t
   let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
   let T := AmbientTower.towerHomotopyEqualizer Y
-  let π (n : ℕ) : T ⟶ D := loopTowerProj Ω n
-  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := loopTowerIso Ω n
+  let π (n : ℕ) : T ⟶ D := level Ω n
+  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := path Ω n
   have h0 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₀ D = π n :=
-    loopTowerIso_comp_ev0 Ω n
+    path_start Ω n
   have h1 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₁ D = π (n + 1) ≫ Ω :=
-    loopTowerIso_comp_ev1 Ω n
+    path_end Ω n
   have : ∀ n, (Y.obj (op n)).Quasicategory := fun _ => inferInstanceAs D.Quasicategory
   have : T.Quasicategory := quasicategory_towerHomotopyEqualizer Y
   have : ((ihom K).obj D).Quasicategory := functorSimplicialSet_quasicategory K D
@@ -1215,7 +384,7 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
     exists_natTransHom_eq (u n)
   choose H hH using hH_ex
   -- Step 2: Lift each pair `(H n, H (n + 1) ≫ Ω)` along the inner fibration
-  -- `p_K : Fun(K, Fun(J, D)) ⟶ Fun(K, D) ⊗ Fun(K, D)`!
+  -- `p_K : Fun(K, Fun(J, D)) ⟶ Fun(K, D) ⊗ Fun(K, D)`.
   let p_K : (ihom K).obj ((ihom J).obj D) ⟶ ((ihom K).obj D) ⊗ ((ihom K).obj D) :=
     lift ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))
       ((ihom K).map (evalAtVertex SSet.coherentIso.x₁ D))
@@ -1228,7 +397,7 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
     -- Lift `u n` across the equivalence `mapHomotopyCategory ((ihom K).map ev₀)` to `w_n`.
     obtain ⟨w_n, hw_0⟩ := exists_lift_evalAtVertex_x₀
       (by rw [Category.assoc, h0 n]) (by rw [Category.assoc, h0 n]) (u n)
-    -- Show `w_n ▷ ev₁ = u (n + 1) ▷ Ω` by naturality of `coherentHomotopy` and `hcoh n`!
+    -- Show `w_n ▷ ev₁ = u (n + 1) ▷ Ω` by naturality of `coherentHomotopy` and `hcoh n`.
     have hcoh_n := hcoh n
     have hnat := coherentHomotopy_naturality w_n
     have hF0 : (F ≫ α_map n) ≫ evalAtVertex SSet.coherentIso.x₀ D = F ≫ π n := by
@@ -1246,7 +415,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
         eqToHom (congrArg functorHomotopyObj hF1) := by
       have hpre_h : (F ▷ Δ[1]) ≫ (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n))).h =
           (coherentHomotopy (F ≫ α_map n)).h :=
-        (congrArg ((F ▷ Δ[1]) ≫ ·) (homotopyCast_h _ _ _)).trans (coherentHomotopy_precomp_h F (α_map n))
+        (congrArg ((F ▷ Δ[1]) ≫ ·)
+          (homotopyCast_h _ _ _)).trans (coherentHomotopy_precomp_h F (α_map n))
       have hcc := natTransWhiskerLeft_natTransHom F rfl (Category.assoc F (π (n + 1)) Ω).symm
         (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n)))
         (homotopyCast hF0 hF1 (coherentHomotopy (F ≫ α_map n)))
@@ -1259,7 +429,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
         eqToHom (congrArg functorHomotopyObj hG1) := by
       have hpre_h : (G ▷ Δ[1]) ≫ (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n))).h =
           (coherentHomotopy (G ≫ α_map n)).h :=
-        (congrArg ((G ▷ Δ[1]) ≫ ·) (homotopyCast_h _ _ _)).trans (coherentHomotopy_precomp_h G (α_map n))
+        (congrArg ((G ▷ Δ[1]) ≫ ·)
+          (homotopyCast_h _ _ _)).trans (coherentHomotopy_precomp_h G (α_map n))
       have hcc := natTransWhiskerLeft_natTransHom G rfl (Category.assoc G (π (n + 1)) Ω).symm
         (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n)))
         (homotopyCast hG0 hG1 (coherentHomotopy (G ≫ α_map n)))
@@ -1322,7 +493,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
           ((natTransEdge (homotopyPostcomp Ω (H (n + 1)))).src_eq.trans heq_f1.symm))
         (Prod.ext ((natTransEdge (H n)).tgt_eq.trans heq_g0.symm)
           ((natTransEdge (homotopyPostcomp Ω (H (n + 1)))).tgt_eq.trans heq_g1.symm))
-    obtain ⟨e_w₀, he_w₀⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom w_n
+    obtain ⟨e_w₀, he_w₀⟩ :=
+        LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom w_n
     let e_w : Edge (functionSpaceVertexEquiv K ((ihom J).obj D) (F ≫ α_map n))
         (functionSpaceVertexEquiv K ((ihom J).obj D) (G ≫ α_map n)) :=
       Edge.mk e_w₀.edge e_w₀.src_eq e_w₀.tgt_eq
@@ -1346,7 +518,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
         obtain ⟨p, q, hwr⟩ := natTransWhiskerRight_eq (evalAtVertex SSet.coherentIso.x₀ D)
           (f := F ≫ α_map n) (g := G ≫ α_map n) hF0 hG0
         rw [hwr] at hw_0
-        have h1' : (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).map w_n =
+        have h1' : (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).map
+            w_n =
             eqToHom p.symm ≫ u n ≫ eqToHom q.symm := by
           have h3 := congrArg (eqToHom p.symm ≫ · ≫ eqToHom q.symm) hw_0
           simpa only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
@@ -1358,7 +531,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
               (hv1 : v₁ = functionSpaceVertexEquiv K D (F ≫ π n))
               (hv2 : v₂ = functionSpaceVertexEquiv K D (G ≫ π n)),
               e₁.edge = (natTransEdge (H n)).edge →
-              homMk e₁ = eqToHom (congrArg mk hv1) ≫ natTransHom (H n) ≫ eqToHom (congrArg mk hv2.symm) := by
+              homMk e₁ = eqToHom (congrArg mk hv1) ≫ natTransHom (H n) ≫
+                  eqToHom (congrArg mk hv2.symm) := by
             rintro _ _ e₁ rfl rfl he
             simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
             exact congrArg homMk (Edge.ext he)
@@ -1372,7 +546,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
         obtain ⟨p, q, hwr⟩ := natTransWhiskerRight_eq (evalAtVertex SSet.coherentIso.x₁ D)
           (f := F ≫ α_map n) (g := G ≫ α_map n) hF1 hG1
         rw [hwr] at hw_1
-        have h1' : (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₁ D))).map w_n =
+        have h1' : (mapHomotopyCategory ((ihom K).map (evalAtVertex SSet.coherentIso.x₁ D))).map
+            w_n =
             eqToHom p.symm ≫ natTransWhiskerRight Ω rfl rfl (u (n + 1)) ≫ eqToHom q.symm := by
           have h3 := congrArg (eqToHom p.symm ≫ · ≫ eqToHom q.symm) hw_1
           simpa only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
@@ -1394,7 +569,7 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
           exact haux (e_pair.map (snd _ _)) heq_f1 heq_g1 rfl
         rw [hmap_eq hpsnd w_n, h1', h2']
         simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]; rfl
-    -- Lift `e_pair` along the inner fibration `p_K`!
+    -- Lift `e_pair` along the inner fibration `p_K`.
     have : InnerFibration p_K := hp_K_fib
     obtain ⟨e_K, he_K, -⟩ :=
       LeanFormalizations.Quasicategories.exists_edge_representative_of_innerFibration
@@ -1413,7 +588,8 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
     have hK_ev0 : K_n ≫ evalAtVertex SSet.coherentIso.x₀ D = (H n).h := by
       have he0 : (e_K.map ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D))).edge =
           (natTransEdge (H n)).edge := by
-        have h1 := congrArg (fun x => (fst ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) x.edge) he_K
+        have h1 := congrArg (fun x =>
+            (fst ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) x.edge) he_K
         have h2 : (fst ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) (p_K.app (op ⦋1⦌) e_K.edge) =
             ((ihom K).map (evalAtVertex SSet.coherentIso.x₀ D)).app (op ⦋1⦌) e_K.edge := by
           rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
@@ -1424,12 +600,14 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
       rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp] at h2
       have h3 := congrArg uncurry h2
       rw [uncurry_natural_right] at h3
-      exact h3.trans (by rw [show SSet.yonedaEquiv.symm (natTransEdge (H n)).edge = curry (H n).h from
+      exact h3.trans (by rw [show SSet.yonedaEquiv.symm (natTransEdge (H n)).edge =
+          curry (H n).h from
         Equiv.symm_apply_apply _ _, uncurry_curry])
     have hK_ev1 : K_n ≫ evalAtVertex SSet.coherentIso.x₁ D = (H (n + 1)).h ≫ Ω := by
       have he1 : (e_K.map ((ihom K).map (evalAtVertex SSet.coherentIso.x₁ D))).edge =
           (natTransEdge (homotopyPostcomp Ω (H (n + 1)))).edge := by
-        have h1 := congrArg (fun x => (snd ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) x.edge) he_K
+        have h1 := congrArg (fun x =>
+            (snd ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) x.edge) he_K
         have h2 : (snd ((ihom K).obj D) ((ihom K).obj D)).app (op ⦋1⦌) (p_K.app (op ⦋1⦌) e_K.edge) =
             ((ihom K).map (evalAtVertex SSet.coherentIso.x₁ D)).app (op ⦋1⦌) e_K.edge := by
           rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app,
@@ -1440,66 +618,31 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
       rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp] at h2
       have h3 := congrArg uncurry h2
       rw [uncurry_natural_right] at h3
-      exact h3.trans (by rw [show SSet.yonedaEquiv.symm (natTransEdge (homotopyPostcomp Ω (H (n + 1)))).edge =
-        curry (homotopyPostcomp Ω (H (n + 1))).h from Equiv.symm_apply_apply _ _, uncurry_curry]; rfl)
+      exact h3.trans (by rw [show
+        SSet.yonedaEquiv.symm (natTransEdge (homotopyPostcomp Ω (H (n + 1)))).edge =
+        curry (homotopyPostcomp Ω (H (n + 1))).h from Equiv.symm_apply_apply _ _,
+          uncurry_curry]; rfl)
     exact ⟨K_n, hK_0, hK_1, hK_ev0, hK_ev1⟩
   choose K_n hK_0 hK_1 hK_ev0 hK_ev1 using hK_ex
   -- Step 3: Assemble `(H n)_n` and `(K_n)_n` into a homotopy `H_T : F ⟶ G` in `T`.
-  let Hh (n : ℕ) : K ⊗ (Δ[1] : SSet.{u}) ⟶ D := (H n).h
-  let H_prod : K ⊗ (Δ[1] : SSet.{u}) ⟶ AmbientTower.towerProduct Y :=
-    towerProdLift Ω Hh
-  let K_prod : K ⊗ (Δ[1] : SSet.{u}) ⟶ (ihom J).obj (AmbientTower.towerProduct Y) :=
-    curry (towerProdLift Ω fun m => uncurry (K_n m))
-  have hK_proj (n : ℕ) : K_prod ≫ (ihom J).map (towerProdProj Ω n) = K_n n := by
-    apply uncurry_injective
-    rw [uncurry_natural_right]
-    dsimp only [K_prod]
-    rw [uncurry_curry, towerProdLift_comp_proj]
-  have hcompat : H_prod ≫ AmbientTower.towerDiagShift Y =
-      K_prod ≫ AmbientTower.towerCoherentEval Y := by
-    apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, AmbientTower.towerDiagShift, AmbientTower.towerCoherentEval,
-        CartesianMonoidalCategory.lift_fst, Category.comp_id]
-      apply towerProd_hom_ext Ω
-      intro n
-      rw [Category.assoc, ← ihom_map_comp_evalAtVertex, ← Category.assoc, hK_proj n,
-        hK_ev0 n, towerProdLift_comp_proj]
-    · simp only [Category.assoc, AmbientTower.towerDiagShift, AmbientTower.towerCoherentEval,
-        CartesianMonoidalCategory.lift_snd]
-      apply towerProd_hom_ext Ω
-      intro n
-      rw [Category.assoc, towerShift_comp_proj, Category.assoc, ← ihom_map_comp_evalAtVertex,
-        ← Category.assoc K_prod, hK_proj n, hK_ev1 n, ← Category.assoc, towerProdLift_comp_proj]
+  obtain ⟨h_T, hh_level, hh_path⟩ := exists_lift Ω (fun n => (H n).h) K_n hK_ev0 hK_ev1
   let H_T : SSet.Homotopy F G :=
-    { h := pullback.lift H_prod K_prod hcompat
+    { h := h_T
       h₀ := by
-        apply pullback.hom_ext
-        · rw [Category.assoc, pullback.lift_fst]
-          apply towerProd_hom_ext Ω; intro n
-          rw [Category.assoc, towerProdLift_comp_proj, Category.assoc]
+        apply EndofunctorTower.hom_ext <;> intro n
+        · rw [Category.assoc, hh_level]
           exact (H n).h₀
-        · rw [Category.assoc, pullback.lift_snd]
-          apply uncurry_injective; apply towerProd_hom_ext Ω; intro n
-          rw [uncurry_natural_left]
-          dsimp only [K_prod]
-          rw [uncurry_curry, Category.assoc, towerProdLift_comp_proj, ← uncurry_natural_left,
-            hK_0 n]
-          exact (uncurry_natural_right (F ≫ pullback.snd _ _) (towerProdProj Ω n)).symm
+        · rw [Category.assoc, hh_path]
+          exact hK_0 n
       h₁ := by
-        apply pullback.hom_ext
-        · rw [Category.assoc, pullback.lift_fst]
-          apply towerProd_hom_ext Ω; intro n
-          rw [Category.assoc, towerProdLift_comp_proj, Category.assoc]
+        apply EndofunctorTower.hom_ext <;> intro n
+        · rw [Category.assoc, hh_level]
           exact (H n).h₁
-        · rw [Category.assoc, pullback.lift_snd]
-          apply uncurry_injective; apply towerProd_hom_ext Ω; intro n
-          rw [uncurry_natural_left]
-          dsimp only [K_prod]
-          rw [uncurry_curry, Category.assoc, towerProdLift_comp_proj, ← uncurry_natural_left,
-            hK_1 n]
-          exact (uncurry_natural_right (G ≫ pullback.snd _ _) (towerProdProj Ω n)).symm
-      rel := ((Subcomplex.isInitialBot (X := K)).isInitialObj (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
-  -- Step 4: Verify `IsIso (natTransHom H_T)` via levelwise equivalence detection!
+        · rw [Category.assoc, hh_path]
+          exact hK_1 n
+      rel := ((Subcomplex.isInitialBot (X := K)).isInitialObj (tensorRight (Δ[1] :
+          SSet.{u}))).hom_ext _ _ }
+  -- Step 4: Verify `IsIso (natTransHom H_T)` via levelwise equivalence detection.
   have hiso_edge : ∀ {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌} (e : Edge x y),
       IsEquivalenceEdge (SSet.yonedaEquiv.symm e.edge) ↔ IsIso (homMk e) := by
     intro X _ x y e
@@ -1513,17 +656,17 @@ private theorem areHomotopic_into_loopTower {D K : SSet.{u}} [D.Quasicategory]
     rw [natTransComponent_natTransHom, ← hiso_edge]
     rw [isEquivalenceEdge_loopTower_iff hD hpD ht]
     intro n
-    have hcomp : SSet.yonedaEquiv.symm (homEdge H_T v).edge ≫ loopTowerProj Ω n =
+    have hcomp : SSet.yonedaEquiv.symm (homEdge H_T v).edge ≫ level Ω n =
         SSet.yonedaEquiv.symm (homEdge (H n) v).edge := by
       rw [SliceClassification.homEdge_yoneda, SliceClassification.homEdge_yoneda, Category.assoc]
       refine congrArg (_ ≫ ·) ?_
-      dsimp only [H_T, loopTowerProj]
-      rw [← Category.assoc, pullback.lift_fst, towerProdLift_comp_proj]
+      exact hh_level n
     rw [hcomp, hiso_edge]
     have hiso_n : IsIso (natTransComponent (natTransHom (H n)) v) :=
       (isIso_iff_isIso_natTransComponent _).mp (hH n ▸ hu n) v
     rwa [natTransComponent_natTransHom] at hiso_n
-  exact (areHomotopic_iff_functionSpaceIsoClass_eq F G).mpr (Quotient.sound ⟨asIso (natTransHom H_T)⟩)
+  exact (areHomotopic_iff_functionSpaceIsoClass_eq F G).mpr
+    (Quotient.sound ⟨asIso (natTransHom H_T)⟩)
 
 /-! ### Part 3: Levelwise loop functor `Ω_star` is a categorical equivalence on `T` -/
 
@@ -1534,64 +677,26 @@ private theorem categoricalEquivalences_levelwiseLoop {D : SSet.{u}} [D.Quasicat
         (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t)) ⟶
         AmbientTower.towerHomotopyEqualizer
         (Functor.ofOpSequence (X := fun _ => D) (fun _ => loopFunctor t)),
-      (∀ n, Ω_star ≫ loopTowerProj (loopFunctor t) n = loopTowerProj (loopFunctor t) n ≫ loopFunctor t) ∧
-      (∀ n, Ω_star ≫ loopTowerIso (loopFunctor t) n = loopTowerIso (loopFunctor t) n ≫ (ihom J).map (loopFunctor t)) ∧
+      (∀ n, Ω_star ≫ level (loopFunctor t) n = level (loopFunctor t) n ≫ loopFunctor t) ∧
+      (∀ n, Ω_star ≫ path (loopFunctor t) n = path (loopFunctor t) n ≫
+          (ihom J).map (loopFunctor t)) ∧
       SSet.categoricalEquivalences Ω_star := by
   let Ω := loopFunctor t
   let Y := Functor.ofOpSequence (X := fun _ => D) (fun _ => Ω)
   let T := AmbientTower.towerHomotopyEqualizer Y
-  let π (n : ℕ) : T ⟶ D := loopTowerProj Ω n
-  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := loopTowerIso Ω n
+  let π (n : ℕ) : T ⟶ D := level Ω n
+  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := path Ω n
   have : ∀ n, (Y.obj (op n)).Quasicategory := fun _ => inferInstanceAs D.Quasicategory
   have : T.Quasicategory := quasicategory_towerHomotopyEqualizer Y
   have h0 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₀ D = π n :=
-    loopTowerIso_comp_ev0 Ω n
+    path_start Ω n
   have h1 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₁ D = π (n + 1) ≫ Ω :=
-    loopTowerIso_comp_ev1 Ω n
-  let Ω_prod : AmbientTower.towerProduct Y ⟶ AmbientTower.towerProduct Y :=
-    towerProdLift Ω fun n => towerProdProj Ω n ≫ Ω
-  let shift_prod : AmbientTower.towerProduct Y ⟶ AmbientTower.towerProduct Y :=
-    towerProdLift Ω fun n => towerProdProj Ω (n + 1)
-  have hΩ_comm_shift : Ω_prod ≫ AmbientTower.towerShift Y = AmbientTower.towerShift Y ≫ Ω_prod := by
-    apply towerProd_hom_ext Ω; intro n
-    rw [Category.assoc, towerShift_comp_proj, ← Category.assoc, towerProdLift_comp_proj,
-      Category.assoc, Category.assoc, towerProdLift_comp_proj, ← Category.assoc (AmbientTower.towerShift Y),
-      towerShift_comp_proj, Category.assoc]
-  have hshift_comm_shift :
-      shift_prod ≫ AmbientTower.towerShift Y = AmbientTower.towerShift Y ≫ shift_prod := by
-    apply towerProd_hom_ext Ω; intro n
-    rw [Category.assoc, towerShift_comp_proj, ← Category.assoc, towerProdLift_comp_proj,
-      Category.assoc, towerProdLift_comp_proj, towerShift_comp_proj]
-  have hΩ_compat := towerEndo_compat Ω Ω_prod hΩ_comm_shift
-  have hshift_compat := towerEndo_compat Ω shift_prod hshift_comm_shift
-  let Ω_star : T ⟶ T :=
-    pullback.lift (pullback.fst _ _ ≫ Ω_prod) (pullback.snd _ _ ≫ (ihom J).map Ω_prod) hΩ_compat
-  let shift_T : T ⟶ T :=
-    pullback.lift (pullback.fst _ _ ≫ shift_prod) (pullback.snd _ _ ≫ (ihom J).map shift_prod) hshift_compat
-  have hΩ_π (n : ℕ) : Ω_star ≫ π n = π n ≫ Ω := by
-    dsimp only [Ω_star, π, loopTowerProj]
-    rw [← Category.assoc, pullback.lift_fst, Category.assoc, towerProdLift_comp_proj, ← Category.assoc]
-  have hΩ_α (n : ℕ) : Ω_star ≫ α_map n = α_map n ≫ (ihom J).map Ω := by
-    dsimp only [Ω_star, α_map, loopTowerIso]
-    rw [← Category.assoc, pullback.lift_snd, Category.assoc, ← Functor.map_comp,
-      towerProdLift_comp_proj, Functor.map_comp, ← Category.assoc]
-  have hshift_π (n : ℕ) : shift_T ≫ π n = π (n + 1) := by
-    dsimp only [shift_T, π, loopTowerProj]
-    rw [← Category.assoc, pullback.lift_fst, Category.assoc, towerProdLift_comp_proj]
-  have hshift_α (n : ℕ) : shift_T ≫ α_map n = α_map (n + 1) := by
-    dsimp only [shift_T, α_map, loopTowerIso]
-    rw [← Category.assoc, pullback.lift_snd, Category.assoc, ← Functor.map_comp,
-      towerProdLift_comp_proj]
-  have hcomm : Ω_star ≫ shift_T = shift_T ≫ Ω_star := by
-    have hprod : Ω_prod ≫ shift_prod = shift_prod ≫ Ω_prod := by
-      apply towerProd_hom_ext Ω; intro n
-      rw [Category.assoc, towerProdLift_comp_proj, towerProdLift_comp_proj, Category.assoc,
-        towerProdLift_comp_proj, ← Category.assoc, towerProdLift_comp_proj]
-    apply pullback.hom_ext
-    · dsimp only [Ω_star, shift_T]
-      simp only [Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc, hprod]
-    · dsimp only [Ω_star, shift_T]
-      simp only [Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc, ← Functor.map_comp, hprod]
+    path_end Ω n
+  obtain ⟨Ω_star, hΩ_π, hΩ_α⟩ := exists_lift Ω (fun n => π n ≫ Ω)
+    (fun n => α_map n ≫ (ihom J).map Ω)
+    (fun n => by rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc, h0])
+    (fun n => by rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc, h1])
+  obtain ⟨shift_T, hshift_triv, hshift_π, hshift_α⟩ := exists_shift Ω
   let α_nat (n : ℕ) : functorHomotopyObj (π n) ⟶ functorHomotopyObj (π (n + 1) ≫ Ω) :=
     natTransHom (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n)))
   have hα_iso (n : ℕ) : IsIso (α_nat n) := by
@@ -1613,7 +718,7 @@ private theorem categoricalEquivalences_levelwiseLoop {D : SSet.{u}} [D.Quasicat
       rw [homotopyCast_h, homotopyCast_h]
       refine (coherentHomotopy_precomp_h (shift_T ≫ Ω_star) (α_map n)).trans ?_
       dsimp only [coherentHomotopy]
-      rw [hGα n, uncurry_natural_right]; simp only [Category.assoc]
+      rw [hGα n, uncurry_natural_right]; simp only [Category.assoc]; rfl
     let Hpost : SSet.Homotopy (π (n + 1) ≫ Ω) ((π (n + 2) ≫ Ω) ≫ Ω) :=
       homotopyPostcomp Ω (homotopyCast (h0 (n + 1)) (h1 (n + 1)) (coherentHomotopy (α_map (n + 1))))
     have hl := natTransWhiskerLeft_natTransHom (shift_T ≫ Ω_star) (hGπ n) (hGπ_Ω n)
@@ -1677,48 +782,23 @@ private theorem categoricalEquivalences_levelwiseLoop {D : SSet.{u}} [D.Quasicat
         eqToHom_trans]
     change (eqToHom (congrArg functorHomotopyObj (Category.id_comp (π n))) ≫
         α_nat n ≫ eqToHom (congrArg functorHomotopyObj (hGπ n).symm)) ≫
-      natTransWhiskerLeft (shift_T ≫ Ω_star) rfl (Category.assoc (shift_T ≫ Ω_star) (π (n + 1)) Ω).symm (α_nat n) =
+      natTransWhiskerLeft (shift_T ≫
+        Ω_star) rfl (Category.assoc (shift_T ≫ Ω_star) (π (n + 1)) Ω).symm (α_nat n) =
       natTransWhiskerLeft (𝟙 T) rfl (Category.assoc (𝟙 T) (π (n + 1)) Ω).symm (α_nat n) ≫
-      natTransWhiskerRight Ω rfl rfl (eqToHom (congrArg functorHomotopyObj (Category.id_comp (π (n + 1)))) ≫
+      natTransWhiskerRight Ω rfl rfl
+        (eqToHom (congrArg functorHomotopyObj (Category.id_comp (π (n + 1)))) ≫
         α_nat (n + 1) ≫ eqToHom (congrArg functorHomotopyObj (hGπ (n + 1)).symm))
     rw [hL, hId, hR]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  have hshift_eq : SSet.categoricalEquivalences shift_T := by
+    rw [trivialKanFibrations_eq_rlp_monomorphisms] at hshift_triv
+    exact categoricalEquivalence_of_rlp_monomorphisms hshift_triv
   have hcat_eq : SSet.categoricalEquivalences Ω_star :=
-    (SSet.categoricalEquivalences_iff_exists_inverse Ω_star).mpr
-      ⟨shift_T,
-        (areHomotopic_iff_functionSpaceIsoClass_eq _ _).mp (hcomm ▸ hhom.symm),
-        (areHomotopic_iff_functionSpaceIsoClass_eq _ _).mp hhom.symm⟩
+    SSet.categoricalEquivalences.of_precomp shift_T Ω_star hshift_eq
+      (categoricalEquivalences_of_areHomotopic hhom (SSet.categoricalEquivalences.of_isIso _))
   exact ⟨Ω_star, hΩ_π, hΩ_α, hcat_eq⟩
 
 /-! ### Part 4: Stability of the loop tower -/
-
-private theorem hasSquareMap_of_homotopy_local {C : SSet.{u}} [C.Quasicategory]
-    {s₁ s₂ : Q ⟶ C} (H : SSet.Homotopy s₁ s₂) :
-    HasSquareMap (functionSpaceVertexEquiv Q C s₁) (functionSpaceVertexEquiv Q C s₂)
-      (natTransComponent (natTransHom H) (squareShapeVertex 0 0))
-      (natTransComponent (natTransHom H) (squareShapeVertex 1 1)) := by
-  let e : Edge (functionSpaceVertexEquiv Q C s₁) (functionSpaceVertexEquiv Q C s₂) :=
-    Edge.mk (SSet.yonedaEquiv (curry H.h))
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact congrArg (functionSpaceVertexEquiv Q C) H.h₀)
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact congrArg (functionSpaceVertexEquiv Q C) H.h₁)
-  have hcomp (v : Q _⦋0⦌) :
-      (e.map (evalAtVertex v C)).edge = (SliceClassification.homEdge H v).edge := by
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
-    change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (curry H.h)) ≫ evalAtVertex v C = _
-    rw [Equiv.symm_apply_apply, SliceClassification.homEdge_yoneda, comp_evalAtVertex, uncurry_curry]
-  refine ⟨e, SliceClassification.homEdge H (squareShapeVertex 0 0),
-    SliceClassification.homEdge H (squareShapeVertex 1 1),
-    hcomp _, hcomp _, (natTransComponent_natTransHom H _).symm,
-    (natTransComponent_natTransHom H _).symm⟩
 
 private theorem whiskerLeft_iota0_assoc_braid {A B : SSet.{u}} :
     (A ◁ SSet.ι₀ (X := B)) ≫ (α_ A B (Δ[1] : SSet.{u})).inv ≫ ((β_ A B).hom ▷ Δ[1]) =
@@ -1770,7 +850,8 @@ private theorem hasSquareMap_postcomp_loopSection {C D : SSet.{u}}
               (uncurry τ ▷ Δ[1]) ≫ H.h
             = ((C ◁ SSet.ι₀) ≫ (α_ C Q (Δ[1] : SSet.{u})).inv ≫ ((β_ C Q).hom ▷ Δ[1])) ≫
                 (uncurry τ ▷ Δ[1]) ≫ H.h := by simp only [Category.assoc]
-          _ = (β_ C Q).hom ≫ (SSet.ι₀ ≫ (uncurry τ ▷ Δ[1])) ≫ H.h := by rw [h1, Category.assoc, Category.assoc]
+          _ = (β_ C Q).hom ≫ (SSet.ι₀ ≫ (uncurry τ ▷ Δ[1])) ≫ H.h :=
+              by rw [h1, Category.assoc, Category.assoc]
           _ = (β_ C Q).hom ≫ uncurry τ ≫ f := by rw [h2, Category.assoc, H.h₀]
       h₁ := by
         apply uncurry_injective
@@ -1785,22 +866,28 @@ private theorem hasSquareMap_postcomp_loopSection {C D : SSet.{u}}
               (uncurry τ ▷ Δ[1]) ≫ H.h
             = ((C ◁ SSet.ι₁) ≫ (α_ C Q (Δ[1] : SSet.{u})).inv ≫ ((β_ C Q).hom ▷ Δ[1])) ≫
                 (uncurry τ ▷ Δ[1]) ≫ H.h := by simp only [Category.assoc]
-          _ = (β_ C Q).hom ≫ (SSet.ι₁ ≫ (uncurry τ ▷ Δ[1])) ≫ H.h := by rw [h1, Category.assoc, Category.assoc]
+          _ = (β_ C Q).hom ≫ (SSet.ι₁ ≫ (uncurry τ ▷ Δ[1])) ≫ H.h :=
+              by rw [h1, Category.assoc, Category.assoc]
           _ = (β_ C Q).hom ≫ uncurry τ ≫ g := by rw [h2, Category.assoc, H.h₁]
-      rel := ((Subcomplex.isInitialBot (X := Q)).isInitialObj (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
-  have hsm := hasSquareMap_of_homotopy_local Hsq
-  have hv1 (v : Q _⦋0⦌) : s₁.app (op ⦋0⦌) v = functionSpaceVertexEquiv C D ((τ ≫ evalAtVertex v C) ≫ f) := by
+      rel := ((Subcomplex.isInitialBot (X := Q)).isInitialObj (tensorRight (Δ[1] :
+          SSet.{u}))).hom_ext _ _ }
+  have hsm := hasSquareMap_of_homotopy Hsq
+  have hv1 (v : Q _⦋0⦌) : s₁.app (op ⦋0⦌) v =
+      functionSpaceVertexEquiv C D ((τ ≫ evalAtVertex v C) ≫ f) := by
     rw [← evalAtVertex_app_functionSpaceVertexEquiv]
     have hq : functionSpaceVertexEquiv Q ((ihom C).obj D) s₁ =
         familyToSquareVertex (τ ≫ (ihom Q).map f) := rfl
     rw [hq, familyToSquareVertex_evalAtVertex]
-    exact congrArg (functionSpaceVertexEquiv C D) (by rw [Category.assoc, ihom_map_comp_evalAtVertex, Category.assoc])
-  have hv2 (v : Q _⦋0⦌) : s₂.app (op ⦋0⦌) v = functionSpaceVertexEquiv C D ((τ ≫ evalAtVertex v C) ≫ g) := by
+    exact congrArg (functionSpaceVertexEquiv C D)
+        (by rw [Category.assoc, ihom_map_comp_evalAtVertex, Category.assoc])
+  have hv2 (v : Q _⦋0⦌) : s₂.app (op ⦋0⦌) v =
+      functionSpaceVertexEquiv C D ((τ ≫ evalAtVertex v C) ≫ g) := by
     rw [← evalAtVertex_app_functionSpaceVertexEquiv]
     have hq : functionSpaceVertexEquiv Q ((ihom C).obj D) s₂ =
         familyToSquareVertex (τ ≫ (ihom Q).map g) := rfl
     rw [hq, familyToSquareVertex_evalAtVertex]
-    exact congrArg (functionSpaceVertexEquiv C D) (by rw [Category.assoc, ihom_map_comp_evalAtVertex, Category.assoc])
+    exact congrArg (functionSpaceVertexEquiv C D)
+        (by rw [Category.assoc, ihom_map_comp_evalAtVertex, Category.assoc])
   have hcomp_v (v : Q _⦋0⦌) :
       natTransComponent (natTransHom Hsq) v =
         eqToHom (congrArg mk (hv1 v)) ≫
@@ -1841,7 +928,8 @@ private theorem hasSquareMap_postcomp_loopSection {C D : SSet.{u}}
     exact hcomp_eq
   have hτf : (τ ≫ evalAtVertex (squareShapeVertex 1 1) C) ≫ f = f := by rw [hτ11, Category.id_comp]
   have hτg : (τ ≫ evalAtVertex (squareShapeVertex 1 1) C) ≫ g = g := by rw [hτ11, Category.id_comp]
-  have h11_w : natTransWhiskerLeft (τ ≫ evalAtVertex (squareShapeVertex 1 1) C) rfl rfl (natTransHom H) =
+  have h11_w :
+      natTransWhiskerLeft (τ ≫ evalAtVertex (squareShapeVertex 1 1) C) rfl rfl (natTransHom H) =
       eqToHom (congrArg functorHomotopyObj hτf) ≫
       natTransWhiskerLeft (𝟙 C) (Category.id_comp f) (Category.id_comp g) (natTransHom H) ≫
       eqToHom (congrArg functorHomotopyObj hτg.symm) := by
@@ -1856,10 +944,12 @@ private theorem hasSquareMap_postcomp_loopSection {C D : SSet.{u}}
       simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
     exact haux hτ11 hτf hτg
   rw [hcomp_v (squareShapeVertex 0 0), hcomp_v (squareShapeVertex 1 1), h11_w] at hsm
-  have hsm' := hasSquareMap_eqToHom hsm
+  have hsm' := hsm.comp_eqToHom
     (congrArg mk (hv1 (squareShapeVertex 0 0)).symm) (congrArg mk (hv2 (squareShapeVertex 0 0)))
-    (congrArg mk ((hv1 (squareShapeVertex 1 1)).trans (congrArg (functionSpaceVertexEquiv C D) hτf)).symm)
-    (congrArg mk ((hv2 (squareShapeVertex 1 1)).trans (congrArg (functionSpaceVertexEquiv C D) hτg)))
+    (congrArg mk ((hv1 (squareShapeVertex 1 1)).trans
+      (congrArg (functionSpaceVertexEquiv C D) hτf)).symm)
+    (congrArg mk ((hv2 (squareShapeVertex 1 1)).trans
+      (congrArg (functionSpaceVertexEquiv C D) hτg)))
   change HasSquareMap (functionSpaceVertexEquiv Q ((ihom C).obj D) s₁)
     (functionSpaceVertexEquiv Q ((ihom C).obj D) s₂) _ _
   simpa only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
@@ -1930,7 +1020,7 @@ private theorem hasSquareMap_comp_loopSection {T D : SSet.{u}} [D.Quasicategory]
   rw [h0', h1'] at hm
   simpa only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
     Category.id_comp, Category.comp_id] using
-    hasSquareMap_eqToHom hm
+    hm.comp_eqToHom
       (congrArg functorHomotopyObj hev0_a).symm
       (congrArg functorHomotopyObj hev0_b)
       (congrArg functorHomotopyObj hev1_a).symm
@@ -1991,8 +1081,9 @@ private theorem loopTower_swap_coherence {T D : SSet.{u}} [T.Quasicategory] [D.Q
       simp only [eqToHom_refl, Category.comp_id]
     change HasSquareMap _ _ (natTransWhiskerLeft Ω_T rfl rfl (α_nat n)) (α_nat n) at hm
     rw [h0'] at hm
-    simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp, Category.comp_id] using
-      hasSquareMap_eqToHom hm rfl
+    simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp,
+        Category.comp_id] using
+      hm.comp_eqToHom rfl
         (congrArg functorHomotopyObj (Category.assoc Ω_T (π (n + 1)) Ω)).symm rfl rfl
   have hLHS_2 : HasSquareMap (familyToSquareVertex (τ ≫ (ihom Q).map (π (n + 1) ≫ Ω)))
       (familyToSquareVertex (π (n + 1) ≫ t ≫ (ihom Q).map Ω))
@@ -2016,7 +1107,7 @@ private theorem loopTower_swap_coherence {T D : SSet.{u}} [T.Quasicategory] [D.Q
         eqToHom h1_eq = 𝟙 (functorHomotopyObj (π (n + 1) ≫ Ω)) := by
       rw [CategoryTheory.Functor.map_id, Category.id_comp, eqToHom_trans, eqToHom_refl]
     rw [hwr, ← h1_id]
-    exact hasSquareMap_map_cast ((ihom T).map Ω) (hβ_sq (n + 1)) hsrc htgt p q h1_eq.symm h1_eq
+    exact (hβ_sq (n + 1)).map_comp_eqToHom ((ihom T).map Ω) hsrc htgt p q h1_eq.symm h1_eq
   have hLHS_3 : HasSquareMap (familyToSquareVertex (π (n + 1) ≫ t ≫ (ihom Q).map Ω))
       (familyToSquareVertex ((π (n + 1) ≫ Ω) ≫ t))
       (natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
@@ -2040,7 +1131,7 @@ private theorem loopTower_swap_coherence {T D : SSet.{u}} [T.Quasicategory] [D.Q
         eqToHom h1_eq = 𝟙 (functorHomotopyObj (π (n + 1) ≫ Ω)) := by
       rw [CategoryTheory.Functor.map_id, Category.id_comp, eqToHom_trans, eqToHom_refl]
     rw [hwl, ← h1_id]
-    exact hasSquareMap_map_cast ((pre (π (n + 1))).app D) hswap_sq hsrc htgt p q h1_eq.symm h1_eq
+    exact hswap_sq.map_comp_eqToHom ((pre (π (n + 1))).app D) hsrc htgt p q h1_eq.symm h1_eq
   have hLHS : HasSquareMap (familyToSquareVertex (τ ≫ (ihom Q).map (π n)))
       (familyToSquareVertex ((π (n + 1) ≫ Ω) ≫ t))
       (natTransWhiskerLeft Ω_T rfl (Category.assoc Ω_T (π (n + 1)) Ω).symm (α_nat n) ≫
@@ -2051,7 +1142,7 @@ private theorem loopTower_swap_coherence {T D : SSet.{u}} [T.Quasicategory] [D.Q
     have hc := hLHS_1.comp (hLHS_2.comp hLHS_3)
     rw [Category.id_comp, Category.comp_id] at hc
     exact hc
-  exact (IsLoopSquare.existsUnique (hq_τ_loop n).toIsZeroSquare (hq_t_loop (π (n + 1) ≫ Ω)) (α_nat n)).unique
+  exact ((hq_t_loop (π (n + 1) ≫ Ω)).existsUnique (hq_τ_loop n).toIsZeroSquare (α_nat n)).unique
     hLHS hRHS
 
 private theorem loopTower_twist_coherence {T D : SSet.{u}} [D.Quasicategory]
@@ -2078,7 +1169,8 @@ private theorem loopTower_twist_coherence {T D : SSet.{u}} [D.Quasicategory]
       natTransWhiskerRight Ω rfl rfl (twist (n + 1)) := by
   intro twist
   have : ((ihom T).obj D).Quasicategory := functorSimplicialSet_quasicategory T D
-  have hwl_inv_right : natTransWhiskerRight Ω rfl rfl (natTransWhiskerLeft (π (n + 1)) rfl rfl inv) =
+  have hwl_inv_right :
+      natTransWhiskerRight Ω rfl rfl (natTransWhiskerLeft (π (n + 1)) rfl rfl inv) =
       natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
         (Category.assoc (π (n + 1)) Ω Ω).symm swap := by
     rw [hswap_eq_Ωinv]
@@ -2099,7 +1191,7 @@ private theorem loopTower_twist_coherence {T D : SSet.{u}} [D.Quasicategory]
         natTransWhiskerRight Ω rfl rfl (α_nat n) ≫
         natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
           (Category.assoc (π (n + 1)) Ω Ω).symm swap := by
-      have hi := (natTransWhisker_interchange (α_nat n) inv).symm
+      have hi := (natTransWhisker_exchange rfl rfl rfl rfl (α_nat n) inv).symm
       have hcomp : natTransWhiskerLeft (π (n + 1) ≫ Ω) rfl rfl inv =
           natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
             (Category.assoc (π (n + 1)) Ω Ω).symm swap := by
@@ -2112,7 +1204,8 @@ private theorem loopTower_twist_coherence {T D : SSet.{u}} [D.Quasicategory]
           (Category.assoc (π (n + 1)) Ω Ω).symm swap ≫
         natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
           (Category.assoc (π (n + 1)) Ω Ω).symm swap = 𝟙 _ :=
-      natTransWhiskerLeft_involution (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm swap hswap_inv
+      natTransWhiskerLeft_involution (π (n + 1))
+        (Category.assoc (π (n + 1)) Ω Ω).symm swap hswap_inv
     calc β n ≫ natTransWhiskerLeft (π n) rfl rfl inv ≫ natTransWhiskerRight Ω rfl rfl (α_nat n)
         = (β n ≫ natTransWhiskerRight Ω rfl rfl (α_nat n)) ≫
             natTransWhiskerLeft (π (n + 1)) (Category.assoc (π (n + 1)) Ω Ω).symm
@@ -2136,9 +1229,8 @@ private theorem loopTower_twist_coherence {T D : SSet.{u}} [D.Quasicategory]
             natTransWhiskerRight Ω rfl rfl (β (n + 1)) := by
             rw [hsq_id, Category.comp_id]
 
-/-- Higher Algebra, Proposition 1.4.2.24 (stability part): for a pointed quasicategory `D`
-admitting finite limits and any loop section `t` on `D`, the homotopy limit `T` of the loop tower
-`⋯ → D → D` is a stable quasicategory. -/
+/-- For a pointed quasicategory `D` with finite limits and a loop functor on `D`, the homotopy limit
+of the loop tower is a stable quasicategory. -/
 theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
     (hD : IsPointed D) (hlim : AdmitsFiniteLimits D)
     {t : D ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D} (ht : IsLoopSection t) :
@@ -2153,14 +1245,15 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
   have : ((ihom T).obj D).Quasicategory := functorSimplicialSet_quasicategory T D
   have hpD : AdmitsPullbacks D := fun p =>
     (admitsFiniteLimits_iff_exists_isLimitDiagram D).mp hlim (Λ[2, 2] : SSet.{u}) p
-  have hT_pt : IsPointed T := isPointed_loopTower hD hpD ht
-  have hT_pb : AdmitsPullbacks T := admitsPullbacks_loopTower hD hpD ht
-  let π (n : ℕ) : T ⟶ D := loopTowerProj Ω n
-  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := loopTowerIso Ω n
+  have hT_pt : IsPointed T := ht.isPointed_loopTower hD
+    ((admitsFiniteLimits_iff_exists_isLimitDiagram D).mp hlim)
+  have hT_pb : AdmitsPullbacks T := (ht.limitDiagrams_loopTower hD hpD hpD).1
+  let π (n : ℕ) : T ⟶ D := level Ω n
+  let α_map (n : ℕ) : T ⟶ (ihom J).obj D := path Ω n
   have h0 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₀ D = π n :=
-    loopTowerIso_comp_ev0 Ω n
+    path_start Ω n
   have h1 (n : ℕ) : α_map n ≫ evalAtVertex SSet.coherentIso.x₁ D = π (n + 1) ≫ Ω :=
-    loopTowerIso_comp_ev1 Ω n
+    path_end Ω n
   let α_nat (n : ℕ) : functorHomotopyObj (π n) ⟶ functorHomotopyObj (π (n + 1) ≫ Ω) :=
     natTransHom (homotopyCast (h0 n) (h1 n) (coherentHomotopy (α_map n)))
   obtain ⟨Ω_star, hΩ_star_π, hΩ_star_α, hΩ_star_eq⟩ :=
@@ -2170,10 +1263,6 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
   obtain ⟨inv, swap, hinv_iso, -, hswap_iso, hswap_inv, hswap_sq, hswap_eq_Ωinv, hswap_eq_invΩ⟩ :=
     doubleLoop_symmetry hD hlim ht
   -- Step 1: Each `π n` sends loop squares in `T` to loop squares in `D`.
-  have hπ_eq (n : ℕ) : π n =
-      pullback.fst (AmbientTower.towerDiagShift Y) (AmbientTower.towerCoherentEval Y) ≫
-        Pi.π (fun m : ULift.{u} ℕ => Y.obj (op m.down)) ⟨n⟩ :=
-    loopTowerProj_eq_pi Ω n
   have hπ_zero (n : ℕ) {z : T _⦋0⦌} (hz : IsZero T z) : IsZero D ((π n).app (op ⦋0⦌) z) := by
     obtain ⟨zD, hzD⟩ := hD
     have hlim_empty := ht.limitDiagrams_loopTower (K := ⊥_ SSet.{u}) ⟨zD, hzD⟩ hpD fun _ =>
@@ -2187,7 +1276,7 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
         SSet.comp_const, SSet.yonedaEquiv_const]; exact hz.2
     have hfin_n := (isLimitDiagram_iff_isFinal_of_isInitial (initialIsInitial (C := SSet.{u}))
       ((SSet.const z : simplicialJoin (Δ[0] : SSet.{u}) (⊥_ SSet.{u}) ⟶ T) ≫ π n)).mp
-      (by rw [hπ_eq n]; exact (hlim_empty.2 _).mp hlim_z n)
+      ((hlim_empty.2 _).mp hlim_z n)
     rw [SSet.const_comp, SSet.comp_const, SSet.yonedaEquiv_const] at hfin_n
     exact isZero_of_isFinal hzD hfin_n
   have hq_τ_loop (n : ℕ) :
@@ -2197,7 +1286,8 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
     have h00 : (τ ≫ (ihom Q).map (π n)) ≫ evalAtVertex (squareShapeVertex 0 0) D = Ω_T ≫ π n := by
       rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc]; rfl
     have h11 : (τ ≫ (ihom Q).map (π n)) ≫ evalAtVertex (squareShapeVertex 1 1) D = π n := by
-      rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc, hτ.comp_evalAtVertex_one_one,
+      rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc,
+          hτ.comp_evalAtVertex_one_one,
         Category.id_comp]
     have h := isLoopSquare_familyToSquareVertex hpD (τ ≫ (ihom Q).map (π n)) fun x => by
       have hsq := hτ.isLoopSquare x
@@ -2212,9 +1302,11 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
       refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩
       · rfl
       · rfl
-      · change IsZero D (((τ ≫ (ihom Q).map (π n)) ≫ evalAtVertex (squareShapeVertex 1 0) D).app (op ⦋0⦌) x)
+      · change IsZero D (((τ ≫ (ihom Q).map (π n)) ≫
+          evalAtVertex (squareShapeVertex 1 0) D).app (op ⦋0⦌) x)
         rw [hev]; exact hπ_zero n hsq.one_zero
-      · change IsZero D (((τ ≫ (ihom Q).map (π n)) ≫ evalAtVertex (squareShapeVertex 0 1) D).app (op ⦋0⦌) x)
+      · change IsZero D (((τ ≫ (ihom Q).map (π n)) ≫
+          evalAtVertex (squareShapeVertex 0 1) D).app (op ⦋0⦌) x)
         rw [hev]; exact hπ_zero n hsq.zero_one
       · rw [IsPullbackSquare, hsymm, ← Category.assoc]
         exact (hpb_lim _).mp hsq.isPullbackSquare n
@@ -2238,16 +1330,16 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
       ∃ β : functorHomotopyObj (Ω_T ≫ π n) ⟶ functorHomotopyObj (π n ≫ Ω),
         HasSquareMap (familyToSquareVertex (τ ≫ (ihom Q).map (π n)))
           (familyToSquareVertex (π n ≫ t)) β (𝟙 (functorHomotopyObj (π n))) ∧ IsIso β := by
-    obtain ⟨β, hβ, -⟩ := IsLoopSquare.existsUnique (hq_τ_loop n).toIsZeroSquare (hq_t_loop (π n)) (𝟙 _)
-    obtain ⟨βi, hβi, -⟩ := IsLoopSquare.existsUnique (hq_t_loop (π n)).toIsZeroSquare (hq_τ_loop n) (𝟙 _)
+    obtain ⟨β, hβ, -⟩ := (hq_t_loop (π n)).existsUnique (hq_τ_loop n).toIsZeroSquare (𝟙 _)
+    obtain ⟨βi, hβi, -⟩ := (hq_τ_loop n).existsUnique (hq_t_loop (π n)).toIsZeroSquare (𝟙 _)
     refine ⟨β, hβ, ⟨βi, ?_, ?_⟩⟩
     · have h1' := hβ.comp hβi
       rw [Category.id_comp] at h1'
-      exact (IsLoopSquare.existsUnique (hq_τ_loop n).toIsZeroSquare (hq_τ_loop n) (𝟙 _)).unique h1'
+      exact ((hq_τ_loop n).existsUnique (hq_τ_loop n).toIsZeroSquare (𝟙 _)).unique h1'
         (HasSquareMap.id (hq_τ_loop n).zero_zero (hq_τ_loop n).one_one)
     · have h1' := hβi.comp hβ
       rw [Category.id_comp] at h1'
-      exact (IsLoopSquare.existsUnique (hq_t_loop (π n)).toIsZeroSquare (hq_t_loop (π n)) (𝟙 _)).unique h1'
+      exact ((hq_t_loop (π n)).existsUnique (hq_t_loop (π n)).toIsZeroSquare (𝟙 _)).unique h1'
         (HasSquareMap.id (hq_t_loop (π n)).zero_zero (hq_t_loop (π n)).one_one)
   choose β hβ_sq hβ_iso using hβ_ex
   -- Step 3: Key coherence equation with `swap`:
@@ -2313,7 +1405,8 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
         (β (n + 1) ≫ twist (n + 1) ≫ eqToHom (congrArg functorHomotopyObj (hΩ_star_π (n + 1)).symm))
     rw [hΩ_star_whisker n, Category.assoc (β n), Category.assoc (twist n)]
     have hR_u : natTransWhiskerRight Ω rfl rfl
-        (β (n + 1) ≫ twist (n + 1) ≫ eqToHom (congrArg functorHomotopyObj (hΩ_star_π (n + 1)).symm)) =
+        (β (n + 1) ≫ twist (n + 1) ≫
+            eqToHom (congrArg functorHomotopyObj (hΩ_star_π (n + 1)).symm)) =
         natTransWhiskerRight Ω rfl rfl (β (n + 1)) ≫
         natTransWhiskerRight Ω rfl rfl (twist (n + 1)) ≫
         eqToHom (congrArg functorHomotopyObj (hΩ_star_π_Ω' n).symm) := by
@@ -2337,19 +1430,10 @@ theorem isStable_loopTower {D : SSet.{u}} [D.Quasicategory]
       simpa only [Category.assoc] using h'
     exact loopTower_twist_coherence Ω Ω_T π α_nat β inv swap hswap_inv hswap_eq_Ωinv
       hswap_eq_invΩ hβ_swap_coh n
-  -- Step 5: `Ω_T` is a categorical equivalence; dualize to `Tᵒᵖ` to deduce `IsStable T`!
+  -- Step 5: `Ω_T` is a categorical equivalence; so `T` is stable.
   have hΩ_T_eq : SSet.categoricalEquivalences Ω_T :=
     categoricalEquivalences_of_areHomotopic hhom_Ω.symm hΩ_star_eq
-  obtain ⟨zT, hzT⟩ := hT_pt
-  refine isStable_op_iff.mp ?_
-  refine isStable_of_categoricalEquivalences_suspension
-    ⟨_, (isZero_op_iff zT).mpr hzT⟩ ?_ hτ.isSuspensionSection_oppositeSection ?_
-  · intro g
-    obtain ⟨f, rfl⟩ := oppositeEdge_surjective g
-    obtain ⟨σ, hσ, e⟩ := hasFiber_of_admitsPullbacks ⟨zT, hzT⟩ hT_pb f
-    exact ⟨oppositeSquare σ, (isCofiberSequence_oppositeSquare_iff σ).mpr hσ,
-      (squareTopEdge_oppositeSquare σ).trans (congrArg oppositeEdge e)⟩
-  · rw [suspension_oppositeSection, SSet.categoricalEquivalences_op_iff]
-    exact hΩ_T_eq
+  exact isStable_of_categoricalEquivalences_loopFunctor hT_pt
+    (hasFiber_of_admitsPullbacks hT_pt hT_pb) hτ hΩ_T_eq
 
 end HigherAlgebra.Spectra
