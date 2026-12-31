@@ -307,6 +307,7 @@ import HigherAlgebra.FinitePointed.Fiber
 import HigherAlgebra.FinitePointed.FiberList
 import HigherAlgebra.FinitePointed.InertFiberCard
 import HigherAlgebra.FinitePointed.InertProjection
+import HigherAlgebra.FinitePointed.InverseImageMaps
 import HigherAlgebra.FinitePointed.OrthogonalFactorization
 import HigherAlgebra.FinitePointed.Partition
 import HigherAlgebra.FinitePointed.Pullback
@@ -314,6 +315,7 @@ import HigherAlgebra.FinitePointed.Pushout
 import HigherAlgebra.FinitePointed.Smash
 import HigherAlgebra.FinitePointed.SmashLaws
 import HigherAlgebra.FinitePointed.Square
+import HigherAlgebra.FinitePointed.SubsetReflection
 import HigherAlgebra.FinitePointed.Triangles
 import HigherAlgebra.FinitePointed.UniqueLifting
 import HigherAlgebra.FinitePointed.Zero
@@ -460,6 +462,7 @@ import HigherAlgebra.Limits.PosetKanArrows
 import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Limits.ProductCones
 import HigherAlgebra.Limits.ProductDiagrams
+import HigherAlgebra.Limits.ProductDiagramsOnSubsets
 import HigherAlgebra.Limits.ProductsOfComponents
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.PullbackColimits
@@ -610,9 +613,22 @@ import HigherAlgebra.Operad.AssociativeFiberOrders
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.Bifunctor
+import HigherAlgebra.Operad.Cartesian.Algebras
 import HigherAlgebra.Operad.Cartesian.CanonicalStructure
+import HigherAlgebra.Operad.Cartesian.CartesianCategories
 import HigherAlgebra.Operad.Cartesian.CartesianMonoidal
+import HigherAlgebra.Operad.Cartesian.CartesianMonoidalCriterion
 import HigherAlgebra.Operad.Cartesian.FinalUnit
+import HigherAlgebra.Operad.Cartesian.FiniteProducts
+import HigherAlgebra.Operad.Cartesian.ProductObjects
+import HigherAlgebra.Operad.Cartesian.ProductOperad
+import HigherAlgebra.Operad.Cartesian.ProductOperadCartesian
+import HigherAlgebra.Operad.Cartesian.SubsetDiagramFibers
+import HigherAlgebra.Operad.Cartesian.SubsetDiagramObjects
+import HigherAlgebra.Operad.Cartesian.SubsetFamilies
+import HigherAlgebra.Operad.Cartesian.SubsetFamilyExtension
+import HigherAlgebra.Operad.Cartesian.SymmetricMonoidalFunctors
+import HigherAlgebra.Operad.Cartesian.SymmetricMonoidalRestriction
 import HigherAlgebra.Operad.Cartesian.TotalTensorProduct
 import HigherAlgebra.Operad.Cartesian.UnitExtension
 import HigherAlgebra.Operad.Cartesian.WeakCartesianHomotopyCategory
@@ -884,6 +900,7 @@ import HigherAlgebra.Quasicategory.CocartesianHomotopies
 import HigherAlgebra.Quasicategory.CocartesianHomotopyFactorization
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.CocartesianPrecomposition
+import HigherAlgebra.Quasicategory.CocartesianReflection
 import HigherAlgebra.Quasicategory.CocartesianTransport
 import HigherAlgebra.Quasicategory.ColimitPreservingSubcategory
 import HigherAlgebra.Quasicategory.ColocalizationFunctors
@@ -900,6 +917,7 @@ import HigherAlgebra.Quasicategory.Cylinders
 import HigherAlgebra.Quasicategory.DiscreteCommaLimits
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherAlgebra.Quasicategory.DiscreteConeSimplices
+import HigherAlgebra.Quasicategory.DiscreteFunctionSpaces
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
 import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
@@ -937,6 +955,7 @@ import HigherAlgebra.Quasicategory.MapsOverColocalization
 import HigherAlgebra.Quasicategory.MapsOverFamilies
 import HigherAlgebra.Quasicategory.MapsOverFiberwiseDiagrams
 import HigherAlgebra.Quasicategory.MapsOverHomotopy
+import HigherAlgebra.Quasicategory.MapsOverPostcomposition
 import HigherAlgebra.Quasicategory.MapsOverRestrictionTests
 import HigherAlgebra.Quasicategory.MapsOverSubcategory
 import HigherAlgebra.Quasicategory.NerveCocartesianEdges
@@ -947,6 +966,7 @@ import HigherAlgebra.Quasicategory.NerveFiberIso
 import HigherAlgebra.Quasicategory.NerveFiberMap
 import HigherAlgebra.Quasicategory.NerveMappingSpaceContractible
 import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
+import HigherAlgebra.Quasicategory.NervePullback
 import HigherAlgebra.Quasicategory.NervePullbackEdges
 import HigherAlgebra.Quasicategory.NerveSectionRestriction
 import HigherAlgebra.Quasicategory.NerveSections
@@ -955,6 +975,7 @@ import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Quasicategory.PointwiseRelativeLimits
 import HigherAlgebra.Quasicategory.PrecompositionHomotopies
 import HigherAlgebra.Quasicategory.ProductProjection
+import HigherAlgebra.Quasicategory.ReflectionExtension
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitArrows
 import HigherAlgebra.Quasicategory.RelativeLimitBaseChange
@@ -974,7 +995,9 @@ import HigherAlgebra.Quasicategory.RelativelyInitial
 import HigherAlgebra.Quasicategory.RightFibrationTransport
 import HigherAlgebra.Quasicategory.SectionRestriction
 import HigherAlgebra.Quasicategory.SequentialRestriction
+import HigherAlgebra.Quasicategory.SimplicialSubcategoryEquivalence
 import HigherAlgebra.Quasicategory.SourceTransport
+import HigherAlgebra.Quasicategory.SpannedCores
 import HigherAlgebra.Quasicategory.SubcategoryLimits
 import HigherAlgebra.Quasicategory.SubcategoryOpposite
 import HigherAlgebra.Quasicategory.TransportFamilies
