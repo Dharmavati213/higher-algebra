@@ -30,7 +30,7 @@ open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose transpos
 open HigherToposTheory (evalAtVertex simplicialJoinBifunctor simplicialLeftCone
   simplicialLeftConeDiagram)
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceRight)
-open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison)
 open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint)
 open scoped Simplicial
 
@@ -112,6 +112,59 @@ theorem exists_restriction_relativeAlgebra (p : X ⟶ O) (hi : IsOperadMap (i �
       exact h
   refine ⟨θ, ?_⟩
   rw [hθ, ← transpose_pre, hG, Category.id_comp]
+
+/-- The value of a relative algebra at a color lies over the image of this color. -/
+theorem relativeAlgebraInclusion_evalAtVertex_comp (r : O ⟶ FinitePointed.nerve.{u}) (i : P ⟶ O)
+    (p : X ⟶ O) (x : P _⦋0⦌) :
+    (relativeAlgebraInclusion r i p ≫ evalAtVertex x X) ≫ p =
+      SSet.const (i.app (op ⦋0⦌) x) := by
+  obtain ⟨G, hG, hG', -⟩ := exists_transpose_eq_relativeAlgebra
+    (𝟙 (relativeAlgebraSubcomplex r i p : SSet.{u}))
+  rw [Category.id_comp] at hG
+  rw [← hG, transpose_evalAtVertex, sliceLeft, Category.assoc, hG', lift_snd_assoc, SSet.const_comp]
+
+/-- Restriction of relative algebras along a monomorphism is an inner fibration. -/
+theorem innerFibration_restriction [Mono i] (hp : IsOperadFibration (p ≫ r) r p)
+    {θ : (relativeAlgebraSubcomplex r (𝟙 O) p : SSet.{u}) ⟶
+      (relativeAlgebraSubcomplex r i p : SSet.{u})}
+    (hθ : θ ≫ relativeAlgebraInclusion r i p =
+      relativeAlgebraInclusion r (𝟙 O) p ≫ (pre i).app X) : InnerFibration θ := by
+  have hπ : InnerFibration (boundaryFamilyComparison i p).π :=
+    HigherToposTheory.SimplicialMap.IsCategoricalFibration.innerFibration
+      (isCategoricalFibration_boundaryFamilyComparison i hp.2)
+  rw [innerFibration_iff]
+  rintro _ _ _ @⟨n, k, h₀, hn⟩
+  refine ⟨fun {a t} sq ↦ ?_⟩
+  obtain ⟨A, hA, hA', hA''⟩ := exists_transpose_eq_relativeAlgebra a
+  obtain ⟨β, hβ, hβ', hβ''⟩ := exists_transpose_eq_relativeAlgebra t
+  have hb : β ≫ p = _ ◁ i ≫ snd _ O := by rw [hβ', whiskerLeft_snd]
+  have w : transpose A ≫ (boundaryFamilyComparison i p).π =
+      Λ[n + 2, k].ι ≫ familyBase i p β (snd _ O) hb := by
+    rw [comp_familyBase, transpose_comp_boundaryFamilyComparison_iff]
+    refine ⟨?_, by rw [hA', whiskerRight_snd, Category.comp_id]⟩
+    apply transpose_bijective.1
+    rw [← transpose_pre, ← comp_transpose, hA, hβ, Category.assoc, ← hθ]
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ relativeAlgebraInclusion r i p) sq.w).trans (Category.assoc _ _ _))
+  obtain ⟨L, hL₁, hL₂⟩ := (((innerFibration_iff _).1 hπ) _ ⟨k, h₀, hn⟩).sq_hasLift
+    (CommSq.mk w) |>.exists_lift.some
+  obtain ⟨l, rfl⟩ := transpose_bijective.2 L
+  obtain ⟨hl₂, hl₃⟩ := (transpose_comp_boundaryFamilyComparison_iff hb).1 hL₂
+  have hl₁ : Λ[n + 2, k].ι ▷ O ≫ l = A := by
+    exact transpose_bijective.1 ((comp_transpose _ _).symm.trans hL₁)
+  obtain ⟨g, hg⟩ := exists_relativeAlgebra_of_family (r := r) (i := 𝟙 O) l
+    (by rw [hl₃, Category.comp_id]) fun v ↦ by
+      have hv : v ∈ (Λ[n + 2, k] : (Δ[n + 2] : SSet.{u}).Subcomplex).obj (op ⦋0⦌) := by
+        rw [horn_obj_zero]
+        trivial
+      have h := hA'' ⟨v, hv⟩
+      rw [← hl₁, sliceRight_whiskerRight] at h
+      exact h
+  refine ⟨⟨g, ?_, ?_⟩⟩
+  · rw [← cancel_mono (relativeAlgebraInclusion r (𝟙 O) p), ← hA, ← hl₁, ← comp_transpose, ← hg]
+    exact Category.assoc _ _ _
+  · rw [← cancel_mono (relativeAlgebraInclusion r i p), ← hβ, ← hl₂, ← transpose_pre, ← hg,
+      Category.assoc, Category.assoc, hθ]
 
 variable [O.Quasicategory] [X.Quasicategory] {h : ReflectionHomotopy i}
   {θ : (relativeAlgebraSubcomplex r (𝟙 O) p : SSet.{u}) ⟶ (relativeAlgebraSubcomplex r i p : SSet.{u})}

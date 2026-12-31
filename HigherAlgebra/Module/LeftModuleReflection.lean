@@ -33,12 +33,6 @@ namespace HigherAlgebra.LeftModuleOperators
 
 open FinitePointed (IsInert ρ isInert_ρ)
 
-private instance : ofAssociative.{u}.Full where
-  map_surjective f := ⟨f.1, Subtype.ext rfl⟩
-
-private instance : ofAssociative.{u}.Faithful where
-  map_injective h := congrArg Subtype.val h
-
 variable {x y : LeftModuleOperators.{u}} {z : FiberOrderedOperators.{u}}
 
 /-- An inert morphism to an object of the associative operad that sends exactly the elements of

@@ -122,6 +122,12 @@ def ofAssociative : FiberOrderedOperators.{u} ⥤ LeftModuleOperators.{u} where
   obj n := ⟨n, ∅⟩
   map f := ⟨f, ⟨fun _ h ↦ False.elim h, fun _ h ↦ False.elim h⟩⟩
 
+instance : ofAssociative.{u}.Full where
+  map_surjective f := ⟨f.1, Subtype.ext rfl⟩
+
+instance : ofAssociative.{u}.Faithful where
+  map_injective h := congrArg Subtype.val h
+
 /-- The projection to finite pointed sets. -/
 abbrev projection : LeftModuleOperators.{u} ⥤ FinitePointed.{u} :=
   toFiberOrderedOperators ⋙ FiberOrderedOperators.projection
