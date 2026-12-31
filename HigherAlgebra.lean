@@ -211,6 +211,7 @@ import HigherAlgebra.Excision.Evaluation
 import HigherAlgebra.Excision.Exactness
 import HigherAlgebra.Excision.ExcisiveSuspensionComparison
 import HigherAlgebra.Excision.FilteredColimits
+import HigherAlgebra.Excision.FinalEvaluation
 import HigherAlgebra.Excision.FreePointingEquivalence
 import HigherAlgebra.Excision.FunctorCategory
 import HigherAlgebra.Excision.Interchange
