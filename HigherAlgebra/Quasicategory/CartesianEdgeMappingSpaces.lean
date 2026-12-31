@@ -8,6 +8,7 @@ import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
 import HigherAlgebra.Quasicategory.FiberFinalObjects
+import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.MappingSpaceProductComposition
 import HigherAlgebra.Quasicategory.MappingSpaceProductSigma
 import HigherAlgebra.Quasicategory.TransportRelativeLimits
@@ -28,7 +29,8 @@ decompositions of mapping spaces, `e` is a decomposition with one member.
 
 Let `p` be a coCartesian fibration and `z` a final object of the fiber over `N`. Then all mapping
 spaces to `z` over a morphism with target `N` are contractible. In other words, they decompose along
-the empty family.
+the empty family. Members of a decomposition with contractible mapping spaces can be left out
+(`IsMappingSpaceProduct.of_option`).
 -/
 
 public section
@@ -39,6 +41,7 @@ open HigherToposTheory (IsCartesianEdge IsCocartesianEdge IsCocartesianFibration
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse IsFinal
   homotopyOfCoherentCylinder)
+open SSet.HomotopyCategory (homMk homMk_id)
 open scoped Simplicial
 
 universe u
@@ -66,6 +69,31 @@ theorem isCartesianEdge_iff_isMappingSpaceProduct {x y : X _⦋0⦌} {e : Edge x
     (fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm)
     (e.δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero x))
     (fun _ ↦ h _) (fun _ ↦ he) he.source
+
+/-- Two Cartesian edges over the same morphism with the same target differ by an isomorphism of the
+homotopy category that lies over the identity. -/
+theorem exists_isIso_homMk_of_isCartesianEdge {x x' y : X _⦋0⦌} {e : Edge x y} {e' : Edge x' y}
+    {r : N ⟶ R} (he : EdgeOver p e r) (he' : EdgeOver p e' r)
+    (hc : IsCartesianEdge p (SSet.yonedaEquiv.symm e.edge))
+    (hc' : IsCartesianEdge p (SSet.yonedaEquiv.symm e'.edge)) :
+    ∃ k : Edge x x', EdgeOver p k (𝟙 N) ∧ IsIso (homMk k) ∧ homMk k ≫ homMk e' = homMk e := by
+  rw [isCartesianEdge_iff_isMappingSpaceProduct he] at hc
+  rw [isCartesianEdge_iff_isMappingSpaceProduct he'] at hc'
+  obtain ⟨k, hk, τ⟩ := (hc' x N (𝟙 N) he.source).exists_edge (fun _ ↦ e) fun _ ↦ by simpa
+  obtain ⟨l, hl, σ⟩ := (hc x' N (𝟙 N) he'.source).exists_edge (fun _ ↦ e') fun _ ↦ by simpa
+  have hτ := nonempty_compStruct_iff.1 (τ PUnit.unit)
+  have hσ := nonempty_compStruct_iff.1 (σ PUnit.unit)
+  refine ⟨k, hk, ⟨homMk l, ?_, ?_⟩, hτ⟩
+  · obtain ⟨m, hm⟩ := exists_compStruct k l
+    rw [nonempty_compStruct_iff.1 hm, ← homMk_id]
+    refine (hc x N (𝟙 N) he.source).homMk_eq (by simpa using hk.comp hm.some hl)
+      (EdgeOver.id he.source) fun _ ↦ ?_
+    rw [← nonempty_compStruct_iff.1 hm, Category.assoc, hσ, hτ, homMk_id, Category.id_comp]
+  · obtain ⟨m, hm⟩ := exists_compStruct l k
+    rw [nonempty_compStruct_iff.1 hm, ← homMk_id]
+    refine (hc' x' N (𝟙 N) he'.source).homMk_eq (by simpa using hl.comp hm.some hk)
+      (EdgeOver.id he'.source) fun _ ↦ ?_
+    rw [← nonempty_compStruct_iff.1 hm, Category.assoc, hτ, hσ, homMk_id, Category.id_comp]
 
 /-- The mapping spaces to an object decompose along its degenerate edge. -/
 theorem isMappingSpaceProduct_id {x : X _⦋0⦌} (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ N)
@@ -117,5 +145,43 @@ theorem isMappingSpaceProduct_of_isFinal_fiber (hp : IsCocartesianFibration p)
         hz _)
       ((LeanFormalizations.Quasicategories.isFinal_iff_rlp_monomorphisms_rightMappingSpace _).1
         (fun n g _ ↦ ⟨Pi.lift fun j ↦ isEmptyElim j, Pi.hom_ext _ _ fun j ↦ isEmptyElim j⟩) _)
+
+/-- A decomposition of mapping spaces can be reindexed along a bijection. -/
+theorem IsMappingSpaceProduct.comp_equiv {J J' : Type u} (ε : J ≃ J') {R : J' → C}
+    {r : ∀ j, N ⟶ R j} {f : M ⟶ N} {x y : X _⦋0⦌} {z : J' → X _⦋0⦌} {e : ∀ j, Edge y (z j)}
+    (h : IsMappingSpaceProduct p r f x y z e) :
+    IsMappingSpaceProduct p (fun j ↦ r (ε j)) f x y (fun j ↦ z (ε j)) fun j ↦ e (ε j) := by
+  refine IsMappingSpaceProduct.of_equiv ε.symm ?_
+  have H (g : J' → J') (hg : g = id) :
+      IsMappingSpaceProduct p (fun j ↦ r (g j)) f x y (fun j ↦ z (g j)) fun j ↦ e (g j) := by
+    subst hg
+    exact h
+  exact H (fun j ↦ ε (ε.symm j)) (funext ε.apply_symm_apply)
+
+/-- Suppose that the mapping spaces to `y` decompose along a family of edges, and that the mapping
+spaces to the target of the edge with index `none` are contractible. Then the mapping spaces to `y`
+decompose along the other edges. -/
+theorem IsMappingSpaceProduct.of_option {J : Type u} {R : Option J → C} {r : ∀ j, N ⟶ R j}
+    {f : M ⟶ N} {x y : X _⦋0⦌} {z : Option J → X _⦋0⦌} {e : ∀ j, Edge y (z j)}
+    (h : IsMappingSpaceProduct p r f x y z e) (he : ∀ j, EdgeOver p (e j) (r j))
+    (hx : p.app (op ⦋0⦌) x = ComposableArrows.mk₀ M)
+    (h₀ : IsMappingSpaceProduct p (fun _ : PEmpty.{u + 1} ↦ 𝟙 (R none)) (f ≫ r none) x (z none)
+      (fun _ ↦ z none) fun _ ↦ Edge.id (z none)) :
+    IsMappingSpaceProduct p (fun j ↦ r (some j)) f x y (fun j ↦ z (some j))
+      fun j ↦ e (some j) := by
+  let L (j : Option J) : Type u := j.elim PEmpty.{u + 1} fun _ ↦ PUnit.{u + 1}
+  have h' (j) : IsMappingSpaceProduct p (fun _ : L j ↦ 𝟙 (R j)) (f ≫ r j) x (z j) (fun _ ↦ z j)
+      fun _ ↦ Edge.id (z j) := by
+    cases j with
+    | none => exact h₀
+    | some j => exact isMappingSpaceProduct_id (he _).target _ hx
+  have H := h.sigma h' he (fun j _ ↦ EdgeOver.id (he j).target)
+    fun j _ ↦ Edge.CompStruct.compId (e j)
+  simp only [Category.comp_id] at H
+  exact H.comp_equiv (Equiv.ofBijective (fun j ↦ (⟨some j, PUnit.unit⟩ : Σ j, L j))
+    ⟨fun i j h ↦ Option.some_injective _ (congrArg Sigma.fst h), by
+      rintro ⟨- | j, l⟩
+      · exact l.elim
+      · exact ⟨j, rfl⟩⟩)
 
 end HigherAlgebra.Quasicategory
