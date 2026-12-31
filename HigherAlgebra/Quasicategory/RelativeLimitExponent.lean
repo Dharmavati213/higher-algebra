@@ -43,7 +43,8 @@ noncomputable section
 
 variable {K X S A E : SSet.{u}}
 
-/-- Restriction of families along `j` and composition with `p` form a categorical fibration. -/
+/-- Restriction of families along `j` and composition with `p` form a categorical fibration. This is
+`categoricalFibrations_boundaryFamilyComparison` for the predicate `IsCategoricalFibration`. -/
 theorem isCategoricalFibration_boundaryFamilyComparison (j : A ⟶ E) [Mono j] {p : X ⟶ S}
     (hp : IsCategoricalFibration p) :
     IsCategoricalFibration (boundaryFamilyComparison j p).π :=
@@ -166,7 +167,7 @@ theorem isRelativeLimitDiagram_boundaryFamilyComparison (j : A ⟶ E) [Mono j] {
   exact isRelativeLimitDiagram_ihom_of_pointwise p c h
 
 /-- A relative limit cone gives extensions from a joined boundary that ends at this cone. -/
-theorem exists_extension_joinBoundary {p : X ⟶ S} {c : simplicialLeftCone K ⟶ X}
+private theorem exists_extension_joinBoundary {p : X ⟶ S} {c : simplicialLeftCone K ⟶ X}
     (hc : IsRelativeLimitDiagram p c) (n : ℕ)
     (a : simplicialJoin (∂Δ[n + 1] : SSet.{u}) K ⟶ X)
     (b : simplicialJoin (Δ[n + 1] : SSet.{u}) K ⟶ S)

@@ -28,7 +28,7 @@ universe u
 
 namespace HigherAlgebra
 
-open FinitePointed (IsFiberwiseOrder IsInert OrdinaryFiber ρ isInert_ρ comp_ρ_toFun_eq_some_iff)
+open FinitePointed (Fiber IsFiberwiseOrder IsInert ρ isInert_ρ comp_ρ_toFun_eq_some_iff)
 
 /-- The objects of the category of operators of the left module operad: a natural number `n` with
 the set of the elements of color `m` in `⟨n⟩`. -/
@@ -45,8 +45,8 @@ variable {X Y Z : LeftModuleOperators.{u}}
 module operad. -/
 def IsOperation (X Y : LeftModuleOperators.{u}) (f : X.1 ⟶ Y.1) : Prop :=
   (∀ i ∈ X.2, ∀ j, f.1.toFun (some i) = some j → j ∈ Y.2) ∧
-  ∀ j ∈ Y.2, (∃! i : OrdinaryFiber f.1 j, i.1 ∈ X.2) ∧
-    ∀ i : OrdinaryFiber f.1 j, i.1 ∈ X.2 → ∀ x : OrdinaryFiber f.1 j, (f.2 j).1 x i
+  ∀ j ∈ Y.2, (∃! i : Fiber f.1 j, i.1 ∈ X.2) ∧
+    ∀ i : Fiber f.1 j, i.1 ∈ X.2 → ∀ x : Fiber f.1 j, (f.2 j).1 x i
 
 /-- The same condition in terms of the union of the orderings of the fibers. -/
 def IsOperationRel {M N : FinitePointed.{u}} (S : Set (ULift.{u} (Fin M.arity)))

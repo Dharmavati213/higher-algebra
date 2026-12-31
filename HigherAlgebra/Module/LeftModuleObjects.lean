@@ -96,8 +96,7 @@ theorem isOperadFibration_leftModule [X.Quasicategory] (hq : IsCocartesianFibrat
     IsOperadFibration (q ≫ leftModuleOperad) leftModuleOperad q :=
   isInfinityOperad_leftModule.1.isOperadFibration_of_isCocartesianFibration hq
 
-/-- A coCartesian fibration over the ∞-operad of left modules is an inner fibration. -/
-theorem innerFibration_of_isCocartesianFibration [X.Quasicategory]
+private theorem innerFibration_of_isCocartesianFibration [X.Quasicategory]
     (hq : IsCocartesianFibration q) : InnerFibration q :=
   HigherToposTheory.SimplicialMap.IsCategoricalFibration.innerFibration
     (isOperadFibration_leftModule hq).2

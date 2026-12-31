@@ -1,5 +1,6 @@
 module
 
+public import HigherAlgebra.FinitePointed.Fiber
 public import HigherAlgebra.Operad.Associative
 
 /-!
@@ -23,19 +24,12 @@ universe u
 
 namespace HigherAlgebra
 
-open FinitePointed (IsFiberwiseOrder IsInert)
+open FinitePointed (Fiber IsFiberwiseOrder)
 
 /-- The linear orderings of a type, as relations. -/
 def LinearOrdering (I : Type u) : Type u :=
   { r : I → I → Prop // (∀ a, r a a) ∧ (∀ a b c, r a b → r b c → r a c) ∧
     (∀ a b, r a b → r b a → a = b) ∧ ∀ a b, r a b ∨ r b a }
-
-/-- The fiber of a map of finite pointed sets over an ordinary element. -/
-def FinitePointed.OrdinaryFiber {M N : FinitePointed.{u}} (α : M ⟶ N)
-    (j : ULift.{u} (Fin N.arity)) : Type u :=
-  { i : ULift.{u} (Fin M.arity) // α.toFun (some i) = some j }
-
-open FinitePointed (OrdinaryFiber)
 
 /-- The objects are natural numbers, which stand for the finite pointed sets `⟨n⟩`. -/
 def FiberOrderedOperators : Type u := ULift.{u} ℕ
@@ -49,7 +43,7 @@ abbrev toFinitePointed (n : FiberOrderedOperators.{u}) : FinitePointed.{u} :=
 /-- A morphism is a map of finite pointed sets with a linear ordering of each fiber over an ordinary
 element. -/
 abbrev Hom (S T : FiberOrderedOperators.{u}) : Type u :=
-  Σ α : toFinitePointed S ⟶ toFinitePointed T, ∀ j, LinearOrdering (OrdinaryFiber α j)
+  Σ α : toFinitePointed S ⟶ toFinitePointed T, ∀ j, LinearOrdering (Fiber α j)
 
 variable {S T U V : FiberOrderedOperators.{u}}
 
@@ -129,14 +123,14 @@ theorem toAssociative_id (S : FiberOrderedOperators.{u}) :
 
 /-- The lexicographic ordering of a fiber of a composite, as a relation. -/
 def compRel (f : Hom S T) (g : Hom T U) (k : ULift.{u} (Fin (toFinitePointed U).arity))
-    (a b : OrdinaryFiber (f.1 ≫ g.1) k) : Prop :=
-  ∃ (ja jb : OrdinaryFiber g.1 k) (ha : f.1.toFun (some a.1) = some ja.1)
+    (a b : Fiber (f.1 ≫ g.1) k) : Prop :=
+  ∃ (ja jb : Fiber g.1 k) (ha : f.1.toFun (some a.1) = some ja.1)
     (hb : f.1.toFun (some b.1) = some jb.1), (g.2 k).1 ja jb ∧
     ∀ h : ja = jb,
       (f.2 jb.1).1 ⟨a.1, ha.trans (congrArg (fun x ↦ some x.1) h)⟩ ⟨b.1, hb⟩
 
 /-- The lexicographic ordering in terms of the unions of the orderings of the fibers. -/
-theorem compRel_iff (f : Hom S T) (g : Hom T U) {k} (a b : OrdinaryFiber (f.1 ≫ g.1) k) :
+theorem compRel_iff (f : Hom S T) (g : Hom T U) {k} (a b : Fiber (f.1 ≫ g.1) k) :
     compRel f g k a b ↔ ∃ i j, f.1.toFun (some a.1) = some i ∧ f.1.toFun (some b.1) = some j ∧
       g.rel i j ∧ (i = j → f.rel a.1 b.1) := by
   constructor
