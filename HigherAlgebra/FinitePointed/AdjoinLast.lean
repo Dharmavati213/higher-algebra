@@ -142,4 +142,32 @@ theorem adjoinLast_map_toFun_eq_last_iff (f : M ⟶ N)
     refine Pointed.Hom.ext (funext fun x ↦ ?_)
     rcases x with - | ⟨⟨x⟩⟩ <;> rfl
 
+/-- The inclusion of the old elements, which is a section of `dropLast`. -/
+@[expose] def oldElements (N : FinitePointed.{u}) : N ⟶ adjoinLast.obj N :=
+  ⟨Option.map fun i ↦ ⟨i.down.castSucc⟩, rfl⟩
+
+theorem oldElements_comp_dropLast (N : FinitePointed.{u}) :
+    oldElements N ≫ dropLast.app N = 𝟙 N := by
+  refine Pointed.Hom.ext (funext fun x ↦ ?_)
+  rcases x with - | ⟨⟨x⟩⟩
+  · rfl
+  · exact dropLastFun_castSucc N x
+
+theorem oldElements_comp_adjoinLastToOne (N : FinitePointed.{u}) :
+    oldElements N ≫ adjoinLastToOne.app N = toOne N := by
+  refine Pointed.Hom.ext (funext fun x ↦ ?_)
+  rcases x with - | ⟨⟨x⟩⟩ <;> rfl
+
+/-- The inclusion of the old elements followed by the projection to the new element is zero, so it
+factors through `⟨0⟩`. -/
+theorem oldElements_comp_ρ_last (N : FinitePointed.{u}) :
+    oldElements N ≫ ρ (adjoinLast.obj N) ⟨Fin.last _⟩ =
+      (⟨fun _ ↦ none, rfl⟩ : N ⟶ .obj 0) ≫ toOne (.obj 0) := by
+  refine Pointed.Hom.ext (funext fun x ↦ ?_)
+  rcases x with - | ⟨⟨x⟩⟩
+  · rfl
+  · change (ρ (adjoinLast.obj N) ⟨Fin.last _⟩).toFun (some ⟨x.castSucc⟩) = none
+    rw [ρ_toFun]
+    simp [adjoinLast, (Fin.castSucc_lt_last x).ne]
+
 end HigherAlgebra.FinitePointed

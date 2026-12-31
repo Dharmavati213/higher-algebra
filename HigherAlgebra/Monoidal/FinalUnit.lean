@@ -63,8 +63,8 @@ theorem IsUnitObject.of_isStronglyCocartesian_of_isStronglyCocartesian (ht : IsU
     rwa [hd, Category.comp_id]
   exact Functor.IsStronglyCocartesian.of_comp (p := π) (f := f) (φ := k)
 
-/-- Suppose that units are final. Then a lift of a map to `⟨1⟩` whose target is a unit is coCartesian
-as soon as some coCartesian lift with the same source goes to a unit. -/
+/-- Suppose that units are final. Then a lift of a map to `⟨1⟩` whose target is a unit is
+coCartesian as soon as some coCartesian lift with the same source goes to a unit. -/
 theorem isStronglyCocartesian_of_isUnitObject (hπ : ∀ z, IsUnitObject π z → IsFinalOverOne π z)
     {f : M ⟶ .obj 1} {k : s ⟶ t} (hk : π.IsStronglyCocartesian f k) (ht : IsUnitObject π t)
     {a : s ⟶ y} (ha : π.IsHomLift f a) (hy : IsUnitObject π y) : π.IsStronglyCocartesian f a := by
@@ -74,7 +74,8 @@ theorem isStronglyCocartesian_of_isUnitObject (hπ : ∀ z, IsUnitObject π z �
   obtain ⟨c, hc, -⟩ := hπ y hy (𝟙 _) h₁
   obtain ⟨d, hd, -⟩ := hπ t ht (𝟙 _) h₂
   have : IsIso c := ⟨d,
-    (hπ t ht (𝟙 _) h₁).unique (by simpa using IsHomLift.comp π (𝟙 _) (𝟙 _) c d) (IsHomLift.id h₁),
+    (hπ t ht (𝟙 _) h₁).unique (by simpa using IsHomLift.comp π (𝟙 _) (𝟙 _) c d)
+      (IsHomLift.id h₁),
     (hπ y hy (𝟙 _) h₂).unique (by simpa using IsHomLift.comp π (𝟙 _) (𝟙 _) d c) (IsHomLift.id h₂)⟩
   have hkc : k ≫ c = a := (hπ y hy f hs).unique (by
     simpa using IsHomLift.comp π f (𝟙 (FinitePointed.obj.{u} 1)) k c) ha
@@ -195,6 +196,69 @@ theorem isUnitObject_of_forall_toFun_ne (hπ : ∀ z, IsUnitObject π z → IsFi
   exact ht'.of_isStronglyCocartesian_of_isStronglyCocartesian (k := b ≫ c)
     (f := β ≫ toOne L) inferInstance hk
 
+omit H in
+/-- Let `x` be an object over `adjoinLast.obj N` with a coCartesian map `e` over `dropLast` to `y`
+and a coCartesian map `d` to its last component. Then the components of `x` are those of `y`
+together with the target of `d`. -/
+theorem exists_components_of_dropLast {x y u : E} {e : x ⟶ y} {d : x ⟶ u}
+    (he : π.IsStronglyCocartesian (dropLast.app N) e)
+    (hd : π.IsStronglyCocartesian (ρ (adjoinLast.obj N) ⟨Fin.last _⟩) d)
+    {z : ULift.{u} (Fin N.arity) → E} {a : ∀ i, y ⟶ z i}
+    (ha : ∀ i, π.IsStronglyCocartesian (ρ N i) (a i)) :
+    ∃ c : Fin (N.arity + 1) → Σ t : E, (x ⟶ t),
+      (∀ i, π.IsStronglyCocartesian (ρ (adjoinLast.obj N) ⟨i⟩) (c i).2) ∧
+      c (Fin.last _) = ⟨u, d⟩ ∧ ∀ i, c (Fin.castSucc i) = ⟨z ⟨i⟩, e ≫ a ⟨i⟩⟩ := by
+  refine ⟨Fin.lastCases ⟨u, d⟩ fun i ↦ ⟨z ⟨i⟩, e ≫ a ⟨i⟩⟩, fun i ↦ ?_, Fin.lastCases_last ..,
+    fun i ↦ Fin.lastCases_castSucc ..⟩
+  induction i using Fin.lastCases with
+  | last =>
+    have hl (c : Σ t : E, (x ⟶ t)) (hc : c = ⟨u, d⟩) :
+        π.IsStronglyCocartesian (ρ (adjoinLast.obj N) ⟨Fin.last _⟩) c.2 := by
+      subst hc
+      exact hd
+    exact hl _ (Fin.lastCases_last ..)
+  | cast i =>
+    have hl (c : Σ t : E, (x ⟶ t)) (hc : c = ⟨z ⟨i⟩, e ≫ a ⟨i⟩⟩) :
+        π.IsStronglyCocartesian (ρ (adjoinLast.obj N) ⟨i.castSucc⟩) c.2 := by
+      subst hc
+      rw [← dropLast_app_comp_ρ]
+      exact Functor.IsStronglyCocartesian.comp (p := π) (f := dropLast.app N) (φ := e)
+        (g := ρ N ⟨i⟩) (ψ := a ⟨i⟩)
+    exact hl _ (Fin.lastCases_castSucc ..)
+
+/-- Let `x` be an object over `adjoinLast.obj N`. A map to `x` is coCartesian if and only if its
+composites with a coCartesian lift of `dropLast` and with the projection to the last component are
+coCartesian. -/
+theorem isStronglyCocartesian_iff_dropLast {x y u : E} {e : x ⟶ y} {d : x ⟶ u}
+    (he : π.IsStronglyCocartesian (dropLast.app N) e)
+    (hd : π.IsStronglyCocartesian (ρ (adjoinLast.obj N) ⟨Fin.last _⟩) d)
+    (f : M ⟶ adjoinLast.obj N) (b : s ⟶ x) (hb : π.IsHomLift f b) :
+    π.IsStronglyCocartesian f b ↔ π.IsStronglyCocartesian (f ≫ dropLast.app N) (b ≫ e) ∧
+      π.IsStronglyCocartesian (f ≫ ρ (adjoinLast.obj N) ⟨Fin.last _⟩) (b ≫ d) := by
+  refine ⟨fun h ↦ ⟨inferInstance, inferInstance⟩, fun ⟨h₁, h₂⟩ ↦ ?_⟩
+  obtain ⟨z, a, ha⟩ := H.exists_components (IsHomLift.codomain_eq π (dropLast.app N) e)
+  obtain ⟨c, hc, hl, hc'⟩ := exists_components_of_dropLast he hd ha
+  refine (H.isStronglyCocartesian_iff (z := fun i ↦ (c i.down).1) (e := fun i ↦ (c i.down).2)
+    (fun i ↦ hc i.down) f b hb).2 ?_
+  rintro ⟨i⟩
+  induction i using Fin.lastCases with
+  | last =>
+    have h (c : Σ t : E, (x ⟶ t)) (hc : c = ⟨u, d⟩) : π.IsStronglyCocartesian
+        (f ≫ ρ (adjoinLast.obj N) ⟨Fin.last _⟩) (b ≫ c.2) := by
+      subst hc
+      exact h₂
+    exact h _ hl
+  | cast i =>
+    have h (c : Σ t : E, (x ⟶ t)) (hc : c = ⟨z ⟨i⟩, e ≫ a ⟨i⟩⟩) : π.IsStronglyCocartesian
+        (f ≫ ρ (adjoinLast.obj N) ⟨i.castSucc⟩) (b ≫ c.2) := by
+      subst hc
+      let g : (𝟭 FinitePointed.{u}).obj N ⟶ .obj 1 := ρ N ⟨i⟩
+      have : π.IsStronglyCocartesian g (a ⟨i⟩) := ha ⟨i⟩
+      rw [← dropLast_app_comp_ρ, ← Category.assoc, ← Category.assoc b]
+      exact Functor.IsStronglyCocartesian.comp (p := π) (f := f ≫ dropLast.app N) (φ := b ≫ e)
+        (g := g) (ψ := a ⟨i⟩)
+    exact h _ (hc' i)
+
 end IsSymmetricMonoidalFibration
 
 /-- The functor `R` with the natural transformation `κ` to the identity adds a unit to the
@@ -212,34 +276,6 @@ namespace IsUnitAdjunction
 variable {R Q : E ⥤ E} {κ : R ⟶ 𝟭 E} (h : IsUnitAdjunction π R κ)
 include h
 
-/-- The components of `R.obj s` are the components of `s` together with a unit. -/
-theorem exists_components {z : ULift.{u} (Fin (π.obj s).arity) → E} {e : ∀ i, s ⟶ z i}
-    (he : ∀ i, π.IsStronglyCocartesian (ρ _ i) (e i)) :
-    ∃ c : Fin ((π.obj s).arity + 1) → Σ t : E, (R.obj s ⟶ t),
-      (∀ i, π.IsStronglyCocartesian (ρ (adjoinLast.obj (π.obj s)) ⟨i⟩) (c i).2) ∧
-      IsUnitObject π (c (Fin.last _)).1 ∧ ∀ i, c (Fin.castSucc i) = ⟨z ⟨i⟩, κ.app s ≫ e ⟨i⟩⟩ := by
-  obtain ⟨u, k, hk, hu⟩ := h.exists_isUnitObject s
-  refine ⟨Fin.lastCases ⟨u, k⟩ fun i ↦ ⟨z ⟨i⟩, κ.app s ≫ e ⟨i⟩⟩, fun i ↦ ?_, ?_, fun i ↦
-    Fin.lastCases_castSucc ..⟩
-  · induction i using Fin.lastCases with
-    | last =>
-      have hl (x : Σ t : E, (R.obj s ⟶ t)) (hx : x = ⟨u, k⟩) :
-          π.IsStronglyCocartesian (ρ (adjoinLast.obj (π.obj s)) ⟨Fin.last _⟩) x.2 := by
-        subst hx
-        exact hk
-      exact hl _ (Fin.lastCases_last ..)
-    | cast i =>
-      have := h.isStronglyCocartesian_app s
-      have hc (x : Σ t : E, (R.obj s ⟶ t)) (hx : x = ⟨z ⟨i⟩, κ.app s ≫ e ⟨i⟩⟩) :
-          π.IsStronglyCocartesian (ρ (adjoinLast.obj (π.obj s)) ⟨i.castSucc⟩) x.2 := by
-        subst hx
-        rw [← dropLast_app_comp_ρ]
-        exact Functor.IsStronglyCocartesian.comp (p := π) (f := dropLast.app (π.obj s))
-          (φ := κ.app s) (g := ρ (π.obj s) ⟨i⟩) (ψ := e ⟨i⟩)
-      exact hc _ (Fin.lastCases_castSucc ..)
-  · exact (congrArg (fun x : Σ t : E, (R.obj s ⟶ t) ↦ IsUnitObject π x.1)
-      (Fin.lastCases_last ..)).mpr hu
-
 /-- Suppose that units are final. Let `g : s ⟶ t` be a coCartesian map such that all components of
 `s` over elements that `π.map g` sends to the basepoint are units. Then `R.map g` is coCartesian. -/
 theorem isStronglyCocartesian_map (H : IsSymmetricMonoidalFibration π)
@@ -249,48 +285,33 @@ theorem isStronglyCocartesian_map (H : IsSymmetricMonoidalFibration π)
     (hg : π.IsStronglyCocartesian (π.map g) g)
     (hz : ∀ i, (π.map g).toFun (some i) = none → IsUnitObject π (z i)) :
     π.IsStronglyCocartesian (adjoinLast.map (π.map g)) (R.map g) := by
-  obtain ⟨c, hc, hu, hc'⟩ := h.exists_components he
-  obtain ⟨y, d, hd⟩ := H.exists_components (s := t) rfl
-  obtain ⟨b, hb, hu', hb'⟩ := h.exists_components hd
+  obtain ⟨u, k, hk, hu⟩ := h.exists_isUnitObject s
+  obtain ⟨u', k', hk', hu'⟩ := h.exists_isUnitObject t
+  have hs := h.isStronglyCocartesian_app s
+  obtain ⟨c, hc, hl, hc'⟩ :=
+    IsSymmetricMonoidalFibration.exists_components_of_dropLast hs hk he
   have hR := h.isHomLift_map g
-  refine (H.isStronglyCocartesian_iff (z := fun i ↦ (b i.down).1) (e := fun i ↦ (b i.down).2)
-    (fun i ↦ hb i.down) _ _ hR).2 ?_
-  rintro ⟨i⟩
-  have := hb i
-  induction i using Fin.lastCases with
-  | last =>
-    obtain ⟨w, k, hk⟩ := H.exists_isStronglyCocartesian
+  refine (H.isStronglyCocartesian_iff_dropLast (h.isStronglyCocartesian_app t) hk' _ _ hR).2
+    ⟨?_, ?_⟩
+  · rw [κ.naturality, Functor.id_map, dropLast.naturality, Functor.id_map]
+    exact Functor.IsStronglyCocartesian.comp (p := π) (f := dropLast.app (π.obj s))
+      (φ := κ.app s) (g := π.map g) (ψ := g)
+  · obtain ⟨w, l, hl'⟩ := H.exists_isStronglyCocartesian
       (IsHomLift.domain_eq π (adjoinLast.map (π.map g)) (R.map g))
       (adjoinLast.map (π.map g) ≫ ρ (adjoinLast.obj (π.obj t)) ⟨Fin.last _⟩)
-    refine isStronglyCocartesian_of_isUnitObject hπ hk ?_ inferInstance hu'
+    refine isStronglyCocartesian_of_isUnitObject hπ hl' ?_ inferInstance hu'
     refine H.isUnitObject_of_forall_toFun_ne hπ (z := fun i ↦ (c i.down).1)
-      (e := fun i ↦ (c i.down).2) (fun i ↦ hc i.down) ?_ hk
+      (e := fun i ↦ (c i.down).2) (fun i ↦ hc i.down) ?_ hl'
     rintro ⟨i⟩ hi
     obtain ⟨⟨a⟩, ha⟩ := Option.ne_none_iff_exists'.1 hi
     replace hi := (adjoinLast_map_toFun_eq_last_iff (π.map g) ⟨i⟩).1
       ((comp_ρ_toFun_eq_some_iff _ _ _ _).1 ha)
     change (π.map g).toFun (dropLastFun _ i) = none at hi
     induction i using Fin.lastCases with
-    | last => exact hu
+    | last => exact (congrArg (fun x : Σ t : E, (R.obj s ⟶ t) ↦ IsUnitObject π x.1) hl).mpr hu
     | cast i =>
       rw [dropLastFun_castSucc] at hi
       exact (congrArg (fun x : Σ t : E, (R.obj s ⟶ t) ↦ IsUnitObject π x.1) (hc' i)).mpr (hz _ hi)
-  | cast i =>
-    have hs := h.isStronglyCocartesian_app s
-    have hx (x : Σ w : E, (R.obj t ⟶ w)) (hx : x = ⟨y ⟨i⟩, κ.app _ ≫ d ⟨i⟩⟩) :
-        π.IsStronglyCocartesian (adjoinLast.map (π.map g) ≫
-          ρ (adjoinLast.obj (π.obj _)) ⟨i.castSucc⟩) (R.map g ≫ x.2) := by
-      subst hx
-      have h₁ : R.map g ≫ κ.app _ ≫ d ⟨i⟩ = κ.app s ≫ g ≫ d ⟨i⟩ := by
-        rw [← Category.assoc, κ.naturality, Category.assoc, Functor.id_map]
-      have h₂ : adjoinLast.map (π.map g) ≫ ρ (adjoinLast.obj (π.obj _)) ⟨i.castSucc⟩ =
-          dropLast.app (π.obj s) ≫ π.map g ≫ ρ (π.obj _) ⟨i⟩ := by
-        rw [← dropLast_app_comp_ρ, ← Category.assoc, dropLast.naturality, Category.assoc,
-          Functor.id_map]
-      rw [h₂]
-      refine h₁ ▸ Functor.IsStronglyCocartesian.comp (p := π) (f := dropLast.app (π.obj s))
-        (φ := κ.app s) (g := π.map g ≫ ρ (π.obj _) ⟨i⟩) (ψ := g ≫ d ⟨i⟩)
-    exact hx _ (hb' i)
 
 /-- Suppose that units are final. Let `μ` be a natural transformation with coCartesian components
 from `R` to a functor with values over `⟨1⟩`, over the active maps `adjoinLastToOne`. If `g` is a

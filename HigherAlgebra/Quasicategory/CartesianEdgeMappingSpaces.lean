@@ -118,6 +118,36 @@ private theorem hasSimplicialHomotopyInverse_of_rlp_terminal {A B : SSet.{u}} (f
     (f := sq.lift ≫ f) (g := 𝟙 B) rfl (terminalIsTerminal.hom_ext _ _)
   exact ⟨sq.lift, ⟨homotopyOfCoherentCylinder H h₀ h₁⟩, ⟨homotopyOfCoherentCylinder H' h₀' h₁'⟩⟩
 
+/-- A decomposition of mapping spaces can be reindexed along a bijection. -/
+theorem IsMappingSpaceProduct.comp_equiv {J J' : Type u} (ε : J ≃ J') {R : J' → C}
+    {r : ∀ j, N ⟶ R j} {f : M ⟶ N} {x y : X _⦋0⦌} {z : J' → X _⦋0⦌} {e : ∀ j, Edge y (z j)}
+    (h : IsMappingSpaceProduct p r f x y z e) :
+    IsMappingSpaceProduct p (fun j ↦ r (ε j)) f x y (fun j ↦ z (ε j)) fun j ↦ e (ε j) := by
+  refine IsMappingSpaceProduct.of_equiv ε.symm ?_
+  have H (g : J' → J') (hg : g = id) :
+      IsMappingSpaceProduct p (fun j ↦ r (g j)) f x y (fun j ↦ z (g j)) fun j ↦ e (g j) := by
+    subst hg
+    exact h
+  exact H (fun j ↦ ε (ε.symm j)) (funext ε.apply_symm_apply)
+
+/-- The composite of an isomorphism over the identity with a Cartesian edge is Cartesian. The
+composite is taken in the homotopy category. -/
+theorem isCartesianEdge_of_isIso_homMk_comp {x x' y : X _⦋0⦌} {k : Edge x x'} {e' : Edge x' y}
+    {e : Edge x y} {r : N ⟶ R} (hk : EdgeOver p k (𝟙 N)) (hk' : IsIso (homMk k))
+    (he' : EdgeOver p e' r) (hc : IsCartesianEdge p (SSet.yonedaEquiv.symm e'.edge))
+    (h : homMk k ≫ homMk e' = homMk e) : IsCartesianEdge p (SSet.yonedaEquiv.symm e.edge) := by
+  obtain ⟨τ⟩ := nonempty_compStruct_iff.2 h
+  have he : EdgeOver p e r := by simpa using hk.comp τ he'
+  obtain ⟨I⟩ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct k).1 hk'
+  refine (isCartesianEdge_iff_isMappingSpaceProduct he).2 fun z M f hz ↦ ?_
+  have h₁ : IsMappingSpaceProduct p (fun _ : PUnit.{u + 1} ↦ 𝟙 N) f z x (fun _ ↦ x') fun _ ↦ k :=
+    (isMappingSpaceProduct_id hk.source f hz).of_invStruct (fun _ ↦ EdgeOver.id hk.source)
+      (fun _ ↦ hk) (fun _ ↦ I) (fun _ ↦ hk) fun _ ↦ Edge.CompStruct.idComp k
+  have h₂ := h₁.sigma (fun _ ↦ (isCartesianEdge_iff_isMappingSpaceProduct he').1 hc z M _ hz)
+    (fun _ ↦ hk) (fun _ _ ↦ he') fun _ _ ↦ τ
+  simp only [Category.id_comp] at h₂
+  exact h₂.comp_equiv (Equiv.uniqueSigma fun _ : PUnit.{u + 1} ↦ PUnit.{u + 1}).symm
+
 /-- Let `p` be a coCartesian fibration and `z` a final object of the fiber over `N`. Then the
 mapping spaces to `z` over a morphism with target `N` decompose along the empty family, that is,
 they are contractible. -/
@@ -145,18 +175,6 @@ theorem isMappingSpaceProduct_of_isFinal_fiber (hp : IsCocartesianFibration p)
         hz _)
       ((LeanFormalizations.Quasicategories.isFinal_iff_rlp_monomorphisms_rightMappingSpace _).1
         (fun n g _ ↦ ⟨Pi.lift fun j ↦ isEmptyElim j, Pi.hom_ext _ _ fun j ↦ isEmptyElim j⟩) _)
-
-/-- A decomposition of mapping spaces can be reindexed along a bijection. -/
-theorem IsMappingSpaceProduct.comp_equiv {J J' : Type u} (ε : J ≃ J') {R : J' → C}
-    {r : ∀ j, N ⟶ R j} {f : M ⟶ N} {x y : X _⦋0⦌} {z : J' → X _⦋0⦌} {e : ∀ j, Edge y (z j)}
-    (h : IsMappingSpaceProduct p r f x y z e) :
-    IsMappingSpaceProduct p (fun j ↦ r (ε j)) f x y (fun j ↦ z (ε j)) fun j ↦ e (ε j) := by
-  refine IsMappingSpaceProduct.of_equiv ε.symm ?_
-  have H (g : J' → J') (hg : g = id) :
-      IsMappingSpaceProduct p (fun j ↦ r (g j)) f x y (fun j ↦ z (g j)) fun j ↦ e (g j) := by
-    subst hg
-    exact h
-  exact H (fun j ↦ ε (ε.symm j)) (funext ε.apply_symm_apply)
 
 /-- Suppose that the mapping spaces to `y` decompose along a family of edges, and that the mapping
 spaces to the target of the edge with index `none` are contractible. Then the mapping spaces to `y`
