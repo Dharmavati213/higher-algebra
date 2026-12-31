@@ -758,6 +758,56 @@ private theorem adjointableDiagrams_of_prismComparison
   exact (adjointableSquare_iff left hγ).2 (adjointable_conj_paste left a b hc
     ((adjointableSquare_iff left hα).1 h₁) ((adjointableSquare_iff left hβ).1 h₂))
 
+/-- The vertical triangle of a prism at the specified horizontal vertex. -/
+private theorem prism_vertical_triangle
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 2) :
+    let f := gridFunctor p (le_refl i) (by decide : (0 : Fin 3) ≤ 1)
+    let g := gridFunctor p (le_refl i) (by decide : (1 : Fin 3) ≤ 2)
+    let k := gridFunctor p (le_refl i) (by decide : (0 : Fin 3) ≤ 2)
+    let τ := lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 (Δ[2] : SSet.{u + 1})) ≫ p
+    ∃ h : SSet.Homotopy k (f ≫ g), Triangle τ f g k h ∧ IsIso (natTransHom h) := by
+  dsimp only
+  apply triangle_exists_homotopy <;>
+    rw [gridFunctor_edge, ← Category.assoc] <;>
+    apply congrArg (· ≫ p) <;>
+    apply CartesianMonoidalCategory.hom_ext <;>
+    (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro j; fin_cases j <;> rfl)
+
+/-- Read the square of a prism between two time vertices on their actual common corners. -/
+private theorem prism_square_exists_comparison
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u})
+    {i j : Fin 3} (hij : i ≤ j) :
+    let G := gridFunctor p (by decide : (0 : Fin 2) ≤ 1) (le_refl i)
+    let U := gridFunctor p (le_refl 0) hij
+    let V := gridFunctor p (le_refl 1) hij
+    let G' := gridFunctor p (by decide : (0 : Fin 2) ≤ 1) (le_refl j)
+    ∃ α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G'),
+      Represents (Δ[1] ◁ stdSimplex.map (SimplexCategory.mkOfLe i j hij) ≫ p) α := by
+  intro G U V G'
+  let k := gridFunctor p (by decide : (0 : Fin 2) ≤ 1) hij
+  let incline := (Δ[1] : SSet.{u + 1}) ◁ stdSimplex.map (SimplexCategory.mkOfLe i j hij)
+  let τ₁ := lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ incline ≫ p
+  let τ₂ := lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ incline ≫ p
+  have h₁ : ∃ f₁ : SSet.Homotopy k (G ≫ V), Triangle τ₁ G V k f₁ ∧ IsIso (natTransHom f₁) := by
+    apply triangle_exists_homotopy <;>
+      simp only [G, V, k, gridFunctor_edge, τ₁, ← Category.assoc] <;>
+      apply congrArg (· ≫ p) <;>
+      apply CartesianMonoidalCategory.hom_ext <;>
+      (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+  have h₂ : ∃ f₂ : SSet.Homotopy k (U ≫ G'), Triangle τ₂ U G' k f₂ ∧ IsIso (natTransHom f₂) := by
+    apply triangle_exists_homotopy <;>
+      simp only [U, G', k, gridFunctor_edge, τ₂, ← Category.assoc] <;>
+      apply congrArg (· ≫ p) <;>
+      apply CartesianMonoidalCategory.hom_ext <;>
+      (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro l; fin_cases l <;> rfl)
+  obtain ⟨f₁, ht₁, hi₁⟩ := h₁
+  obtain ⟨f₂, ht₂, hi₂⟩ := h₂
+  let a := asIso (natTransHom f₁)
+  let b := asIso (natTransHom f₂)
+  refine ⟨a.symm ≪≫ b, k, f₁, f₂, ht₁, ht₂, ?_⟩
+  change a.hom ≫ a.inv ≫ b.hom = b.hom
+  exact a.hom_inv_id_assoc _
+
 end CatInfinity
 
 end HABook
