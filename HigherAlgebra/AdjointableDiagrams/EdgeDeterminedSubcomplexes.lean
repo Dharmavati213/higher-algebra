@@ -137,4 +137,75 @@ theorem quasicategory_and_categoricalFibrations_ι_of_edges [S.Quasicategory]
     ⟨homMk (e'.toSubcomplex A heA'), key e e' (by rw [he', IsIso.hom_inv_id]) heA heA',
       key e' e (by rw [he', IsIso.inv_hom_id]) heA' heA⟩, rfl⟩
 
+/-- If the inclusion of `A` is an inner fibration, then `A` contains a simplex of dimension at least
+2 as soon as it contains all its faces except the face opposite to the vertex 1. -/
+theorem mem_of_δ_mem [InnerFibration A.ι] {n : ℕ} (σ : S _⦋n + 2⦌)
+    (h : ∀ j : Fin (n + 3), j ≠ 1 → S.δ j σ ∈ A.obj _) : σ ∈ A.obj _ := by
+  have hf {k : ℕ} (x : Δ[n + 2] _⦋k⦌) (hx : x ∈ (horn (n + 2) 1).obj _) :
+      (SSet.yonedaEquiv.symm σ).app _ x ∈ A.obj _ := by
+    obtain ⟨j, hj, hx⟩ := (mem_horn_iff_notMem_range _ _).1 hx
+    obtain ⟨φ, rfl⟩ := stdSimplex.objEquiv.symm.surjective x
+    have hφ := SimplexCategory.factor_δ_spec φ j fun a ha ↦ hx ⟨a, ha⟩
+    change S.map φ.op σ ∈ A.obj _
+    rw [← hφ, op_comp, Functor.map_comp_apply]
+    exact A.map _ (h j hj)
+  let g : (Λ[n + 2, 1] : SSet.{u}) ⟶ (A : SSet.{u}) :=
+    Subcomplex.lift ((horn (n + 2) 1).ι ≫ SSet.yonedaEquiv.symm σ) (by
+      rintro ⟨k⟩ _ ⟨x, rfl⟩
+      exact hf x.1 x.2)
+  have : HasLiftingProperty (horn.{u} (n + 2) 1).ι A.ι :=
+    mem_innerFibrations A.ι _ (horn_ι_mem_innerHornInclusions (by simp)
+      (by rw [Fin.lt_def]; simp))
+  have sq : CommSq g (horn.{u} (n + 2) 1).ι A.ι (SSet.yonedaEquiv.symm σ) :=
+    ⟨Subcomplex.lift_ι _ _⟩
+  have h' := congrArg SSet.yonedaEquiv sq.fac_right
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h'
+  rw [← h']
+  exact (SSet.yonedaEquiv sq.lift).2
+
+/-- If the inclusion of `A` is an inner fibration, then `A` contains a simplex as soon as it
+contains all its edges. -/
+theorem mem_of_edges [InnerFibration A.ι] (n : ℕ) (σ : S _⦋n⦌)
+    (h : ∀ θ : ⦋1⦌ ⟶ ⦋n⦌, S.map θ.op σ ∈ A.obj _) : σ ∈ A.obj _ := by
+  induction n with
+  | zero =>
+    have h' := A.map (SimplexCategory.δ 0).op (h (SimplexCategory.σ 0))
+    rw [Set.mem_preimage, ← Functor.map_comp_apply, ← op_comp,
+      Subsingleton.elim (SimplexCategory.δ 0 ≫ _) (𝟙 _), op_id, Functor.map_id_apply] at h'
+    exact h'
+  | succ n ih =>
+    cases n with
+    | zero => simpa using h (𝟙 _)
+    | succ n =>
+      refine mem_of_δ_mem σ fun j _ ↦ ih _ fun θ ↦ ?_
+      have := h (θ ≫ SimplexCategory.δ j)
+      rwa [op_comp, Functor.map_comp_apply] at this
+
+/-- Let `S` be a quasicategory and let `A` be a subcomplex whose inclusion is an inner fibration. If
+`A` contains all equivalences whose source lies in `A`, then its inclusion is a categorical
+fibration. -/
+theorem categoricalFibrations_ι_of_innerFibration [S.Quasicategory] [InnerFibration A.ι]
+    (hiso : ∀ (x y : S _⦋0⦌) (e : Edge x y), IsIso (homMk e) → x ∈ A.obj _ → e.edge ∈ A.obj _) :
+    categoricalFibrations A.ι :=
+  (quasicategory_and_categoricalFibrations_ι_of_edges mem_of_edges
+    (fun τ h₂ h₀ ↦ A.map (SimplexCategory.δ 1).op (mem_of_δ_mem τ fun j hj ↦ by
+      fin_cases j
+      exacts [h₀, (hj rfl).elim, h₂])) hiso).2
+
+/-- Let `U` be an inner fibration of quasicategories that is injective. If the range of `U` contains
+all equivalences whose source lies in it, then `U` is a categorical fibration. -/
+theorem categoricalFibrations_of_mono {T : SSet.{u}} (U : T ⟶ S) [S.Quasicategory] [Mono U]
+    [InnerFibration U] (hiso : ∀ (x y : S _⦋0⦌) (e : Edge x y), IsIso (homMk e) →
+      x ∈ Set.range (U.app (op ⦋0⦌)) → e.edge ∈ Set.range (U.app (op ⦋1⦌))) :
+    categoricalFibrations U := by
+  have hA : Subcomplex.toRange U ≫ (Subcomplex.range U).ι = U := Subfunctor.toRange_ι U
+  have hU : IsIso (Subcomplex.toRange U) := inferInstanceAs (IsIso (Subfunctor.toRange U))
+  have : InnerFibration (Subcomplex.range U).ι :=
+    (innerFibration_iff _).2 ((innerFibrations.arrow_mk_iso_iff
+      (Arrow.isoMk (asIso (Subcomplex.toRange U)) (Iso.refl _)
+        (hA.trans (Category.comp_id _).symm))).1 ((innerFibration_iff _).1 ‹_›))
+  have h := categoricalFibrations_ι_of_innerFibration (A := Subcomplex.range U) hiso
+  rw [← hA]
+  exact MorphismProperty.comp_mem _ _ _ (categoricalFibrations.of_isIso _) h
+
 end HigherAlgebra.AdjointableDiagrams
