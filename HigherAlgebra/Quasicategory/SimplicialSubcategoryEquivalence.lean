@@ -118,9 +118,9 @@ private theorem mk_eq_mk_of_edge {X : SSet.{u}} {Q : X _⦋0⦌ → Prop}
 
 /-- **Equivalences between subcategories of nerves.** Let `F` be a simplicial functor between
 simplicial categories whose mapping spaces are Kan complexes, and suppose that it respects the
-properties of objects and of maps. If `F` is a weak homotopy equivalence on the mapping spaces of
-the subcategories, and if every object with the property `P'` is equivalent to the value of `F` at an
-object with the property `P`, then `F` gives an equivalence between the subcategories of the
+properties of objects and of maps. If `F` is a weak homotopy equivalence on the mapping spaces
+of the subcategories, and if every object with the property `P'` is equivalent to the value of `F`
+at an object with the property `P`, then `F` gives an equivalence between the subcategories of the
 nerves. -/
 theorem exists_categoricalEquivalences_nerveSubcategory (h : IsSimplicialSubcategoryData P R)
     (h' : IsSimplicialSubcategoryData P' R') (F : C ⟶ D)
