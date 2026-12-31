@@ -4,7 +4,7 @@ public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.PresentableFibrations
 import HigherAlgebra.Fibrations.SectionEvaluation
-import HigherAlgebra.Quasicategory.EdgeEndpoints
+import HigherAlgebra.Quasicategory.CocartesianFamilyExtension
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 
 /-!
@@ -102,9 +102,9 @@ private theorem mor_of_isAssociatedLeft (C : LimitClosedCatSubcategory.{u, v})
     exact SSet.yonedaEquiv.symm.injective h
   have sq := IsPullback.of_hasPullback p (SSet.yonedaEquiv.symm f.edge)
   obtain ⟨φ, hφ⟩ := exists_fiber_iso_of_isPullback sq
-    (hinj ((SSet.const_comp _ _).symm.trans (const_zero_comp_edge f)))
+    (hinj ((SSet.const_comp _ _).symm.trans (const_zero_comp_edge f _)))
   obtain ⟨ψ, hψ⟩ := exists_fiber_iso_of_isPullback sq
-    (hinj ((SSet.const_comp _ _).symm.trans (const_one_comp_edge f)))
+    (hinj ((SSet.const_comp _ _).symm.trans (const_one_comp_edge f _)))
   have hφ' := (Iso.inv_comp_eq _).2 hφ.symm
   have h := hC' f (φ.inv ≫ F ≫ ψ.hom) (φ.inv ▷ _ ≫ H ≫ pullback.fst _ _) ?_ ?_ ?_ fun x ↦ ?_
   · have h₁ := C.mor_comp (C.mor_comp (C.mor_of_iso φ (C.obj_of_iso φ.symm (hC s))) h)

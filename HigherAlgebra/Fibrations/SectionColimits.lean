@@ -9,7 +9,8 @@ import all HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 import all LeanFormalizations.Quasicategories.CofinalComposition
 import HigherAlgebra.Fibrations.LocallyCocartesianEdges
 import HigherAlgebra.Fibrations.SectionEvaluation
-import HigherAlgebra.Quasicategory.EdgeEndpoints
+import HigherAlgebra.Quasicategory.CocartesianFamilyExtension
+import HigherAlgebra.Quasicategory.NerveCommaObject
 import HigherAlgebra.Quasicategory.RelativeColimitFamilies
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.PresheafRecognition
@@ -65,11 +66,6 @@ structure IsTransport {s t : S _⦋0⦌} (f : Edge s t) (a : A ⟶ strictFiber p
   /-- The cylinder consists of locally coCartesian edges. -/
   isLocallyCocartesianEdge (x : A _⦋0⦌) :
     IsLocallyCocartesianEdge p (lift (SSet.const x) (𝟙 _) ≫ H)
-
-private theorem const_injective {s t : S _⦋0⦌}
-    (h : (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S) = SSet.const t) : s = t := by
-  rw [← SSet.yonedaEquiv_symm_zero, ← SSet.yonedaEquiv_symm_zero] at h
-  exact SSet.yonedaEquiv.symm.injective h
 
 private theorem exists_cylinder_of_transport {e : (Δ[1] : SSet.{u}) ⟶ S}
     {a : A ⟶ endpointFiber p e 1} (t : Transport p e a) :
@@ -144,7 +140,7 @@ theorem isRelativeColimitDiagram_of_isTransport [S.Quasicategory]
     ⟨_, _, Edge.mk' (SSet.yonedaEquiv e), SSet.yonedaEquiv.symm_apply_apply e⟩
   obtain rfl : s' = s := by
     have h := (δ_one_comp_edge f).symm.trans he
-    exact const_injective h
+    exact Quasicategory.const_vertex_injective h
   have key {w : (Δ[0] : SSet.{u}) ⟶ S} (hw : w = SSet.const t)
       (d : simplicialRightCone K ⟶ pullback p w)
       (hd : ∀ b : simplicialRightCone K ⟶ strictFiber p t,
@@ -286,9 +282,11 @@ private theorem isCocartesianEdge_of_isTransport (hp : IsLocallyCocartesianFibra
   let q := pullback.snd p e
   have : InnerFibration q := inferInstance
   have hs : e.app _ (stdSimplex.obj₀Equiv.symm 0) = s :=
-    const_injective ((SSet.const_comp _ _).symm.trans (Quasicategory.const_zero_comp_edge f))
+    Quasicategory.const_vertex_injective
+      ((SSet.const_comp _ _).symm.trans (Quasicategory.const_zero_comp_edge f _))
   have ht : e.app _ (stdSimplex.obj₀Equiv.symm 1) = t :=
-    const_injective ((SSet.const_comp _ _).symm.trans (Quasicategory.const_one_comp_edge f))
+    Quasicategory.const_vertex_injective
+      ((SSet.const_comp _ _).symm.trans (Quasicategory.const_one_comp_edge f _))
   have hs' : (c ≫ strictFiberSectionEvaluation p s) ≫ pullback.fst _ _ =
       c ≫ pullback.fst _ _ ≫ evalAtVertex s X := by
     rw [Category.assoc, strictFiberSectionEvaluation_fst]
