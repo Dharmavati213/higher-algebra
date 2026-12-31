@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
-import HigherToposTheory.Chapter1.RealizedKanComparison
 import HigherToposTheory.Chapter4.NerveFunctorInvariance
 import HigherToposTheory.Chapter5.CompactlyGeneratedEquivalence
 
@@ -12,9 +11,9 @@ import HigherToposTheory.Chapter5.CompactlyGeneratedEquivalence
 Let `C` and `D` be simplicial categories, and consider the simplicial subcategories given by the
 objects with a property `P` or `P'` and the vertices of the mapping spaces with a property `R` or
 `R'`. A simplicial functor `F : C ⟶ D` that respects these properties restricts to a simplicial
-functor `restrict F` between the subcategories. We give a criterion for the map between the
-subcategories of the nerves to be an equivalence
-(`exists_categoricalEquivalences_nerveSubcategory`): the maps of mapping spaces are homotopy
+functor between the subcategories (`restrictSimplicialFunctor`). We give a criterion for the map
+between the subcategories of the nerves to be an equivalence
+(`exists_categoricalEquivalences_nerveSubcategory`): the maps of mapping spaces are weak homotopy
 equivalences, and every object with the property `P'` is equivalent, inside the subcategory, to the
 value of `F` at an object with the property `P`.
 -/
@@ -24,8 +23,6 @@ public section
 open CategoryTheory EnrichedCategory HigherToposTheory HomotopicalAlgebra MonoidalCategory
   Opposite SSet
 open HigherToposTheory.SimplicialMap (IsCategoricalEquivalence)
-open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse SimplicialComponents.of
-  SimplicialComponents.homMk)
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -95,7 +92,7 @@ theorem restrictSimplicialFunctor_comp_inclusion :
 
 end
 
-/-- Two vertices of a subcomplex spanned by vertices are in the same connected component if they are
+/-- Two vertices of a subcomplex spanned by vertices are in the same component if they are
 joined by an edge of the simplicial set. -/
 private theorem mk_eq_mk_of_edge {X : SSet.{u}} {Q : X _⦋0⦌ → Prop}
     {a b : (vertexSpannedSubcomplex Q : SSet.{u}) _⦋0⦌} (e : SSet.Edge a.1 b.1) :
@@ -121,8 +118,8 @@ private theorem mk_eq_mk_of_edge {X : SSet.{u}} {Q : X _⦋0⦌ → Prop}
 
 /-- **Equivalences between subcategories of nerves.** Let `F` be a simplicial functor between
 simplicial categories whose mapping spaces are Kan complexes, and suppose that it respects the
-properties of objects and of maps. If `F` is a homotopy equivalence on the mapping spaces of the
-subcategories, and if every object with the property `P'` is equivalent to the value of `F` at an
+properties of objects and of maps. If `F` is a weak homotopy equivalence on the mapping spaces of
+the subcategories, and if every object with the property `P'` is equivalent to the value of `F` at an
 object with the property `P`, then `F` gives an equivalence between the subcategories of the
 nerves. -/
 theorem exists_categoricalEquivalences_nerveSubcategory (h : IsSimplicialSubcategoryData P R)
@@ -136,7 +133,7 @@ theorem exists_categoricalEquivalences_nerveSubcategory (h : IsSimplicialSubcate
     (hF : ∀ x y, P x → P y → ∃ f : (vertexSpannedSubcomplex (R x y) : SSet.{u}) ⟶
       (vertexSpannedSubcomplex (R' (F.obj x) (F.obj y)) : SSet.{u}),
         f ≫ (vertexSpannedSubcomplex _).ι = (vertexSpannedSubcomplex _).ι ≫ F.map x y ∧
-          HasSimplicialHomotopyInverse f)
+          simplicialGeometricWeakEquivalences f)
     (hS : ∀ y, P' y → ∃ (x : C) (f : (F.obj x ⟶[SSet.{u}] y) _⦋0⦌)
       (g : (y ⟶[SSet.{u}] F.obj x) _⦋0⦌), P x ∧ R' _ _ f ∧ R' _ _ g ∧
         Nonempty (SSet.Edge (compVertex f g) (idVertex (F.obj x))) ∧
@@ -169,7 +166,7 @@ theorem exists_categoricalEquivalences_nerveSubcategory (h : IsSimplicialSubcate
             (range_vertexSpannedSubcomplex_ι_comp_map_le F hR x.1 y.1 x.2 y.2)).trans hf.symm)
       refine cast (congrArg (fun k ↦ IsIso (simplicialGeometricWeakEquivalences.Q.map k))
         this.symm) ?_
-      exact Localization.inverts _ _ _ (simplicialGeometricWeakEquivalences_of_homotopyInverse hf')
+      exact Localization.inverts _ _ _ hf'
     · let y' : h'.simplicialSubcategory := y
       obtain ⟨x, f, g, hx, hf, hg, ⟨e₁⟩, ⟨e₂⟩⟩ := hS y'.1 y'.2
       let x' : h.simplicialSubcategory := ⟨x, hx⟩

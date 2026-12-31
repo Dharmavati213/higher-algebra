@@ -66,8 +66,9 @@ theorem exists_categoricalEquivalences_overMappingSpace_comp (w : F ≫ r = q)
     ((pullback.lift_snd _ _ _).trans (Category.comp_id _).symm) (pullback.lift_fst _ _ _)
 
 omit [Y.Quasicategory] [S.Quasicategory] in
-/-- The map given by a vertex of the simplicial set of maps over `S`. -/
-private theorem overMappingSpaceVertexEquiv_left
+/-- A vertex of the simplicial set of maps over `S` is a map. As a map of simplicial sets it is the
+vertex of the simplicial set of all maps. -/
+theorem overMappingSpaceVertexEquiv_left
     (x : (overMappingSpace (Over.mk a) (Over.mk q)) _⦋0⦌) :
     (overMappingSpaceVertexEquiv (Over.mk a) (Over.mk q) x).left =
       (functionSpaceVertexEquiv X Y).symm
