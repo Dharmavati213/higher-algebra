@@ -1,6 +1,6 @@
 {
   "ref": "7.3.1.12",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.tangentBundleLimitsColimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6176#issuecomment-8249672114",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.tangentBundleLimitsColimits",
   "implementation": "HigherAlgebra.Presentable.isColimitDiagram_iff_of_presentableFibration",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6208#issuecomment-8252630341",
+    "sha256": "372c70d72fd1c8ba67180d9a525ebb8444caf307bf2c9bf1364e1bf315c4e0c9"
+  }
 }
