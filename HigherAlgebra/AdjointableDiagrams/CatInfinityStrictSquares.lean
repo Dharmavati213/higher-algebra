@@ -335,6 +335,13 @@ private theorem toFunctor_edge (G : FibrantArrow catInfinitySimplicial.{u}) :
   exact (congrArg Subtype.val (coherentNerveEdgeOfPoint_eq (C := catInfinitySimplicial.{u})
     (b := G.src) (c := G.tgt) _)).trans rfl
 
+/-- The functor to the arrows of `Cat∞` sends an arrow to the edge given by its functor. -/
+theorem functionSpaceVertexEquiv_symm_toArrows (G : FibrantArrow catInfinitySimplicial.{u}) :
+    (functionSpaceVertexEquiv _ _).symm
+        ((FibrantArrow.toArrows catInfinitySimplicial.{u}).app _ (FibrantArrow.vertex _ G)) =
+      ((catInfinity.edgeEquiv G.src G.tgt).symm G.toFunctor).val :=
+  (FibrantArrow.toArrows_vertex _ _).trans (toFunctor_edge _)
+
 private theorem ι_comp_uncurry_toArrows (x : Fin 2) (G : FibrantArrow catInfinitySimplicial.{u})
     (hG : obj ((simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})).map
       ((⦋0⦌ : SimplexCategory).const ⦋1⦌ x).op s) 0 = G) :
@@ -345,7 +352,8 @@ private theorem ι_comp_uncurry_toArrows (x : Fin 2) (G : FibrantArrow catInfini
   refine Eq.trans ?_ (((LocalEquivalences.functionSpaceVertexEquiv_symm_app
     (FibrantArrow.toArrows catInfinitySimplicial.{u})
     ((simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})).map
-      ((⦋0⦌ : SimplexCategory).const ⦋1⦌ x).op s)).symm.trans ?_).trans (toFunctor_edge _))
+      ((⦋0⦌ : SimplexCategory).const ⦋1⦌ x).op s)).symm.trans ?_).trans
+      (functionSpaceVertexEquiv_symm_toArrows _))
   · rw [uncurry_natural_left, ← Category.assoc]
     refine congrArg (· ≫ _) ?_
     apply CartesianMonoidalCategory.hom_ext
@@ -353,8 +361,7 @@ private theorem ι_comp_uncurry_toArrows (x : Fin 2) (G : FibrantArrow catInfini
     · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
         CartesianMonoidalCategory.lift_snd_assoc, CartesianMonoidalCategory.lift_snd]
       exact (SSet.const_comp _ _).trans (congrArg SSet.const rfl)
-  · refine Eq.trans ?_ (FibrantArrow.toArrows_vertex _ _)
-    refine congrArg (fun t ↦ (functionSpaceVertexEquiv _ _).symm
+  · refine congrArg (fun t ↦ (functionSpaceVertexEquiv _ _).symm
       ((FibrantArrow.toArrows catInfinitySimplicial.{u}).app _ t)) ?_
     exact (Equiv.eq_symm_apply (coherentNerveVertexEquiv _)).2
       (coherentNerveVertexEquiv_eval _)
