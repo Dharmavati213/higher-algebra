@@ -1,6 +1,6 @@
 {
   "ref": "6.1.1.10",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.nExcisiveApproximation",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5695#issuecomment-8191922335",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.nExcisiveApproximation",
   "implementation": "HigherAlgebra.Excision.exists_leftAdjoint_nExcisiveFunctors_ι",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6168#issuecomment-8251181369",
+    "sha256": "1c782977b38c63d6635e5fd5a5ba58ae6a9b80d4a7799b26d15a8bf056e16efb"
+  }
 }
