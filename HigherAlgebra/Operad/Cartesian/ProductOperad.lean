@@ -19,7 +19,7 @@ Let `q : E ⟶ N(Fin∗)` with `ev` classify diagrams on chosen subsets in a qua
 finite products. We show that the full subcategory of the objects with product values is an
 ∞-operad (`IsSubsetDiagramObject.isInfinityOperad_productObjects`). It is also a coCartesian
 fibration, so it is a symmetric monoidal ∞-category. Its fiber over `⟨1⟩` is equivalent to `D`
-(`IsSubsetDiagramObject.categoricalEquivalences_nerveFiberι_allInputs`).
+(`IsSubsetDiagramObject.categoricalEquivalences_valueAt_univ`).
 
 An object over `N` with product values is given by its values at the elements of `N`. The transport
 along the map `ρ N i` does not change the value at `i`. So the Segal condition follows from the

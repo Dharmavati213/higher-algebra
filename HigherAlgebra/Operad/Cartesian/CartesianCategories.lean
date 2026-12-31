@@ -6,8 +6,8 @@ public import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 import HigherAlgebra.Operad.BifibrantPreoperads
 import HigherAlgebra.Operad.Cartesian.FiniteProducts
-import HigherAlgebra.Operad.Cartesian.ProductOperadCartesian
 import HigherAlgebra.Operad.Cartesian.ProductOperad
+import HigherAlgebra.Operad.Cartesian.ProductOperadCartesian
 import HigherAlgebra.Operad.Cartesian.SubsetDiagramObjects
 import HigherAlgebra.Operad.Cartesian.SymmetricMonoidalFunctors
 import HigherAlgebra.Operad.Cartesian.SymmetricMonoidalRestriction
@@ -19,20 +19,30 @@ import HigherAlgebra.Quasicategory.SpannedCores
 import HigherAlgebra.SimplicialSet.InternalHomLift
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
+import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 import HigherToposTheory.Chapter6.LTopCoherentNerve
-import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 
 /-!
 # Cartesian symmetric monoidal ∞-categories and ∞-categories with finite products
+
+The functor `SmallInfinityOperad.underlyingFunctor` sends an ∞-operad to its fiber over `⟨1⟩`. We
+show that it gives an equivalence from the ∞-category of Cartesian symmetric monoidal ∞-categories
+and symmetric monoidal functors to the ∞-category of ∞-categories with finite products and functors
+that preserve finite products (`SmallInfinityOperad.exists_categoricalEquivalences_isCartesian`).
+
+On mapping spaces we use that restriction to the fibers over `⟨1⟩` is an equivalence of
+∞-categories of functors, and pass to the largest Kan complexes. Every ∞-category `C` with finite
+products is equivalent to the fiber of the symmetric monoidal ∞-category of objects with product
+values in `C`, so the functor is essentially surjective.
 -/
 
 public section
 
 open CategoryTheory EnrichedCategory HigherAlgebra.MarkedOver HigherAlgebra.Quasicategory Limits
   MonoidalCategory MonoidalClosed Opposite SSet
-open HigherToposTheory (AreHomotopic AdmitsFiniteProducts IsCocartesianEdge IsCocartesianFibration
+open HigherToposTheory (AdmitsFiniteProducts AreHomotopic IsCocartesianEdge IsCocartesianFibration
   PreservesFiniteProductDiagrams catInfinity catInfinitySimplicial fullSubcategory
   nerveSubcategory overMappingSpace simplicialGeometricWeakEquivalences simplicialNerveFunctor
   simplicialULiftExpComparison vertexSpannedSubcomplex)

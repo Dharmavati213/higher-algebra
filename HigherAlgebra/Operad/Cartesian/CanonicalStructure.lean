@@ -18,6 +18,13 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # The tensor product of all components is a weak Cartesian structure
+
+Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category. The functor `T` takes the tensor product
+of all components of an object of `X`, with values in the fiber over `⟨1⟩`. If the unit is final,
+then `T` is defined on all maps of `X` and inverts the coCartesian maps over active maps
+(`IsTotalTensorProduct.isIso_map`). If `p` is Cartesian, then `T` is a weak Cartesian structure
+(`IsTotalTensorProduct.isWeakCartesianStructure`), and its restriction to the fiber over `⟨1⟩` is
+isomorphic to the identity (`IsTotalTensorProduct.nonempty_iso`).
 -/
 
 public section

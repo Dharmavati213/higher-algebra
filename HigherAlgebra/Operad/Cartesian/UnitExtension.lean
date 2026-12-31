@@ -13,6 +13,11 @@ import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 
 /-!
 # Adding a final unit to the components of an object
+
+Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category with a final unit. We construct a functor
+from `X` to itself that adds a unit to the components of each object, together with a natural
+transformation to the identity that forgets this unit (`HasFinalUnit.exists_unitExtension`). In the
+homotopy category this gives the data of `IsUnitAdjunction` (`HasFinalUnit.isUnitAdjunction`).
 -/
 
 public section

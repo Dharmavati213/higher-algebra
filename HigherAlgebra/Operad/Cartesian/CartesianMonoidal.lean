@@ -16,6 +16,16 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # Cartesian symmetric monoidal ∞-categories
+
+A symmetric monoidal ∞-category is Cartesian if its unit is final and the tensor product of two
+objects is their product (`IsCartesianMonoidal`). The projections are given by the maps to the unit.
+The definition uses all choices of a unit and a tensor product, and such choices exist
+(`exists_isTensorChoice`).
+
+We translate this property to homotopy categories. The unit is final in the sense of `HasFinalUnit`
+(`IsCartesianMonoidal.hasFinalUnit`). Each pair of objects has two maps in the homotopy category
+that replace one of the objects by a unit, and the tensor products of these maps exhibit the tensor
+product of the pair as a product (`IsCartesianMonoidal.exists_exhibitsProduct`).
 -/
 
 public section

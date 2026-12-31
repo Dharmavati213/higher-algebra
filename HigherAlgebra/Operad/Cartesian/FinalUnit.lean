@@ -17,6 +17,12 @@ import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
 # Symmetric monoidal ∞-categories with a final unit
+
+Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category whose unit is a final object of the fiber
+over `⟨1⟩` (`HasFinalUnit`). Then mapping spaces to a unit are contractible, also for sources over
+other objects (`HasFinalUnit.isMappingSpaceProduct`). So each object over `N` is the target of a
+Cartesian edge that forgets one more component, and this component is a unit
+(`HasFinalUnit.exists_isCartesianEdge_dropLast`).
 -/
 
 public section
