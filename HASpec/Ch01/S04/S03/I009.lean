@@ -27,8 +27,11 @@ spectra `X` whose space `Ω∞(X)` is contractible. `Sp≥0` is the full subcate
 
 A small sifted simplicial set is a `u`-small simplicial set `K : SSet.{u + 1}` satisfying
 `IsSifted K` (HTT, Definition 5.5.8.1). Although the printed proof cites HTT Lemma 7.2.2.10
-(which omits a finite-limits hypothesis in the printed HTT text), here it is applied only to `S`
-and `S≥n`, which admit all finite limits, so the statement of Proposition 1.4.3.9 is unaffected. -/
+(which omits a finite-limits hypothesis in the printed HTT text), the corrected pinned HTT 7.2.2.10
+(`HigherToposTheory/Chapter7/PointedGroupObjects.lean#L1688-L1693`) takes finite limits of the
+ambient category (`S`, which admits all finite limits) and restricts the ambient
+group-object/delooping comparison by connectivity, and the final application on HA p. 153 is at `S`
+directly, so the statement of Proposition 1.4.3.9 is unaffected. -/
 @[expose] public def HASpec.omegaInfinityPreservesSiftedColimits : Prop :=
   let vertex {D : SSet.{u + 1}} (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ D) (i j : Fin 2) : D _⦋0⦌ :=
     σ.app (op ⦋0⦌) (squareShapeVertex i j)
