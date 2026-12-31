@@ -1,6 +1,6 @@
 {
   "ref": "1.4.2.25",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.spectrumObjectsPointedLoopTower",
   "proof": "HABook.spectrumObjectsPointedLoopTower",
   "implementation": "HigherAlgebra.Spectra.spectrumObjects_pointedLoopTower",
@@ -8,5 +8,9 @@
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5734#issuecomment-8195287979",
     "sha256": "e26934695feaab0229fce707ecd667d815bee24d08432330f90d36bd67405e5d"
+  },
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5943#issuecomment-8257848971",
+    "sha256": "ebb633189092361f18b219d4b39ba5079d47688e3e2708f0942883d0350c41b3"
   }
 }
