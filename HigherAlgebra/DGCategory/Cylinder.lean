@@ -145,4 +145,77 @@ theorem d_desc {r : ℤ} (hr : p + -1 = r) : (D.Map Z Y).d p r (c.desc hq a b e)
 
 end Cylinder
 
+variable {D} in
+/-- Let `i₀` and `i₁` be cycles of degree `0` from `X` to `Z`, let `h` be a homotopy between them,
+and suppose that an element of `D.Map Z X` or `D.Map Z Z` is zero if its composites with `i₀`, `i₁`
+and `h` are zero. Two projections `r₀` and `r₁` that are orthogonal to the other maps then extend to
+the structure of a cylinder. -/
+theorem nonempty_cylinder {X Z : C} (i₀ i₁ : (D.Map X Z).X 0) (h : (D.Map X Z).X 1)
+    (r₀ r₁ : (D.Map Z X).X 0) (d_i₀ : (D.Map X Z).d 0 (-1) i₀ = 0)
+    (d_i₁ : (D.Map X Z).d 0 (-1) i₁ = 0) (d_h : (D.Map X Z).d 1 0 h = i₀ - i₁)
+    (r₀_i₀ : D.comp (add_zero 0) r₀ i₀ = D.one X) (r₀_i₁ : D.comp (add_zero 0) r₀ i₁ = 0)
+    (r₀_h : D.comp (zero_add 1) r₀ h = 0) (r₁_i₀ : D.comp (add_zero 0) r₁ i₀ = 0)
+    (r₁_i₁ : D.comp (add_zero 0) r₁ i₁ = D.one X) (r₁_h : D.comp (zero_add 1) r₁ h = 0)
+    (ext : ∀ (Y : C) (p : ℤ) (z : (D.Map Z Y).X p), D.comp (add_zero p) z i₀ = 0 →
+      D.comp (add_zero p) z i₁ = 0 → D.comp (rfl : p + 1 = p + 1) z h = 0 → z = 0) :
+    Nonempty (D.Cylinder X Z) := by
+  let δ (r : (D.Map Z X).X 0) : (D.Map Z X).X (-1) := (D.Map Z X).d 0 (-1) r
+  -- The Leibniz rule gives the composites of the differential of a projection.
+  have hd (r : (D.Map Z X).X 0) (i : (D.Map X Z).X 0) (hi : (D.Map X Z).d 0 (-1) i = 0) :
+      (D.Map X X).d 0 (-1) (D.comp (add_zero 0) r i) = D.comp (add_zero (-1)) (δ r) i := by
+    have hi' : (D.Map X Z).d 0 (0 - 1) i = 0 := hi
+    refine (D.leibniz (add_zero 0) r i).trans ?_
+    rw [hi', map_zero, smul_zero, add_zero]
+    rfl
+  have hd' (r : (D.Map Z X).X 0) : (D.Map X X).d 1 0 (D.comp (zero_add 1) r h) =
+      D.comp (neg_add_cancel 1) (δ r) h + D.comp (add_zero 0) r (i₀ - i₁) := by
+    refine (D.leibniz (zero_add 1) r h).trans ?_
+    rw [Int.negOnePow_zero, one_smul, ← d_h]
+    rfl
+  have h₀ : D.comp (add_zero (-1)) (δ r₀) i₀ = 0 := by rw [← hd _ _ d_i₀, r₀_i₀, D.d_one]
+  have h₁ : D.comp (add_zero (-1)) (δ r₀) i₁ = 0 := by rw [← hd _ _ d_i₁, r₀_i₁, map_zero]
+  have h₂ : D.comp (neg_add_cancel 1) (δ r₀) h = -D.one X := by
+    have := hd' r₀
+    rw [r₀_h, map_zero, map_sub, r₀_i₀, r₀_i₁, sub_zero] at this
+    exact eq_neg_of_add_eq_zero_left this.symm
+  have h₃ : D.comp (add_zero (-1)) (δ r₁) i₀ = 0 := by rw [← hd _ _ d_i₀, r₁_i₀, map_zero]
+  have h₄ : D.comp (add_zero (-1)) (δ r₁) i₁ = 0 := by rw [← hd _ _ d_i₁, r₁_i₁, D.d_one]
+  have h₅ : D.comp (neg_add_cancel 1) (δ r₁) h = D.one X := by
+    have := hd' r₁
+    rw [r₁_h, map_zero, map_sub, r₁_i₀, r₁_i₁, zero_sub] at this
+    exact (add_neg_eq_zero.1 this.symm)
+  refine ⟨{ i₀, i₁, h, r₀, r₁, d_i₀, d_i₁, d_h, r₀_i₀, r₀_i₁, r₀_h, r₁_i₀, r₁_i₁, r₁_h
+            u := -δ r₀
+            d_r₀ := (neg_neg _).symm
+            d_r₁ := ?_
+            u_i₀ := by rw [map_neg, LinearMap.neg_apply, h₀, neg_zero]
+            u_i₁ := by rw [map_neg, LinearMap.neg_apply, h₁, neg_zero]
+            u_h := by rw [map_neg, LinearMap.neg_apply, h₂, neg_neg]
+            sum := ?_ }⟩
+  · refine eq_neg_of_add_eq_zero_left (ext _ _ _ ?_ ?_ ?_)
+    · rw [map_add, LinearMap.add_apply]; exact (congrArg₂ (· + ·) h₃ h₀).trans (add_zero _)
+    · rw [map_add, LinearMap.add_apply]; exact (congrArg₂ (· + ·) h₄ h₁).trans (add_zero _)
+    · rw [map_add, LinearMap.add_apply]
+      exact (congrArg₂ (· + ·) h₅ h₂).trans (add_neg_cancel _)
+  · refine sub_eq_zero.1 (ext _ _ _ ?_ ?_ ?_)
+    · rw [map_sub, map_add, map_add, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.add_apply,
+        D.assoc (add_zero 0) (add_zero 0) (add_zero 0) (add_zero 0),
+        D.assoc (add_zero 0) (add_zero 0) (add_zero 0) (add_zero 0),
+        D.assoc (add_neg_cancel 1) (add_zero (-1)) (add_zero 0) (add_neg_cancel 1), r₀_i₀, r₁_i₀,
+        map_neg, LinearMap.neg_apply, h₀, neg_zero, map_zero, map_zero, D.comp_one, D.one_comp,
+        add_zero, add_zero, sub_self]
+    · rw [map_sub, map_add, map_add, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.add_apply,
+        D.assoc (add_zero 0) (add_zero 0) (add_zero 0) (add_zero 0),
+        D.assoc (add_zero 0) (add_zero 0) (add_zero 0) (add_zero 0),
+        D.assoc (add_neg_cancel 1) (add_zero (-1)) (add_zero 0) (add_neg_cancel 1), r₀_i₁, r₁_i₁,
+        map_neg, LinearMap.neg_apply, h₁, neg_zero, map_zero, map_zero, D.comp_one, D.one_comp,
+        zero_add, add_zero, sub_self]
+    · rw [map_sub, map_add, map_add, LinearMap.sub_apply, LinearMap.add_apply, LinearMap.add_apply,
+        D.assoc (add_zero 0) (zero_add 1) rfl (zero_add 1),
+        D.assoc (add_zero 0) (zero_add 1) rfl (zero_add 1),
+        D.assoc (add_neg_cancel 1) (neg_add_cancel 1) rfl (add_zero 1), r₀_h, r₁_h,
+        map_neg, LinearMap.neg_apply, h₂, neg_neg, map_zero, map_zero, D.comp_one]
+      exact sub_eq_zero.2 (((congrArg (· + _) (add_zero _)).trans (zero_add _)).trans
+        (D.one_comp h).symm)
+
 end HigherAlgebra.DGCategory
