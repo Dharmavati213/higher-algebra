@@ -7,7 +7,9 @@ public import HigherToposTheory.Chapter2.CoherentNerveEdge
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter3.AmbientMarkedEvaluation
+public import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionIncludedVertexComma
+public import HigherToposTheory.Chapter5.AdjointFunctorCategories.PairedUnits
 public import HigherToposTheory.Chapter5.ColimitPreservingBifunctors
 public import HigherToposTheory.Chapter5.FactorizationSystems
 public import HigherToposTheory.Chapter5.PresheafAmbient
@@ -19,15 +21,18 @@ public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 
 open CategoryTheory EnrichedCategory HigherAlgebra Limits MonoidalCategory MonoidalClosed Opposite
   SSet
-open CartesianMonoidalCategory (fst lift)
+open CartesianMonoidalCategory (fst lift snd)
 open HigherToposTheory (AreHomotopic IsCocartesianEdge IsPresentableQuasicategory
   IsQuasicategoryLeftAdjoint MarkedSSet SmallQuasicategory SmallSimplicialCategory
   coherentNerveEdgeEquiv coherentNerveVertexEquiv discreteSimplicialCategory
-  discreteSimplicialHom_restrict discreteSimplicialNerveIso fullSubcategory nerveEdge
+  discreteSimplicialHom_restrict discreteSimplicialNerveIso evalAtVertex fullSubcategory nerveEdge
   quasicategory_ihom simplicialNerveFunctor smallQuasicategoryMarkedValue)
+open HigherToposTheory.AdjointFunctorCategories (Paired leftEndpoint leftFamily rightEndpoint
+  rightFamily)
 open HigherToposTheory.PointwiseKanExtension (quasicategory_fullSubcategory)
 open HigherToposTheory.PresheafAmbient (AdmitsSmallColimits PreservesSmallColimits)
-open HigherToposTheory.ColimitPreservingBifunctors (PreservesSmallColimitsSeparately funL funLL)
+open HigherToposTheory.ColimitPreservingBifunctors (PreservesSmallColimitsSeparately funL funLL
+  sliceRight)
 open scoped Simplicial
 
 universe u
@@ -303,7 +308,13 @@ Proposition 4.8.1.17 asserts a canonical equivalence `C ⊗ D ≃ RFun(Cᵒᵖ, 
    active map `β₂ : ⟨2⟩ ⟶ ⟨1⟩`, exhibiting `RFun(Cᵒᵖ, D)` as a tensor product of `C` and `D` in
    `Pr^L`;
 3. its underlying bifunctor `g : C × D ⟶ RFun(Cᵒᵖ, D)` preserves `u`-small colimits separately in
-   each variable and induces, for every presentable ∞-category `E`, a categorical equivalence
+   each variable, is canonically pinned as the left-adjoint family to evaluation on `RFun(Cᵒᵖ, D)`
+   — specifically, for every vertex `c` of `C`, `g(c, -) : D ⟶ RFun(Cᵒᵖ, D)` is left adjoint to
+   evaluation `ev_c : RFun(Cᵒᵖ, D) ⟶ D` at `c`, and coherently over `C` via a map
+   `s : C ⟶ Paired D RFun(Cᵒᵖ, D)` whose left family is `g` (with swapped variables) and whose
+   right family is the canonical evaluation `RFun(Cᵒᵖ, D) × Cᵒᵖ ⟶ D` (pinning `g` uniquely up to
+   homotopy, following the proof of Proposition 4.8.1.17 via `Fun^L(D, R) ≃ Fun^R(R, D)ᵒᵖ`) — and
+   induces, for every presentable ∞-category `E`, a categorical equivalence
    `Fun^L(RFun(Cᵒᵖ, D), E) ⟶ Fun^{L,L}(C × D, E)`;
 4. for any presentable ∞-category `T` and any coCartesian edge `e' : [C, D] ⟶ [T]` in `(Pr^L)⊗`
    covering `β₂` (with underlying bifunctor `u : C × D ⟶ T`), there is a categorical equivalence
@@ -392,6 +403,13 @@ def presentableTensorRightAdjoints : Prop :=
             (PresentableRightAdjointsOp.singleObj Rsq)
             ⟨e ≫ PrLOp.ι ≫ CatHatK.ι, hsrc, htgt⟩)
       PreservesSmallColimitsSeparately.{u, u + 1} g ∧
+      (∀ c : C.1 _⦋0⦌,
+        IsQuasicategoryLeftAdjoint (sliceRight g c)
+          ((RFun C.1 D.1).ι ≫ evalAtVertex (opObjEquiv.symm c) D.1)) ∧
+      (∃ s : C.1 ⟶ Paired D.1 R,
+        leftFamily (s ≫ leftEndpoint D.1 R) = lift (snd D.1 C.1) (fst D.1 C.1) ≫ g ∧
+        rightFamily (s ≫ rightEndpoint D.1 R) =
+          lift (snd R C.1.op) (fst R C.1.op) ≫ uncurry (RFun C.1 D.1).ι) ∧
       (∀ (E : SSet.{u + 1}) [E.Quasicategory], IsPresentableQuasicategory.{u, u + 1} E →
         ∃ res : (funL.{u, u + 1} R E : SSet.{u + 1}) ⟶ (funLL.{u, u + 1} C.1 D.1 E : SSet.{u + 1}),
           res ≫ (funLL.{u, u + 1} C.1 D.1 E).ι =

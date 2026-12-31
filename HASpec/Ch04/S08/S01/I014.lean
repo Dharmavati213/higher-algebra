@@ -54,7 +54,8 @@ Corollary 4.8.1.14 asserts:
 3. Universal property (corrected): if `D⊗ ⟶ N(Fin∗)` is a symmetric monoidal ∞-category in
    `SSet.{u + 1}` such that `D = D⊗_{⟨1⟩}` admits small filtered colimits and its binary tensor
    product `⊗ : D × D ⟶ D` preserves small filtered colimits separately in each variable
-   (equivalently jointly, since filtered simplicial sets are sifted by Remark 4.8.1.5), then
+   (equivalently jointly, since filtered simplicial sets are sifted by HTT.5.5.8.4 and sifted
+   colimits are preserved jointly iff separately by Remark 4.8.1.5), then
    restriction along a symmetric monoidal extension `J : (C⊗)↑ ⟶ P⊗` of `j` induces a categorical
    equivalence from the full subcategory of `Fun⊗(P⊗, D⊗)` spanned by symmetric monoidal functors
    whose underlying functor preserves small filtered colimits to `Fun⊗((C⊗)↑, D⊗)`.
