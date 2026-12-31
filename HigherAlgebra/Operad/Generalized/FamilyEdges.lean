@@ -17,6 +17,17 @@ import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 /-!
 # Inert edges in families of ∞-operads
 
+Let `p : O ⟶ C ⊗ N(Fin∗)` be a categorical fibration. We express the conditions on `p` in the
+definition of a `C`-family of ∞-operads through the projection `q : O ⟶ N(Fin∗)`.
+
+* Inert morphisms have `p`-coCartesian lifts inside the fibers over `C` if and only if they have
+  `q`-coCartesian lifts and `p` preserves inert edges (`hasFiberwiseInertLifts_iff`). In this case
+  the inert edges of the family are the inert edges for `q` (`isFamilyInertEdge_iff`).
+* The condition on relative products of a family says that every object is a product relative to `p`
+  along its `q`-coCartesian edges over the morphisms `ρ N i`
+  (`hasInertRelativeProducts_iff_hasInertProducts`).
+* Squares of `q`-coCartesian edges over inert squares are limits relative to `p` if and only if they
+  are limits relative to `q` (`hasRelativeLimitSquares_iff_of_isOperadMap`).
 -/
 
 public section

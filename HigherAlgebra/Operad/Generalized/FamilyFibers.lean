@@ -23,6 +23,22 @@ import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 /-!
 # Fibers of families of ∞-operads
 
+Let `p : O ⟶ C ⊗ N(Fin∗)` be an inner fibration such that inert morphisms have coCartesian lifts
+inside the fibers over `C`. We compare the projection of `O` to `N(Fin∗)` with its restrictions to
+the fibers over the objects of `C`.
+
+* The fiber over `c` is the base change of `p` along the inclusion of `{c} ⊗ N(Fin∗)`
+  (`isPullback_familyFiber`). It has coCartesian lifts of inert morphisms
+  (`HasFiberwiseInertLifts.hasInertLifts_familyFiberMap`).
+* If objects are products relative to `p` along inert edges, then the same holds in the fibers
+  (`HasInertProducts.familyFiberMap`).
+* If coCartesian edges over inert squares extend in `O` and the objects over `⟨0⟩` are final
+  relative to `p`, then objects over `⟨n⟩` and `⟨1⟩` can be glued inside each fiber
+  (`HasInertSquareExtensions.hasInertGluing_familyFiberMap`).
+* If the fibers are ∞-operads, then coCartesian edges over inert squares extend in `O`
+  (`HasOperadFibers.hasInertSquareExtensions`).
+
+For the last two results we move objects of `O` into a fiber along equivalences of `C`.
 -/
 
 public section
@@ -87,6 +103,18 @@ private theorem exists_fiber_vertex {x : O _⦋0⦌}
       · rw [Category.assoc, SSet.const_comp, Category.assoc, lift_snd, Category.comp_id])
   exact ⟨z, hz⟩
 
+/-- The objects of the fiber over `c` that lie over `M`, as objects of `O`. -/
+theorem exists_familyFiber_vertex_iff {M : FinitePointed.{u}} :
+    (∃ z : (familyFiber p c) _⦋0⦌, (familyFiberMap p c).app _ z = ComposableArrows.mk₀ M) ↔
+      ∃ x : O _⦋0⦌, (p ≫ snd C FinitePointed.nerve.{u}).app (op ⦋0⦌) x = ComposableArrows.mk₀ M ∧
+        (p ≫ fst C FinitePointed.nerve.{u}).app (op ⦋0⦌) x = c := by
+  constructor
+  · rintro ⟨z, hz⟩
+    exact ⟨_, hz, fiberι_over z⟩
+  · rintro ⟨x, hx, hc⟩
+    obtain ⟨z, rfl⟩ := exists_fiber_vertex hc
+    exact ⟨z, hx⟩
+
 private theorem exists_fiber_edge {x y : (familyFiber p c) _⦋0⦌}
     (e : Edge ((fiberι p c).app _ x) ((fiberι p c).app _ y))
     (he : SSet.yonedaEquiv.symm e.edge ≫ p ≫ fst C FinitePointed.nerve.{u} = SSet.const c) :
@@ -102,7 +130,8 @@ private theorem exists_fiber_edge {x y : (familyFiber p c) _⦋0⦌}
   exact ⟨l, hl⟩
 
 variable (p c) in
-private theorem quasicategory_familyFiber [InnerFibration p] : (familyFiber p c).Quasicategory := by
+/-- The fibers of an inner fibration to `C ⊗ N(Fin∗)` over the objects of `C` are quasicategories. -/
+theorem quasicategory_familyFiber [InnerFibration p] : (familyFiber p c).Quasicategory := by
   have : InnerFibration (familyFiberMap p c) := (innerFibration_iff _).2
     (innerFibrations.of_isPullback (isPullback_familyFiber p c) (mem_innerFibrations p))
   exact quasicategory_of_innerFibration (familyFiberMap p c)

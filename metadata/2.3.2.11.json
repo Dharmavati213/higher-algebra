@@ -1,9 +1,12 @@
 {
   "ref": "2.3.2.11",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.familyOfOperadsIffFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/304#issuecomment-8190450267",
     "sha256": "41c397601af18dc293ed97cc1983f96170923f85df8ee0ca039b673a14953492"
-  }
+  },
+  "proof": "HABook.familyOfOperadsIffFibration",
+  "implementation": "HigherAlgebra.Operad.isOperadFamily_iff_isGeneralizedOperad",
+  "mode": "derived"
 }
