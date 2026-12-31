@@ -1361,8 +1361,8 @@ private theorem prism_equation_of_faces
       natTransComponent_whiskerLeft] at H'
     simp only [Iso.trans_hom, NatTrans.comp_app, Functor.isoWhiskerLeft_hom,
       Functor.isoWhiskerRight_hom, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-      Iso.symm_hom, homotopySquareIso_hom_app, homotopyNatIso_hom, homotopyNatIso_inv,
-      homotopyNatTrans_app]
+      Iso.symm_hom, homotopySquareIso_hom_app]
+    erw [homotopyNatIso_hom, homotopyNatIso_inv, homotopyNatTrans_app, homotopyNatTrans_app]
     have cancel {Y : Type u} [Category.{u} Y] {P Q R S : Y}
         (g : P ⟶ Q) (i : Q ⟶ R) (j : R ⟶ Q) (b : P ⟶ S) (c : S ⟶ R)
         (hg : g ≫ i = b ≫ c) (hi : i ≫ j = 𝟙 Q) : g = b ≫ c ≫ j := by
