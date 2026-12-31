@@ -1,6 +1,6 @@
 {
   "ref": "B.0.26",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.fiberedObjectsByLimits",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.fiberedObjectsByLimits",
   "implementation": "HigherAlgebra.Quasicategory.isClassifiedByLimitDiagram_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6161#issuecomment-8250044872",
+    "sha256": "a9a655504a5cd2f6582fd246e6ce685791665f5b16c495efc94dc38794573b60"
+  }
 }
