@@ -584,6 +584,7 @@ import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Presentable.PullbackRightAdjoints
+import HigherAlgebra.Presentable.StableEnvelope
 import HigherAlgebra.Projective.RightExactExtension
 import HigherAlgebra.Quasicategories.AdjointComposition
 import HigherAlgebra.Quasicategories.ArrowsToFinal
