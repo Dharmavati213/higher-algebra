@@ -648,6 +648,7 @@ import HigherAlgebra.Operad.AlgebraLimits.InertRecognition
 import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.Operad.AlgebraLimits.Restriction
 import HigherAlgebra.Operad.AlgebraLimits.VertexExtension
+import HigherAlgebra.Operad.Assembly
 import HigherAlgebra.Operad.Associative
 import HigherAlgebra.Operad.AssociativeFiberOrders
 import HigherAlgebra.Operad.BaseChange
