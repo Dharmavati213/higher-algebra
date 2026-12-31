@@ -140,7 +140,7 @@ theorem IsOperadFibration.isRelativeLimitDiagram_of_over_zero (hp : IsOperadFibr
     refine isRelativeLimitDiagram_of_forall_vertex _ c fun v n a b _ hv ↦ ?_
     obtain ⟨l, hl⟩ := hs.isFinal_of_over_zero (h v) n a hv
     exact ⟨l, hl, Limits.terminal.hom_ext _ _⟩
-  have : InnerFibration p := 
+  have : InnerFibration p :=
     HigherToposTheory.SimplicialMap.IsCategoricalFibration.innerFibration hp.2
   have : InnerFibration (Limits.terminal.from D) :=
     (quasicategory_iff_innerFibration D).1 inferInstance

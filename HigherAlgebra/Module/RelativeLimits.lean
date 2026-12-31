@@ -2,7 +2,7 @@ module
 
 public import HigherAlgebra.Module.LeftModuleObjects
 import HigherAlgebra.Module.LeftModuleReflection
-import HigherAlgebra.Operad.AlgebraLimits.Families
+import HigherAlgebra.Quasicategory.RelativeLimitFamilies
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
 
 /-!
@@ -96,7 +96,7 @@ theorem isRelativeLimitDiagram_forgetModule_iff (hq : IsCocartesianFibration q)
   have := quasicategory_moduleFiber hq
   have := innerFibration_forgetModule hq
   exact (HigherToposTheory.isLimitDiagram_iff_of_areHomotopic
-    ((AlgebraLimits.areHomotopic_of_isRelativeLimitDiagram (forgetModule q) h₃ h h₁ h₂).comp_right
+    ((areHomotopic_of_isRelativeLimitDiagram (forgetModule q) h₃ h h₁ h₂).comp_right
       _)).1 h₄
 
 end HigherAlgebra

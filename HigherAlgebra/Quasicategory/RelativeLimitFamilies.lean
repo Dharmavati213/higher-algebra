@@ -2,9 +2,8 @@ module
 
 public import HigherAlgebra.Operad.AlgebraLimits.Assembly
 public import HigherToposTheory.Chapter5.HomotopicCones
--- The comparison with relative colimits, `isRelativeLimitDiagram_iff_op`, is private in this file.
-import all HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitPrism
+import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalentVertices
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceCoproducts
 -- The endpoints of the walking isomorphism, `coherentEndpoints`, are private in this file.
 import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
@@ -12,14 +11,16 @@ import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 /-!
 # Families of relative limit cones
 
-Every inner fibration has the extension property `ExtendsLimitFamilies`: a compatible family of
-relative limit cones on a simplicial subset of the parameters extends to all parameters, if the
-relative limits exist at each vertex. The space of relative limit cones over the family is a trivial
-Kan fibration over the parameters, because the boundary of a simplex of positive dimension contains
-its last vertex.
+Let `p` be an inner fibration of simplicial sets. We consider families of cones that are limits
+relative to `p`. A compatible family on a simplicial subset of the parameters extends to all
+parameters, if the relative limits exist at each vertex (`extendsLimitFamilies`). The space of
+relative limit cones over the family is a trivial Kan fibration over the parameters, because the
+boundary of a simplex of positive dimension contains its last vertex.
 
-Two relative limits with the same diagram and the same image are homotopic. We extend them to a
-family over the walking isomorphism. A cone homotopic to a relative limit is a relative limit.
+Two relative limits with the same diagram and the same image in the base are homotopic
+(`areHomotopic_of_isRelativeLimitDiagram`), because they extend to a family over the walking
+isomorphism. A cone homotopic to a relative limit is a relative limit
+(`isRelativeLimitDiagram_of_areHomotopic`).
 -/
 
 public section
@@ -32,14 +33,15 @@ open HigherToposTheory (simplicialLeftCone simplicialLeftConeDiagram fullSubcate
   trivialKanFibrations_fullSubcategoryProjection AreHomotopic oppositeLimitConeDiagram
   simplicialLeftConeOpIso isRelativeColimitDiagram_iff_of_functionSpaceIsoClass_eq
   areHomotopic_iff_functionSpaceIsoClass_eq)
-open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison)
+open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison
+  isRelativeColimitDiagram_iff_relativeColimits)
 open HigherAlgebra.SimplicialSet.JoinPrism
-open HigherAlgebra.Quasicategory (innerFibration_op isRelativeLimitDiagram_iff_op)
+open HigherAlgebra.Operad.AlgebraLimits (ExtendsLimitFamilies)
 open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.Operad.AlgebraLimits
+namespace HigherAlgebra.Quasicategory
 
 noncomputable section
 
@@ -160,12 +162,15 @@ theorem isRelativeLimitDiagram_of_areHomotopic {X S : SSet.{u}} [X.Quasicategory
     (hc : IsRelativeLimitDiagram p c) (h : AreHomotopic c c') : IsRelativeLimitDiagram p c' := by
   let : X.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
   let : S.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
-  let : InnerFibration (opFunctor.map p) := innerFibration_op p
+  let : InnerFibration (opFunctor.map p) := (innerFibration_iff _).2
+    ((LeanFormalizations.Quasicategories.innerFibrations_iff_op_innerFibrations p).1
+      (mem_innerFibrations p))
   have he : AreHomotopic (oppositeLimitConeDiagram c) (oppositeLimitConeDiagram c') :=
     h.opFunctor_map.comp_left (simplicialLeftConeOpIso K).inv
-  rw [isRelativeLimitDiagram_iff_op] at hc ⊢
-  exact (isRelativeColimitDiagram_iff_of_functionSpaceIsoClass_eq _
-    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).mp he)).mp hc
+  have h' (d : simplicialLeftCone K ⟶ X) :=
+    isRelativeColimitDiagram_iff_relativeColimits (opFunctor.map p) (oppositeLimitConeDiagram d)
+  exact (h' c').2 ((isRelativeColimitDiagram_iff_of_functionSpaceIsoClass_eq _
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).mp he)).mp ((h' c).1 hc))
 
 /-- Two relative limit cones with the same diagram and the same image in the base are homotopic. -/
 theorem areHomotopic_of_isRelativeLimitDiagram {X S : SSet.{u}} [X.Quasicategory]
@@ -224,4 +229,4 @@ theorem areHomotopic_of_isRelativeLimitDiagram {X S : SSet.{u}} [X.Quasicategory
 
 end
 
-end HigherAlgebra.Operad.AlgebraLimits
+end HigherAlgebra.Quasicategory

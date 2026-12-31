@@ -6,7 +6,6 @@ public import HigherToposTheory.Chapter5.FactorizationSystems
 -- `natTransCylinderFunctor` is not exposed, and no lemma describes its value on a general arrow.
 -- The proofs of the two lemmas on cylinders unfold it.
 import all HigherToposTheory.Chapter4.NerveHomotopyTheorems
-import HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
 
 /-!
 # Reflections that are the identity on a full subcategory
@@ -162,13 +161,6 @@ def reflectionHomotopy : ReflectionHomotopy (nerveMap i) where
     obtain ⟨h, h'⟩ := R.whiskerLeft_unitNatTrans
     rw [nerveMap_whiskerRight_nerveNatTransCylinder, h', nerveNatTransCylinder_eqToHom]
     rfl
-
-/-- The edge of the homotopy at an object of `C` is the universal morphism. -/
-theorem reflectionHomotopy_unit (x : C) :
-    R.reflectionHomotopy.unit (ComposableArrows.mk₀ x) = nerveEdge (R.unit x) := by
-  apply SSet.yonedaEquiv.injective
-  exact (HigherToposTheory.WeakExponentialLimit.cylinderEdge_nerveNatTransCylinder
-    R.unitNatTrans (ComposableArrows.mk₀ x))
 
 end StrictReflection
 

@@ -5,9 +5,8 @@ public import HigherAlgebra.Operad.AlgebraLimits.Reflection
 import HigherAlgebra.FinitePointed.DisjointMaps
 import HigherAlgebra.Nerve.ReflectionHomotopy
 import HigherAlgebra.Quasicategory.NerveCommaObject
+import HigherAlgebra.Quasicategory.NerveMappingSpaceProduct
 import HigherToposTheory.Chapter2.NerveSimplices
--- Use the private descriptions of inert morphisms and of lifts in the associative operad.
-import all HigherAlgebra.Operad.Associative
 
 /-!
 # The reflection of the left module operad onto the associative operad
@@ -28,7 +27,30 @@ open scoped Simplicial
 
 universe u
 
-namespace HigherAlgebra.LeftModuleOperators
+namespace HigherAlgebra
+
+namespace FinitePointed
+
+variable {M N : FinitePointed.{u}}
+
+private theorem exists_eq_some (f : M ⟶ N) {x : Option (ULift.{u} (Fin M.arity))}
+    {i : ULift.{u} (Fin N.arity)} (h : f.toFun x = some i) : ∃ j, x = some j :=
+  Option.ne_none_iff_exists'.1 fun hx ↦
+    Option.some_ne_none i (h.symm.trans ((congrArg f.toFun hx).trans f.map_point))
+
+private theorem IsInert.eq_of_toFun_eq {f : M ⟶ N} (hf : IsInert f) {a b i}
+    (ha : f.toFun (some a) = some i) (hb : f.toFun (some b) = some i) : a = b :=
+  Option.some.inj ((hf i).unique ha hb)
+
+private theorem IsInert.exists_toFun_eq {f : M ⟶ N} (hf : IsInert f) (i) :
+    ∃ a, f.toFun (some a) = some i := by
+  obtain ⟨x, hx, -⟩ := hf i
+  obtain ⟨a, rfl⟩ := exists_eq_some f hx
+  exact ⟨a, hx⟩
+
+end FinitePointed
+
+namespace LeftModuleOperators
 
 open FinitePointed (IsInert ρ isInert_ρ)
 
@@ -353,4 +375,6 @@ public theorem exists_isOperadicReflection :
     exact ((iff_of_eq (congrArg (· = _) (val x))).trans mk₀_eq_iff).trans
       ((over_zero x hx).trans mk₀_eq_iff.symm)
 
-end HigherAlgebra.LeftModuleOperators
+end LeftModuleOperators
+
+end HigherAlgebra

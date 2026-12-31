@@ -32,7 +32,8 @@ private theorem isRelativeLimitDiagram_iff_op (p : X ⟶ Y) (c : simplicialLeftC
       (oppositeLimitConeDiagram c) :=
   HigherToposTheory.PointwiseKanExtension.isRelativeColimitDiagram_iff_relativeColimits _ _
 
-/-- A limit relative to a map to a point is a limit. -/
+/-- A limit relative to a map to a terminal object is a limit. For the terminal object `⊤_ SSet`,
+this is `HigherToposTheory.isRelativeLimitDiagram_terminal_iff`. -/
 theorem isRelativeLimitDiagram_iff_isLimitDiagram_of_isTerminal {T : SSet.{u}}
     (hT : IsTerminal T) (t : M ⟶ T) (c : simplicialLeftCone K ⟶ M) :
     IsRelativeLimitDiagram t c ↔ IsLimitDiagram c := by

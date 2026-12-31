@@ -3,11 +3,11 @@ module
 public import HigherAlgebra.Module.LeftModuleObjects
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherAlgebra.Module.RelativeLimits
-import HigherAlgebra.Operad.AlgebraLimits.Families
 import HigherAlgebra.Quasicategory.PointConeLimits
 import HigherAlgebra.Quasicategory.RelativeLimit
 import HigherAlgebra.Quasicategory.RelativeLimitFiber
 import HigherToposTheory.Chapter6.AdjunctionCounits
+import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.SmallLimitReduction
 
@@ -94,7 +94,7 @@ theorem isLimitDiagram_leftModulesOver_of_comp (hq : IsCocartesianFibration q)
   have := innerFibration_forgetModule hq
   refine (isRelativeLimitDiagram_iff_isLimitDiagram_of_isTerminal stdSimplex.isTerminalObj₀
     (pullback.snd _ _) p).1 (isRelativeLimitDiagram_of_isPullback (.of_hasPullback _ _) ?_)
-  exact isRelativeLimitDiagram_forgetModule_of_isLimitDiagram hq hX _ 
+  exact isRelativeLimitDiagram_forgetModule_of_isLimitDiagram hq hX _
     ((congrArg IsLimitDiagram (Category.assoc _ _ _)).mpr h)
 
 /-- A diagram of modules over `A` has a limit if the underlying diagram of modules has a limit. The
@@ -130,12 +130,10 @@ theorem isLimitDiagram_leftModulesOver_iff (hq : IsCocartesianFibration q)
   obtain ⟨p', h₁, h₂, h₃⟩ := exists_isLimitDiagram_leftModulesOver hq hX _ hp
   have := innerFibration_forgetModule hq
   have := quasicategory_moduleFiber hq
-  have hT := stdSimplex.isTerminalObj₀.{u}
-  let t := pullback.snd (forgetModule q) (SSet.const A : (Δ[0] : SSet.{u}) ⟶ _)
-  have : (LeftModulesOver q A).Quasicategory := quasicategory_of_innerFibration t
-  have key := AlgebraLimits.areHomotopic_of_isRelativeLimitDiagram t
-    ((isRelativeLimitDiagram_iff_isLimitDiagram_of_isTerminal hT t _).2 h₂)
-    ((isRelativeLimitDiagram_iff_isLimitDiagram_of_isTerminal hT t _).2 h) h₁ (hT.hom_ext _ _)
+  have : (LeftModulesOver q A).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd (forgetModule q) (SSet.const A))
+  have key := HigherToposTheory.areHomotopic_of_isLimitDiagram_of_areHomotopic_base h₂ h
+    (h₁ ▸ .refl _)
   exact (HigherToposTheory.isLimitDiagram_iff_of_areHomotopic (key.comp_right _)).1 h₃
 
 /-- Let `F` be a map from modules over `A` to modules over `B` that is given by Cartesian lifts of

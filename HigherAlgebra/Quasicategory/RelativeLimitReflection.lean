@@ -1,7 +1,7 @@
 module
 
 public import HigherAlgebra.Quasicategory.RelativeLimitArrows
-import HigherAlgebra.Operad.AlgebraLimits.Families
+import HigherAlgebra.Quasicategory.RelativeLimitFamilies
 
 /-!
 # Relative limits of families with a prescribed value on a reflective subobject
@@ -23,7 +23,6 @@ open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose transpose_evalAtVertex)
-open HigherAlgebra.Operad.AlgebraLimits (extendsLimitFamilies)
 open scoped Simplicial CategoryTheory.Prod
 
 universe u

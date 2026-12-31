@@ -2,9 +2,9 @@ module
 
 public import HigherAlgebra.Quasicategory.RelativeLimitExponent
 import HigherAlgebra.Fibrations.EdgeHomotopies
-import HigherAlgebra.Operad.AlgebraLimits.Families
--- `boundary_last_vertex` and the simplicial set with two points are private in these files.
-import all HigherAlgebra.Operad.SmashWeakEquivalences
+import HigherAlgebra.Operad.AlgebraLimits.Assembly
+import HigherAlgebra.Quasicategory.RelativeLimitFamilies
+-- The simplicial set with two points, `twoPoints`, is private in this file.
 import all LeanFormalizations.Quasicategories.TrivialFibrationIsoClasses
 
 /-!
@@ -29,8 +29,7 @@ open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft sliceRight)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram boundaryFamilyComparison)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose transpose_evalAtVertex)
-open HigherAlgebra.Operad.AlgebraLimits (areHomotopic_of_isRelativeLimitDiagram assemble
-  extendsLimitFamilies isRelativeLimitDiagram_of_areHomotopic)
+open HigherAlgebra.Operad.AlgebraLimits (assemble)
 open LeanFormalizations.Quasicategories (boundaryLastVertex)
 open scoped Simplicial
 
@@ -126,6 +125,21 @@ theorem isArrowLimitDiagram_of_ends {q : X ⟶ S} (hq : IsCategoricalFibration q
   · exact h₀
   · exact h₁
 
+/-- A simplex that does not lie in the boundary has the last vertex of `Δ[n + 1]`. -/
+private theorem eq_boundaryLastVertex {n m : ℕ} (τ : (Δ[m + 1] : SSet.{u}) ⟶ Δ[n + 1])
+    (hτ : SSet.yonedaEquiv τ ∉ (boundary (n + 1)).obj _) :
+    τ.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm (Fin.last (m + 1))) = (boundaryLastVertex n).1 := by
+  obtain ⟨a, rfl⟩ := SSet.yonedaEquiv.symm.surjective τ
+  rw [Equiv.apply_symm_apply] at hτ
+  obtain ⟨i, hi⟩ : Fin.last (n + 1) ∈ Set.range (stdSimplex.asOrderHom a) := by
+    by_contra h
+    exact hτ fun h' ↦ h (h' _)
+  apply stdSimplex.ext
+  intro j
+  fin_cases j
+  exact le_antisymm (Fin.le_last _) (hi.symm.trans_le
+    ((stdSimplex.asOrderHom a).monotone (Fin.le_last i)))
+
 /-- A cone of identities is a limit relative to targets and images. -/
 theorem isArrowLimitDiagram_fst [S.Quasicategory] (q : X ⟶ S) [InnerFibration q]
     (c : simplicialLeftCone K ⟶ X) :
@@ -141,11 +155,7 @@ theorem isArrowLimitDiagram_fst [S.Quasicategory] (q : X ⟶ S) [InnerFibration 
       lift_fst_assoc, SSet.const_comp]
   obtain ⟨H, H₁, H₂, H₃, -⟩ := HigherAlgebra.Fibrations.exists_cartesian_homotopy (p := q)
     (boundary (n + 1)) t F σ h₁.symm hσ h₂ (fun m τ hτ w hw ↦ by
-      have : w = boundaryLastVertex n := by
-        apply Subtype.ext
-        refine hw.trans (HigherAlgebra.Operad.boundary_last_vertex n τ ?_).symm
-        rintro ⟨y, hy⟩
-        exact hτ (hy ▸ y.2)
+      have : w = boundaryLastVertex n := Subtype.ext (hw.trans (eq_boundaryLastVertex τ hτ))
       rw [this]
       change HigherToposTheory.IsCartesianEdge q (sliceRight F _)
       rw [hv]
