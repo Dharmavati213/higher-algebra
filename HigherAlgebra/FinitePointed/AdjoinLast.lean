@@ -8,10 +8,10 @@ public import HigherAlgebra.Operad.InfinityOperad
 
 The functor `adjoinLast` adds one ordinary element to each finite pointed set. A morphism
 `f : M ⟶ N` goes to the active morphism that agrees with `f` where `f` is not the basepoint and
-sends all other ordinary elements to the new element of `N`. There are two natural transformations from
-`adjoinLast`. The first one, `dropLast`, is inert and goes to the identity functor. It sends the new
-element to the basepoint. The second one, `adjoinLastToOne`, is active and goes to the constant
-functor with value `⟨1⟩`.
+sends all other ordinary elements to the new element of `N`. There are two natural transformations
+from `adjoinLast`. The first one, `dropLast`, is inert and goes to the identity functor. It sends
+the new element to the basepoint. The second one, `adjoinLastToOne`, is active and goes to the
+constant functor with value `⟨1⟩`.
 -/
 
 public section

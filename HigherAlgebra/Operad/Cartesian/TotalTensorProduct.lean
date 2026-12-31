@@ -121,20 +121,26 @@ private theorem nerveMap_const_one :
   ext x
   exact CategoryTheory.Functor.ext (fun _ ↦ rfl) fun _ _ _ ↦ rfl
 
-/-- Suppose that the unit is final. There is a functor `R` over `adjoinLast` with a natural
-transformation `K` to the identity over `dropLast`, which adds a unit to the components of each
-object, and a functor `T` from `X` to the fiber over `⟨1⟩` with a natural transformation `L` from
-`R` to `T` over `adjoinLastToOne` with coCartesian components. So the functor `T` takes the tensor
-product of all components. Its restriction to the fiber is homotopic to the identity. -/
+/-- The functor `T` from `X` to the fiber over `⟨1⟩` takes the tensor product of all components. This
+is expressed by a functor `R` over `adjoinLast`, a natural transformation `K` from `R` to the
+identity over `dropLast` with Cartesian components, and a natural transformation `L` from `R` to `T`
+over `adjoinLastToOne` with coCartesian components. If the unit is final, then `R` adds a unit to
+the components of each object. The restriction of `T` to the fiber is homotopic to the identity. -/
+structure IsTotalTensorProduct (p : X ⟶ FinitePointed.nerve.{u}) (T : X ⟶ nerveFiber p (.obj 1))
+    {R : X ⟶ X} (K : SSet.Homotopy R (𝟙 X)) (L : SSet.Homotopy R (T ≫ nerveFiberι p _)) :
+    Prop where
+  adjoinUnit_comp : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast
+  isCartesianEdge (y : X _⦋0⦌) : IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)
+  tensorProduct_comp : L.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToOne
+  isCocartesianEdge (y : X _⦋0⦌) : IsCocartesianEdge p (SSet.yonedaEquiv.symm (homEdge L y).edge)
+  areHomotopic : AreHomotopic (nerveFiberι p _ ≫ T) (𝟙 _)
+
+/-- If the unit is final, then there is a functor that takes the tensor product of all
+components. -/
 theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p) :
-    ∃ (R : X ⟶ X) (K : SSet.Homotopy R (𝟙 X)) (T : X ⟶ nerveFiber p (.obj 1))
-      (L : SSet.Homotopy R (T ≫ nerveFiberι p _)),
-      K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast ∧
-      (∀ y, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)) ∧
-      L.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToOne ∧
-      (∀ y, IsCocartesianEdge p (SSet.yonedaEquiv.symm (homEdge L y).edge)) ∧
-      AreHomotopic (nerveFiberι p _ ≫ T) (𝟙 _) := by
+    ∃ (T : X ⟶ nerveFiber p (.obj 1)) (R : X ⟶ X) (K : SSet.Homotopy R (𝟙 X))
+      (L : SSet.Homotopy R (T ≫ nerveFiberι p _)), IsTotalTensorProduct p T K L := by
   have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   let j := nerveFiberι p (.obj 1)
   have hj : j ≫ p = SSet.const (ComposableArrows.mk₀ (.obj 1)) :=
@@ -201,7 +207,7 @@ theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
       exact SSet.comp_const _ _
     exact ⟨pullback.lift G (stdSimplex.isTerminalObj₀.from _) (hG.trans (SSet.comp_const _ _).symm),
       pullback.lift_fst _ _ _⟩
-  refine ⟨R, K, T, L, hK, hK', hL, hL', ?_⟩
+  refine ⟨T, R, K, L, hK, hK', hL, hL', ?_⟩
   -- Compare `M` with the restriction of `L` to the fiber.
   obtain ⟨L₁, hL₁⟩ : ∃ L₁ : SSet.Homotopy (j ≫ R) (j ≫ T ≫ j), L₁.h = j ▷ _ ≫ L.h :=
     ⟨{  h := j ▷ _ ≫ L.h
