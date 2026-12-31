@@ -9,6 +9,7 @@ import all HigherToposTheory.Chapter3.CatInfinityTriangles
 import all HigherToposTheory.Chapter4.IdempotentCoherence
 import HigherToposTheory.Chapter5.RealizedCoherentBoundary
 import all HigherToposTheory.Chapter5.TwoVariableHomEdges
+import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 
 open CategoryTheory EnrichedCategory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
 open CartesianMonoidalCategory (fst lift)
@@ -588,6 +589,174 @@ private theorem square_exists_comparison
   refine ⟨a.symm ≪≫ b, k, h₁, h₂, ht₁, ht₂, ?_⟩
   change a.hom ≫ a.inv ≫ b.hom = b.hom
   exact a.hom_inv_id_assoc _
+
+private theorem eq_gridEndpoints {C D C' D' : SmallQuasicategory.{u}}
+    {f : C.1 ⟶ D.1} {g : C'.1 ⟶ D'.1}
+    (h : ((catInfinity.edgeEquiv C D).symm f).val = ((catInfinity.edgeEquiv C' D').symm g).val) :
+    C = C' ∧ D = D' := by
+  let e := (catInfinity.edgeEquiv C D).symm f
+  let e' := (catInfinity.edgeEquiv C' D').symm g
+  exact ⟨e.property.1.symm.trans (h ▸ e'.property.1),
+    e.property.2.symm.trans (h ▸ e'.property.2)⟩
+
+private theorem eq_gridFunctors {C D : SmallQuasicategory.{u}}
+    {f g : C.1 ⟶ D.1}
+    (h : ((catInfinity.edgeEquiv C D).symm f).val = ((catInfinity.edgeEquiv C D).symm g).val) :
+    f = g :=
+  (catInfinity.edgeEquiv C D).symm.injective (Subtype.ext h)
+
+private theorem represents_adjointable_congr (left : Bool)
+    {s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}}
+    {C D C' D' A B A' B' : SmallQuasicategory.{u}}
+    {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1} {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
+    {F : A.1 ⟶ B.1} {J : A.1 ⟶ A'.1} {K : B.1 ⟶ B'.1} {F' : A'.1 ⟶ B'.1}
+    {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
+    {β : functorHomotopyObj (F ≫ K) ≅ functorHomotopyObj (J ≫ F')}
+    (hα : Represents s α) (hβ : Represents s β) :
+    (if left then LeftAdjointable α else RightAdjointable α) ↔
+      (if left then LeftAdjointable β else RightAdjointable β) := by
+  obtain ⟨d, h₁, h₂, h₁t, h₂t, hα⟩ := hα
+  obtain ⟨e, k₁, k₂, k₁t, k₂t, hβ⟩ := hβ
+  have h₁t' := h₁t
+  obtain ⟨hG, hV, hd, _⟩ := h₁t'
+  have h₂t' := h₂t
+  obtain ⟨hU, hG', _, _⟩ := h₂t'
+  have k₁t' := k₁t
+  obtain ⟨hF, hK, he, _⟩ := k₁t'
+  have k₂t' := k₂t
+  obtain ⟨hJ, hF', _, _⟩ := k₂t'
+  obtain ⟨hC, hD⟩ := eq_gridEndpoints (hG.symm.trans hF)
+  obtain ⟨hC', hD'⟩ := eq_gridEndpoints (hG'.symm.trans hF')
+  subst A B A' B'
+  have ef := eq_gridFunctors (hG.symm.trans hF)
+  have eg := eq_gridFunctors (hG'.symm.trans hF')
+  have eu := eq_gridFunctors (hU.symm.trans hJ)
+  have ev := eq_gridFunctors (hV.symm.trans hK)
+  have ed := eq_gridFunctors (hd.symm.trans he)
+  subst F F' J K e
+  rw [← triangle_class_unique h₁t k₁t, ← triangle_class_unique h₂t k₂t] at hβ
+  obtain ⟨z, hz, hi⟩ := triangle_exists_homotopy
+    (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ s) G V d
+    (by simpa only [Category.assoc, ← boundary.ι_ι] using hG)
+    (by simpa only [Category.assoc, ← boundary.ι_ι] using hV)
+    (by simpa only [Category.assoc, ← boundary.ι_ι] using hd)
+  have hIso : IsIso (natTransHom h₁) := by
+    rw [triangle_class_unique h₁t hz]
+    exact hi
+  have hab : α = β := by
+    apply Iso.ext
+    exact (cancel_epi (natTransHom h₁)).1 (hα.trans hβ.symm)
+  rw [hab]
+
+private theorem mateEquiv_conj_vertical
+    {A B C D : Type u} [Category.{v} A] [Category.{v} B] [Category.{v} C] [Category.{v} D]
+    {G : A ⥤ B} {G' : C ⥤ D} {R : B ⥤ A} {R' : D ⥤ C}
+    {U₀ U₁ : A ⥤ C} {V₀ V₁ : B ⥤ D}
+    (adj : G ⊣ R) (adj' : G' ⊣ R') (a : U₀ ⟶ U₁) (b : V₁ ⟶ V₀)
+    (φ : U₁ ⋙ G' ⟶ G ⋙ V₁) :
+    (show R ⋙ U₀ ⟶ V₀ ⋙ R' from
+      mateEquiv adj adj' (Functor.whiskerRight a G' ≫ φ ≫ Functor.whiskerLeft G b)) =
+        Functor.whiskerLeft R a ≫ (show R ⋙ U₁ ⟶ V₁ ⋙ R' from mateEquiv adj adj' φ) ≫
+          Functor.whiskerRight b R' := by
+  ext x
+  simp only [mateEquiv_apply, NatTrans.comp_app, Functor.whiskerLeft_app,
+    Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+    Functor.leftUnitor_hom_app, Functor.rightUnitor_inv_app, Functor.comp_obj,
+    Functor.comp_map, Functor.map_comp, Category.id_comp, Category.assoc]
+  have ha : a.app (R.obj x) ≫ adj'.unit.app (U₁.obj (R.obj x)) =
+      adj'.unit.app (U₀.obj (R.obj x)) ≫ R'.map (G'.map (a.app (R.obj x))) :=
+    adj'.unit.naturality _
+  rw [← reassoc_of% ha]
+  have hn : b.app (G.obj (R.obj x)) ≫ V₀.map (adj.counit.app x) =
+      V₁.map (adj.counit.app x) ≫ b.app x := (b.naturality (adj.counit.app x)).symm
+  have hm := congrArg R'.map hn
+  rw [Functor.map_comp, Functor.map_comp] at hm
+  erw [Category.comp_id (R'.map (V₀.map (adj.counit.app x))),
+    Category.id_comp (R'.map (b.app x))]
+  exact congrArg (fun k ↦ a.app (R.obj x) ≫ adj'.unit.app (U₁.obj (R.obj x)) ≫
+    R'.map (φ.app (R.obj x)) ≫ k) hm
+
+/-- Conjugates by the two comparison isomorphisms on the vertical edges of a pasted square. -/
+private theorem adjointable_conj_paste (left : Bool)
+    {C D C' D' C'' D'' : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    [C'.Quasicategory] [D'.Quasicategory] [C''.Quasicategory] [D''.Quasicategory]
+    {G : C ⟶ D} {G' : C' ⟶ D'} {G'' : C'' ⟶ D''}
+    {U : C ⟶ C'} {V : D ⟶ D'} {U' : C' ⟶ C''} {V' : D' ⟶ D''}
+    {U'' : C ⟶ C''} {V'' : D ⟶ D''}
+    {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
+    {β : functorHomotopyObj (G' ≫ V') ≅ functorHomotopyObj (U' ≫ G'')}
+    {γ : functorHomotopyObj (G ≫ V'') ≅ functorHomotopyObj (U'' ≫ G'')}
+    (a : mapHomotopyCategory U'' ≅ mapHomotopyCategory (U ≫ U'))
+    (b : mapHomotopyCategory V'' ≅ mapHomotopyCategory (V ≫ V'))
+    (hc : homotopySquareIso γ = Functor.isoWhiskerLeft (mapHomotopyCategory G) b ≪≫
+      homotopySquareIso (pasteSquare α β) ≪≫
+      Functor.isoWhiskerRight a.symm (mapHomotopyCategory G''))
+    (hα : if left then LeftAdjointable α else RightAdjointable α)
+    (hβ : if left then LeftAdjointable β else RightAdjointable β) :
+    if left then LeftAdjointable γ else RightAdjointable γ := by
+  cases left
+  · change RightAdjointable α at hα
+    change RightAdjointable β at hβ
+    change RightAdjointable γ
+    obtain ⟨hG, hG'', R, R', adj, adj', hm⟩ :=
+      rightAdjointable_iff.1 (hα.pasteSquare hβ)
+    refine rightAdjointable_iff.2 ⟨hG, hG'', R, R', adj, adj', ?_⟩
+    rw [hc]
+    simp only [Iso.trans_inv, Functor.isoWhiskerRight_inv, Iso.symm_inv,
+      Functor.isoWhiskerLeft_inv, Category.assoc]
+    have hmate := mateEquiv_conj_vertical adj adj' a.hom b.inv
+      (homotopySquareIso (pasteSquare α β)).inv
+    have hconj : IsIso (Functor.whiskerLeft R a.hom ≫
+        (show R ⋙ mapHomotopyCategory (U ≫ U') ⟶ mapHomotopyCategory (V ≫ V') ⋙ R' from
+          mateEquiv adj adj' (homotopySquareIso (pasteSquare α β)).inv) ≫
+        Functor.whiskerRight b.inv R') := by infer_instance
+    exact (congrArg (fun f : R ⋙ mapHomotopyCategory U'' ⟶ mapHomotopyCategory V'' ⋙ R' ↦
+      IsIso f) hmate).mpr hconj
+  · change LeftAdjointable α at hα
+    change LeftAdjointable β at hβ
+    change LeftAdjointable γ
+    obtain ⟨hG, hG'', hm⟩ := leftAdjointable_iff.1 (hα.pasteSquare hβ)
+    refine leftAdjointable_iff.2 ⟨hG, hG'', ?_⟩
+    rw [hc]
+    exact isLeftAdjointable_conj _ b a hm
+
+/-- The square comparisons and vertical-face isomorphisms for the three faces of a prism. -/
+private def PrismComparison
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) : Prop :=
+  ∃ (C D C' D' C'' D'' : SmallQuasicategory.{u})
+      (G : C.1 ⟶ D.1) (G' : C'.1 ⟶ D'.1) (G'' : C''.1 ⟶ D''.1)
+      (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1) (U' : C'.1 ⟶ C''.1) (V' : D'.1 ⟶ D''.1)
+      (U'' : C.1 ⟶ C''.1) (V'' : D.1 ⟶ D''.1)
+      (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G'))
+      (β : functorHomotopyObj (G' ≫ V') ≅ functorHomotopyObj (U' ≫ G''))
+      (γ : functorHomotopyObj (G ≫ V'') ≅ functorHomotopyObj (U'' ≫ G''))
+      (a : mapHomotopyCategory U'' ≅ mapHomotopyCategory (U ≫ U'))
+      (b : mapHomotopyCategory V'' ≅ mapHomotopyCategory (V ≫ V')),
+    Represents (Δ[1] ◁ stdSimplex.δ 2 ≫ p) α ∧ Represents (Δ[1] ◁ stdSimplex.δ 0 ≫ p) β ∧
+      Represents (Δ[1] ◁ stdSimplex.δ 1 ≫ p) γ ∧
+      homotopySquareIso γ = Functor.isoWhiskerLeft (mapHomotopyCategory G) b ≪≫
+        homotopySquareIso (pasteSquare α β) ≪≫
+        Functor.isoWhiskerRight a.symm (mapHomotopyCategory G'')
+
+private theorem adjointableSquare_iff {s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}}
+    (left : Bool) {C D C' D' : SmallQuasicategory.{u}}
+    {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1} {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
+    {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')} (hα : Represents s α) :
+    AdjointableSquare left s ↔ (if left then LeftAdjointable α else RightAdjointable α) := by
+  constructor
+  · rintro ⟨A, B, A', B', F, J, K, F', β, hβ, hb⟩
+    exact (represents_adjointable_congr left hβ hα).1 hb
+  · exact fun ha ↦ ⟨C, D, C', D', G, U, V, G', α, hα, ha⟩
+
+private theorem adjointableDiagrams_of_prismComparison
+    (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismComparison p) :
+    HASpec.adjointableDiagrams.{u} := by
+  apply adjointableDiagrams_of_squareClosure adjointableSquare_identity
+  intro left p h₁ h₂
+  obtain ⟨C, D, C', D', C'', D'', G, G', G'', U, V, U', V', U'', V'', α, β, γ, a, b,
+    hα, hβ, hγ, hc⟩ := h p
+  exact (adjointableSquare_iff left hγ).2 (adjointable_conj_paste left a b hc
+    ((adjointableSquare_iff left hα).1 h₁) ((adjointableSquare_iff left hβ).1 h₂))
 
 end CatInfinity
 
