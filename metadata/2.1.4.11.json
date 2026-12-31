@@ -1,6 +1,6 @@
 {
   "ref": "2.1.4.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.trivialOperadEmbedding",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/294#issuecomment-8189769592",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.trivialOperadEmbedding",
   "implementation": "HigherAlgebra.Operad.SmallInfinityOperad.isFullyFaithful_and_essImage_iff_exists_comp_trivialOperad",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6237#issuecomment-8255994884",
+    "sha256": "7dc6dab4012abcc659bc3f5767a06d31aedcdeb4b01ee74e15805fc73e9715d6"
+  }
 }
