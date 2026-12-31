@@ -1,34 +1,31 @@
 module
 
+public import HigherAlgebra.Quasicategory.ArrowTargetPullback
 public import HigherToposTheory.Chapter2.ArrowBifibrations
 public import HigherToposTheory.Chapter2.CartesianFibrations
 public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
-public import HigherAlgebra.Quasicategory.ArrowTargetPullback
+public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 public import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
-import HigherToposTheory.Chapter2.LocallyCartesianFibrations
+import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
-import HigherToposTheory.Chapter3.CartesianExponentials
-public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+import HigherToposTheory.Chapter5.AdjunctionIntervalMappingProjection
 import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
-public import HigherToposTheory.Chapter7.LeftAdjointableSquares
-import HigherToposTheory.Chapter6.SliceCounitSquares
-import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
-import LeanFormalizations.InfinityCosmos.QuasicategoryRepresentableEquivalences
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
-import HigherAlgebra.Quasicategories.RepresentedMorphisms
 
 /-!
 # Sections of correspondences over the interval
 
 Let `p : M ⟶ Δ[1]` be a correspondence. This file has two parts.
 
-* A section of `p` has an edge of `M`, called `sectionEdge`. A map `s` of correspondences over the
-  interval induces a map `sectionsMap s` of the quasicategories of sections. If `s` is an
-  equivalence of Cartesian fibrations, then so is `sectionsMap s`.
+* A section of `p` is an edge `sectionOfVertex p s` of `M`. A map of correspondences over the
+  interval induces the map `sectionSpacePostcompose` of the quasicategories of sections. If the map
+  is an equivalence of Cartesian fibrations, then so is the map of sections.
 * For a functor `g : D ⟶ A`, HigherToposTheory defines the correspondence `totalOver g` with the
   fibers `A` and `D`. Its sections are the arrows of `A` with target in the image of `g`. The map
   `arrowSections g` gives the isomorphism with `arrowTargetPullback g`. It is compatible with the
@@ -60,72 +57,80 @@ section Sections
 
 variable {M : SSet.{u}} (p : M ⟶ (Δ[1] : SSet.{u}))
 
-/-- The edge of the total space that is the value of a section on the interval. -/
-@[expose] def sectionEdge (s : (correspondenceSections p) _⦋0⦌) : (Δ[1] : SSet.{u}) ⟶ M :=
-  (SSet.functionSpaceVertexEquiv _ M).symm ((pullback.fst ((ihom (Δ[1] : SSet.{u})).map p)
-    (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u})))).app (op ⦋0⦌) s)
-
 private theorem runcurry_comp_fst (a : K ⟶ correspondenceSections p) :
     runcurry (a ≫ pullback.fst _ _) = sectionsCylinder a := rfl
 
-/-- The edge of a member of a family of sections is a component of the cylinder of the family. -/
-theorem sectionEdge_app (a : K ⟶ correspondenceSections p) (k : K _⦋0⦌) :
-    sectionEdge p (a.app (op ⦋0⦌) k) = intervalEdge k ≫ sectionsCylinder a := by
+private theorem functionSpace_app (a : K ⟶ correspondenceSections p) (k : K _⦋0⦌) :
+    (SSet.functionSpaceVertexEquiv _ M).symm ((pullback.fst ((ihom (Δ[1] : SSet.{u})).map p)
+      (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u})))).app (op ⦋0⦌) (a.app (op ⦋0⦌) k)) =
+        intervalEdge k ≫ sectionsCylinder a := by
   rw [← rcurry_app, ← runcurry_comp_fst, rcurry_runcurry]
   rfl
 
+/-- The map underlying a section, computed in the function space `Fun(Δ¹, M)`. -/
+theorem sectionOfVertex_eq (s : (correspondenceSections p) _⦋0⦌) :
+    sectionOfVertex p s = (SSet.functionSpaceVertexEquiv _ M).symm
+      ((pullback.fst ((ihom (Δ[1] : SSet.{u})).map p)
+        (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u})))).app (op ⦋0⦌) s) := by
+  have h := functionSpace_app p (SSet.yonedaEquiv.symm s) (SSet.stdSimplex.obj₀Equiv.symm 0)
+  have e : (SSet.yonedaEquiv.symm s).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0) = s := by
+    rw [SSet.yonedaEquiv_symm_zero, SSet.const_app]
+    simp
+  rw [e] at h
+  exact h.symm
+
+/-- The map underlying a member of a family of sections is a component of the cylinder of the
+family. -/
+private theorem sectionOfVertex_app (a : K ⟶ correspondenceSections p) (k : K _⦋0⦌) :
+    sectionOfVertex p (a.app (op ⦋0⦌) k) = intervalEdge k ≫ sectionsCylinder a :=
+  (sectionOfVertex_eq p _).trans (functionSpace_app p a k)
+
 variable {p} {N : SSet.{u}} {q : N ⟶ (Δ[1] : SSet.{u})} (s : N ⟶ M) (hs : s ≫ p = q)
 
-/-- The map of sections given by a map of correspondences over the interval. -/
-@[expose] def sectionsMap : correspondenceSections q ⟶ correspondenceSections p :=
-  sectionSpacePostcompose q p s hs (𝟙 (Δ[1] : SSet.{u}))
-
-private theorem sectionsCylinder_comp_sectionsMap (a : K ⟶ correspondenceSections q) :
-    sectionsCylinder (a ≫ sectionsMap s hs) = sectionsCylinder a ≫ s := by
-  rw [sectionsCylinder, sectionsCylinder, sectionsMap, Category.assoc]
+private theorem sectionsCylinder_comp_sectionSpacePostcompose
+    (a : K ⟶ correspondenceSections q) :
+    sectionsCylinder (a ≫ sectionSpacePostcompose q p s hs (𝟙 (Δ[1] : SSet.{u}))) =
+      sectionsCylinder a ≫ s := by
+  rw [sectionsCylinder, sectionsCylinder, Category.assoc]
   exact congrArg ((β_ K (Δ[1] : SSet.{u})).hom ≫ ·)
     (sectionSpaceHomEquiv_comp_postcompose q p s hs (𝟙 _) a)
 
-/-- The edge of the image of a section is the image of its edge. -/
-theorem sectionEdge_sectionsMap (x : (correspondenceSections q) _⦋0⦌) :
-    sectionEdge p ((sectionsMap s hs).app (op ⦋0⦌) x) = sectionEdge q x ≫ s := by
-  have h := sectionEdge_app p (𝟙 _ ≫ sectionsMap s hs) x
-  rw [sectionsCylinder_comp_sectionsMap, ← Category.assoc, ← sectionEdge_app] at h
+/-- A map of correspondences over the interval acts on the underlying maps of sections by
+composition. -/
+theorem sectionOfVertex_sectionSpacePostcompose (x : (correspondenceSections q) _⦋0⦌) :
+    sectionOfVertex p ((sectionSpacePostcompose q p s hs (𝟙 (Δ[1] : SSet.{u}))).app (op ⦋0⦌) x) =
+      sectionOfVertex q x ≫ s := by
+  have h := sectionOfVertex_app p (𝟙 _ ≫ sectionSpacePostcompose q p s hs (𝟙 _)) x
+  rw [sectionsCylinder_comp_sectionSpacePostcompose, ← Category.assoc, ← sectionOfVertex_app] at h
   exact h
 
-/-- The map of sections is compatible with the evaluations at the ends of the interval. -/
-theorem sectionsMap_evaluation (i : Fin 2) :
-    sectionsMap s rfl ≫ correspondenceEvaluation p i =
+/-- Composition of sections with a map of correspondences is compatible with the evaluations at the
+ends of the interval. -/
+theorem sectionSpacePostcompose_correspondenceEvaluation (i : Fin 2) :
+    sectionSpacePostcompose (s ≫ p) p s rfl (𝟙 (Δ[1] : SSet.{u})) ≫ correspondenceEvaluation p i =
       correspondenceEvaluation (s ≫ p) i ≫ correspondenceFiberMap s p i := by
   refine pullback.hom_ext ?_ (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
   have h := comp_correspondenceEvaluation_fst (𝟙 (correspondenceSections (s ≫ p))) i
-  rw [Category.assoc, comp_correspondenceEvaluation_fst, ← Category.id_comp (sectionsMap s rfl),
-    sectionsCylinder_comp_sectionsMap, ← Category.assoc, ← h, Category.id_comp, Category.assoc,
-    Category.assoc, correspondenceFiberMap_fst]
+  rw [Category.assoc, comp_correspondenceEvaluation_fst,
+    ← Category.id_comp (sectionSpacePostcompose (s ≫ p) p s rfl (𝟙 (Δ[1] : SSet.{u}))),
+    sectionsCylinder_comp_sectionSpacePostcompose, ← Category.assoc, ← h, Category.id_comp,
+    Category.assoc, Category.assoc, correspondenceFiberMap_fst]
 
-/-- The sections of a Cartesian fibration over the interval form a quasicategory. -/
-theorem quasicategory_correspondenceSections (hp : IsCartesianFibration p) :
-    (correspondenceSections p).Quasicategory := by
-  have := (isCartesianFibration_ihom_map hp (Δ[1] : SSet.{u})).1
-  have : SSet.InnerFibration (pullback.snd ((ihom (Δ[1] : SSet.{u})).map p)
-      (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u})))) := inferInstance
-  exact SSet.quasicategory_of_innerFibration (pullback.snd ((ihom (Δ[1] : SSet.{u})).map p)
-    (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u}))))
-
-/-- Isomorphic sections have homotopic edges in the total space. -/
-theorem areHomotopic_sectionEdge [M.Quasicategory] {x y : (correspondenceSections p) _⦋0⦌}
-    (e : mk x ≅ mk y) : AreHomotopic (sectionEdge p x) (sectionEdge p y) := by
+/-- Isomorphic sections have homotopic underlying maps to the total space. -/
+theorem areHomotopic_sectionOfVertex [M.Quasicategory] {x y : (correspondenceSections p) _⦋0⦌}
+    (e : mk x ≅ mk y) : AreHomotopic (sectionOfVertex p x) (sectionOfVertex p y) := by
   rw [areHomotopic_iff_functionSpaceIsoClass_eq]
   refine Quotient.sound ⟨?_⟩
-  simp only [sectionEdge, Equiv.apply_symm_apply]
+  simp only [sectionOfVertex_eq, Equiv.apply_symm_apply]
   exact (SSet.mapHomotopyCategory (pullback.fst ((ihom (Δ[1] : SSet.{u})).map p)
     (functionSpaceDiagramPoint (𝟙 (Δ[1] : SSet.{u}))))).mapIso e
 
 /-- An equivalence of Cartesian fibrations over the interval induces an equivalence of the
 quasicategories of sections. -/
-theorem categoricalEquivalences_sectionsMap (hp : IsCartesianFibration p)
+theorem categoricalEquivalences_sectionSpacePostcompose (hp : IsCartesianFibration p)
     (hq : IsCartesianFibration q) (h : SSet.categoricalEquivalences s) :
-    SSet.categoricalEquivalences (sectionsMap s hs) := by
+    SSet.categoricalEquivalences
+      (sectionSpacePostcompose q p s hs (𝟙 (Δ[1] : SSet.{u}))) := by
   have := hp.1
   have := hq.1
   have : M.Quasicategory := SSet.quasicategory_of_innerFibration p
@@ -254,8 +259,8 @@ theorem isIso_arrowSections : IsIso (arrowSections g) := by
     let P := probeEquiv g _ t
     let a : K ⟶ arrowTargetPullback g :=
       pullback.lift (rcurry P.base) (finalEnd K ≫ P.label) (by
-        rw [rcurry_arrowEndpoint_one, Category.assoc, ← P.comm, ← Category.assoc,
-          finalEnd_ι])
+        rw [rcurry_eq_horizontalArrowDiagram, horizontalArrowDiagram_endpoint_one,
+          Category.assoc, ← P.comm, ← Category.assoc, finalEnd_ι])
     refine ⟨a, sectionsCylinder_injective ?_⟩
     rw [sectionsCylinder_naturality, sectionsCylinder_arrowSections]
     suffices h : prismMap a ≫ familyOver g = t from congrArg Over.Hom.left h
@@ -301,72 +306,37 @@ theorem arrowSections_evaluation_one : arrowSections g ≫ correspondenceEvaluat
   · exact (lift_fst _ _).trans (by rw [Category.assoc, lift_fst, Category.comp_id])
   · exact (lift_snd _ _).trans (by rw [Category.assoc, lift_snd, SSet.comp_const])
 
-private def isInitialColored (K : SSet.{u}) :
-    IsInitial (colored (Over.mk (SSet.const (vertex 0) : K ⟶ Δ[1])) : SSet.{u}) :=
-  (colored_zero K).symm ▸ SSet.Subcomplex.isInitialBot (X := K)
-
 private theorem sourceOver_ext {a b : Over.mk (SSet.const (vertex 0) : K ⟶ Δ[1]) ⟶ totalOver g}
     (h : (probeEquiv g _ a).base = (probeEquiv g _ b).base) : a = b :=
-  probeEquiv_ext g h ((isInitialColored K).hom_ext _ _)
+  probeEquiv_ext g h
+    (((colored_zero K).symm ▸ SSet.Subcomplex.isInitialBot (X := K) :
+      IsInitial (colored (Over.mk (SSet.const (vertex 0) : K ⟶ Δ[1])) : SSet.{u})).hom_ext _ _)
 
 /-- The inclusion of the target category over the vertex `0`. -/
 private def sourceOver : Over.mk (SSet.const (vertex 0) : A ⟶ Δ[1]) ⟶ totalOver g :=
-  (probeEquiv g _).symm
-    { base := 𝟙 A
-      label := (isInitialColored A).to _
-      comm := (isInitialColored A).hom_ext _ _ }
+  Over.homMk (correspondence g).sourceInclusion (by
+    refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) pullback.condition).trans ?_)
+    exact (congrArg (_ ≫ ·) (SSet.comp_const _ _)).trans (SSet.comp_const _ _))
 
 private theorem sourceOver_base : (probeEquiv g _ (sourceOver g)).base = 𝟙 A :=
-  congrArg Probe.base (Equiv.apply_symm_apply _ _)
+  (probeEquiv_base_eq_comp_sourceCoordinate g _).trans (sourceInclusion_sourceCoordinate g)
 
-/-- The fiber at `0` of the correspondence of a functor is its target category, and the section of
-an arrow has the source of the arrow as its value at `0`. -/
-theorem exists_iso_arrowSections_evaluation_zero :
-    ∃ e : A ≅ correspondenceFiber (totalOver g).hom 0,
-      arrowSections g ≫ correspondenceEvaluation _ 0 = arrowTargetPullbackSource g ≫ e.hom := by
-  let q := (totalOver g).hom
-  let ov {K : SSet.{u}} (f : K ⟶ correspondenceFiber q 0) :
-      Over.mk (SSet.const (vertex 0) : K ⟶ Δ[1]) ⟶ totalOver g :=
-    Over.homMk (f ≫ pullback.fst _ _) (by
-      rw [Category.assoc]
-      exact (congrArg (f ≫ ·) pullback.condition).trans
-        ((congrArg (f ≫ ·) (SSet.comp_const _ _)).trans (SSet.comp_const _ _)))
-  have hov {K K' : SSet.{u}} (a : K' ⟶ K) (f : K ⟶ correspondenceFiber q 0) :
-      (probeEquiv g _ (ov (a ≫ f))).base = a ≫ (probeEquiv g _ (ov f)).base := by
-    let a' : Over.mk (SSet.const (vertex 0) : K' ⟶ Δ[1]) ⟶ Over.mk (SSet.const (vertex 0)) :=
-      Over.homMk a (SSet.comp_const _ _)
-    have h : ov (a ≫ f) = a' ≫ ov f := Over.OverMorphism.ext (Category.assoc _ _ _)
-    rw [h, probeEquiv_precomp_base]
-    rfl
-  have hinj {K : SSet.{u}} {a b : K ⟶ correspondenceFiber q 0}
-      (h : (probeEquiv g _ (ov a)).base = (probeEquiv g _ (ov b)).base) : a = b :=
-    pullback.hom_ext (congrArg Over.Hom.left (sourceOver_ext g h))
-      (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
-  let t := sourceOver g
-  let s : A ⟶ correspondenceFiber q 0 :=
-    pullback.lift t.left (SSet.stdSimplex.isTerminalObj₀.from A)
-      ((Over.w t).trans (SSet.comp_const _ _).symm)
-  have hs : (probeEquiv g _ (ov s)).base = 𝟙 A := by
-    have : ov s = t := Over.OverMorphism.ext (pullback.lift_fst _ _ _)
-    rw [this]
-    exact sourceOver_base g
-  let r : correspondenceFiber q 0 ⟶ A := (probeEquiv g _ (ov (𝟙 _))).base
-  have hr {K : SSet.{u}} (f : K ⟶ correspondenceFiber q 0) :
-      (probeEquiv g _ (ov f)).base = f ≫ r := by
-    rw [← hov, Category.comp_id]
-  refine ⟨⟨s, r, (hr s).symm.trans hs, hinj ?_⟩, hinj ?_⟩
-  · rw [hov, hs, Category.comp_id]
-  · refine Eq.trans ?_ ((hov _ s).trans ((congrArg _ hs).trans (Category.comp_id _))).symm
-    let Y := arrowTargetPullback g
-    let a : Over.mk (SSet.const (vertex 0) : Y ⟶ Δ[1]) ⟶ prism Y :=
-      Over.homMk (lift (𝟙 Y) (SSet.const (vertex 0))) (lift_snd _ _)
-    have : ov (arrowSections g ≫ correspondenceEvaluation q 0) = a ≫ familyOver g := by
-      apply Over.OverMorphism.ext
-      refine (Category.assoc _ _ _).trans ?_
-      rw [comp_correspondenceEvaluation_fst, sectionsCylinder_arrowSections]
-      rfl
-    rw [this, probeEquiv_precomp_base, familyOver_base]
-    exact ι₀_runcurry _
+/-- The section of an arrow with target in the image of the functor has the source of the arrow as
+its value at `0`. -/
+theorem arrowSections_evaluation_zero : arrowSections g ≫ correspondenceEvaluation _ 0 =
+    arrowTargetPullbackSource g ≫ (sourceFiberIso g).hom := by
+  refine pullback.hom_ext ?_ (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
+  rw [Category.assoc, comp_correspondenceEvaluation_fst, sectionsCylinder_arrowSections,
+    Category.assoc]
+  let Y := arrowTargetPullback g
+  let a : Over.mk (SSet.const (vertex 0) : Y ⟶ Δ[1]) ⟶ prism Y :=
+    Over.homMk (lift (𝟙 Y) (SSet.const (vertex 0))) (lift_snd _ _)
+  let b : Over.mk (SSet.const (vertex 0) : Y ⟶ Δ[1]) ⟶ Over.mk (SSet.const (vertex 0)) :=
+    Over.homMk (arrowTargetPullbackSource g) (SSet.comp_const _ _)
+  suffices h : a ≫ familyOver g = b ≫ sourceOver g from congrArg Over.Hom.left h
+  apply sourceOver_ext g
+  rw [probeEquiv_precomp_base, probeEquiv_precomp_base, familyOver_base, sourceOver_base]
+  exact (ι₀_runcurry _).trans (Category.comp_id _).symm
 
 /-- The arrow of an object of the pullback. -/
 private abbrev arrowAt (y : (arrowTargetPullback g) _⦋0⦌) : (Δ[1] : SSet.{u}) ⟶ A :=
@@ -516,31 +486,27 @@ private theorem isCartesianEdge_left_iff (E : Over.mk (𝟙 (Δ[1] : SSet.{u})) 
   · rw [Category.assoc, Over.w]
     exact (congrArg IsEquivalenceEdge (SSet.comp_const (Z := (Δ[1] : SSet.{u})) α
       (vertex 0))).mpr (isEquivalenceEdge_const _)
-  · let r := (probeEquiv g (Over.mk (totalOver g).hom) (𝟙 _)).base
-    have hr : (sourceOver g).left ≫ r = 𝟙 A := by
-      refine Eq.trans ?_ (sourceOver_base g)
-      exact (probeEquiv_precomp_base g (B := Over.mk (totalOver g).hom) (sourceOver g)
-        (𝟙 _)).symm.trans (congrArg (fun s => (probeEquiv g _ s).base) (Category.comp_id _))
-    have := IsEquivalenceEdge.comp_functor h r
-    rwa [Category.assoc, hr, Category.comp_id] at this
+  · have e : (α ≫ (sourceOver g).left) ≫ sourceCoordinate g = α :=
+      (Category.assoc _ _ _).trans ((congrArg (α ≫ ·)
+        (sourceInclusion_sourceCoordinate g)).trans (Category.comp_id _))
+    exact (congrArg IsEquivalenceEdge e).mp
+      (IsEquivalenceEdge.comp_functor h (sourceCoordinate g))
 
 /-- The section of an arrow is a Cartesian edge if and only if the arrow is an equivalence. -/
 theorem isCartesianEdge_arrowSections_iff (y : (arrowTargetPullback g) _⦋0⦌) :
-    IsCartesianEdge (totalOver g).hom (sectionEdge _ ((arrowSections g).app (op ⦋0⦌) y)) ↔
+    IsCartesianEdge (totalOver g).hom (sectionOfVertex _ ((arrowSections g).app (op ⦋0⦌) y)) ↔
       IsEquivalenceEdge ((SSet.functionSpaceVertexEquiv _ A).symm
         ((pullback.fst (arrowEndpoint A 1) g).app (op ⦋0⦌) y)) := by
-  rw [sectionEdge_app, sectionsCylinder_arrowSections]
+  rw [sectionOfVertex_app, sectionsCylinder_arrowSections]
   exact (isCartesianEdge_left_iff g (edgeOver g y) (edgeOver_label g y)).trans
     (iff_of_eq (congrArg _ (edgeOver_base g y)))
 
 omit [D.Quasicategory] in
-/-- The correspondence of a functor `g` determines the functor `g` between its fibers, up to the
+/-- The functor between the fibers that is associated to the correspondence of `g` is `g`, up to the
 isomorphisms of the fibers with the two categories. -/
-theorem exists_isAssociatedRight_totalOver :
-    ∃ (e : A ≅ correspondenceFiber (totalOver g).hom 0)
-      (e' : correspondenceFiber (totalOver g).hom 1 ≅ D),
-      (strictSectionIntervalCorrespondence (totalOver g).hom).IsAssociatedRight
-        (e'.hom ≫ g ≫ e.hom) := by
+theorem isAssociatedRight_strictSectionIntervalCorrespondence_totalOver :
+    (strictSectionIntervalCorrespondence (totalOver g).hom).IsAssociatedRight
+      ((targetFiberIso g).inv ≫ g ≫ (sourceFiberIso g).hom) := by
   let H : D ⊗ (Δ[1] : SSet.{u}) ⟶ (totalOver g).left := (cylinderOver g).left
   have hH : (associatedRightCylinder g).hom = H := associatedRightCylinder_hom g
   have h₀ : intervalFace D 0 ≫ H = g ≫ (sourceFiberIso g).hom ≫ pullback.fst _ _ :=
@@ -553,8 +519,7 @@ theorem exists_isAssociatedRight_totalOver :
     refine congrArg (· ≫ H) ?_
     rw [intervalFace, intervalFace, lift_whiskerRight, comp_lift, SSet.comp_const,
       Category.id_comp, Category.comp_id]
-  refine ⟨sourceFiberIso g, (targetFiberIso g).symm,
-    ⟨(targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H, ?_, (h 0).trans ?_, (h 1).trans ?_⟩,
+  refine ⟨⟨(targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H, ?_, (h 0).trans ?_, (h 1).trans ?_⟩,
     fun y => ?_⟩
   · exact (Category.assoc _ _ _).trans
       ((congrArg (_ ≫ ·) (Over.w (cylinderOver g))).trans (whiskerRight_snd _ _))

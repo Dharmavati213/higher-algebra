@@ -7,17 +7,16 @@ import HigherAlgebra.Localization.LocalizationUnits
 import HigherAlgebra.Localization.ReflectiveSubcategory
 import HigherAlgebra.Localization.UnitFamilies
 import HigherAlgebra.Quasicategories.SimplexVertices
-import HigherAlgebra.Quasicategory.FullSubcategoryLift
 import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherAlgebra.Quasicategory.FullSubcategoryLift
 import HigherAlgebra.Recollements.FractureSquare
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.HomotopyReflection
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
-import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
+import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter6.UniversalColimitsClassification
-import LeanFormalizations.Quasicategories.CategoricalInverses
 
 /-!
 # Gluing the two parts of a recollement
@@ -56,7 +55,7 @@ open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.SplitUniverseQuillen (intervalEdge_map)
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open HigherAlgebra.Quasicategory
-open SSet.HomotopyCategory (homMk mk)
+open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 
 universe u
@@ -83,7 +82,7 @@ abbrev GluingArrows (P₁ : ObjectProperty C.HomotopyCategory)
 
 /-- The arrows of a cylinder are gluing arrows exactly when they start in `P₁`, end in `P₀` and are
 inverted by `L₀`. -/
-theorem gluingArrows_iff (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) :
+private theorem gluingArrows_iff (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) :
     gluingArrows P₁ L₀ (mk ((rcurry H).app (op ⦋0⦌) k)) ↔
       P₁ (mk ((SSet.ι₀ ≫ H).app (op ⦋0⦌) k)) ∧ P₀ (mk ((SSet.ι₁ ≫ H).app (op ⦋0⦌) k)) ∧
         IsEquivalenceEdge (intervalEdge k ≫ H ≫ L₀) := by
@@ -124,7 +123,7 @@ def gluingTarget (P₁ : ObjectProperty C.HomotopyCategory)
 
 /-- The target of a gluing arrow, as an object of `C`. -/
 @[reassoc]
-theorem gluingTarget_ι : gluingTarget P₁ L₀ ≫ (fullSubcategory C P₀).ι =
+private theorem gluingTarget_ι : gluingTarget P₁ L₀ ≫ (fullSubcategory C P₀).ι =
     (fullSubcategory _ (gluingArrows P₁ L₀)).ι ≫ arrowEndpoint C 1 :=
   exists_gluingTarget.choose_spec
 
@@ -141,7 +140,7 @@ def gluingSource (P₁ : ObjectProperty C.HomotopyCategory)
 
 /-- The source of a gluing arrow, as an object of `C`. -/
 @[reassoc]
-theorem gluingSource_ι : gluingSource P₁ L₀ ≫ (fullSubcategory C P₁).ι =
+private theorem gluingSource_ι : gluingSource P₁ L₀ ≫ (fullSubcategory C P₁).ι =
     (fullSubcategory _ (gluingArrows P₁ L₀)).ι ≫ arrowEndpoint C 0 :=
   exists_gluingSource.choose_spec
 
@@ -176,7 +175,7 @@ def gluingUnit : (fullSubcategory C P₁ : SSet.{u}) ⟶ GluingArrows P₁ L₀ 
 
 /-- The arrows of the functor `gluingUnit` are the components of the unit. -/
 @[reassoc]
-theorem gluingUnit_ι : gluingUnit P₁ hu ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι =
+private theorem gluingUnit_ι : gluingUnit P₁ hu ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι =
     rcurry ((fullSubcategory C P₁).ι ▷ (Δ[1] : SSet.{u}) ≫ u.h) :=
   (exists_gluingUnit hu).choose_spec
 
@@ -185,14 +184,14 @@ theorem gluingUnit_ι : gluingUnit P₁ hu ≫ (fullSubcategory _ (gluingArrows 
 theorem gluingUnit_target :
     gluingUnit P₁ hu ≫ gluingTarget P₁ L₀ = (fullSubcategory C P₁).ι ≫ L₀ := by
   rw [← cancel_mono (fullSubcategory C P₀).ι, Category.assoc, gluingTarget_ι, gluingUnit_ι_assoc,
-    rcurry_arrowEndpoint_one]
+    rcurry_eq_horizontalArrowDiagram, horizontalArrowDiagram_endpoint_one]
   exact congrArg ((fullSubcategory C P₁).ι ≫ ·) u.h₁
 
 /-- The source of the unit at an object is the object. -/
 @[reassoc]
-theorem gluingUnit_source : gluingUnit P₁ hu ≫ gluingSource P₁ L₀ = 𝟙 _ := by
+private theorem gluingUnit_source : gluingUnit P₁ hu ≫ gluingSource P₁ L₀ = 𝟙 _ := by
   rw [← cancel_mono (fullSubcategory C P₁).ι, Category.assoc, gluingSource_ι, gluingUnit_ι_assoc,
-    rcurry_arrowEndpoint_zero, Category.id_comp]
+    rcurry_eq_horizontalArrowDiagram, horizontalArrowDiagram_endpoint_zero, Category.id_comp]
   exact congrArg ((fullSubcategory C P₁).ι ≫ ·) u.h₀
 
 /-- Every gluing arrow is the unit at its source, up to equivalence. -/
@@ -201,9 +200,11 @@ theorem areHomotopic_gluingSource_gluingUnit :
   refine AreHomotopic.of_comp_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _) ?_
   have := Localization.areHomotopic_whiskerRight_comp_unit hu
     (runcurry (fullSubcategory _ (gluingArrows P₁ L₀)).ι) (fun k ↦ ?_) (fun k ↦ ?_)
-  · have := areHomotopic_rcurry this.symm
+  · have := (areHomotopic_curry_iff _ _).2 (this.symm.comp_left (β_ _ _).hom)
+    change AreHomotopic (rcurry _) (rcurry _) at this
     rwa [rcurry_runcurry, ι₀_runcurry, ← gluingSource_ι, comp_whiskerRight,
-      Category.assoc, ← comp_rcurry, ← gluingUnit_ι hu, ← Category.assoc,
+      Category.assoc, rcurry_eq_horizontalArrowDiagram, horizontalArrowDiagram_comp,
+      ← rcurry_eq_horizontalArrowDiagram, ← gluingUnit_ι hu, ← Category.assoc,
       ← Category.id_comp (fullSubcategory _ (gluingArrows P₁ L₀)).ι] at this
   · rw [ι₁_runcurry]
     exact (gluingArrows_app (𝟙 _) k).2.1
@@ -347,9 +348,8 @@ private theorem liftCylinder_eq {m : K ⟶ arrowTargetPullback (gluingTarget P�
     {a : K ⊗ (Δ[1] : SSet.{u}) ⟶ (fullSubcategory C P₀ : SSet.{u})} {b : K ⟶ GluingArrows P₁ L₀}
     (w : SSet.ι₁ ≫ a = b ≫ gluingTarget P₁ L₀) (h : a = runcurry (m ≫ pullback.fst _ _))
     (h' : b = m ≫ pullback.snd _ _) : liftCylinder a b w = m := by
-  refine hom_ext_arrowTargetPullback ?_ ?_
-  · rw [liftCylinder_fst, runcurry_rcurry, h]
-  · rw [liftCylinder_snd, h']
+  subst h h'
+  exact liftCylinder_runcurry m
 
 omit [P₀.IsClosedUnderIsomorphisms] in
 /-- Two maps to the pullback are homotopic if they come from the lower and the right edges of
@@ -379,18 +379,20 @@ private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluin
     rw [← h₁', ← h₀', ← ι₁_lower]
   have eB₀ : SSet.ι₀ ≫ rcurry (exchangeCylinders K ≫ B) =
       (m ≫ pullback.snd _ _) ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι := by
-    rw [comp_rcurry, ← rcurry_runcurry ((m ≫ _) ≫ _), ← h₂, ← h₀,
+    rw [rcurry_eq_horizontalArrowDiagram, ← horizontalArrowDiagram_comp,
+      ← rcurry_eq_horizontalArrowDiagram, ← rcurry_runcurry ((m ≫ _) ≫ _), ← h₂, ← h₀,
       ← ι₀_right]
   have eB₁ : SSet.ι₁ ≫ rcurry (exchangeCylinders K ≫ B) =
       (m' ≫ pullback.snd _ _) ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι := by
-    rw [comp_rcurry, ← rcurry_runcurry ((m' ≫ _) ≫ _), ← h₂', ← h₀',
+    rw [rcurry_eq_horizontalArrowDiagram, ← horizontalArrowDiagram_comp,
+      ← rcurry_eq_horizontalArrowDiagram, ← rcurry_runcurry ((m' ≫ _) ≫ _), ← h₂', ← h₀',
       ← ι₁_right]
   obtain ⟨A', hA', a₀, a₁⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ A _ _ eA₀ eA₁
   obtain ⟨B', hB', b₀, b₁⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ _ _ _ eB₀ eB₁
   have w : SSet.ι₁ ≫ exchangeCylinders K ≫ A' = B' ≫ gluingTarget P₁ L₀ := by
     rw [← cancel_mono (fullSubcategory C P₀).ι, Category.assoc, Category.assoc, Category.assoc,
-      hA', gluingTarget_ι, ← Category.assoc B', hB', rcurry_arrowEndpoint_one,
-      ← ι₁_lower_right]
+      hA', gluingTarget_ι, ← Category.assoc B', hB', rcurry_eq_horizontalArrowDiagram,
+      horizontalArrowDiagram_endpoint_one, ← ι₁_lower_right]
   have := areHomotopic_liftCylinder _ w (fun k ↦ ?_) (fun k ↦ ?_)
   · rwa [comp_liftCylinder, comp_liftCylinder,
       liftCylinder_eq (m := m) _ ((ι₀_exchangeCylinders A').trans a₀) b₀,

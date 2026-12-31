@@ -3,15 +3,12 @@ module
 public import HigherToposTheory.Chapter5.Localizations
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Localization.LocalizationUnits
-import HigherAlgebra.Localization.ReflectiveSubcategory
-import HigherAlgebra.Quasicategories.LocalizationMorphisms
-import HigherAlgebra.Quasicategories.RepresentedMorphisms
-import HigherAlgebra.Quasicategory.ArrowTargetPullback
-import HigherAlgebra.Quasicategory.FullSubcategory
+import HigherAlgebra.Quasicategory.Cylinders
 import HigherAlgebra.Recollements.Basic
 import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
-import HigherToposTheory.Chapter6.LocalizationIntersection
 import HigherToposTheory.Chapter5.FactorizationLocalization
+import HigherToposTheory.Chapter5.LeftKanExtensionComparison
+import HigherToposTheory.Chapter6.LocalizationIntersection
 
 /-!
 # Families of localization morphisms
@@ -28,8 +25,7 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
-open HigherToposTheory.SliceClassification (homEdge)
-open SSet.HomotopyCategory (homMk mk)
+open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 
 universe u
@@ -114,8 +110,11 @@ theorem areHomotopic_whiskerRight_comp_unit
     AreHomotopic τ ((SSet.ι₀ ≫ τ) ▷ (Δ[1] : SSet.{u}) ≫ η.h) := by
   let B : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ C := τ ▷ (Δ[1] : SSet.{u}) ≫ η.h
   have a₁ : AreHomotopic τ (lift (𝟙 _) (snd _ _) ≫ B) := by
-    have := Quasicategory.areHomotopic_of_isEquivalenceEdge (lift (fst _ _) (collar K) ≫ B)
-      (Quasicategory.forall_vertex_cylinder (fun k ↦ ?_) fun k ↦ ?_)
+    have := LeftKanExtensionComparison.areHomotopic_of_forall_isIsoAt
+      (H := lift (fst _ _) (collar K) ≫ B)
+      (Quasicategory.forall_vertex_cylinder
+        (p := fun v ↦ IsEquivalenceEdge (intervalEdge v ≫ lift (fst _ _) (collar K) ≫ B))
+        (fun k ↦ ?_) fun k ↦ ?_)
     · have e : SSet.ι₀ ≫ lift (fst _ _) (collar K) ≫ B = τ := by
         rw [← Category.assoc, ι₀_collar]
         exact congrArg (τ ≫ ·) η.h₀
@@ -128,8 +127,9 @@ theorem areHomotopic_whiskerRight_comp_unit
       exact (isEquivalenceEdge_iff_homEdge η _).2 this
   have a₂ : AreHomotopic ((SSet.ι₀ ≫ τ) ▷ (Δ[1] : SSet.{u}) ≫ η.h)
       (lift (𝟙 _) (snd _ _) ≫ B) := by
-    have := Quasicategory.areHomotopic_of_isEquivalenceEdge (sweep K ≫ B)
-      (Quasicategory.forall_vertex_cylinder (fun k ↦ ?_) fun k ↦ ?_)
+    have := LeftKanExtensionComparison.areHomotopic_of_forall_isIsoAt (H := sweep K ≫ B)
+      (Quasicategory.forall_vertex_cylinder
+        (p := fun v ↦ IsEquivalenceEdge (intervalEdge v ≫ sweep K ≫ B)) (fun k ↦ ?_) fun k ↦ ?_)
     · have e₀ : SSet.ι₀ ≫ sweep K ≫ B = (SSet.ι₀ ≫ τ) ▷ (Δ[1] : SSet.{u}) ≫ η.h := by
         rw [← Category.assoc, ι₀_sweep, ← Category.assoc, ← comp_whiskerRight]
       have e₁ : SSet.ι₁ ≫ sweep K ≫ B = lift (𝟙 _) (snd _ _) ≫ B := by

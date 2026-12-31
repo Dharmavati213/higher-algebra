@@ -48,7 +48,7 @@ open HigherToposTheory.UniversalToposSheafMorphisms (IsEquivalenceEdge.comp_func
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_of_categoricalEquivalences)
 open HigherToposTheory.SliceClassification (homEdge)
-open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint)
+open LeanFormalizations.Quasicategories (IsFinal)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
@@ -169,7 +169,7 @@ theorem IsRecollement.exists_categoricalEquivalences_correspondenceSections
         SimplicialMap.IsFullyFaithful j ∧ P₁ = essentialImageProperty j) ∧
       ∀ x : C _⦋0⦌,
         (P₀ (mk x) ↔ IsFinal _ ((ψ ≫ correspondenceEvaluation p 1).app (op ⦋0⦌) x)) ∧
-        (P₁ (mk x) ↔ IsCartesianEdge p (sectionEdge p (ψ.app (op ⦋0⦌) x))) := by
+        (P₁ (mk x) ↔ IsCartesianEdge p (sectionOfVertex p (ψ.app (op ⦋0⦌) x))) := by
   obtain ⟨L₀, L₁, h⟩ := h.exists_isRecollementWith
   obtain ⟨u, hu⟩ :=
     (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 h.isLeftAdjoint_left
@@ -197,11 +197,11 @@ theorem IsRecollement.exists_categoricalEquivalences_correspondenceSections
     h.isLeftAdjoint_left
   have f₁ := (admitsFiniteLimits_iff_of_categoricalEquivalences hU).1
     (admitsFiniteLimits_fullSubcategory_of_reflective h.admitsFiniteLimits h.isLeftAdjoint_right)
-  obtain ⟨e₀, he₀⟩ := exists_iso_arrowSections_evaluation_zero G
-  obtain ⟨i₀, i₁, hg⟩ := exists_isAssociatedRight_totalOver G
+  let i₀ := sourceFiberIso G
+  let i₁ := (targetFiberIso G).symm
   let ψ : C ⟶ correspondenceSections p := gluingFunctor hu v ≫ arrowSections G
-  have ev₀ : ψ ≫ correspondenceEvaluation p 0 = L₀ ≫ e₀.hom := by
-    rw [Category.assoc, he₀, ← Category.assoc, gluingFunctor_source]
+  have ev₀ : ψ ≫ correspondenceEvaluation p 0 = L₀ ≫ i₀.hom := by
+    rw [Category.assoc, arrowSections_evaluation_zero, ← Category.assoc, gluingFunctor_source]
   have ev₁ : ψ ≫ correspondenceEvaluation p 1 =
       L₁ ≫ gluingUnit P₁ hu ≫ (targetFiberIso G).hom := by
     rw [Category.assoc, arrowSections_evaluation_one, ← Category.assoc, gluingFunctor_snd,
@@ -211,16 +211,17 @@ theorem IsRecollement.exists_categoricalEquivalences_correspondenceSections
   refine ⟨(totalOver G).left, inferInstance, p, ψ,
     ⟨⟨(admitsFiniteLimits_iff_of_categoricalEquivalences (hiso i₀)).1 f₀,
       (admitsFiniteLimits_iff_of_categoricalEquivalences (hiso i₁)).2 f₁⟩,
-      hp, _, hg, ?_⟩,
+      hp, _, isAssociatedRight_strictSectionIntervalCorrespondence_totalOver G, ?_⟩,
     SSet.categoricalEquivalences.comp_mem _ _ (h.categoricalEquivalences_gluingFunctor hu hv)
       (SSet.categoricalEquivalences.of_isIso _), ?_, ?_, fun x => ⟨?_, ?_⟩⟩
   · intro K _ c hc
     have h₁ := h.preservesFiniteLimitDiagrams_gluingTarget hu K _
       ((isLimitDiagram_comp_iff_of_categoricalEquivalences (hiso i₁) c).2 hc)
+    change IsLimitDiagram (c ≫ i₁.hom ≫ gluingTarget P₁ L₀ ≫ i₀.hom)
     simpa only [Category.assoc] using
       (isLimitDiagram_comp_iff_of_categoricalEquivalences (hiso i₀) _).2 h₁
   · rw [ev₀]
-    exact exists_rightAdjoint_comp h.isLeftAdjoint_left (hiso e₀)
+    exact exists_rightAdjoint_comp h.isLeftAdjoint_left (hiso i₀)
   · rw [ev₁]
     exact exists_rightAdjoint_comp h.isLeftAdjoint_right hW
   · rw [h.prop_left_iff_isFinal, ev₁]

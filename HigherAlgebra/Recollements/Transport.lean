@@ -111,9 +111,9 @@ theorem IsRecollement.of_categoricalEquivalences (hF : SSet.categoricalEquivalen
   · exact (isEquivalenceEdge_comp_iff_of_isFullyFaithful
       (categoricalEquivalences.fullyFaithful hF) f).1 (hc _ (hc' f hf₀) (hc' f hf₁))
 
-/-- A quasicategory is a recollement of the full subcategories on two classes of objects if and only
-if every equivalent quasicategory is a recollement of the full subcategories on their inverse
-images. -/
+/-- Let `F : C ⟶ D` be an equivalence of quasicategories. Then `C` is a recollement of the full
+subcategories on the inverse images of two classes of objects of `D` if and only if `D` is a
+recollement of the full subcategories on the two classes. -/
 theorem isRecollement_iff_of_categoricalEquivalences [P₀.IsClosedUnderIsomorphisms]
     [P₁.IsClosedUnderIsomorphisms] (hF : SSet.categoricalEquivalences F)
     (h₀ : ∀ x : C _⦋0⦌, Q₀ (mk x) ↔ P₀ (mk (F.app (op ⦋0⦌) x)))

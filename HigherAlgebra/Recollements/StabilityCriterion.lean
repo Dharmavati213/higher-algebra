@@ -18,9 +18,9 @@ import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.HomotopyPullback
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
+import HigherToposTheory.Chapter6.FiniteLimitsFromPullbacks
 import HigherToposTheory.Chapter6.LTopLimits
 import HigherToposTheory.Chapter6.UniversalColimitsClassification
-import HigherToposTheory.Chapter6.FiniteLimitsFromPullbacks
 import HigherToposTheory.Chapter7.ClosedComplementLocality
 import HigherToposTheory.Chapter7.ToposShape.PointInitiality
 
@@ -45,10 +45,8 @@ exact.
 public section
 
 open CategoryTheory MonoidalCategory Opposite HigherToposTheory
-open HigherToposTheory.SliceClassification (homEdge)
 open HigherAlgebra.Pointed HigherAlgebra.Stable
 open LeanFormalizations.Quasicategories (IsZero arrowEndpoint)
-open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
 universe u

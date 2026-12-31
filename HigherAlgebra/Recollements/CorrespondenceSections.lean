@@ -3,9 +3,10 @@ module
 public import HigherAlgebra.Quasicategory.CorrespondenceSections
 public import HigherAlgebra.Recollements.Basic
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
-import HigherAlgebra.Recollements.ArrowTargetPullback
+import HigherAlgebra.Recollements.LeftExactGluing
 import HigherAlgebra.Recollements.Transport
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
+import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.PresheafRecognition
 import HigherToposTheory.Chapter6.ArrowSquares
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
@@ -32,9 +33,10 @@ open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory Opposite H
 open HigherAlgebra.Quasicategory
 open HigherToposTheory.CartesianIntervalCorrespondence
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits)
+open HigherToposTheory.PointwiseKanExtension (quasicategory_sectionSpace_of_innerFibration)
 open HigherToposTheory.SliceClassification (IsCartesianHom isCartesianHom_homMk_iff
   isCartesianHom_of_isIso)
-open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint)
+open LeanFormalizations.Quasicategories (IsFinal)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
@@ -79,13 +81,13 @@ private theorem isClosedUnderIsomorphisms_final [(correspondenceSections p).Quas
       ⟨(SSet.mapHomotopyCategory (correspondenceEvaluation p 1)).mapIso e⟩)
 
 private theorem isClosedUnderIsomorphisms_cartesian [M.Quasicategory] [SSet.InnerFibration p]
-    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionEdge p x)) :
+    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionOfVertex p x)) :
     P₁.IsClosedUnderIsomorphisms where
   of_iso := by
     intro X Y e hX
     obtain ⟨x, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective X
     obtain ⟨y, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective Y
-    exact (h₁ y).2 (isCartesianEdge_of_areHomotopic (areHomotopic_sectionEdge e) ((h₁ x).1 hX))
+    exact (h₁ y).2 (isCartesianEdge_of_areHomotopic (areHomotopic_sectionOfVertex e) ((h₁ x).1 hX))
 
 private theorem isRecollement_sections_iff {q : N ⟶ (Δ[1] : SSet.{u})} (hsp : s ≫ p = q)
     {Q₀ Q₁ : ObjectProperty (correspondenceSections q).HomotopyCategory}
@@ -95,9 +97,9 @@ private theorem isRecollement_sections_iff {q : N ⟶ (Δ[1] : SSet.{u})} (hsp :
     (ht : SSet.categoricalEquivalences t) (ht' : SSet.categoricalEquivalences t')
     (htt' : (t ≫ pullback.fst _ _) ≫ s = t' ≫ pullback.fst _ _)
     (h₀ : ∀ x, P₀ (mk x) ↔ IsFinal _ ((correspondenceEvaluation p 1).app (op ⦋0⦌) x))
-    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionEdge p x))
+    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionOfVertex p x))
     (k₀ : ∀ x, Q₀ (mk x) ↔ IsFinal _ ((correspondenceEvaluation q 1).app (op ⦋0⦌) x))
-    (k₁ : ∀ x, Q₁ (mk x) ↔ IsCartesianEdge q (sectionEdge q x)) :
+    (k₁ : ∀ x, Q₁ (mk x) ↔ IsCartesianEdge q (sectionOfVertex q x)) :
     IsRecollement (correspondenceSections q) Q₀ Q₁ ↔
       IsRecollement (correspondenceSections p) P₀ P₁ := by
   subst hsp
@@ -110,8 +112,8 @@ private theorem isRecollement_sections_iff {q : N ⟶ (Δ[1] : SSet.{u})} (hsp :
   have := hp.1
   have := hq.1
   have : M.Quasicategory := SSet.quasicategory_of_innerFibration p
-  have := quasicategory_correspondenceSections hp
-  have := quasicategory_correspondenceSections hq
+  have := quasicategory_sectionSpace_of_innerFibration p (𝟙 _)
+  have := quasicategory_sectionSpace_of_innerFibration (s ≫ p) (𝟙 _)
   have hfib {X : SSet.{u}} (r : X ⟶ (Δ[1] : SSet.{u})) [SSet.InnerFibration r] :
       (correspondenceFiber r 1).Quasicategory :=
     SSet.quasicategory_of_innerFibration (pullback.snd _ _)
@@ -120,11 +122,12 @@ private theorem isRecollement_sections_iff {q : N ⟶ (Δ[1] : SSet.{u})} (hsp :
   have := isClosedUnderIsomorphisms_final h₀
   have := isClosedUnderIsomorphisms_cartesian h₁
   refine isRecollement_iff_of_categoricalEquivalences
-    (categoricalEquivalences_sectionsMap s rfl hp hq hs) (fun x => ?_) fun x => ?_
+    (categoricalEquivalences_sectionSpacePostcompose s rfl hp hq hs) (fun x => ?_) fun x => ?_
   · rw [k₀, h₀, ZeroToposDisjointCoproducts.isFinal_iff_of_categoricalEquivalences hf]
     refine iff_of_eq (congrArg (IsFinal _) ?_)
-    exact (ConcreteCategory.congr_hom (congr_app (sectionsMap_evaluation s 1) (op ⦋0⦌)) x).symm
-  · rw [k₁, h₁, sectionEdge_sectionsMap]
+    exact (ConcreteCategory.congr_hom
+      (congr_app (sectionSpacePostcompose_correspondenceEvaluation s 1) (op ⦋0⦌)) x).symm
+  · rw [k₁, h₁, sectionOfVertex_sectionSpacePostcompose]
     exact isCartesianEdge_iff_of_equivalence_over s p hp.categoricalFibrations
       hq.categoricalFibrations hs _
 
@@ -137,12 +140,12 @@ private theorem isRecollement_sections_totalOver {A D : SSet.{u}} [A.Quasicatego
     {P₀ P₁ : ObjectProperty (correspondenceSections (totalOver g).hom).HomotopyCategory}
     (h₀ : ∀ x, P₀ (mk x) ↔ IsFinal _
       ((correspondenceEvaluation (totalOver g).hom 1).app (op ⦋0⦌) x))
-    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge (totalOver g).hom (sectionEdge _ x)) :
+    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge (totalOver g).hom (sectionOfVertex _ x)) :
     IsRecollement (correspondenceSections (totalOver g).hom) P₀ P₁ := by
   have hp := isCartesianFibration_totalOver g
   have := hp.1
   have : (totalOver g).left.Quasicategory := SSet.quasicategory_of_innerFibration (totalOver g).hom
-  have := quasicategory_correspondenceSections hp
+  have := quasicategory_sectionSpace_of_innerFibration (totalOver g).hom (𝟙 _)
   have : (correspondenceFiber (totalOver g).hom 1).Quasicategory :=
     SSet.quasicategory_of_innerFibration (pullback.snd _ _)
   have := quasicategory_arrowTargetPullback g
@@ -171,7 +174,7 @@ theorem isRecollement_correspondenceSections (hp : IsCartesianFibration p)
     (hg' : PreservesFiniteLimitDiagrams g)
     {P₀ P₁ : ObjectProperty (correspondenceSections p).HomotopyCategory}
     (h₀ : ∀ x, P₀ (mk x) ↔ IsFinal _ ((correspondenceEvaluation p 1).app (op ⦋0⦌) x))
-    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionEdge p x)) :
+    (h₁ : ∀ x, P₁ (mk x) ↔ IsCartesianEdge p (sectionOfVertex p x)) :
     IsRecollement (correspondenceSections p) P₀ P₁ := by
   have := hp.1
   have : M.Quasicategory := SSet.quasicategory_of_innerFibration p
@@ -187,7 +190,7 @@ theorem isRecollement_correspondenceSections (hp : IsCartesianFibration p)
     IsFinal _ ((correspondenceEvaluation q 1).app (op ⦋0⦌) (SSet.HomotopyCategory.objEquiv X))
   let R₁ {N : SSet.{u}} (q : N ⟶ (Δ[1] : SSet.{u})) :
       ObjectProperty (correspondenceSections q).HomotopyCategory := fun X =>
-    IsCartesianEdge q (sectionEdge q (SSet.HomotopyCategory.objEquiv X))
+    IsCartesianEdge q (sectionOfVertex q (SSet.HomotopyCategory.objEquiv X))
   refine (isRecollement_sections_iff (Q₀ := R₀ W.projection) (Q₁ := R₁ W.projection) wa hp hW ha
     W.targetEquivalence (strictSectionIntervalCorrespondence p).targetEquivalence ta h₀ h₁
     (fun _ => Iff.rfl) fun _ => Iff.rfl).1 ?_

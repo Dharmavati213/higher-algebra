@@ -1,16 +1,16 @@
 module
 
-public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter5.LocalObjectLimits
-public import HigherToposTheory.Chapter6.SquareShapeCharts
+public import HigherToposTheory.Chapter5.QuasicategoryAdjunction
 public import HigherToposTheory.Chapter6.FunctorFamilies
+public import HigherToposTheory.Chapter6.SquareShapeCharts
+import HigherAlgebra.Limits.PullbackCancellation
+import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.SelfProductSquares
 import HigherToposTheory.Chapter7.ProductLeftExactInverse
-import HigherAlgebra.Limits.PullbackCancellation
-import HigherAlgebra.Quasicategories.SimplexVertices
 
 /-!
 # Families of pullback squares
@@ -27,7 +27,7 @@ open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalCl
   HigherToposTheory
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open LeanFormalizations.Quasicategories (arrowEndpoint)
-open SSet.HomotopyCategory (homMk mk)
+open SSet.HomotopyCategory (mk)
 open scoped Simplicial
 
 universe u

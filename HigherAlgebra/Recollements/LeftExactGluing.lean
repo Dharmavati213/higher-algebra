@@ -10,12 +10,10 @@ import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
-import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
-import HigherToposTheory.Chapter5.FactorizationHelpers
--- The value of `LocalizationUnit.app` is needed to compare a unit with a given cylinder.
-import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter5.AccessibleSectionCategories
+import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter5.PresheafLocalizationLimits
 import HigherToposTheory.Chapter5.SubcategoryLimitClosureComplete
@@ -27,6 +25,8 @@ import HigherToposTheory.Chapter7.ProductFiniteLimits
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
+-- The value of `LocalizationUnit.app` is needed to compare a unit with a given cylinder.
+import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 
 /-!
 # The recollement of a left exact functor
@@ -57,7 +57,6 @@ open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
 open HigherToposTheory.SubcategoryLimitClosureComplete
 open HigherToposTheory.SplitUniverseQuillen (intervalEdge_map)
-open HigherToposTheory.SliceClassification (homEdge)
 open HigherAlgebra.Quasicategory
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint exists_edge_of_homotopyCategory_hom
   simplicialHomotopyOfCylinder stdSimplex_hom_ext_on_vertices)
@@ -243,12 +242,7 @@ private theorem isLocalizationEndofunctor_of_cylinder {L : A ⟶ A} (H : A ⊗ (
     IsLocalizationEndofunctor L ∧ ∀ x : A _⦋0⦌,
       essentialImageProperty L (mk x) ↔ IsEquivalenceEdge (intervalEdge x ≫ H) := by
   obtain ⟨η, hη⟩ : ∃ η : LocalizationUnit L, η.h = H :=
-    ⟨⟨H, h₀, h₁, by
-      apply NatTrans.ext
-      funext d
-      apply ConcreteCategory.hom_ext
-      rintro ⟨x, -⟩
-      exact x.property.elim⟩, rfl⟩
+    ⟨simplicialHomotopyOfCylinder H h₀ h₁, rfl⟩
   have key (x) : IsEquivalenceEdge (intervalEdge x ≫ H) ↔ IsIso (homMk (η.app x)) := by
     rw [← hη]
     exact Localization.isEquivalenceEdge_iff_homEdge η x
@@ -401,7 +395,8 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
       rw [key₁]
       refine ⟨?_, hc _ _⟩
       rw [← intervalEdge_map, Category.assoc, ← runcurry_comp_left, Category.assoc,
-        liftCylinder_fst, comp_rcurry, runcurry_rcurry, hS₁α]
+        liftCylinder_fst, rcurry_eq_horizontalArrowDiagram, ← horizontalArrowDiagram_comp,
+        ← rcurry_eq_horizontalArrowDiagram, runcurry_rcurry, hS₁α]
       exact hc x _)
   have e₀ : essentialImageProperty (SSet.ι₁ ≫ H₀) = P₀ := by
     ext x
