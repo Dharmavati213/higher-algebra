@@ -465,6 +465,23 @@ theorem exists_exhibitsProduct (hD : AdmitsFiniteProducts D) [Finite J]
   exact ⟨mk x, fun j ↦ homMk (e j), (isProductDiagram_iff_exhibitsProduct hg he).1 h⟩
 
 omit [D.Quasicategory] in
+/-- A simplicial set has finite products if each finite family of objects has a product. -/
+theorem admitsFiniteProducts_of_exists
+    (h : ∀ (J : Type u) [Finite J] (Z : J → D.HomotopyCategory),
+      ∃ (X : D.HomotopyCategory) (φ : ∀ j, X ⟶ Z j), ExhibitsProduct φ) :
+    AdmitsFiniteProducts D := by
+  intro J _ p
+  obtain ⟨X, φ, e, -, g, hg, he, h⟩ := h J fun j ↦ mk (SSet.yonedaEquiv (discreteVertex j ≫ p))
+  refine ⟨g, ?_, h⟩
+  obtain ⟨H⟩ := nonempty_isColimit_discreteVertex J
+  refine H.hom_ext fun ⟨j⟩ ↦ ?_
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ g)
+    (δ_zero_discreteConeLeg j)).symm.trans ((Category.assoc _ _ _).trans
+      ((congrArg (stdSimplex.δ 0 ≫ ·) (he j)).trans ?_)))
+  exact (e j).δ_zero_yonedaEquiv_symm.trans
+    (Equiv.symm_apply_apply SSet.yonedaEquiv (discreteVertex j ≫ p))
+
+omit [D.Quasicategory] in
 /-- A functor which preserves finite products carries finite product cones to product cones. -/
 theorem IsProductCone.map {E : SSet.{u}} {F : D ⟶ E} (hF : PreservesFiniteProductDiagrams F)
     [Finite J] {x : D _⦋0⦌} {e : J → ((Δ[1] : SSet.{u}) ⟶ D)} (h : IsProductCone x e) :
