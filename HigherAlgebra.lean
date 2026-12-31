@@ -639,6 +639,7 @@ import HigherAlgebra.Quasicategory.CocartesianFunctors
 import HigherAlgebra.Quasicategory.CocartesianHomotopies
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.CocartesianTransport
+import HigherAlgebra.Quasicategory.ColimitPreservingSubcategory
 import HigherAlgebra.Quasicategory.ColocalizingEdge
 import HigherAlgebra.Quasicategory.ColocalizingEdgeComponents
 import HigherAlgebra.Quasicategory.ColocalizingEdgeFiber
