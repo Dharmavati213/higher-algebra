@@ -23,7 +23,7 @@ universe u
 inert–active factorization system. Their full subcategory is closed under equivalences,
 so restriction of source evaluation gives the categorical fibration used in the envelope. -/
 theorem HABook.monoidalEnvelope : HASpec.monoidalEnvelope.{u} := by
-  unfold HASpec.monoidalEnvelope
+  delta HASpec.monoidalEnvelope
   intro inert active ρ isInfinityOperad inertEdge activeEdge isOperadMap isOperadFibration
     vertex Arrow Act ev₀ Env
   refine ⟨?_, Operad.isInfinityOperad_id, fun _ _ _ ↦ Operad.IsInfinityOperad.isOperadFibration⟩
@@ -39,7 +39,8 @@ theorem HABook.monoidalEnvelope : HASpec.monoidalEnvelope.{u} := by
     have eq (Z : (Arrow O).HomotopyCategory) :
         HomotopyCategory.mk (arrowVertex (edge (HomotopyCategory.objEquiv Z))) = Z :=
       congrArg HomotopyCategory.mk (edge.symm_apply_apply (HomotopyCategory.objEquiv Z))
-    rw [IsEdgeRetract, eq, eq]
+    delta IsEdgeRetract
+    rw [eq, eq]
     exact ⟨⟨i.inv, i.hom, i.inv_hom_id⟩⟩
   have hi : categoricalFibrations (Act O r).ι := categoricalFibrations_fullSubcategory_ι P
   have he : categoricalFibrations (ev₀ O) :=
