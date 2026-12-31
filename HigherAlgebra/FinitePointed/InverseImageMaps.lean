@@ -45,6 +45,19 @@ def IsInverseImageMap (g : A ⟶ B) : Prop :=
 theorem isInverseImageMap_lift (B : ChosenSubset.{u}) (f : M ⟶ B.1) :
     IsInverseImageMap (lift B f) := fun _ ↦ Iff.rfl
 
+/-- To prove a statement for all maps to `B` with full inverse image, it is enough to prove it for
+the chosen lifts of maps of finite pointed sets. -/
+theorem IsInverseImageMap.induction {motive : ∀ A : ChosenSubset.{u}, (A ⟶ B) → Prop}
+    (H : ∀ (M : FinitePointed.{u}) (f : M ⟶ B.1), motive _ (lift B f)) {A : ChosenSubset.{u}}
+    {g : A ⟶ B} (hg : IsInverseImageMap g) : motive A g := by
+  have aux (M : FinitePointed.{u}) (f : M ⟶ B.1) (S : Set (ULift.{u} (Fin M.arity)))
+      (hS : S = {x | ∃ y ∈ B.2, f.toFun (some x) = some y})
+      (h : ∀ x y, f.toFun (some x) = some y → y ∈ B.2 → x ∈ S) :
+      motive (mk M S) (⟨f, h⟩ : mk M S ⟶ B) := by
+    subst hS
+    exact H M f
+  exact aux A.1 g.1 A.2 (Set.ext hg) g.2
+
 /-- The composite of two maps sends an element to `z` if and only if it factors through some
 element. -/
 theorem comp_toFun_eq_some_iff (f : M ⟶ N) (g : N ⟶ L) (x : ULift.{u} (Fin M.arity)) (z) :
