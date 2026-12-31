@@ -52,22 +52,22 @@ theorem lift_const_whiskerRight_nerveNatTransCylinder
     (ComposableArrows.mk₀ N)).trans (Equiv.apply_symm_apply _ _).symm
 
 /-- Suppose that the unit is final. There is a functor `R` from `X` to itself over the functor
-`adjoinLast`, with a natural transformation from `R` to the identity that lies over `dropLast` and
-has Cartesian components. The functor adds a unit to the components of each object. The
+`adjoinLast`, with a natural transformation from `R` to the identity that lies over `adjoinLastToId`
+and has Cartesian components. The functor adds a unit to the components of each object. The
 transformation can be prescribed on a simplicial subset. -/
 theorem HasFinalUnit.exists_unitExtension (h : HasFinalUnit p)
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p) {A : SSet.{u}} (j : A ⟶ X) [Mono j]
     {t : A ⟶ X} (K₀ : SSet.Homotopy t j)
-    (hK₀ : K₀.h ≫ p = j ▷ Δ[1] ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast)
+    (hK₀ : K₀.h ≫ p = j ▷ Δ[1] ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId)
     (hK₀' : ∀ a, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K₀ a).edge)) :
     ∃ (R : X ⟶ X) (K : SSet.Homotopy R (𝟙 X)), j ≫ R = t ∧
-      K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast ∧
+      K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId ∧
       ∀ y, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge) := by
   have : InnerFibration p := (HigherToposTheory.innerFibration_nerve_iff_quasicategory p).2 ‹_›
   have hN (y : X _⦋0⦌) : ∃ N, p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N :=
     ComposableArrows.mk₀_surjective _
   let T : Set ((Δ[1] : SSet.{u}) ⟶ FinitePointed.nerve.{u}) :=
-    {e | (∃ s, e = SSet.const s) ∨ ∃ N, e = nerveEdge (dropLast.app N)}
+    {e | (∃ s, e = SSet.const s) ∨ ∃ N, e = nerveEdge (adjoinLastToId.app N)}
   have hT (y : X _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ FinitePointed.nerve) (he : e ∈ T)
       (hy : stdSimplex.δ 0 ≫ e = SSet.const (p.app (op ⦋0⦌) y)) :
       ∃ e' : (Δ[1] : SSet.{u}) ⟶ X, IsCartesianEdge p e' ∧
@@ -81,21 +81,21 @@ theorem HasFinalUnit.exists_unitExtension (h : HasFinalUnit p)
         SSet.const_comp _ _⟩
     · have hy' : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N := by
         have h₁ := congrArg SSet.yonedaEquiv
-          (hy.symm.trans (nerve.edgeMk (dropLast.app N)).δ_zero_yonedaEquiv_symm)
+          (hy.symm.trans (nerve.edgeMk (adjoinLastToId.app N)).δ_zero_yonedaEquiv_symm)
         rw [SSet.yonedaEquiv_const] at h₁
         exact h₁.trans (Equiv.apply_symm_apply _ _)
-      obtain ⟨x, -, e, -, he, he', -⟩ := h.exists_isCartesianEdge_dropLast hp hop hy'
+      obtain ⟨x, -, e, -, he, he', -⟩ := h.exists_isCartesianEdge_adjoinLastToId hp hop hy'
       exact ⟨_, he', e.δ_zero_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero y),
         (symm_edge_comp_eq_nerveEdge_iff e _).2 he.1⟩
   have hb (y : X _⦋0⦌) :
-      lift (SSet.const y) (𝟙 _) ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast ∈ T := by
+      lift (SSet.const y) (𝟙 _) ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId ∈ T := by
     obtain ⟨N, hN⟩ := hN y
-    exact .inr ⟨N, lift_const_whiskerRight_nerveNatTransCylinder dropLast hN⟩
-  have hf : 𝟙 X ≫ p = ι₁ ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast := by
+    exact .inr ⟨N, lift_const_whiskerRight_nerveNatTransCylinder adjoinLastToId hN⟩
+  have hf : 𝟙 X ≫ p = ι₁ ≫ p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId := by
     rw [← Category.assoc, ι₁_comp, Category.assoc, HigherToposTheory.ι₁_nerveNatTransCylinder]
     exact (Category.id_comp p).trans (Category.comp_id p).symm
   obtain ⟨L, hL, hL₁, hL₂, hL'⟩ := exists_extension_isCartesianEdge (p := p) (T := T)
-    (fun s ↦ .inl ⟨s, rfl⟩) hT j (p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast) hb (𝟙 X) hf
+    (fun s ↦ .inl ⟨s, rfl⟩) hT j (p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId) hb (𝟙 X) hf
     K₀.h hK₀ (K₀.h₁.trans (Category.comp_id j).symm) fun a ↦ by
       rw [← HigherToposTheory.SliceClassification.homEdge_yoneda]
       exact hK₀' a
@@ -128,19 +128,19 @@ component. -/
 private theorem HasFinalUnit.exists_iso_unitExtension (h : HasFinalUnit p)
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p) {R : X ⟶ X}
     {K : SSet.Homotopy R (𝟙 X)}
-    (hK : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast)
+    (hK : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId)
     (hK' : ∀ y, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)) (y : X _⦋0⦌) :
     let N := (homotopyCategoryToBase p).obj (.mk y)
     ∃ (x u : X _⦋0⦌) (k : Edge (R.app (op ⦋0⦌) y) x) (e : Edge x y) (d : Edge x u),
       IsIso (homMk k) ∧ (homotopyCategoryToBase p).IsHomLift (𝟙 (adjoinLast.obj N)) (homMk k) ∧
-      IsCocartesianLift p e (dropLast.app N) ∧
+      IsCocartesianLift p e (adjoinLastToId.app N) ∧
       IsCocartesianLift p d (ρ (adjoinLast.obj N) ⟨Fin.last _⟩) ∧
       IsUnitObject (homotopyCategoryToBase p) (HomotopyCategory.mk u) ∧
       homMk k ≫ homMk e = homMk (homEdge K y) := by
   intro N
   have hN : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N := homotopyCategoryToBase_obj_eq_iff.1 rfl
-  obtain ⟨x, u, e, d, he, he', hd, hu⟩ := h.exists_isCartesianEdge_dropLast hp hop hN
-  have hy := (symm_edge_comp_eq_nerveEdge_iff (homEdge K y) (dropLast.app N)).1 (by
+  obtain ⟨x, u, e, d, he, he', hd, hu⟩ := h.exists_isCartesianEdge_adjoinLastToId hp hop hN
+  have hy := (symm_edge_comp_eq_nerveEdge_iff (homEdge K y) (adjoinLastToId.app N)).1 (by
     rw [HigherToposTheory.SliceClassification.homEdge_yoneda, Category.assoc, hK]
     exact lift_const_whiskerRight_nerveNatTransCylinder _ hN)
   obtain ⟨k, hk, hk', hke⟩ := exists_isIso_homMk_of_isCartesianEdge hy he.1 (hK' y) he'
@@ -150,7 +150,7 @@ private theorem HasFinalUnit.exists_iso_unitExtension (h : HasFinalUnit p)
 components of each object of the homotopy category. -/
 theorem HasFinalUnit.isUnitAdjunction (h : HasFinalUnit p) (hp : IsCocartesianFibration p)
     (hop : IsInfinityOperad p) {R : X ⟶ X} {K : SSet.Homotopy R (𝟙 X)}
-    (hK : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast)
+    (hK : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId)
     (hK' : ∀ y, IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)) :
     IsUnitAdjunction (homotopyCategoryToBase p) (mapHomotopyCategory R) (toIdOfHomotopy K) where
   isHomLift_map {s t} g := by
@@ -174,7 +174,7 @@ theorem HasFinalUnit.isUnitAdjunction (h : HasFinalUnit p) (hp : IsCocartesianFi
     have h₁ := Functor.IsStronglyCocartesian.of_isIso (homotopyCategoryToBase p)
       (𝟙 (adjoinLast.obj ((homotopyCategoryToBase p).obj (.mk y)))) (homMk k)
     have h₂ := he.isStronglyCocartesian_homMk
-    rw [toIdOfHomotopy_app, ← hke, ← Category.id_comp (dropLast.app _)]
+    rw [toIdOfHomotopy_app, ← hke, ← Category.id_comp (adjoinLastToId.app _)]
     exact Functor.IsStronglyCocartesian.comp (p := homotopyCategoryToBase p)
       (f := 𝟙 (adjoinLast.obj ((homotopyCategoryToBase p).obj (.mk y))))
       (φ := homMk k)

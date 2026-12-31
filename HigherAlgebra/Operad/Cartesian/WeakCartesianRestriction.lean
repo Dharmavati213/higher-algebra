@@ -86,9 +86,11 @@ theorem IsWeakCartesianStructure.isIso_map_app (hF : IsWeakCartesianStructure p 
   obtain ⟨u, k, hk, hu⟩ := h.exists_isUnitObject s
   obtain ⟨z, a, ha⟩ := (hop.isSymmetricMonoidalFibration hp).exists_components
     (rfl : (homotopyCategoryToBase p).obj s = _)
-  obtain ⟨c, hc, hl, hc'⟩ := IsSymmetricMonoidalFibration.exists_components_of_dropLast hκ hk ha
+  obtain ⟨c, hc, hl, hc'⟩ :=
+    IsSymmetricMonoidalFibration.exists_components_of_adjoinLastToId hκ hk ha
   have h₁ := hF₁ (adjoinLast.obj _) _ (fun i ↦ (c i.down).1) (fun i ↦ (c i.down).2)
-    (IsHomLift.domain_eq (homotopyCategoryToBase p) (dropLast.app _) (κ.app s)) fun i ↦ hc i.down
+    (IsHomLift.domain_eq (homotopyCategoryToBase p) (adjoinLastToId.app _) (κ.app s))
+    fun i ↦ hc i.down
   have h₂ := hF₁ _ _ z a rfl ha
   have h₃ : ExhibitsProduct fun i ↦ (mapHomotopyCategory F).map (κ.app s ≫ a i) := by
     refine (congrArg (fun c : ULift.{u} (Fin ((homotopyCategoryToBase p).obj s).arity) →

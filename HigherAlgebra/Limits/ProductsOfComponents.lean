@@ -56,15 +56,16 @@ private theorem separateLast_toFun_last (n : ℕ) :
   congrArg (fun j : Fin 2 ↦ some (ULift.up j)) (Fin.lastCases_last ..)
 
 private theorem separateLast_comp_ρ_zero (n : ℕ) :
-    separateLast n ≫ ρ (.obj 2) ⟨(0 : Fin 2)⟩ = dropLast.app (.obj n) ≫ toOne (.obj.{u} n) := by
+    separateLast n ≫ ρ (.obj 2) ⟨(0 : Fin 2)⟩ =
+      adjoinLastToId.app (.obj n) ≫ toOne (.obj.{u} n) := by
   refine Pointed.Hom.ext (funext fun x ↦ ?_)
   rcases x with - | ⟨⟨x⟩⟩
   · rfl
-  · change (ρ _ _).toFun ((separateLast n).toFun _) = (toOne _).toFun (dropLastFun _ _)
+  · change (ρ _ _).toFun ((separateLast n).toFun _) = (toOne _).toFun (adjoinLastToIdFun _ _)
     induction x using Fin.lastCases with
     | last =>
       rw [separateLast_toFun_last, ρ_toFun]
-      simpa [toOne] using dropLastFun_last (.obj.{u} n)
+      simpa [toOne] using adjoinLastToIdFun_last (.obj.{u} n)
     | cast i =>
       rw [separateLast_toFun_castSucc, ρ_toFun]
       simp [toOne]
@@ -100,7 +101,7 @@ theorem exhibitsProduct_map (H : IsSymmetricMonoidalFibration π)
   induction n generalizing s with
   | zero => exact h₀ z e hs
   | succ n ih =>
-    let δ : FinitePointed.obj.{u} (n + 1) ⟶ .obj n := dropLast.app (.obj n)
+    let δ : FinitePointed.obj.{u} (n + 1) ⟶ .obj n := adjoinLastToId.app (.obj n)
     obtain ⟨t, a, ha⟩ := H.exists_isStronglyCocartesian hs (separateLast n)
     obtain ⟨y, d, hd⟩ := H.exists_components (IsHomLift.codomain_eq π (separateLast n) a)
     obtain ⟨r, b, hb⟩ := H.exists_isStronglyCocartesian hs δ
@@ -139,7 +140,7 @@ theorem exhibitsProduct_map (H : IsSymmetricMonoidalFibration π)
         | cast i =>
           have h₂ := he ⟨i.castSucc⟩
           have h₃ : δ ≫ ρ (.obj n) ⟨i⟩ = ρ (.obj (n + 1)) ⟨i.castSucc⟩ :=
-            dropLast_app_comp_ρ (.obj n) i
+            adjoinLastToId_app_comp_ρ (.obj n) i
           have h₄ : π.IsStronglyCocartesian (δ ≫ ρ (.obj n) ⟨i⟩)
             (e ⟨i.castSucc⟩) := h₃ ▸ h₂
           refine ⟨IsStronglyCocartesian.map π δ b (g := ρ (.obj n) ⟨i⟩) rfl (e ⟨i.castSucc⟩),

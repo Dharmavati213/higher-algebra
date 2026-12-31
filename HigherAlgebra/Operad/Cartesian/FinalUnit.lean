@@ -22,7 +22,7 @@ Let `p : X ⟶ N(Fin∗)` be a symmetric monoidal ∞-category whose unit is a f
 over `⟨1⟩` (`HasFinalUnit`). Then mapping spaces to a unit are contractible, also for sources over
 other objects (`HasFinalUnit.isMappingSpaceProduct`). So each object over `N` is the target of a
 Cartesian edge that forgets one more component, and this component is a unit
-(`HasFinalUnit.exists_isCartesianEdge_dropLast`).
+(`HasFinalUnit.exists_isCartesianEdge_adjoinLastToId`).
 -/
 
 public section
@@ -79,12 +79,12 @@ theorem HasFinalUnit.isFinalOverOne (h : HasFinalUnit p) (hp : IsCocartesianFibr
   exact H.homMk_eq (isHomLift_homMk_iff.1 ha) hg fun j ↦ j.elim
 
 /-- Suppose that the unit is final. Every object `y` over `N` is the target of a Cartesian edge over
-the map `dropLast.app N`. This edge is also coCartesian, and the last component of its source is
-a unit. -/
-theorem HasFinalUnit.exists_isCartesianEdge_dropLast (h : HasFinalUnit p)
+the map `adjoinLastToId.app N`. This edge is also coCartesian, and the last component of its source
+is a unit. -/
+theorem HasFinalUnit.exists_isCartesianEdge_adjoinLastToId (h : HasFinalUnit p)
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p) {N : FinitePointed.{u}} {y : X _⦋0⦌}
     (hy : p.app (op ⦋0⦌) y = ComposableArrows.mk₀ N) :
-    ∃ (x u : X _⦋0⦌) (e : Edge x y) (d : Edge x u), IsCocartesianLift p e (dropLast.app N) ∧
+    ∃ (x u : X _⦋0⦌) (e : Edge x y) (d : Edge x u), IsCocartesianLift p e (adjoinLastToId.app N) ∧
       IsCartesianEdge p (SSet.yonedaEquiv.symm e.edge) ∧
       IsCocartesianLift p d (ρ (adjoinLast.obj N) ⟨Fin.last _⟩) ∧
       IsUnitObject (homotopyCategoryToBase p) (HomotopyCategory.mk u) := by
@@ -111,14 +111,14 @@ theorem HasFinalUnit.exists_isCartesianEdge_dropLast (h : HasFinalUnit p)
   obtain ⟨d₀, hd₀⟩ := hd' _ _ hz₁
   choose d₁ hd₁ using fun i ↦ hd' _ _ (hz₂ i)
   have hρ (i : ULift.{u} (Fin N.arity)) :
-      ρ (adjoinLast.obj N) ⟨i.down.castSucc⟩ = dropLast.app N ≫ ρ N i :=
-    (dropLast_app_comp_ρ N i.down).symm
+      ρ (adjoinLast.obj N) ⟨i.down.castSucc⟩ = adjoinLastToId.app N ≫ ρ N i :=
+    (adjoinLastToId_app_comp_ρ N i.down).symm
   have hd₂ (i : ULift.{u} (Fin N.arity)) :
-      IsCocartesianLift p (d₁ i.down) (dropLast.app N ≫ ρ N i) := hρ i ▸ hd₁ i.down
-  obtain ⟨e, he, τ⟩ := (hop.2.1 _ N (dropLast.app N) x y hx hy z c hc).exists_edge
+      IsCocartesianLift p (d₁ i.down) (adjoinLastToId.app N ≫ ρ N i) := hρ i ▸ hd₁ i.down
+  obtain ⟨e, he, τ⟩ := (hop.2.1 _ N (adjoinLastToId.app N) x y hx hy z c hc).exists_edge
     (fun i ↦ d₁ i.down) fun i ↦ (hd₂ i).1
   refine ⟨x, u, e, d₀, ⟨he, ?_⟩, ?_, hd₀, hu⟩
-  · exact (isCocartesianEdge_iff_forall_ρ hop.1 hop.2.1 (isInert_dropLast N) he hc
+  · exact (isCocartesianEdge_iff_forall_ρ hop.1 hop.2.1 (isInert_adjoinLastToId N) he hc
       fun i ↦ (τ i).some).2 fun i ↦ (hd₂ i).2
   refine (isCartesianEdge_iff_isMappingSpaceProduct he).2 fun w M f hw ↦ ?_
   let ε : Option (ULift.{u} (Fin N.arity)) ≃ ULift.{u} (Fin (N.arity + 1)) :=
@@ -133,7 +133,7 @@ theorem HasFinalUnit.exists_isCartesianEdge_dropLast (h : HasFinalUnit p)
   -- Mapping spaces to `x` decompose along its components other than `u`.
   have H := ((hop.2.1 _ _ f w x hw hx _ d hd).comp_equiv ε).of_option (fun j ↦ (hd (ε j)).1) hw
     (h.isMappingSpaceProduct hp (hz₁ ▸ hu) _ hw)
-  have H₁ : IsMappingSpaceProduct p (fun i ↦ dropLast.app N ≫ ρ N i) f w x
+  have H₁ : IsMappingSpaceProduct p (fun i ↦ adjoinLastToId.app N ≫ ρ N i) f w x
       (fun i ↦ z' i.down.castSucc) fun i ↦ d ⟨i.down.castSucc⟩ := by
     simp only [← hρ]
     exact H

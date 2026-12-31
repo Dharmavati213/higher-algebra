@@ -9,8 +9,8 @@ public import HigherAlgebra.Operad.InfinityOperad
 The functor `adjoinLast` adds one ordinary element to each finite pointed set. A morphism
 `f : M ⟶ N` goes to the active morphism that agrees with `f` where `f` is not the basepoint and
 sends all other ordinary elements to the new element of `N`. There are two natural transformations
-from `adjoinLast`. The first one, `dropLast`, is inert and goes to the identity functor. It sends
-the new element to the basepoint. The second one, `adjoinLastToOne`, is active and goes to the
+from `adjoinLast`. The first one, `adjoinLastToId`, is inert and goes to the identity functor. It
+sends the new element to the basepoint. The second one, `adjoinLastToOne`, is active and goes to the
 constant functor with value `⟨1⟩`.
 -/
 
@@ -66,52 +66,53 @@ new element of the source and all ordinary elements that `f` sends to the basepo
         · simp [h, hx, show g.toFun none = none from g.map_point]
         · simp [h, hx]
 
-/-- The value of `dropLast` at an ordinary element. -/
-@[expose] def dropLastFun (N : FinitePointed.{u}) :
+/-- The value of `adjoinLastToId` at an ordinary element. -/
+@[expose] def adjoinLastToIdFun (N : FinitePointed.{u}) :
     Fin (N.arity + 1) → Option (ULift.{u} (Fin N.arity)) :=
   Fin.lastCases none fun i ↦ some ⟨i⟩
 
 @[simp]
-theorem dropLastFun_last (N : FinitePointed.{u}) : dropLastFun N (Fin.last _) = none :=
+theorem adjoinLastToIdFun_last (N : FinitePointed.{u}) : adjoinLastToIdFun N (Fin.last _) = none :=
   Fin.lastCases_last ..
 
 @[simp]
-theorem dropLastFun_castSucc (N : FinitePointed.{u}) (i : Fin N.arity) :
-    dropLastFun N i.castSucc = some ⟨i⟩ :=
+theorem adjoinLastToIdFun_castSucc (N : FinitePointed.{u}) (i : Fin N.arity) :
+    adjoinLastToIdFun N i.castSucc = some ⟨i⟩ :=
   Fin.lastCases_castSucc ..
 
-/-- The morphism that sends the new element to the basepoint. -/
-@[expose] def dropLast : adjoinLast.{u} ⟶ 𝟭 FinitePointed.{u} where
-  app N := ⟨fun x ↦ x.bind fun x ↦ dropLastFun N x.down, rfl⟩
+/-- The natural transformation that sends the new element to the basepoint. Its component at `⟨n⟩`
+is the map `⟨n + 1⟩ ⟶ ⟨n⟩` that drops the last element. -/
+@[expose] def adjoinLastToId : adjoinLast.{u} ⟶ 𝟭 FinitePointed.{u} where
+  app N := ⟨fun x ↦ x.bind fun x ↦ adjoinLastToIdFun N x.down, rfl⟩
   naturality M N f := by
     refine Pointed.Hom.ext (funext fun x ↦ ?_)
     rcases x with - | ⟨⟨x⟩⟩
     · exact f.map_point.symm
-    · change dropLastFun N (adjoinLastFun f x) = f.toFun (dropLastFun M x)
+    · change adjoinLastToIdFun N (adjoinLastFun f x) = f.toFun (adjoinLastToIdFun M x)
       induction x using Fin.lastCases with
       | last => simpa using f.map_point.symm
       | cast i => rcases hx : f.toFun (some ⟨i⟩) with - | y <;> simp [hx]
 
-/-- The morphism `dropLast` is inert. -/
-theorem isInert_dropLast (N : FinitePointed.{u}) : IsInert (dropLast.app N) := by
-  refine fun i ↦ ⟨some ⟨i.down.castSucc⟩, dropLastFun_castSucc N i.down, fun x hx ↦ ?_⟩
+/-- The morphism `adjoinLastToId` is inert. -/
+theorem isInert_adjoinLastToId (N : FinitePointed.{u}) : IsInert (adjoinLastToId.app N) := by
+  refine fun i ↦ ⟨some ⟨i.down.castSucc⟩, adjoinLastToIdFun_castSucc N i.down, fun x hx ↦ ?_⟩
   rcases x with - | ⟨⟨x⟩⟩
   · cases hx
-  · replace hx : dropLastFun N x = some i := hx
+  · replace hx : adjoinLastToIdFun N x = some i := hx
     induction x using Fin.lastCases with
     | last => simp at hx
     | cast j =>
-      rw [dropLastFun_castSucc, Option.some.injEq] at hx
+      rw [adjoinLastToIdFun_castSucc, Option.some.injEq] at hx
       exact hx ▸ rfl
 
-/-- The composite of `dropLast` with the projection to `i` is the projection to `i`. -/
-theorem dropLast_app_comp_ρ (N : FinitePointed.{u}) (i : Fin N.arity) :
-    dropLast.app N ≫ ρ N ⟨i⟩ = ρ (adjoinLast.obj N) ⟨i.castSucc⟩ := by
+/-- The composite of `adjoinLastToId` with the projection to `i` is the projection to `i`. -/
+theorem adjoinLastToId_app_comp_ρ (N : FinitePointed.{u}) (i : Fin N.arity) :
+    adjoinLastToId.app N ≫ ρ N ⟨i⟩ = ρ (adjoinLast.obj N) ⟨i.castSucc⟩ := by
   refine Pointed.Hom.ext (funext fun x ↦ ?_)
   rcases x with - | ⟨⟨x⟩⟩
   · exact (ρ N ⟨i⟩).map_point.trans (ρ (adjoinLast.obj N) ⟨i.castSucc⟩).map_point.symm
   · refine Option.ext fun a ↦ (comp_ρ_toFun_eq_some_iff _ _ _ _).trans ?_
-    change dropLastFun N x = _ ↔ _
+    change adjoinLastToIdFun N x = _ ↔ _
     rw [ρ_toFun]
     induction x using Fin.lastCases with
     | last => simp [adjoinLast, (Fin.castSucc_lt_last i).ne']
@@ -124,11 +125,11 @@ element is new or `f` sends it to the basepoint. -/
 theorem adjoinLast_map_toFun_eq_last_iff (f : M ⟶ N)
     (x : ULift.{u} (Fin (adjoinLast.obj M).arity)) :
     (adjoinLast.map f).toFun (some x) = some ⟨Fin.last N.arity⟩ ↔
-      (dropLast.app M ≫ f).toFun (some x) = none := by
+      (adjoinLastToId.app M ≫ f).toFun (some x) = none := by
   obtain ⟨x⟩ := x
   have h : (some (ULift.up.{u} (adjoinLastFun f x)) = some ⟨Fin.last N.arity⟩) ↔
       adjoinLastFun f x = Fin.last N.arity := by simp
-  refine h.trans (?_ : _ ↔ f.toFun (dropLastFun M x) = none)
+  refine h.trans (?_ : _ ↔ f.toFun (adjoinLastToIdFun M x) = none)
   induction x using Fin.lastCases with
   | last => simp [show f.toFun none = none from f.map_point]
   | cast i =>
@@ -142,16 +143,16 @@ theorem adjoinLast_map_toFun_eq_last_iff (f : M ⟶ N)
     refine Pointed.Hom.ext (funext fun x ↦ ?_)
     rcases x with - | ⟨⟨x⟩⟩ <;> rfl
 
-/-- The inclusion of the old elements, which is a section of `dropLast`. -/
+/-- The inclusion of the old elements, which is a section of `adjoinLastToId`. -/
 @[expose] def oldElements (N : FinitePointed.{u}) : N ⟶ adjoinLast.obj N :=
   ⟨Option.map fun i ↦ ⟨i.down.castSucc⟩, rfl⟩
 
-theorem oldElements_comp_dropLast (N : FinitePointed.{u}) :
-    oldElements N ≫ dropLast.app N = 𝟙 N := by
+theorem oldElements_comp_adjoinLastToId (N : FinitePointed.{u}) :
+    oldElements N ≫ adjoinLastToId.app N = 𝟙 N := by
   refine Pointed.Hom.ext (funext fun x ↦ ?_)
   rcases x with - | ⟨⟨x⟩⟩
   · rfl
-  · exact dropLastFun_castSucc N x
+  · exact adjoinLastToIdFun_castSucc N x
 
 theorem oldElements_comp_adjoinLastToOne (N : FinitePointed.{u}) :
     oldElements N ≫ adjoinLastToOne.app N = toOne N := by

@@ -44,14 +44,14 @@ namespace HigherAlgebra.Operad
 variable {X : SSet.{u}} [X.Quasicategory] {p : X ⟶ FinitePointed.nerve.{u}}
 
 /-- Let `T : c ⟶ y` be a coCartesian edge over the inclusion of the old elements and let `κ` be an
-edge over `dropLast` such that the composite of `T` and `κ` is the identity. If the unit is final,
-then `κ` is Cartesian. -/
+edge over `adjoinLastToId` such that the composite of `T` and `κ` is the identity. If the unit is
+final, then `κ` is Cartesian. -/
 theorem HasFinalUnit.isCartesianEdge_of_comp_eq_id (h : HasFinalUnit p)
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p) {N : FinitePointed.{u}}
     {c y : X _⦋0⦌} {T : Edge c y} {κ : Edge y c} (hT : IsCocartesianLift p T (oldElements N))
-    (hκ : EdgeOver p κ (dropLast.app N)) (hTκ : homMk T ≫ homMk κ = 𝟙 _) :
+    (hκ : EdgeOver p κ (adjoinLastToId.app N)) (hTκ : homMk T ≫ homMk κ = 𝟙 _) :
     IsCartesianEdge p (SSet.yonedaEquiv.symm κ.edge) := by
-  obtain ⟨x, u, e, d, he, he', hd, hu⟩ := h.exists_isCartesianEdge_dropLast hp hop hT.1.source
+  obtain ⟨x, u, e, d, he, he', hd, hu⟩ := h.exists_isCartesianEdge_adjoinLastToId hp hop hT.1.source
   obtain ⟨k, hk, τ⟩ := ((isCartesianEdge_iff_isMappingSpaceProduct he.1).1 he' y _ (𝟙 _)
     hκ.source).exists_edge (fun _ ↦ κ) fun _ ↦ by simpa
   have hke : homMk k ≫ homMk e = homMk κ := nonempty_compStruct_iff.1 (τ PUnit.unit)
@@ -65,9 +65,9 @@ theorem HasFinalUnit.isCartesianEdge_of_comp_eq_id (h : HasFinalUnit p)
     have hTk' : π.IsHomLift (oldElements N) (homMk T ≫ homMk k) := by
       simpa using IsHomLift.comp π (oldElements N) (𝟙 _) (homMk T) (homMk k)
     have hd' := hd.isStronglyCocartesian_homMk
-    refine (H.isStronglyCocartesian_iff_dropLast he.isStronglyCocartesian_homMk hd' _ _ hTk').2
-      ⟨?_, ?_⟩
-    · rw [Category.assoc, hke, hTκ, oldElements_comp_dropLast]
+    refine (H.isStronglyCocartesian_iff_adjoinLastToId he.isStronglyCocartesian_homMk hd' _ _
+      hTk').2 ⟨?_, ?_⟩
+    · rw [Category.assoc, hke, hTκ, oldElements_comp_adjoinLastToId]
       have := IsHomLift.id (p := π) hc
       exact Functor.IsStronglyCocartesian.of_isIso π (𝟙 N) (𝟙 (HomotopyCategory.mk c))
     · -- The last component of the source is the target of a coCartesian map through `⟨0⟩`.
@@ -123,13 +123,14 @@ private theorem nerveMap_const_one :
 
 /-- The functor `T` from `X` to the fiber over `⟨1⟩` takes the tensor product of all components.
 This is expressed by a functor `R` over `adjoinLast`, a natural transformation `K` from `R` to the
-identity over `dropLast` with Cartesian components, and a natural transformation `L` from `R` to `T`
-over `adjoinLastToOne` with coCartesian components. If the unit is final, then `R` adds a unit to
-the components of each object. The restriction of `T` to the fiber is homotopic to the identity. -/
+identity over `adjoinLastToId` with Cartesian components, and a natural transformation `L` from `R`
+to `T` over `adjoinLastToOne` with coCartesian components. If the unit is final, then `R` adds a
+unit to the components of each object. The restriction of `T` to the fiber is homotopic to the
+identity. -/
 structure IsTotalTensorProduct (p : X ⟶ FinitePointed.nerve.{u}) (T : X ⟶ nerveFiber p (.obj 1))
     {R : X ⟶ X} (K : SSet.Homotopy R (𝟙 X)) (L : SSet.Homotopy R (T ≫ nerveFiberι p _)) :
     Prop where
-  adjoinUnit_comp : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder dropLast
+  adjoinUnit_comp : K.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToId
   isCartesianEdge (y : X _⦋0⦌) : IsCartesianEdge p (SSet.yonedaEquiv.symm (homEdge K y).edge)
   tensorProduct_comp : L.h ≫ p = p ▷ Δ[1] ≫ nerveNatTransCylinder adjoinLastToOne
   isCocartesianEdge (y : X _⦋0⦌) : IsCocartesianEdge p (SSet.yonedaEquiv.symm (homEdge L y).edge)
@@ -179,8 +180,8 @@ theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
         (HigherToposTheory.yonedaEquiv_symm_id_edge _)
     rw [hI, Category.assoc, hj, h]
     exact (SSet.comp_const _ _).trans (SSet.comp_const _ _).symm
-  obtain ⟨K₀, hK₀, hK₀'⟩ := exists_homotopy_of_comp hp S I (g := dropLast.app (.obj 1)) hS
-    (hI₁ (oldElements_comp_dropLast _)) hS'
+  obtain ⟨K₀, hK₀, hK₀'⟩ := exists_homotopy_of_comp hp S I (g := adjoinLastToId.app (.obj 1)) hS
+    (hI₁ (oldElements_comp_adjoinLastToId _)) hS'
   obtain ⟨M, hM, hM'⟩ := exists_homotopy_of_comp hp S I (g := adjoinLastToOne.app (.obj 1)) hS
     (hI₁ ((oldElements_comp_adjoinLastToOne _).trans toOne_one)) hS'
   have hjm : Mono j := by
@@ -189,7 +190,7 @@ theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
         ⟨fun f g _ ↦ stdSimplex.isTerminalObj₀.hom_ext f g⟩
     exact inferInstanceAs (Mono (pullback.fst p _))
   obtain ⟨R, K, hR, hK, hK'⟩ := h.exists_unitExtension hp hop j K₀
-    (hK₀.trans (hjc dropLast).symm) fun c ↦
+    (hK₀.trans (hjc adjoinLastToId).symm) fun c ↦
       h.isCartesianEdge_of_comp_eq_id hp hop ⟨edgeOver_homEdge S hS c, hS' c⟩
         (edgeOver_homEdge K₀ hK₀ c) ((hK₀' c).trans (hI' c))
   subst hR
