@@ -4,6 +4,7 @@ public import HigherAlgebra.AdjointableDiagrams.FibrantArrows
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter1.SimplicialCones
 import HigherAlgebra.AdjointableDiagrams.ArrowMappingSpaces
+import HigherAlgebra.Quasicategories.ConstantArrows
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
 import HigherToposTheory.Chapter1.FibrantSimplicialCategories
 import LeanFormalizations.Quasicategories.KanPullbackCospans
@@ -32,7 +33,8 @@ open HigherToposTheory hiding rightMappingSpaceMap rightMappingSpace rightMappin
 open SSet MonoidalClosed Opposite
 open LeanFormalizations.Quasicategories (rightMappingSpaceMap rightMappingSpace_kanComplex
   HasSimplicialHomotopyInverse IsInitial isIso_toKanHomotopyCategory_map_iff_of_kan
-  toKanHomotopyCategory kanFibration_pullback_snd rightMappingSpaceMap_comp)
+  toKanHomotopyCategory kanFibration_pullback_snd rightMappingSpaceMap_comp
+  hasSimplicialHomotopyInverse_rightMappingSpaceMap_iff_cylinderMappingFiberMap)
 open HigherAlgebra.Quasicategories
 open scoped Simplicial SSet.modelCategoryQuillen
 
@@ -168,7 +170,8 @@ private theorem equivalence_idArrow (hB : ∀ x y : B, (x ⟶[SSet.{u}] y).KanCo
           (coherentNerveEdgeEquiv_constantNerveEdge (C := B) X).symm
       exact congrArg Subtype.val h
     rw [h]
-    exact hasSimplicialHomotopyInverse_evalAtVertex_zero _ _
+    exact (hasSimplicialHomotopyInverse_rightMappingSpaceMap_iff_cylinderMappingFiberMap _ _ _).2
+      (hasSimplicialHomotopyInverse_cylinderMappingFiberMap_evalAtVertex_zero _ _)
 
 private theorem equivalence_initArrow (hB : ∀ x y : B, (x ⟶[SSet.{u}] y).KanComplex)
     {e : ForgetEnrichment SSet.{u} B}
@@ -292,18 +295,16 @@ private theorem nerve_vertex {C : SmallSimplicialCategory.{u}}
 private theorem under_src_homMk {G G' : FibrantArrow B} (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
     (w : a ≫ G'.hom = G.hom ≫ b) : (under (srcFunctor B)).map (homMk a b w) = a := by
   apply (eHomEquiv SSet.{u}).injective
-  refine (eHomEquiv_underlyingFunctor_map (C₁ := ForgetEnrichment SSet.{u} (category B))
-    (C₂ := ForgetEnrichment SSet.{u} B) (srcFunctor B) (homMk a b w)).trans ?_
-  rw [eHomEquiv_homMk]
-  exact pullback.lift_fst _ _ _
+  exact (eHomEquiv_underlyingFunctor_map (C₁ := ForgetEnrichment SSet.{u} (category B))
+    (C₂ := ForgetEnrichment SSet.{u} B) (srcFunctor B) (homMk a b w)).trans
+      (srcFunctor_forget_map_homMk a b w)
 
 private theorem under_tgt_homMk {G G' : FibrantArrow B} (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt)
     (w : a ≫ G'.hom = G.hom ≫ b) : (under (tgtFunctor B)).map (homMk a b w) = b := by
   apply (eHomEquiv SSet.{u}).injective
-  refine (eHomEquiv_underlyingFunctor_map (C₁ := ForgetEnrichment SSet.{u} (category B))
-    (C₂ := ForgetEnrichment SSet.{u} B) (tgtFunctor B) (homMk a b w)).trans ?_
-  rw [eHomEquiv_homMk]
-  exact pullback.lift_snd _ _ _
+  exact (eHomEquiv_underlyingFunctor_map (C₁ := ForgetEnrichment SSet.{u} (category B))
+    (C₂ := ForgetEnrichment SSet.{u} B) (tgtFunctor B) (homMk a b w)).trans
+      (tgtFunctor_forget_map_homMk a b w)
 
 section Pushout
 

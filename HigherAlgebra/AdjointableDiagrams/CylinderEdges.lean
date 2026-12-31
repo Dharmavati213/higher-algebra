@@ -65,19 +65,19 @@ section
 
 variable {A B E : Type v} [EnrichedCategory SSet.{u} A] [EnrichedCategory SSet.{u} B]
   [EnrichedCategory SSet.{u} E] (F : EnrichedFunctor SSet.{u} A B) (R₀ : B → A)
-  (e : ∀ b : B, 𝟙_ SSet.{u} ⟶ (F.obj (R₀ b) ⟶[SSet.{u}] b))
+  (e : ∀ b : B, ForgetEnrichment.of SSet.{u} (F.obj (R₀ b)) ⟶ ForgetEnrichment.of SSet.{u} b)
   [∀ a b, IsIso (UniversalCounit.comparison F R₀ e a b)] (P : EnrichedFunctor SSet.{u} B E)
 
 private theorem rightAdjoint_map_comp (b b' : B) :
     (UniversalCounit.rightAdjoint F R₀ e).map b b' ≫ F.map (R₀ b) (R₀ b') ≫
-        P.map (F.obj (R₀ b)) (F.obj (R₀ b')) ≫
-          UniversalCounit.postcomp (e b' ≫ P.map _ _) (P.obj (F.obj (R₀ b))) =
-      P.map b b' ≫ UniversalCounit.precomp (e b ≫ P.map _ _) (P.obj b') := by
-  have h := UniversalCounit.rightAdjointMap_comp_comparison F R₀ e b b'
-  rw [← UniversalCounit.postcomp_map, ← UniversalCounit.precomp_map, ← h,
-    UniversalCounit.comparison]
-  simp only [Category.assoc]
-  rfl
+        P.map (F.obj (R₀ b)) (F.obj (R₀ b')) ≫ eHomWhiskerLeft SSet.{u}
+          (ForgetEnrichment.of SSet.{u} (P.obj (F.obj (R₀ b)))) (P.forget.map (e b')) =
+      P.map b b' ≫ eHomWhiskerRight SSet.{u} (P.forget.map (e b))
+        (ForgetEnrichment.of SSet.{u} (P.obj b')) := by
+  refine Eq.trans ?_ (UniversalCounit.eHomWhiskerRight_map P (e b) b')
+  refine Eq.trans ?_ (congrArg (· ≫ _) (UniversalCounit.rightAdjointMap_comp_comparison F R₀ e b b'))
+  refine Eq.trans (congrArg (_ ≫ _ ≫ ·) (UniversalCounit.eHomWhiskerLeft_map P _ (e b')).symm) ?_
+  exact (congrArg (_ ≫ ·) (Category.assoc _ _ _)).symm.trans (Category.assoc _ _ _).symm
 
 end
 
@@ -85,15 +85,15 @@ section
 
 variable {A A' C C' : SmallQuasicategory.{u}}
 
-private theorem postcomp_app (f : A'.1 ⟶ C'.1) (v : (A ⟶[SSet.{u + 1}] A') _⦋0⦌) :
-    (UniversalCounit.postcomp (homPointEquiv A' C' f) A).app _ v =
+private theorem whiskerLeft_app (f : A'.1 ⟶ C'.1) (v : (A ⟶[SSet.{u + 1}] A') _⦋0⦌) :
+    (eHomWhiskerLeft SSet.{u + 1} (quasicategoryObj A) (functorHom f)).app _ v =
       (homVertexEquiv A C').symm (homVertexEquiv A A' v ≫ f) := by
   obtain ⟨g, rfl⟩ := (homVertexEquiv A A').symm.surjective v
   rw [Equiv.apply_symm_apply]
   exact catInfinity.homVertexEquiv_symm_comp g f
 
-private theorem precomp_app (f : A.1 ⟶ C.1) (v : (C ⟶[SSet.{u + 1}] C') _⦋0⦌) :
-    (UniversalCounit.precomp (homPointEquiv A C f) C').app _ v =
+private theorem whiskerRight_app (f : A.1 ⟶ C.1) (v : (C ⟶[SSet.{u + 1}] C') _⦋0⦌) :
+    (eHomWhiskerRight SSet.{u + 1} (functorHom f) (quasicategoryObj C')).app _ v =
       (homVertexEquiv A C').symm (f ≫ homVertexEquiv C C' v) := by
   obtain ⟨g, rfl⟩ := (homVertexEquiv C C').symm.surjective v
   rw [Equiv.apply_symm_apply]
@@ -101,10 +101,10 @@ private theorem precomp_app (f : A.1 ⟶ C.1) (v : (C ⟶[SSet.{u + 1}] C') _⦋
 
 private theorem comp_eq_comp {f : A.1 ⟶ C.1} {f' : A'.1 ⟶ C'.1} {v : (A ⟶[SSet.{u + 1}] A') _⦋0⦌}
     {w : (C ⟶[SSet.{u + 1}] C') _⦋0⦌}
-    (h : (UniversalCounit.postcomp (homPointEquiv A' C' f') A).app _ v =
-      (UniversalCounit.precomp (homPointEquiv A C f) C').app _ w) :
+    (h : (eHomWhiskerLeft SSet.{u + 1} (quasicategoryObj A) (functorHom f')).app _ v =
+      (eHomWhiskerRight SSet.{u + 1} (functorHom f) (quasicategoryObj C')).app _ w) :
     homVertexEquiv A A' v ≫ f' = f ≫ homVertexEquiv C C' w :=
-  (homVertexEquiv A C').symm.injective ((postcomp_app f' v).symm.trans (h.trans (precomp_app f w)))
+  (homVertexEquiv A C').symm.injective ((whiskerLeft_app f' v).symm.trans (h.trans (whiskerRight_app f w)))
 
 end
 

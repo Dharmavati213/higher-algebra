@@ -218,6 +218,18 @@ noncomputable def tgtFunctor : category B ⟶ B where
   map_id _ := pullback.lift_snd _ _ _
   map_comp _ _ _ := pullback.lift_snd _ _ _
 
+/-- The functor to the sources sends a strictly commutative square to its map of sources. -/
+theorem srcFunctor_forget_map_homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt) (w : a ≫ G'.hom = G.hom ≫ b) :
+    (srcFunctor B).forget.map (homMk a b w) = a :=
+  (congrArg (· ≫ _) (eHomEquiv_homMk a b w)).trans (pullback.lift_fst _ _ _)
+
+/-- The functor to the targets sends a strictly commutative square to its map of targets. -/
+theorem tgtFunctor_forget_map_homMk {B : SmallSimplicialCategory.{u}} {G G' : FibrantArrow B}
+    (a : G.src ⟶ G'.src) (b : G.tgt ⟶ G'.tgt) (w : a ≫ G'.hom = G.hom ≫ b) :
+    (tgtFunctor B).forget.map (homMk a b w) = b :=
+  (congrArg (· ≫ _) (eHomEquiv_homMk a b w)).trans (pullback.lift_snd _ _ _)
+
 /-- The arrows form a simplicial transformation from the source to the target. -/
 noncomputable def transformation : GradedNatTrans (𝟙_ (Center SSet.{u})) (srcFunctor B)
     ((show category B ⟶ category B from 𝟙 _).comp SSet.{u} (tgtFunctor B)) where

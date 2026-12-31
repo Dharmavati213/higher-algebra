@@ -2,12 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CartesianExponentials
 public import LeanFormalizations.Quasicategories.InitialObjects
-import HigherAlgebra.Limits.EquivalencesOnMaps
 import HigherAlgebra.Quasicategories.MappingSpaceEquivalences
-import HigherToposTheory.Chapter2.NCategories
-import HigherToposTheory.Chapter4.FiniteColimits
-import HigherToposTheory.Chapter5.FactorizationLocalization
-import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.PresheafProductTopoi
@@ -144,26 +139,5 @@ theorem hasSimplicialHomotopyInverse_evalAtVertex_one {F : (Δ[1] : SSet.{u}) �
     (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
       (trivialKanFibrations_rightMappingSpace_pre_of_isPointwiseLeftKan last F G
         (isPointwiseLeftKan hF)))
-
-/-- Evaluation at the source is an equivalence on the maps from a constant arrow to every arrow. -/
-theorem hasSimplicialHomotopyInverse_evalAtVertex_zero (x : X _⦋0⦌)
-    (G : ((ihom (Δ[1] : SSet.{u})).obj X) _⦋0⦌) : HasSimplicialHomotopyInverse
-      (rightMappingSpaceMap (evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X)
-        (SSet.functionSpaceVertexEquiv _ X (SSet.const x)) G) := by
-  have (K : SSet.{u}) := quasicategory_ihom K X
-  have hE : (pre (simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom)).app X
-    ≫
-      evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X =
-        evalAtVertex (SSet.stdSimplex.obj₀Equiv.symm 0) X := by
-    rw [pre_app_comp_evalAtVertex]
-    refine congrArg (evalAtVertex · X) ?_
-    rw [simplicialJoinStdIso_inl]
-    rfl
-  rw [← hE]
-  refine hasSimplicialHomotopyInverse_rightMappingSpaceMap_comp
-    (Limits.hasSimplicialHomotopyInverse_rightMappingSpaceMap_of_isColimitDiagram
-      (simplicialJoinStdIso 0 0).hom ?_ G) (equivalence_eval_point _ _)
-  rw [Equiv.symm_apply_apply]
-  exact isColimitDiagram_pointCone_of_isEquivalenceEdge (isEquivalenceEdge_const x)
 
 end HigherAlgebra.AdjointableDiagrams

@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import LeanFormalizations.Quasicategories.CategoricalEquivalences
 public import Mathlib.AlgebraicTopology.Quasicategory.InnerFibration
 public import Mathlib.AlgebraicTopology.SimplicialSet.HomotopyCat
@@ -12,12 +13,17 @@ import HigherToposTheory.Chapter5.UndercategoryCategoricalFibration
 /-!
 # Subcategories that are determined by their edges
 
-Let `X` be a simplicial set and let `A` be a subcomplex that contains a simplex as soon as it
-contains all its edges. If the edges of `A` are closed under composition, then `A` has the lifting
+The library HigherToposTheory calls a subcomplex `A` of a simplicial set `X` edge-determined
+(`HigherToposTheory.IsEdgeDeterminedSubcomplex`) if a map to `X` factors through `A` as soon as it
+sends all edges to `A`. This means that `A` contains a simplex as soon as it contains all its edges
+(`isEdgeDeterminedSubcomplex_iff`). Suppose that `A` is edge-determined. If the edges of `A` are closed under composition, then `A` has the lifting
 property for inner horns in `X` (`innerFibration_ι_of_edges`), because every inner horn of dimension
 at least 3 contains all edges. If `X` is a quasicategory and `A` contains all equivalences whose
 source lies in `A`, then equivalences lift as well, so that the inclusion is a categorical fibration
 (`quasicategory_and_categoricalFibrations_ι_of_edges`).
+
+Conversely, a subcomplex whose inclusion is an inner fibration is edge-determined
+(`isEdgeDeterminedSubcomplex_of_innerFibration`).
 -/
 
 public section
@@ -32,10 +38,29 @@ namespace HigherAlgebra.AdjointableDiagrams
 
 variable {S : SSet.{u}} {A : S.Subcomplex}
 
-/-- Let `A` be a subcomplex of `S` that contains a simplex as soon as it contains all its edges. If
-the edges of `A` are closed under composition, then the inclusion of `A` is an inner fibration. -/
+/-- A subcomplex is edge-determined if and only if it contains a simplex as soon as it contains all
+its edges. -/
+theorem isEdgeDeterminedSubcomplex_iff : IsEdgeDeterminedSubcomplex A ↔
+    ∀ (n : ℕ) (σ : S _⦋n⦌), (∀ θ : ⦋1⦌ ⟶ ⦋n⦌, S.map θ.op σ ∈ A.obj _) → σ ∈ A.obj _ := by
+  constructor
+  · intro h n σ hσ
+    refine h (SSet.yonedaEquiv.symm σ) (fun e ↦ ?_) _
+      ⟨stdSimplex.objEquiv.symm (𝟙 _), SSet.yonedaEquiv.apply_symm_apply σ⟩
+    obtain ⟨θ, rfl⟩ := stdSimplex.{u}.map_surjective e
+    rw [Subcomplex.range_eq_ofSimplex, Subcomplex.ofSimplex_le_iff, ← SSet.yonedaEquiv_naturality,
+      Equiv.apply_symm_apply]
+    exact hσ θ
+  · rintro h T χ hχ ⟨n⟩ _ ⟨x, rfl⟩
+    refine h _ _ fun θ ↦ ?_
+    rw [← NatTrans.naturality_apply]
+    refine hχ (SSet.yonedaEquiv.symm (T.map θ.op x)) _
+      ⟨stdSimplex.objEquiv.symm (𝟙 _), congrArg (χ.app _) ?_⟩
+    exact SSet.yonedaEquiv.apply_symm_apply (T.map θ.op x)
+
+/-- Let `A` be an edge-determined subcomplex of `S`. If the edges of `A` are closed under
+composition, then the inclusion of `A` is an inner fibration. -/
 theorem innerFibration_ι_of_edges
-    (hA : ∀ (n : ℕ) (σ : S _⦋n⦌), (∀ θ : ⦋1⦌ ⟶ ⦋n⦌, S.map θ.op σ ∈ A.obj _) → σ ∈ A.obj _)
+    (hA : IsEdgeDeterminedSubcomplex A)
     (hcomp : ∀ τ : S _⦋2⦌, S.δ 2 τ ∈ A.obj _ → S.δ 0 τ ∈ A.obj _ → S.δ 1 τ ∈ A.obj _) :
     InnerFibration A.ι := by
   refine ⟨fun P Q j h ↦ ?_⟩
@@ -48,7 +73,7 @@ theorem innerFibration_ι_of_edges
     have := ConcreteCategory.congr_hom (NatTrans.congr_app sq.w (op ⦋k⦌)) ⟨x, hx⟩
     exact this ▸ (f.app _ ⟨x, hx⟩).2
   have hg {k : ℕ} (x : Δ[n + 2] _⦋k⦌) : g.app _ x ∈ A.obj _ := by
-    refine hA _ _ fun θ ↦ ?_
+    refine isEdgeDeterminedSubcomplex_iff.1 hA _ _ fun θ ↦ ?_
     rw [← NatTrans.naturality_apply]
     generalize Δ[n + 2].map θ.op x = y
     cases n with
@@ -94,12 +119,11 @@ theorem innerFibration_ι_of_edges
   · rw [← cancel_mono A.ι, Category.assoc, Subcomplex.lift_ι, sq.w]
   · exact Subcomplex.lift_ι _ _
 
-/-- Let `S` be a quasicategory and let `A` be a subcomplex of `S` that contains a simplex as soon as
-it contains all its edges. If the edges of `A` are closed under composition, and `A` contains all
-equivalences whose source lies in `A`, then `A` is a quasicategory and its inclusion is a
-categorical fibration. -/
+/-- Let `S` be a quasicategory and let `A` be an edge-determined subcomplex of `S`. If the edges of
+`A` are closed under composition, and `A` contains all equivalences whose source lies in `A`, then
+`A` is a quasicategory and its inclusion is a categorical fibration. -/
 theorem quasicategory_and_categoricalFibrations_ι_of_edges [S.Quasicategory]
-    (hA : ∀ (n : ℕ) (σ : S _⦋n⦌), (∀ θ : ⦋1⦌ ⟶ ⦋n⦌, S.map θ.op σ ∈ A.obj _) → σ ∈ A.obj _)
+    (hA : IsEdgeDeterminedSubcomplex A)
     (hcomp : ∀ τ : S _⦋2⦌, S.δ 2 τ ∈ A.obj _ → S.δ 0 τ ∈ A.obj _ → S.δ 1 τ ∈ A.obj _)
     (hiso : ∀ (x y : S _⦋0⦌) (e : Edge x y), IsIso (homMk e) → x ∈ A.obj _ → e.edge ∈ A.obj _) :
     (A : SSet.{u}).Quasicategory ∧ categoricalFibrations A.ι := by
@@ -121,7 +145,8 @@ theorem quasicategory_and_categoricalFibrations_ι_of_edges [S.Quasicategory]
       homMk (f.toSubcomplex A hf) ≫ homMk (f'.toSubcomplex A hf') = 𝟙 _ := by
     rw [← HomotopyCategory.homMk_id] at h ⊢
     obtain ⟨τ⟩ := Quasicategory.nonempty_compStruct_iff.2 h
-    refine HomotopyCategory.homMk_comp_homMk (τ.toSubcomplex A (hA _ _ fun θ ↦ ?_))
+    refine HomotopyCategory.homMk_comp_homMk (τ.toSubcomplex A (isEdgeDeterminedSubcomplex_iff.1 hA _ _
+      fun θ ↦ ?_))
     obtain ⟨j, hj⟩ : ∃ j, ∀ k, θ.toOrderHom k ≠ j := by
       obtain ⟨j, hj⟩ : ∃ j, j ≠ θ.toOrderHom 0 ∧ j ≠ θ.toOrderHom 1 := by
         generalize θ.toOrderHom 0 = a, θ.toOrderHom 1 = b
@@ -163,10 +188,10 @@ theorem mem_of_δ_mem [InnerFibration A.ι] {n : ℕ} (σ : S _⦋n + 2⦌)
   rw [← h']
   exact (SSet.yonedaEquiv sq.lift).2
 
-/-- If the inclusion of `A` is an inner fibration, then `A` contains a simplex as soon as it
-contains all its edges. -/
-theorem mem_of_edges [InnerFibration A.ι] (n : ℕ) (σ : S _⦋n⦌)
-    (h : ∀ θ : ⦋1⦌ ⟶ ⦋n⦌, S.map θ.op σ ∈ A.obj _) : σ ∈ A.obj _ := by
+/-- If the inclusion of `A` is an inner fibration, then `A` is edge-determined. -/
+theorem isEdgeDeterminedSubcomplex_of_innerFibration [InnerFibration A.ι] :
+    IsEdgeDeterminedSubcomplex A := by
+  refine isEdgeDeterminedSubcomplex_iff.2 fun n σ h ↦ ?_
   induction n with
   | zero =>
     have h' := A.map (SimplexCategory.δ 0).op (h (SimplexCategory.σ 0))
@@ -187,7 +212,8 @@ fibration. -/
 theorem categoricalFibrations_ι_of_innerFibration [S.Quasicategory] [InnerFibration A.ι]
     (hiso : ∀ (x y : S _⦋0⦌) (e : Edge x y), IsIso (homMk e) → x ∈ A.obj _ → e.edge ∈ A.obj _) :
     categoricalFibrations A.ι :=
-  (quasicategory_and_categoricalFibrations_ι_of_edges mem_of_edges
+  (quasicategory_and_categoricalFibrations_ι_of_edges
+    isEdgeDeterminedSubcomplex_of_innerFibration
     (fun τ h₂ h₀ ↦ A.map (SimplexCategory.δ 1).op (mem_of_δ_mem τ fun j hj ↦ by
       fin_cases j
       exacts [h₀, (hj rfl).elim, h₂])) hiso).2

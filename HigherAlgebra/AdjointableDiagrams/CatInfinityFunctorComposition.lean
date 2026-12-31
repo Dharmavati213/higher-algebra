@@ -54,13 +54,6 @@ theorem functorHom_comp {C D E : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1) (g : 
   rw [eHomEquiv_functorHom, eHomEquiv_comp, eHomEquiv_functorHom, eHomEquiv_functorHom]
   exact catInfinity.homPointEquiv_comp f g
 
-/-- `functorHom` sends the identity functor to the identity. -/
-theorem functorHom_id (C : SmallQuasicategory.{u}) :
-    functorHom (𝟙 C.1) = 𝟙 (quasicategoryObj C) := by
-  apply (eHomEquiv SSet.{u + 1}).injective
-  rw [eHomEquiv_functorHom, eHomEquiv_id]
-  exact catInfinity.homPointEquiv_id C
-
 /-- Every morphism between small ∞-categories comes from a functor. -/
 theorem functorHom_surjective {C D : SmallQuasicategory.{u}}
     (f : quasicategoryObj C ⟶ quasicategoryObj D) : ∃ g, functorHom g = f :=

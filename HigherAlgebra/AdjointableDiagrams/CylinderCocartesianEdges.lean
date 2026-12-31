@@ -25,6 +25,7 @@ open CategoryTheory Limits Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsCocartesianFibration IsQuasicategoryLeftAdjoint)
 open HigherAlgebra.Quasicategories
 open SSet.HomotopyCategory (homMk)
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe u
@@ -401,10 +402,6 @@ private theorem isUniversalEdge_iff {d : D _⦋0⦌} {c : C _⦋0⦌} (u : Edge 
   induction Z using SSet.HomotopyCategory.rec with
   | mk x => exact h x
 
-private theorem exists_homMk_eq {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
-    (φ : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) : ∃ f : Edge x y, homMk f = φ :=
-  LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ
-
 /-- The triangle of the cylinder over the interval, as a composition of edges. -/
 private theorem nonempty_compStruct_cylinder {T : (Δ[2] : SSet.{u}) ⟶ cylinder g}
     {x y z : (cylinder g) _⦋0⦌}
@@ -426,9 +423,11 @@ theorem IsCrossEdge.isUniversalEdge {e : (Δ[1] : SSet.{u}) ⟶ cylinder g} {d :
     IsUniversalEdge u := by
   obtain ⟨i, hi, hl⟩ := exists_fiberInclusion g
   refine (isUniversalEdge_iff u).2 fun x ↦ ⟨fun φ φ' hφ ↦ ?_, fun ψ ↦ ?_⟩
-  · obtain ⟨k, rfl⟩ := exists_homMk_eq φ
-    obtain ⟨k', rfl⟩ := exists_homMk_eq φ'
-    obtain ⟨v, hv⟩ := exists_homMk_eq (homMk u ≫ (mapHomotopyCategory g).map (homMk k))
+  · obtain ⟨k, rfl⟩ : ∃ k : Edge c x, homMk k = φ := exists_edge_of_homotopyCategory_hom φ
+    obtain ⟨k', rfl⟩ : ∃ k : Edge c x, homMk k = φ' := exists_edge_of_homotopyCategory_hom φ'
+    obtain ⟨v, hv⟩ : ∃ v : Edge d (g.app _ x), homMk v =
+        homMk u ≫ (mapHomotopyCategory g).map (homMk k) :=
+      exists_edge_of_homotopyCategory_hom (x := .mk d) (y := .mk (g.app _ x)) _
     obtain ⟨s⟩ :=
       LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq hv.symm
     obtain ⟨s'⟩ :=
@@ -460,7 +459,8 @@ theorem IsCrossEdge.isUniversalEdge {e : (Δ[1] : SSet.{u}) ⟶ cylinder g} {d :
       (Edge.ext_iff.1 (Edge.map_id x i)).symm rfl)
     have := HomotopyCategory.homMk_comp_homMk w'
     rwa [HomotopyCategory.homMk_id, Category.comp_id] at this
-  · obtain ⟨v, rfl⟩ := exists_homMk_eq (y := g.app _ x) ψ
+  · obtain ⟨v, rfl⟩ : ∃ v : Edge d (g.app _ x), homMk v = ψ :=
+      exists_edge_of_homotopyCategory_hom ψ
     obtain ⟨e', h'⟩ := exists_isCrossEdge v
     obtain ⟨T, h₂, h₁, hT⟩ := exists_triangle_of_isCocartesianEdge he e' (h.source_eq h')
       (stdSimplex.σ 1) (δ_σ₂.trans h.over.symm) (δ_σ₁.trans h'.over.symm)
@@ -572,7 +572,8 @@ theorem leftAdjointable_iff_of_comp_eq (h₀ : m ≫ toBase g' = toBase g ≫ b)
     have := hu''.1 (h d c (homMk u) (hu.isUniversalEdge hc))
     exact (hu.comp h₀ h₁ hu').isCocartesianEdge (isCocartesianFibration_projection_iff.2 hg') this
   · intro h d c φ hφ
-    obtain ⟨u, rfl⟩ := exists_homMk_eq (y := g.app _ c) φ
+    obtain ⟨u, rfl⟩ : ∃ u : Edge d (g.app _ c), homMk u = φ :=
+      exists_edge_of_homotopyCategory_hom φ
     obtain ⟨u', hu', hu''⟩ := ht u
     obtain ⟨e, he⟩ := exists_isCrossEdge u
     exact hu''.2 ((he.comp h₀ h₁ hu').isUniversalEdge

@@ -45,11 +45,6 @@ def restrictEdges (h₀ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₀) (X : Marked
 
 variable (h : T₀ ⊆ T₁) (h₀ : ∀ s : S _⦋0⦌, SSet.const s ∈ T₀)
 
-/-- The marked edges of `restrictEdges h₀ X` are the marked edges of `X` over edges in `T₀`. -/
-theorem mem_marked_restrictEdges_iff (X : MarkedOver T₁) (e : (Δ[1] : SSet.{u}) ⟶ X.obj.left.obj) :
-    e ∈ (restrictEdges h₀ X).obj.left.marked ↔ e ∈ X.obj.left.marked ∧ e ≫ X.obj.hom.hom ∈ T₀ :=
-  Iff.rfl
-
 /-- The maps from `X` to `Y` that preserve the marked edges over `T₀`. -/
 private theorem exists_hom (X : MarkedOver T₀) (Y : MarkedOver T₁) :
     ∃ θ : (extendEdges h X ⟶[SSet.{u}] Y) ≅ (X ⟶[SSet.{u}] restrictEdges h₀ Y),

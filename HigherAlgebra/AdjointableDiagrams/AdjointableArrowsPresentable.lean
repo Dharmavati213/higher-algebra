@@ -139,7 +139,8 @@ private theorem preimage_leftAdjointable :
   ext ⟨⟨n⟩⟩ σ
   constructor
   · intro h
-    refine mem_of_edges (A := Subcomplex.range U) n _ fun θ ↦ ?_
+    refine isEdgeDeterminedSubcomplex_iff.1
+      (isEdgeDeterminedSubcomplex_of_innerFibration (A := Subcomplex.range U)) n _ fun θ ↦ ?_
     rw [← NatTrans.naturality_apply]
     exact (key _).1 (hedge σ θ ▸ h θ)
   · intro h θ

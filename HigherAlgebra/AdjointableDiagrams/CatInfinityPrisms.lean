@@ -3,8 +3,10 @@ module
 public import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 public import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 public import HigherAlgebra.SimplicialCategory.NerveLowSimplices
+import HigherAlgebra.Limits.KanExtensionHomotopies
 import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import HigherAlgebra.SimplicialCategory.StrictTriangles
 import HigherToposTheory.Chapter2.SimplicialSubcategoryNerve
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 -- The interval path that belongs to a triangle of a coherent nerve is not exposed.
@@ -146,11 +148,6 @@ open HigherToposTheory.SliceClassification (homEdge homEdge_yoneda)
 open SSet.HomotopyCategory (homMk mk homMk_comp_homMk homMk_id)
 open HigherAlgebra.Quasicategory (nonempty_compStruct_iff)
 
-private theorem homEdge_edge {K Y : SSet.{u}} {f g : K ⟶ Y} (H : SSet.Homotopy f g) (x : K _⦋0⦌) :
-    (homEdge H x).edge = H.h.app (op ⦋1⦌) (K.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op x,
-      SSet.yonedaEquiv (𝟙 _)) :=
-  (SSet.yonedaEquiv.symm_apply_eq.1 (homEdge_yoneda H x)).trans rfl
-
 private theorem act_of_homInclusion_eq {a : (C ⟶[SSet.{u + 1}] D).obj n}
     {φ : ((ihom C.1).obj D.1).obj n}
     (h : (homInclusion C D).app n a =
@@ -179,9 +176,10 @@ private theorem act_eq_homEdge {t : (C ⟶[SSet.{u + 1}] D) _⦋1⦌} {k l : C.1
       (simplicialULiftExpComparison.{u, u + 1} C.1 D.1).app (op ⦋1⦌)
         (ULift.up (SSet.yonedaEquiv (curry h.h)))) (x : C.1 _⦋0⦌) :
     act t (C.1.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op x) = (homEdge h x).edge := by
-  rw [act_of_homInclusion_eq H, homEdge_edge]
-  let z : (C.1 ⊗ Δ[1]) _⦋1⦌ := (C.1.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op x,
-    SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
+  have hx : C.1.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op x = C.1.σ 0 x :=
+    congrArg (C.1.map · x) (congrArg Quiver.Hom.op (Subsingleton.elim _ _))
+  rw [act_of_homInclusion_eq H, hx, Limits.homEdge_edge]
+  let z : (C.1 ⊗ Δ[1]) _⦋1⦌ := (C.1.σ 0 x, SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u})))
   have h' := ConcreteCategory.congr_hom (NatTrans.congr_app ((uncurry_eq (curry h.h)).symm.trans
     (uncurry_curry h.h)) (op ⦋1⦌)) z
   refine Eq.trans ?_ h'
@@ -262,43 +260,6 @@ private theorem val_comp {l : ℕ} (s : catInfinity.{u} _⦋l⦌) {i j k : Fin (
     val s ((eComp SSet.{u + 1} (nd.{u} i) (nd j) (nd k)).app n (p, q)) x =
       act ((s.map (nd j) (nd k)).app n q) (val s p x) := by
   refine Eq.trans (congrArg (act · _) (map_comp_app s p q)) (act_eComp _ _ _)
-
-/-- The inclusion of the path from `i` to `k` into the path through `j`. -/
-private abbrev detour {l : ℕ} (i j k : Fin (l + 1)) (h : i ≤ j) (h' : j ≤ k) :
-    path.{u + 1} i k (h.trans h') ⟶ path i j h ≫ path j k h' :=
-  InducedCategory.homMk (homOfLE (by rintro _ (rfl | rfl) <;>
-    simp [path, SimplicialThickening.comp_I, thickeningEndpointPath]))
-
-private theorem filler_map {l : ℕ} (s : catInfinity.{u} _⦋l⦌) (θ : ⦋2⦌ ⟶ ⦋l⦌) :
-    filler (catInfinity.{u}.map θ.op s) =
-      (s.map (nd (θ.toOrderHom 0)) (nd (θ.toOrderHom 2))).app (op ⦋1⦌) (ComposableArrows.mk₁
-        (detour (θ.toOrderHom 0) (θ.toOrderHom 1) (θ.toOrderHom 2)
-          (θ.toOrderHom.monotone (by decide)) (θ.toOrderHom.monotone (by decide)))) := by
-  refine congrArg ((s.map (nd (θ.toOrderHom 0)) (nd (θ.toOrderHom 2))).app (op ⦋1⦌)) ?_
-  refine nerve.ext_of_isThin (C := SimplicialThickening.Path _ _) (funext fun i ↦ ?_)
-  fin_cases i
-  · refine SimplicialThickening.Path.ext ?_
-    change (fun a : ULift.{u + 1} (Fin 3) ↦ (⟨θ.toOrderHom a.down⟩ : ULift.{u + 1} (Fin (l + 1))))
-      '' {⟨0⟩, ⟨2⟩} = {⟨θ.toOrderHom 0⟩, ⟨θ.toOrderHom 2⟩}
-    simp only [Set.image_insert_eq, Set.image_singleton]
-  · refine SimplicialThickening.Path.ext ?_
-    change (fun a : ULift.{u + 1} (Fin 3) ↦ (⟨θ.toOrderHom a.down⟩ : ULift.{u + 1} (Fin (l + 1))))
-      '' ({⟨0⟩, ⟨1⟩} ∪ {⟨1⟩, ⟨2⟩}) = {⟨θ.toOrderHom 0⟩, ⟨θ.toOrderHom 1⟩} ∪
-        {⟨θ.toOrderHom 1⟩, ⟨θ.toOrderHom 2⟩}
-    simp only [Set.image_insert_eq, Set.image_singleton, Set.image_union]
-
-private theorem arrow_map {l l' : ℕ} (s : catInfinity.{u} _⦋l⦌) (θ : ⦋l'⦌ ⟶ ⦋l⦌)
-    (i j : Fin (l' + 1)) (h : i ≤ j) :
-    arrow (catInfinity.{u}.map θ.op s) i j h =
-      arrow s (θ.toOrderHom i) (θ.toOrderHom j) (θ.toOrderHom.monotone h) := by
-  refine congrArg ((s.map (nd (θ.toOrderHom i)) (nd (θ.toOrderHom j))).app (op ⦋0⦌)) ?_
-  refine nerve.ext_of_isThin (C := SimplicialThickening.Path _ _) (funext fun a ↦ ?_)
-  obtain rfl : a = 0 := Subsingleton.elim (α := Fin 1) _ _
-  refine SimplicialThickening.Path.ext ?_
-  change (fun a : ULift.{u + 1} (Fin (l' + 1)) ↦
-    (⟨θ.toOrderHom a.down⟩ : ULift.{u + 1} (Fin (l + 1)))) '' {⟨i⟩, ⟨j⟩} =
-      {⟨θ.toOrderHom i⟩, ⟨θ.toOrderHom j⟩}
-  simp only [Set.image_insert_eq, Set.image_singleton]
 
 /-- The inclusion of the path from `0` to `3` through `1` into the longest path. -/
 private abbrev detour₁ : path.{u + 1} (n := 3) 0 1 (by decide) ≫ path 1 3 (by decide) ⟶

@@ -117,8 +117,8 @@ private theorem mem_rightArrows_iff (σ : (Δ[1] : SSet.{u + 1}) ⟶
     rw [Equiv.symm_apply_apply]
     simpa only [Category.assoc, Category.comp_id] using this
   obtain ⟨C, D, C', D', G, U, V, G', w, w', σ', H, H', hσ'⟩ := exists_opposite_square
-    (uncurry (SSet.yonedaEquiv.symm s ≫ Θ)) (exists_filler_toArrows s 1 0)
-    (exists_filler_toArrows s 0 1)
+    (uncurry (SSet.yonedaEquiv.symm s ≫ Θ)) (isStrictTriangle_toArrows s 1 0)
+    (isStrictTriangle_toArrows s 0 1)
   have hs' : AreHomotopic (σ ≫ oppositeArrows) (curry σ') := by
     refine (hs.symm.comp_right oppositeArrows).trans ?_
     have := (areHomotopic_curry_iff _ _).2 hσ'

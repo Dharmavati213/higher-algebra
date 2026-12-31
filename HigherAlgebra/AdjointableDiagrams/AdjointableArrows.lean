@@ -201,7 +201,8 @@ theorem quasicategory_and_categoricalFibrations_admissibleArrows
       {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')}
       (H : Represents (square σ) α) : σ ∈ (admissibleArrows E Q).obj (op ⦋1⦌) ↔ Q G U V G' α :=
     H.mem_admissibleArrows_iff hE hequiv
-  refine quasicategory_and_categoricalFibrations_ι_of_edges (fun n σ h θ ↦ ?_) (fun τ h₂ h₀ ↦ ?_)
+  refine quasicategory_and_categoricalFibrations_ι_of_edges
+    (isEdgeDeterminedSubcomplex_iff.2 fun n σ h θ ↦ ?_) (fun τ h₂ h₀ ↦ ?_)
     (fun x y e he hx ↦ ?_)
   · have := h θ (𝟙 _)
     rwa [op_id, Functor.map_id_apply] at this

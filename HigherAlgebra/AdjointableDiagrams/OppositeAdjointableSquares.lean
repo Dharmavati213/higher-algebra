@@ -20,6 +20,7 @@ public section
 
 open CategoryTheory HigherToposTheory Opposite SSet SSet.HomotopyCategory
 open HigherAlgebra.Quasicategories
+open LeanFormalizations.Quasicategories (exists_edge_of_homotopyCategory_hom)
 open scoped Simplicial
 
 universe u
@@ -60,10 +61,6 @@ private theorem isUniversal_iff_of_op {𝒜 ℬ 𝒜' ℬ' : Type*} [Category* �
     simp
   · exact fun h Z ↦ (key Z).2 (h _)
 
-private theorem exists_homMk_eq {X : SSet.{u}} [X.Quasicategory] {x y : X _⦋0⦌}
-    (φ : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) : ∃ f : Edge x y, homMk f = φ :=
-  LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom φ
-
 /-- The homotopy category of the opposite of an ∞-category is natural in the ∞-category. -/
 private noncomputable def opHomotopyIso [C.Quasicategory] (G : C ⟶ D) :
     mapHomotopyCategory (opFunctor.map G) ⋙ opHomotopyToOp D ≅
@@ -76,7 +73,7 @@ private noncomputable def opHomotopyIso [C.Quasicategory] (G : C ⟶ D) :
       | mk x =>
         induction y using SSet.HomotopyCategory.rec with
         | mk y =>
-          obtain ⟨e, rfl⟩ := exists_homMk_eq f
+          obtain ⟨e, rfl⟩ : ∃ e : Edge x y, homMk e = f := exists_edge_of_homotopyCategory_hom f
           refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
           refine (opHomotopyToOp_map_homMk (A := D) (e.map (opFunctor.map G))).trans ?_
           refine Eq.trans ?_ (congrArg (mapHomotopyCategory G).op.map
@@ -152,10 +149,12 @@ theorem rightAdjointable_iff_leftAdjointable_opFunctor {G : C ⟶ D} {U : C ⟶ 
         (Y := HomotopyCategory.mk ((opFunctor.map U).app _ c)) a).IsUniversal) hu''.symm)
   constructor
   · intro h d c φ hφ
-    obtain ⟨u, rfl⟩ := exists_homMk_eq (y := (opFunctor.map G).app _ c) φ
+    obtain ⟨u, rfl⟩ : ∃ u : D.op.Edge d ((opFunctor.map G).app _ c), homMk u = φ :=
+      exists_edge_of_homotopyCategory_hom φ
     exact (key u).1 (h _ _ _ ((isUniversal_iff_edgeOpFlip G u).1 hφ))
   · intro h c d φ hφ
-    obtain ⟨v, rfl⟩ := exists_homMk_eq (x := G.app _ c) φ
+    obtain ⟨v, rfl⟩ : ∃ v : Edge (G.app _ c) d, homMk v = φ :=
+      exists_edge_of_homotopyCategory_hom φ
     let u : D.op.Edge (opObjEquiv.symm d) ((opFunctor.map G).app _ (opObjEquiv.symm c)) :=
       edgeToOpFlip v
     exact (key u).2 (h _ _ _ ((isUniversal_iff_edgeOpFlip G u).2 hφ))
