@@ -31,8 +31,7 @@ conditions (`FibrantArrow.categoricalEquivalences_toArrows`).
 * Every arrow of the coherent nerve is equivalent to a fibrant arrow.
 
 The theorem is conditional: nothing here says which simplicial categories satisfy these conditions.
-They are proved for the simplicial category of small ∞-categories in
-`HigherAlgebra.AdjointableDiagrams.CatInfinityArrows`.
+The intended example is the simplicial category of small ∞-categories.
 
 The proof uses that a fibrant arrow `G : X ⟶ Y` is the pushout of `e ⟶ Y` and `𝟙 X` along `e ⟶ X`.
 So it is enough to compare the mapping spaces out of identities and out of arrows with source `e`.

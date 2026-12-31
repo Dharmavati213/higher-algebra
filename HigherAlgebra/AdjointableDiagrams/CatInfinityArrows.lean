@@ -18,7 +18,8 @@ import HigherAlgebra.Quasicategory.EquivalenceEdges
 
 Every functor of ∞-categories is equivalent to a categorical fibration. We use this to show that the
 coherent nerve of the simplicial category of categorical fibrations and strictly commutative squares
-is equivalent to `Fun(Δ¹, Cat∞)`.
+is equivalent to `Fun(Δ¹, Cat∞)`. For this we prove the conditions of
+`FibrantArrow.categoricalEquivalences_toArrows` for the simplicial category of small ∞-categories.
 -/
 
 public section
