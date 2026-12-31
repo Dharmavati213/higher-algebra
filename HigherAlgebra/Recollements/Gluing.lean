@@ -76,17 +76,6 @@ abbrev GluingArrows (P₁ : ObjectProperty C.HomotopyCategory)
     (L₀ : C ⟶ (fullSubcategory C P₀ : SSet.{u})) : SSet.{u} :=
   fullSubcategory _ (gluingArrows P₁ L₀)
 
-private theorem app_intervalEdge (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) (i : Fin 2) :
-    (intervalEdge k ≫ H).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i) =
-      (lift (𝟙 K) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) ≫ H).app (op ⦋0⦌) k := by
-  refine congrArg (H.app (op ⦋0⦌)) (Prod.ext ?_ ?_)
-  · change (SSet.const k : (Δ[1] : SSet.{u}) ⟶ K).app (op ⦋0⦌) _ = k
-    simp
-  · change _ = (SSet.const _ : K ⟶ (Δ[1] : SSet.{u})).app (op ⦋0⦌) k
-    rw [SSet.const_app]
-    simp
-    rfl
-
 /-- The arrows of a cylinder are gluing arrows exactly when they start in `P₁`, end in `P₀` and are
 inverted by `L₀`. -/
 theorem gluingArrows_iff (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) :
@@ -99,10 +88,6 @@ theorem gluingArrows_iff (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ C) (k : K _⦋0⦌) :
   dsimp only [gluingArrows]
   rw [h, Category.assoc, app_intervalEdge, app_intervalEdge]
   rfl
-
-private theorem intervalEdge_whiskerRight {K' : SSet.{u}} (f : K ⟶ K') (k : K _⦋0⦌) :
-    intervalEdge k ≫ f ▷ (Δ[1] : SSet.{u}) = intervalEdge (f.app (op ⦋0⦌) k) := by
-  rw [intervalEdge, lift_whiskerRight, SSet.const_comp, intervalEdge]
 
 /-- A map to a full subcategory from its values. -/
 private theorem exists_lift {X : SSet.{u}} (P : ObjectProperty X.HomotopyCategory) (g : K ⟶ X)

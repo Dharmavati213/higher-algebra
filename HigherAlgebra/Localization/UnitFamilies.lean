@@ -28,6 +28,7 @@ public section
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.SliceClassification (homEdge)
+open HigherAlgebra.Quasicategory (intervalEdge_whiskerRight)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
@@ -38,10 +39,6 @@ namespace HigherAlgebra.Localization
 private theorem hom_ext_elements {X Y : SSet.{u}} {f g : X ⟶ Y}
     (h : ∀ (d : SimplexCategoryᵒᵖ) (x : X.obj d), f.app d x = g.app d x) : f = g :=
   SSet.hom_ext fun d ↦ ConcreteCategory.hom_ext _ _ (h d)
-
-private theorem intervalEdge_whiskerRight {K L : SSet.{u}} (f : K ⟶ L) (k : K _⦋0⦌) :
-    intervalEdge k ≫ f ▷ (Δ[1] : SSet.{u}) = intervalEdge (f.app (op ⦋0⦌) k) := by
-  rw [intervalEdge, lift_whiskerRight, SSet.const_comp, intervalEdge]
 
 /-- The map `(k, s, r) ↦ min s r`. -/
 private def collar (K : SSet.{u}) : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ (Δ[1] : SSet.{u}) :=

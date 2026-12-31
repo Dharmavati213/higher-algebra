@@ -104,6 +104,23 @@ theorem arrowsOfCylinder_app (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (k : K _⦋0�
   rw [arrowsOfCylinder, curry_vertex, ← Category.assoc]
   rfl
 
+/-- The endpoints of a component of a cylinder are the values of the ends of the cylinder. -/
+theorem app_intervalEdge (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (k : K _⦋0⦌) (i : Fin 2) :
+    (intervalEdge k ≫ H).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm i) =
+      (lift (𝟙 K) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm i)) ≫ H).app (op ⦋0⦌) k := by
+  refine congrArg (H.app (op ⦋0⦌)) (Prod.ext ?_ ?_)
+  · change (SSet.const k : (Δ[1] : SSet.{u}) ⟶ K).app (op ⦋0⦌) _ = k
+    simp
+  · change _ = (SSet.const _ : K ⟶ (Δ[1] : SSet.{u})).app (op ⦋0⦌) k
+    rw [SSet.const_app]
+    simp
+    rfl
+
+/-- The interval at a vertex, followed by a map of the parameter, is the interval at the image. -/
+theorem intervalEdge_whiskerRight (f : K' ⟶ K) (k : K' _⦋0⦌) :
+    intervalEdge k ≫ f ▷ (Δ[1] : SSet.{u}) = intervalEdge (f.app (op ⦋0⦌) k) := by
+  rw [intervalEdge, lift_whiskerRight, SSet.const_comp, intervalEdge]
+
 variable [A.Quasicategory] [D.Quasicategory] (g : D ⟶ A)
 
 /-- The pullback of the target evaluation along a functor of quasicategories is a quasicategory. -/
