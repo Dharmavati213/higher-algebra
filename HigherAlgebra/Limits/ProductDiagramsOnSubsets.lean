@@ -65,7 +65,8 @@ private theorem isPointwiseRightKan_iff [D.Quasicategory] (F : nerve (Set A)ᵒ�
   have h (S : Set A) : IsLimitDiagram (inducedRightCommaCone isSingleton F (nerveVertex (op S))) ↔
       ExhibitsProduct fun s : S ↦ homMk ((nerve.edgeMk (singletonArrow s)).map F) := by
     obtain ⟨c, ⟨hc, hc'⟩, -⟩ := existsUnique_discreteCone (X := nerve (Set A)ᵒᵖ)
-      (nerveVertex (op S)) (fun s : S ↦ SSet.yonedaEquiv.symm (nerve.edgeMk (singletonArrow s)).edge)
+      (nerveVertex (op S))
+      (fun s : S ↦ SSet.yonedaEquiv.symm (nerve.edgeMk (singletonArrow s)).edge)
       fun s ↦ (Edge.δ_one_yonedaEquiv_symm _).trans (SSet.yonedaEquiv_symm_zero _)
     refine (isLimitDiagram_inducedRightCommaCone_iff (W := (Set A)ᵒᵖ) (J := 𝟭 _) (A := Discrete S)
       (w := op S) (i := Discrete.functor fun s : S ↦ op {s.1}) (η := fun s ↦ singletonArrow s.as)

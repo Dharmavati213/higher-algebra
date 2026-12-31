@@ -48,7 +48,8 @@ theorem nerveFiberι_comp (q : E ⟶ FinitePointed.nerve.{u}) (M : FinitePointed
     nerveFiberι q M ≫ q = SSet.const (ComposableArrows.mk₀ M) :=
   pullback.condition.trans (SSet.comp_const _ _)
 
-private theorem nerveFiberι_comp_eq (q : E ⟶ FinitePointed.nerve.{u}) (M : FinitePointed.{u})
+/-- The fiber over `M` lies over the image of every pair of `M` and a subset. -/
+theorem nerveFiberι_comp_eq (q : E ⟶ FinitePointed.nerve.{u}) (M : FinitePointed.{u})
     (S : Set (ULift.{u} (Fin M.arity))) : nerveFiberι q M ≫ q =
       SSet.const (nerveVertex (ChosenSubset.mk M S)) ≫ nerveMap projection :=
   (nerveFiberι_comp q M).trans ((SSet.const_comp _ _).trans
@@ -59,6 +60,13 @@ noncomputable def valueAt (ev : pullback q (nerveMap projection.{u}) ⟶ D) (M :
     (S : Set (ULift.{u} (Fin M.arity))) : nerveFiber q M ⟶ D :=
   pullback.lift (nerveFiberι q M) (SSet.const (nerveVertex (ChosenSubset.mk M S)))
     (by exact nerveFiberι_comp_eq q M S) ≫ ev
+
+/-- The value at `S` is a composite with the universal diagram. -/
+theorem valueAt_eq (ev : pullback q (nerveMap projection.{u}) ⟶ D) (M : FinitePointed.{u})
+    (S : Set (ULift.{u} (Fin M.arity))) : valueAt ev M S =
+      pullback.lift (nerveFiberι q M) (SSet.const (nerveVertex (ChosenSubset.mk M S)))
+        (nerveFiberι_comp_eq q M S) ≫ ev := by
+  rfl
 
 /-- The pairs of an object of the fiber over `M` and a subset of the elements of `M`. -/
 noncomputable def fiberPairs (q : E ⟶ FinitePointed.nerve.{u}) (M : FinitePointed.{u}) :

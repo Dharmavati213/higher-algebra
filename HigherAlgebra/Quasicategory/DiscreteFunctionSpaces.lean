@@ -46,7 +46,8 @@ theorem isIso_piLift_evalAtVertex_discrete :
     ext ⟨n⟩ x
     obtain ⟨s, y⟩ := x
     have h (j : J) := (value g j).symm.trans ((congrArg (· ≫ Pi.π _ j) hg).trans (value g' j))
-    have h' := ConcreteCategory.congr_hom (C := Type u) (NatTrans.congr_app (h (s.obj 0).as) (op n)) y
+    have h' := ConcreteCategory.congr_hom (C := Type u)
+      (NatTrans.congr_app (h (s.obj 0).as) (op n)) y
     rw [eq_const s]
     exact h'
   · intro t
@@ -59,7 +60,8 @@ theorem isIso_piLift_evalAtVertex_discrete :
             (Discrete.eq_of_hom (s.map (homOfLE (Fin.zero_le _)))).symm
           change (t ≫ Pi.π _ (s.obj (f.unop.toOrderHom 0)).as).app n (Y.map f y) = _
           rw [hs]
-          exact ConcreteCategory.congr_hom (C := Type u) ((t ≫ Pi.π _ (s.obj 0).as).naturality f) y }
+          exact ConcreteCategory.congr_hom (C := Type u)
+            ((t ≫ Pi.π _ (s.obj 0).as).naturality f) y }
     refine ⟨curry G, Pi.hom_ext _ _ fun j ↦ ?_⟩
     dsimp only
     rw [value, uncurry_curry]
