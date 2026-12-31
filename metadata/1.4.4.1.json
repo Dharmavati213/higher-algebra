@@ -1,6 +1,6 @@
 {
   "ref": "1.4.4.1",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.stableColimitsAndCompactness",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5798#issuecomment-8209200828",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.stableColimitsAndCompactness",
   "implementation": "HigherAlgebra.Stable.isCompactObject_iff_finite_subcoproduct_factorization",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6032#issuecomment-8247176033",
+    "sha256": "ed07f217e99eeb2610b78ddb5c6a366843dc5f47938a53d98c747ecba31832f4"
+  }
 }
