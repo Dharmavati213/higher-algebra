@@ -1,0 +1,16 @@
+{
+  "ref": "3.2.3.4",
+  "state": "verified",
+  "spec": "HASpec.accessibleOperadFibration",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/321#issuecomment-8191512616",
+    "sha256": "e886e0cb6b784b620d15efde4e8b3562440e81234f5984970a7ef65ab1fb5f63"
+  },
+  "proof": "HABook.accessibleOperadFibration",
+  "implementation": "HigherToposTheory.AccessibleFunctorsDefinition.IsAccessibleFunctor.of_preserves_colimits",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/788#pullrequestreview-6575128107",
+    "sha256": "bb2ed3dde1fb43c5a08933a822c41392f687d6730b10e903b94035e855fdcd30"
+  }
+}

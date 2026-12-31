@@ -1,0 +1,298 @@
+module
+
+public import HigherAlgebra.AdjointableDiagrams.CatInfinityPrisms
+public import HigherAlgebra.AdjointableDiagrams.CylinderFunctor
+public import HigherAlgebra.SimplicialCategory.FibrantArrows
+public import HigherAlgebra.SimplicialCategory.StrictTriangles
+import HigherAlgebra.SimplicialCategory.CylinderTriangles
+import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
+import HigherToposTheory.Chapter5.LocalObjectLimits
+-- The edge that belongs to a homotopy is not exposed.
+import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
+
+/-!
+# Strictly commutative squares of ∞-categories
+
+An edge of the coherent nerve of the simplicial category of arrows is a strictly commutative square.
+We show that its image in `Fun(Δ¹, Cat∞)` is represented by the identity isomorphism. For this we
+show that both triangles of the square are strict: their edges `filler` are degenerate.
+-/
+
+public section
+
+open CategoryTheory EnrichedCategory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
+open CartesianMonoidalCategory (lift fst snd)
+open HigherAlgebra.CoherentNerve HigherAlgebra.Quasicategories
+open HigherToposTheory.catInfinity (homInclusion homVertexEquiv)
+open LeanFormalizations.Quasicategories
+open HigherAlgebra.SimplicialCategory
+open scoped Simplicial
+
+universe u
+
+namespace HigherAlgebra.AdjointableDiagrams
+
+/-! ### The homotopy of a strict triangle -/
+
+section Triangles
+
+variable {C D E : SmallQuasicategory.{u}} {n m : SimplexCategoryᵒᵖ}
+
+private theorem functionSpaceVertexEquiv_eq {B C : SSet.{u}} (g : B ⟶ C) :
+    functionSpaceVertexEquiv B C g = SSet.yonedaEquiv (curry (fst B Δ[0] ≫ g)) := by
+  simp only [functionSpaceVertexEquiv, Equiv.trans_apply, curryHomEquiv'_apply,
+    Iso.homCongr_apply, Iso.refl_hom, Category.comp_id, curry',
+    ← curry_natural_left, CartesianMonoidalCategory.rightUnitor_hom,
+    CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+
+private theorem σ_functionSpaceVertexEquiv {B C : SSet.{u}} (g : B ⟶ C) :
+    ((ihom B).obj C).σ 0 (functionSpaceVertexEquiv B C g) =
+      SSet.yonedaEquiv (curry (fst B Δ[1] ≫ g)) := by
+  rw [functionSpaceVertexEquiv_eq]
+  refine (SSet.yonedaEquiv_naturality _ _).trans (congrArg _ ?_)
+  rw [← curry_natural_left, CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+
+private theorem homInclusion_vertex (v : (C ⟶[SSet.{u + 1}] D) _⦋0⦌) :
+    (homInclusion C D).app _ v = functionSpaceVertexEquiv _ _
+      (SSet.uliftFunctor.{u + 1, u}.map (homVertexEquiv C D v)) :=
+  (catInfinity.homInclusion_app_vertex v).trans rfl
+
+/-- A homotopy that belongs to a degenerate edge of the mapping space is constant. -/
+private theorem eq_of_homInclusion_σ (v : (C ⟶[SSet.{u + 1}] D) _⦋0⦌) (F : C.1 ⊗ Δ[1] ⟶ D.1)
+    (h : (homInclusion C D).app (op ⦋1⦌) ((C ⟶[SSet.{u + 1}] D).σ 0 v) =
+      (simplicialULiftExpComparison.{u, u + 1} C.1 D.1).app (op ⦋1⦌)
+        (ULift.up (SSet.yonedaEquiv (curry F)))) :
+    F = fst _ _ ≫ homVertexEquiv C D v := by
+  have := isIso_simplicialULiftExpComparison.{u, u + 1} C.1 D.1
+  have h₁ : (homInclusion C D).app (op ⦋1⦌) ((C ⟶[SSet.{u + 1}] D).σ 0 v) =
+      (simplicialULiftExpComparison.{u, u + 1} C.1 D.1).app (op ⦋1⦌)
+        (ULift.up (SSet.yonedaEquiv (curry (fst _ _ ≫ homVertexEquiv C D v)))) := by
+    rw [← σ_functionSpaceVertexEquiv]
+    refine (SSet.σ_naturality_apply (homInclusion C D) 0 v).trans ?_
+    refine (congrArg _ ((homInclusion_vertex v).trans
+      (simplicialULiftExpComparison_vertex _).symm)).trans ?_
+    exact (SSet.σ_naturality_apply (simplicialULiftExpComparison.{u, u + 1} C.1 D.1) 0
+      (ULift.up (functionSpaceVertexEquiv _ _ (homVertexEquiv C D v)))).symm
+  have h₂ := ((CategoryTheory.isIso_iff_bijective _).1 (inferInstanceAs (IsIso
+    ((simplicialULiftExpComparison.{u, u + 1} C.1 D.1).app (op ⦋1⦌))))).1 (h.symm.trans h₁)
+  exact curry_injective (SSet.yonedaEquiv.injective (congrArg ULift.down h₂))
+
+/-- An edge of `Cat∞` is given by the functor that belongs to its vertex of the mapping space. -/
+theorem yonedaEquiv_symm_eq_edgeEquiv_symm (s : catInfinity.{u} _⦋1⦌) :
+    SSet.yonedaEquiv.symm s = ((catInfinity.edgeEquiv (obj s 0) (obj s 1)).symm
+      (homVertexEquiv _ _ (arrow s 0 1 (by decide)))).val := by
+  let e := catInfinity.edgeEquiv _ _ ⟨SSet.yonedaEquiv.symm s, rfl, rfl⟩
+  have he : SSet.yonedaEquiv.symm s = ((catInfinity.edgeEquiv _ _).symm e).val := by
+    rw [Equiv.symm_apply_apply]
+  obtain ⟨h₀, h₁, h₂⟩ := heq_arrow_of_edgeEquiv_symm s (𝟙 _) he
+    ((Equiv.apply_symm_apply _ _).trans (Functor.map_id_apply catInfinity.{u} (op ⦋1⦌) s).symm)
+  refine he.trans ?_
+  have key {C D C' D' : SmallQuasicategory.{u}} (hC : C = C') (hD : D = D') (f : C.1 ⟶ D.1)
+      (v : (C' ⟶[SSet.{u + 1}] D') _⦋0⦌) (h : (homVertexEquiv C D).symm f ≍ v) :
+      ((catInfinity.edgeEquiv C D).symm f).val =
+        ((catInfinity.edgeEquiv C' D').symm (homVertexEquiv _ _ v)).val := by
+    subst hC hD
+    rw [← eq_of_heq h, Equiv.apply_symm_apply]
+  exact key h₀ h₁ _ _ h₂
+
+private theorem natTransHom_eq_id {K Y : SSet.{u}} {f : K ⟶ Y} (H : SSet.Homotopy f f)
+    (h : H.h = fst _ _ ≫ f) : natTransHom H = 𝟙 _ := by
+  have e : natTransEdge H = Edge.id _ := Edge.ext
+    ((congrArg (fun t ↦ SSet.yonedaEquiv (curry t)) h).trans (σ_functionSpaceVertexEquiv f).symm)
+  exact (congrArg HomotopyCategory.homMk e).trans (HomotopyCategory.homMk_id _)
+
+/-- The homotopy of a strict triangle of `Cat∞` represents the identity transformation. -/
+theorem exists_isTriangle_of_isStrictTriangle (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
+    (hτ : IsStrictTriangle (SSet.yonedaEquiv τ)) :
+    ∃ (C₀ C₁ C₂ : SmallQuasicategory.{u}) (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1)
+      (h : SSet.Homotopy (f ≫ g) (f ≫ g)),
+      IsTriangle τ f g (f ≫ g) h ∧ natTransHom h = 𝟙 _ := by
+  obtain ⟨C₀, C₁, C₂, f, g, k, h, hf, hg, hk, H⟩ := exists_isTriangle τ
+  have hι (i : Fin 3) : SSet.yonedaEquiv (boundary.ι i ≫ (boundary 2).ι ≫ τ) =
+      catInfinity.{u}.map (SimplexCategory.δ i).op (SSet.yonedaEquiv τ) := by
+    rw [← Category.assoc, boundary.ι_ι]
+    exact (SSet.yonedaEquiv_naturality _ _).symm
+  obtain ⟨h₀, h₁, -⟩ := heq_arrow_of_edgeEquiv_symm _ _ hf (hι 2)
+  obtain ⟨-, h₂, -⟩ := heq_arrow_of_edgeEquiv_symm _ _ hg (hι 0)
+  obtain ⟨v, hv⟩ := hτ.exists_eq_σ_of_heq h₀ h₂ (twoSimplexEquiv_edge_heq_filler τ hf hg hk)
+  have hh := eq_of_homInclusion_σ v h.h ((congrArg _ hv.symm).trans H)
+  have h₃ : k = homVertexEquiv _ _ v := h.h₀.symm.trans (by rw [hh]; simp)
+  have h₄ : f ≫ g = homVertexEquiv _ _ v := h.h₁.symm.trans (by rw [hh]; simp)
+  obtain rfl : k = f ≫ g := h₃.trans h₄.symm
+  exact ⟨C₀, C₁, C₂, f, g, h, ⟨hf, hg, hk, H⟩, natTransHom_eq_id h (by rw [hh, h₄])⟩
+
+end Triangles
+
+/-! ### Strict squares -/
+
+section Squares
+
+variable (s : (simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})) _⦋1⦌)
+
+/-- The source of a strictly commutative square. -/
+noncomputable abbrev squareSource : FibrantArrow catInfinitySimplicial.{u} := obj s 0
+
+/-- The target of a strictly commutative square. -/
+noncomputable abbrev squareTarget : FibrantArrow catInfinitySimplicial.{u} := obj s 1
+
+/-- The functor between the sources of the arrows of a strictly commutative square. -/
+@[expose]
+noncomputable def squareSrc : (show SmallQuasicategory.{u} from (squareSource s).src).1 ⟶
+    (show SmallQuasicategory.{u} from (squareTarget s).src).1 :=
+  homVertexEquiv _ _ ((FibrantArrow.homSrc (squareSource s) (squareTarget s)).app _
+    (arrow s 0 1 (by decide)))
+
+/-- The functor between the targets of the arrows of a strictly commutative square. -/
+@[expose]
+noncomputable def squareTgt : (show SmallQuasicategory.{u} from (squareSource s).tgt).1 ⟶
+    (show SmallQuasicategory.{u} from (squareTarget s).tgt).1 :=
+  homVertexEquiv _ _ ((FibrantArrow.homTgt (squareSource s) (squareTarget s)).app _
+    (arrow s 0 1 (by decide)))
+
+private theorem exists_homotopy_of_eq {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+    {τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}} {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1}
+    {k : C₀.1 ⟶ C₂.1} (e : k = f ≫ g) {h : SSet.Homotopy (f ≫ g) (f ≫ g)}
+    (H : IsTriangle τ f g (f ≫ g) h) (hh : natTransHom h = 𝟙 _) :
+    ∃ h' : SSet.Homotopy k (f ≫ g), IsTriangle τ f g k h' ∧
+      natTransHom h' = eqToHom (congrArg functorHomotopyObj e) := by
+  subst e
+  exact ⟨h, H, hh⟩
+
+/-- If both triangles of a square in `Cat∞` are strict, then the square is represented by the
+identity isomorphism of a strictly commutative square. -/
+theorem exists_represents_eqToIso (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u})
+    (h₁ : IsStrictTriangle (SSet.yonedaEquiv (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ)))
+    (h₂ : IsStrictTriangle (SSet.yonedaEquiv (lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ σ))) :
+    ∃ (C D C' D' : SmallQuasicategory.{u}) (G : C.1 ⟶ D.1) (U : C.1 ⟶ C'.1) (V : D.1 ⟶ D'.1)
+      (G' : C'.1 ⟶ D'.1) (w : G ≫ V = U ≫ G'),
+      Represents σ (eqToIso (congrArg functorHomotopyObj w)) := by
+  obtain ⟨C, D, D', G, V, h, H, hh⟩ := exists_isTriangle_of_isStrictTriangle _ h₁
+  obtain ⟨C₁, C', D₁', U, G', h', H', hh'⟩ := exists_isTriangle_of_isStrictTriangle _ h₂
+  have e : (⟨C, D', G ≫ V⟩ : Σ C D : SmallQuasicategory.{u}, C.1 ⟶ D.1) = ⟨C₁, D₁', U ≫ G'⟩ := by
+    apply edgeEquiv_symm_injective
+    rw [← H.edges.2.2, ← H'.edges.2.2]
+    have h (i : Fin 2) : stdSimplex.{u + 1}.map (SimplexCategory.δ 1) ≫ stdSimplex.σ i = 𝟙 _ := by
+      refine (stdSimplex.{u + 1}.map_comp _ _).symm.trans ((congrArg _ ?_).trans
+        (stdSimplex.{u + 1}.map_id _))
+      fin_cases i
+      · exact SimplexCategory.δ_comp_σ_succ (i := 0)
+      · exact SimplexCategory.δ_comp_σ_self (i := 1)
+    have h' (i j : Fin 2) : stdSimplex.{u + 1}.δ 1 ≫ lift (stdSimplex.σ i) (stdSimplex.σ j) =
+        lift (𝟙 _) (𝟙 _) :=
+      (CartesianMonoidalCategory.comp_lift _ _ _).trans (congrArg₂ lift (h i) (h j))
+    rw [← Category.assoc, ← Category.assoc, h', h']
+  obtain ⟨rfl, e⟩ := Sigma.mk.inj_iff.1 e
+  obtain ⟨rfl, e⟩ := Sigma.mk.inj_iff.1 (eq_of_heq e)
+  have w := eq_of_heq e
+  obtain ⟨h₂, H₂, hh₂⟩ := exists_homotopy_of_eq w H' hh'
+  exact ⟨C, D, C', D', G, U, V, G', w, G ≫ V, h, h₂, H, H₂, by
+    rw [hh, hh₂, Category.id_comp, eqToIso.hom]⟩
+
+private theorem toFunctor_edge (G : FibrantArrow catInfinitySimplicial.{u}) :
+    (coherentNerveEdgeOfPoint (eHomEquiv SSet.{u + 1} G.hom)).val =
+      ((catInfinity.edgeEquiv G.src G.tgt).symm G.toFunctor).val := by
+  refine (congrArg (fun t ↦ (coherentNerveEdgeOfPoint (eHomEquiv SSet.{u + 1} t)).val)
+    G.functorHom_toFunctor.symm).trans ?_
+  refine (congrArg (fun t ↦ (coherentNerveEdgeOfPoint (C := catInfinitySimplicial.{u})
+    (b := G.src) (c := G.tgt) t).val) (eHomEquiv_functorHom _)).trans ?_
+  exact (congrArg Subtype.val (coherentNerveEdgeOfPoint_eq (C := catInfinitySimplicial.{u})
+    (b := G.src) (c := G.tgt) _)).trans rfl
+
+/-- The functor to the arrows of `Cat∞` sends an arrow to the edge given by its functor. -/
+theorem functionSpaceVertexEquiv_symm_toArrows (G : FibrantArrow catInfinitySimplicial.{u}) :
+    (functionSpaceVertexEquiv _ _).symm
+        ((FibrantArrow.toArrows catInfinitySimplicial.{u}).app _ (FibrantArrow.vertex _ G)) =
+      ((catInfinity.edgeEquiv G.src G.tgt).symm G.toFunctor).val :=
+  (FibrantArrow.toArrows_vertex _ _).trans (toFunctor_edge _)
+
+private theorem ι_comp_uncurry_toArrows (x : Fin 2) (G : FibrantArrow catInfinitySimplicial.{u})
+    (hG : obj ((simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})).map
+      ((⦋0⦌ : SimplexCategory).const ⦋1⦌ x).op s) 0 = G) :
+    lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm x)) ≫
+      uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}) =
+        ((catInfinity.edgeEquiv G.src G.tgt).symm G.toFunctor).val := by
+  subst hG
+  refine Eq.trans ?_ (((LocalEquivalences.functionSpaceVertexEquiv_symm_app
+    (FibrantArrow.toArrows catInfinitySimplicial.{u})
+    ((simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})).map
+      ((⦋0⦌ : SimplexCategory).const ⦋1⦌ x).op s)).symm.trans ?_).trans
+      (functionSpaceVertexEquiv_symm_toArrows _))
+  · rw [uncurry_natural_left, ← Category.assoc]
+    refine congrArg (· ≫ _) ?_
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
+        CartesianMonoidalCategory.lift_snd_assoc, CartesianMonoidalCategory.lift_snd]
+      exact (SSet.const_comp _ _).trans (congrArg SSet.const rfl)
+  · refine congrArg (fun t ↦ (functionSpaceVertexEquiv _ _).symm
+      ((FibrantArrow.toArrows catInfinitySimplicial.{u}).app _ t)) ?_
+    exact (Equiv.eq_symm_apply (coherentNerveVertexEquiv _)).2
+      (coherentNerveVertexEquiv_eval _)
+
+private theorem lift_comp_uncurry_toArrows (x : Fin 2) :
+    lift (SSet.const (stdSimplex.obj₀Equiv.symm x)) (𝟙 _) ≫
+      uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}) =
+      SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows _ ≫
+        evalAtVertex (stdSimplex.obj₀Equiv.symm x) _ := by
+  rw [← Category.assoc, comp_evalAtVertex]
+
+/-- Both triangles of the image of a strictly commutative square in `Fun(Δ¹, Cat∞)` are strict. -/
+theorem isStrictTriangle_toArrows (i j : Fin 2) :
+    IsStrictTriangle (SSet.yonedaEquiv (lift (stdSimplex.σ i) (stdSimplex.σ j) ≫
+      uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))) := by
+  let N := simplicialNerveFunctor.obj (FibrantArrow.category catInfinitySimplicial.{u})
+  let z : (N ⊗ (Δ[1] : SSet.{u + 1})) _⦋2⦌ := SSet.yonedaEquiv
+    (lift (stdSimplex.σ i) (stdSimplex.σ j) ≫ (Δ[1] : SSet.{u + 1}) ◁ SSet.yonedaEquiv.symm s ≫
+      (β_ _ _).hom)
+  have hz : (FibrantArrow.cylinder catInfinitySimplicial.{u}).app _ z =
+      SSet.yonedaEquiv (lift (stdSimplex.σ i) (stdSimplex.σ j) ≫
+        uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u})) := by
+    rw [uncurry_natural_left, FibrantArrow.toArrows, uncurry_curry, ← SSet.yonedaEquiv_comp]
+    simp only [Category.assoc]
+  rw [← hz]
+  refine FibrantArrow.isStrictTriangle_cylinder _ s (SimplexCategory.σ j) ?_ z ?_
+  · fin_cases j <;> decide
+  · refine Eq.trans (b := SSet.yonedaEquiv ((lift (stdSimplex.σ i) (stdSimplex.σ j) ≫
+      (Δ[1] : SSet.{u + 1}) ◁ SSet.yonedaEquiv.symm s ≫ (β_ _ _).hom) ≫ fst _ _)) rfl ?_
+    simp only [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst,
+      CartesianMonoidalCategory.whiskerLeft_snd, CartesianMonoidalCategory.lift_snd_assoc]
+    rw [stdSimplex.σ_comp_yonedaEquiv_symm, Equiv.apply_symm_apply]
+    rfl
+
+/-- An edge of `Cat∞` determines its functor. -/
+theorem eq_of_edge {C C' D D' : SmallQuasicategory.{u}} {f : C.1 ⟶ D.1} {f' : C'.1 ⟶ D'.1}
+    {e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}} (h : e = ((catInfinity.edgeEquiv C D).symm f).val)
+    (h' : e = ((catInfinity.edgeEquiv C' D').symm f').val) : C = C' ∧ D = D' ∧ f ≍ f' := by
+  cases edgeEquiv_symm_injective (h.symm.trans h')
+  exact ⟨rfl, rfl, .rfl⟩
+
+/-- The image of a strictly commutative square in `Fun(Δ¹, Cat∞)` is represented by the identity
+isomorphism. -/
+theorem represents_toArrows :
+    ∃ w : (squareSource s).toFunctor ≫ squareTgt s = squareSrc s ≫ (squareTarget s).toFunctor,
+      Represents
+        (uncurry (SSet.yonedaEquiv.symm s ≫ FibrantArrow.toArrows catInfinitySimplicial.{u}))
+        (eqToIso (congrArg functorHomotopyObj w)) := by
+  obtain ⟨C, D, C', D', G, U, V, G', w, H⟩ := exists_represents_eqToIso _
+    (isStrictTriangle_toArrows s 1 0) (isStrictTriangle_toArrows s 0 1)
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := H.edges
+  obtain ⟨hC, hD, hG⟩ := eq_of_edge h₁ (ι_comp_uncurry_toArrows s 0 (squareSource s) rfl)
+  obtain ⟨hC', hD', hG'⟩ := eq_of_edge h₂ (ι_comp_uncurry_toArrows s 1 (squareTarget s) rfl)
+  obtain ⟨-, -, hU⟩ := eq_of_edge h₃ (f' := squareSrc s) (by
+    rw [lift_comp_uncurry_toArrows, FibrantArrow.toArrows_evalAtVertex_zero,
+      SSet.yonedaEquiv_symm_comp]
+    exact yonedaEquiv_symm_eq_edgeEquiv_symm _)
+  obtain ⟨-, -, hV⟩ := eq_of_edge h₄ (f' := squareTgt s) (by
+    rw [lift_comp_uncurry_toArrows, FibrantArrow.toArrows_evalAtVertex_one,
+      SSet.yonedaEquiv_symm_comp]
+    exact yonedaEquiv_symm_eq_edgeEquiv_symm _)
+  subst hC hD hC' hD'
+  obtain rfl := eq_of_heq hG
+  obtain rfl := eq_of_heq hG'
+  obtain rfl := eq_of_heq hU
+  obtain rfl := eq_of_heq hV
+  exact ⟨w, H⟩
+
+end Squares
+
+end HigherAlgebra.AdjointableDiagrams

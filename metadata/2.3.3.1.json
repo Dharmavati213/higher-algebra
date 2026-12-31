@@ -1,0 +1,16 @@
+{
+  "ref": "2.3.3.1",
+  "state": "verified",
+  "spec": "HASpec.operadAssembly",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/311#issuecomment-8190973225",
+    "sha256": "e512be5d5fdbe5cba5ca300849b950787700a13343eea88b3f8257d089503cc7"
+  },
+  "proof": "HABook.operadAssembly",
+  "implementation": "HigherAlgebra.Operad.exists_equivalence_of_algebraRestrictions",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6267#issuecomment-8258030581",
+    "sha256": "bf4edac7289a12a86df8b293e5a45e53b80b284bc98ba248b85c9f1b4faf2a77"
+  }
+}

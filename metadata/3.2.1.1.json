@@ -1,0 +1,16 @@
+{
+  "ref": "3.2.1.1",
+  "state": "verified",
+  "spec": "HASpec.operadicUnitObject",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/higher-algebra/pull/333#issuecomment-8192249480",
+    "sha256": "d342e05cfa6f6552f06347ae04c0db19102b95cc94c7fcca7076c4007b2e568d"
+  },
+  "proof": "HABook.operadicUnitObject",
+  "implementation": "HigherToposTheory.AreHomotopic.exists_homotopy",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6151#issuecomment-8248890124",
+    "sha256": "57bf9d484c59d37cde86a6e341b68ad616ba104f59b9c9f5ffa0a5c5f37c59fd"
+  }
+}
