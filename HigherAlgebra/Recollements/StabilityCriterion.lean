@@ -13,6 +13,7 @@ import HigherAlgebra.Recollements.Coreflection
 import HigherAlgebra.Recollements.Gluing
 import HigherAlgebra.Recollements.Stable
 import HigherAlgebra.Stable.Evaluation
+import HigherAlgebra.Stable.FiberSequenceClosure
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.HomotopyPullback

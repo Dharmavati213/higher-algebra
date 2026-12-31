@@ -442,7 +442,7 @@ private theorem areHomotopic_fractureSquares (h : IsRecollementWith L₀ L₁)
     rw [← he]
     have hv (s : (Δ[1] : SSet.{u}) _⦋0⦌) :=
       h.isFinal_of_prop _ (h₀ ((intervalEdge k).app (op ⦋0⦌) s))
-    exact h.isEquivalenceEdge_comp_right_of_isFinal e
+    exact Localization.isEquivalenceEdge_comp_of_isFinal L₁ e
       (hv (SSet.stdSimplex.obj₀Equiv.symm 0)) (hv (SSet.stdSimplex.obj₀Equiv.symm 1))
   have left (k) : IsEquivalenceEdge (intervalEdge ((SSet.ι₀ : K ⟶ _).app (op ⦋0⦌) k) ≫ S ≫ L₀) := by
     refine (isPullbackSquare_iff_isEquivalenceEdge_leftCylinderEndpoint_zero _ ?_).1
