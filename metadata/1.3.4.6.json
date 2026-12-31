@@ -1,9 +1,12 @@
 {
   "ref": "1.3.4.6",
-  "state": "reviewed",
+  "state": "linked",
   "spec": "HASpec.derivedRightAdjoint",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/292#issuecomment-8189693934",
     "sha256": "b00f5e4febf0a4b4877e391d973d901d1b13d058c4be1a3e8d0aa83d05a67cb8"
-  }
+  },
+  "proof": "HABook.derivedRightAdjoint",
+  "implementation": "HigherAlgebra.DGCategory.NerveModel.exists_rightAdjoint_and_isLocalizationAt_quasiIso",
+  "mode": "derived"
 }
