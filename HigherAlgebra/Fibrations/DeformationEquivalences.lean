@@ -27,10 +27,11 @@ namespace HigherAlgebra.Fibrations
 
 variable {B : SSet.{u}}
 
-private theorem const_app_zero {X : SSet.{u}} (x : X _⦋0⦌) (y : (Δ[1] : SSet.{u}) _⦋0⦌) :
-    (SSet.const (X := Δ[1]) x).app _ y = x := by
-  change X.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x = x
-  rw [show SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ by decide, op_id, X.map_id]
+/-- A constant map takes its value at each vertex. -/
+theorem const_app_zero {X Y : SSet.{u}} (y : Y _⦋0⦌) (x : X _⦋0⦌) :
+    (SSet.const y : X ⟶ Y).app _ x = y := by
+  change Y.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op y = y
+  rw [show SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ by decide, op_id, Y.map_id]
   rfl
 
 /-- If `B` deforms into `A` and the deformation is constant at the last vertex of each simplex

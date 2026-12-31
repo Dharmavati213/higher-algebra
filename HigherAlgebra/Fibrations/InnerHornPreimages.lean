@@ -96,7 +96,20 @@ theorem ι_whiskerRight_advanceHomotopy {n : ℕ} (i j : Fin (n + 1)) (h : j.val
   rw [Finset.mem_compl, Finset.mem_singleton] at this
   exact this (Fin.ext (by omega))
 
-private theorem yonedaEquiv_apply {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (k : Fin (m + 1)) :
+/-- The homotopy preserves the horn `Λ[n, i]`. -/
+theorem advanceHomotopy_mem_horn {n : ℕ} (i : Fin (n + 1)) {m : ℕ}
+    {x : (Δ[n] : SSet.{u}) _⦋m⦌} (hx : x ∈ (horn n i).obj (op ⦋m⦌)) (t : (Δ[1] : SSet.{u}) _⦋m⦌) :
+    (advanceHomotopy i).app (op ⦋m⦌) (x, t) ∈ (horn n i).obj (op ⦋m⦌) := by
+  obtain ⟨l, hl, hl'⟩ := (mem_horn_iff_notMem_range _ _).1 hx
+  refine (mem_horn_iff_notMem_range _ _).2 ⟨l, hl, ?_⟩
+  rintro ⟨k, hk⟩
+  rw [advanceHomotopy_apply] at hk
+  split_ifs at hk with h
+  · exact hl hk.symm
+  · exact hl' ⟨k, hk⟩
+
+/-- The value of a map of simplices at a vertex. -/
+theorem yonedaEquiv_apply {m n : ℕ} (f : (Δ[m] : SSet.{u}) ⟶ Δ[n]) (k : Fin (m + 1)) :
     SSet.yonedaEquiv f k = stdSimplex.obj₀Equiv (f.app _ (stdSimplex.obj₀Equiv.symm k)) := by
   have := SSet.yonedaEquiv_symm_app_objEquiv_symm (SSet.yonedaEquiv f)
     (SimplexCategory.const ⦋0⦌ ⦋m⦌ k)
@@ -154,15 +167,12 @@ theorem categoricalEquivalences_preimage_horn {n : ℕ} {C : SSet.{u}} (p : C �
     split_ifs at hk with h
     · rw [hk] at hj; omega
     · exact h ⟨by rw [hk, hj], rfl⟩
-  · rintro ⟨m⟩ _ ⟨⟨⟨x, hx⟩, t⟩, rfl⟩
-    induction m using SimplexCategory.rec with | _ m =>
-    obtain ⟨l, hl, hl'⟩ := (mem_horn_iff_notMem_range _ _).1 hx
-    refine (mem_horn_iff_notMem_range _ _).2 ⟨l, hl, ?_⟩
-    rintro ⟨k, hk⟩
-    replace hk := (hH m x t k).symm.trans hk
-    split_ifs at hk with h
-    · exact hl hk.symm
-    · exact hl' ⟨k, hk⟩
+  · rintro ⟨⟨m⟩⟩ _ ⟨⟨⟨x, hx⟩, t⟩, rfl⟩
+    have h : p.app _ (H.app (op ⦋m⦌) (x, t)) = (advanceHomotopy i).app _ (p.app _ x, t) :=
+      congr($(hp).app (op ⦋m⦌) (x, t))
+    change p.app _ (H.app (op ⦋m⦌) (x, t)) ∈ (horn n i).obj (op ⦋m⦌)
+    rw [h]
+    exact advanceHomotopy_mem_horn i hx t
   · rintro m σ hσ v rfl
     have h : (Fin.last n) ∈ Set.range (p.app _ (SSet.yonedaEquiv σ)) := by
       by_contra h
