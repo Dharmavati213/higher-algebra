@@ -1,6 +1,6 @@
 {
   "ref": "1.4.4.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.fullyFaithfulToSpectrumObjects",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/303#issuecomment-8190354523",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.fullyFaithfulToSpectrumObjects",
   "implementation": "HigherAlgebra.Spectra.fullyFaithful_of_comp_omegaInfinity",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6019#issuecomment-8256255958",
+    "sha256": "64f8f2ef525b52278c827aa46ff8190e9701035e71837cb06269a0130f2f09cb"
+  }
 }
