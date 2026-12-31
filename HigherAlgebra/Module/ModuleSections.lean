@@ -4,6 +4,7 @@ public import HigherAlgebra.Module.FixedAlgebraFibration
 public import HigherAlgebra.Module.ForgetfulFibration
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+import HigherAlgebra.Fibrations.LocallyCocartesianEdges
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Nerve.ReflectionRetraction
@@ -606,14 +607,13 @@ private theorem isCocartesianEdge_sectionEdge_iff {Y S : SSet.{u}} (p : Y ⟶ S)
     (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ S) :
     IsCocartesianEdge (pullback.snd p e) (HigherToposTheory.sectionEdge p σ e) ↔
       IsLocallyCocartesianEdge p (e ≫ HigherToposTheory.sectionOfVertex p σ) := by
-  have h : (e ≫ HigherToposTheory.sectionOfVertex p σ) ≫ p = e := by
-    rw [Category.assoc, HigherToposTheory.sectionOfVertex_comp, Category.comp_id]
-  have key : ∀ (d : (Δ[1] : SSet.{u}) ⟶ Y) (e' : (Δ[1] : SSet.{u}) ⟶ S) (h : d ≫ p = e'),
-      IsCocartesianEdge (pullback.snd p e') (pullback.lift d (𝟙 _)
-        (h.trans (Category.id_comp _).symm)) ↔ IsLocallyCocartesianEdge p d := by
-    rintro d _ rfl
-    rfl
-  exact key _ _ h
+  have h₁ : HigherToposTheory.sectionEdge p σ e ≫ pullback.fst _ _ =
+      e ≫ HigherToposTheory.sectionOfVertex p σ := pullback.lift_fst _ _ _
+  have h₂ : HigherToposTheory.sectionEdge p σ e ≫ pullback.snd _ _ = 𝟙 _ := pullback.lift_snd _ _ _
+  rw [← h₁, ← HigherToposTheory.isLocallyCocartesianEdge_iff_of_isPullback
+    (IsPullback.of_hasPullback p e)]
+  exact ⟨fun h ↦ h.isLocallyCocartesianEdge,
+    isCocartesianEdge_of_isLocallyCocartesianEdge_of_comp_eq_id _ _ h₂⟩
 
 /-- The map underlying a section, computed in the function space. -/
 private theorem sectionOfVertex_eq_symm {Y S : SSet.{u}} (p : Y ⟶ S)
