@@ -1,6 +1,17 @@
 module
 
 public import HASpec.Ch03.S02.S03.I007
+import HABook.Ch02.S01.S02.I012
+import HigherAlgebra.Operad.CocartesianFibrationCriterion
+import HigherAlgebra.Operad.InertActiveFactorization
+import HigherAlgebra.Operad.OperadMap
+import HigherAlgebra.Operad.TensorFunctor
+import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
+import HigherAlgebra.Quasicategory.CocartesianLifts
+import HigherAlgebra.Quasicategory.MappingSpaceComponents
+import all HigherAlgebra.Operad.MonoidalSubcategory
+import all HigherAlgebra.Operad.CompatibleLocalization
+import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.ProductColimits
 import HigherToposTheory.Chapter6.UniversalColimits
@@ -63,5 +74,72 @@ private theorem preserve_slice_of_total (G : (∏ᶜ C) ⟶ B) (i : I)
     · simp only [dite_eq_right h, y]
   rw [eq]
   exact sep y c hc
+
+open HigherAlgebra HigherAlgebra.Operad HigherAlgebra.Quasicategory
+open HigherAlgebra.FinitePointed (ρ IsInert isInert_ρ)
+open HigherToposTheory.PresentableFibrations (strictFiber)
+
+variable {O X : SSet.{u}} [O.Quasicategory] [X.Quasicategory]
+  {r : O ⟶ FinitePointed.nerve.{u}} {p : X ⟶ O}
+  (hr : IsInfinityOperad r) (hp : IsCocartesianFibration p) (hq : IsInfinityOperad (p ≫ r))
+
+include hr hp hq in
+/-- The comparison for the specified transports, by HA 2.1.2.12. -/
+private theorem sum_equivalence {N : FinitePointed.{u}} {T : O _⦋0⦌}
+    {Z : ULift.{u} (Fin N.arity) → O _⦋0⦌} {g : ∀ i, Edge T (Z i)}
+    (hs : IsDirectSum r Z T g) {F : ∀ i, strictFiber p T ⟶ strictFiber p (Z i)}
+    (hF : ∀ i, ∃ H, IsEdgeTransport p (g i) (F i) H) :
+    categoricalEquivalences (Pi.lift F) :=
+  (operadCocartesianCriterion O r hr X p hp).1.mp hq N T hs.1 Z g
+    (fun i ↦ ⟨(hs.2 i).1, isInert_ρ N i, (hs.2 i).2⟩) F fun i ↦
+      (hF i).imp fun _ ⟨h₀, h₁, h, hc⟩ ↦ ⟨h₀, h₁, h, hc⟩
+
+include hr hp hq in
+/-- Complete the given projection to a full family, retaining its actual cylinder. -/
+private theorem colimit_projection {N : FinitePointed.{u}} {T U : O _⦋0⦌}
+    {f : Edge T U} {i : ULift.{u} (Fin N.arity)} (hf : IsCocartesianLift r f (ρ N i))
+    {G : strictFiber p T ⟶ strictFiber p U} (hG : ∃ H, IsEdgeTransport p f G H)
+    (c : simplicialRightCone K ⟶ strictFiber p T) (hc : IsColimitDiagram c) :
+    IsColimitDiagram (c ≫ G) := by
+  have := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have qf := quasicategory_strictFiber (p := p)
+  have family (j : ULift.{u} (Fin N.arity)) :
+      ∃ (Z : O _⦋0⦌) (g : Edge T Z) (F : strictFiber p T ⟶ strictFiber p Z),
+        IsCocartesianLift r g (ρ N j) ∧ (∃ H, IsEdgeTransport p g F H) ∧
+          (j = i → IsColimitDiagram (c ≫ F) → IsColimitDiagram (c ≫ G)) := by
+    by_cases e : j = i
+    · subst j
+      exact ⟨U, f, G, hf, hG, fun _ h ↦ h⟩
+    obtain ⟨Z, g, hg⟩ := hr.1 N _ _ (isInert_ρ N j) T hf.1.source
+    obtain ⟨F, hF⟩ := exists_isEdgeTransport hp g
+    exact ⟨Z, g, F, hg, hF, fun h ↦ (e h).elim⟩
+  choose Z g F hg hF h using family
+  have hs : IsDirectSum r Z T g := ⟨hf.1.source, hg⟩
+  have : (∏ᶜ fun j ↦ strictFiber p (Z j)).Quasicategory :=
+    quasicategory_pi_of_factors fun _ ↦ inferInstance
+  exact h i rfl ((colimit_iff_projections F (sum_equivalence hr hp hq hs hF) c).mp hc i)
+
+include hr hp hq in
+/-- An inert transport is a projection onto the selected factors. -/
+private theorem colimit_inert {M N : FinitePointed.{u}} {a : M ⟶ N} (ha : IsInert a)
+    {T U : O _⦋0⦌} {f : Edge T U} (hf : IsCocartesianLift r f a)
+    {G : strictFiber p T ⟶ strictFiber p U} (hG : ∃ H, IsEdgeTransport p f G H)
+    (c : simplicialRightCone K ⟶ strictFiber p T) (hc : IsColimitDiagram c) :
+    IsColimitDiagram (c ≫ G) := by
+  have := ((isCocartesianFibration_iff_exists_isCocartesianEdge p).1 hp).1
+  have : InnerFibration r := (innerFibration_nerve_iff_quasicategory r).2 ‹_›
+  have qf := quasicategory_strictFiber (p := p)
+  obtain ⟨Z, g, -, hs⟩ := hr.1.exists_isDirectSum hf.1.target
+  choose F hF using fun i ↦ exists_isEdgeTransport hp (g i)
+  have : (∏ᶜ fun i ↦ strictFiber p (Z i)).Quasicategory :=
+    quasicategory_pi_of_factors fun _ ↦ inferInstance
+  refine (colimit_iff_projections F (sum_equivalence hr hp hq hs hF) (c ≫ G)).mpr fun i ↦ ?_
+  obtain ⟨j, hj⟩ := exists_comp_ρ_eq ha i
+  obtain ⟨e, ⟨σ⟩⟩ := exists_compStruct f (g i)
+  have he : IsCocartesianLift r e (ρ M j) :=
+    ⟨hj ▸ hf.1.comp σ (hs.2 i).1, (isCocartesianEdge_iff_of_compStruct σ hf.2).mp (hs.2 i).2⟩
+  apply Eq.mpr (congrArg (fun d : simplicialRightCone K ⟶ strictFiber p (Z i) ↦
+    IsColimitDiagram d) (Category.assoc c G (F i)))
+  exact colimit_projection hr hp hq he (hG.choose_spec.exists_comp σ (hF i).choose_spec) c hc
 
 end HABook
