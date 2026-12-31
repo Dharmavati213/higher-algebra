@@ -648,6 +648,7 @@ import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.EssentiallySmall
 import HigherAlgebra.Quasicategory.FiberEquivalences
+import HigherAlgebra.Quasicategory.FiberFinalObjects
 import HigherAlgebra.Quasicategory.FiberFullSubcategory
 import HigherAlgebra.Quasicategory.FiberProducts
 import HigherAlgebra.Quasicategory.FiberwiseDiagrams
