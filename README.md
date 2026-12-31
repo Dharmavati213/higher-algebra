@@ -23,7 +23,7 @@ to its [proof](HABook/Ch01/S01/S01/I001.lean) and [review record](metadata/1.1.1
 
 ## Contribute
 
-- **Check a passage.** Compare a [source report](https://github.com/higher-category-formalization/.github/blob/main/profile/finding/ha.md)
+- **Check a passage.** Compare a [reported discrepancy](https://github.com/higher-category-formalization/.github/blob/main/profile/REVIEW-HA.md)
   with the cited edition and reply on the linked issue. Include the page,
   the claim you checked and your reasoning.
 - **Work in Lean.** [Track 04](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/29)
