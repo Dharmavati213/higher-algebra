@@ -35,6 +35,7 @@ import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherAlgebra.Adjunction.FiberUniversalArrow
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
+import HigherAlgebra.Adjunction.UniversalArrowCancellation
 import HigherAlgebra.BrownRepresentability.Detection
 import HigherAlgebra.BrownRepresentability.Diagonals
 import HigherAlgebra.BrownRepresentability.Differences
@@ -354,6 +355,7 @@ import HigherAlgebra.FiniteSpaces.PointedInduction
 import HigherAlgebra.FiniteSpaces.Smallness
 import HigherAlgebra.FiniteSpaces.Subdivision
 import HigherAlgebra.FiniteSpaces.UniversalProperty
+import HigherAlgebra.FiniteSpaces.ZeroSphereArrow
 import HigherAlgebra.GappedObjects.AssociatedSpectralSequence
 import HigherAlgebra.GappedObjects.Basic
 import HigherAlgebra.GappedObjects.BoundaryMaps
@@ -508,6 +510,7 @@ import HigherAlgebra.Limits.SquareDiagonal
 import HigherAlgebra.Limits.SquareFamilies
 import HigherAlgebra.Limits.SquareFamilyComparison
 import HigherAlgebra.Limits.SquareInvariance
+import HigherAlgebra.Limits.SquareMapTransport
 import HigherAlgebra.Limits.SquareMaps
 import HigherAlgebra.Limits.SquareReplacement
 import HigherAlgebra.Limits.SquareSimplices
@@ -680,6 +683,7 @@ import HigherAlgebra.Operad.ChosenInputSections
 import HigherAlgebra.Operad.CocartesianCommutativeAlgebras
 import HigherAlgebra.Operad.CocartesianFibrationCriterion
 import HigherAlgebra.Operad.CocartesianOperadAlgebras
+import HigherAlgebra.Operad.CommutativeAlgebraInitial
 import HigherAlgebra.Operad.CommutativeAlgebras
 import HigherAlgebra.Operad.CompatibleLocalization
 import HigherAlgebra.Operad.ConstantPreoperads
@@ -862,10 +866,12 @@ import HigherAlgebra.PointedObjects.Free
 import HigherAlgebra.PointedObjects.GroupColimits
 import HigherAlgebra.PointedObjects.SiftedLoops
 import HigherAlgebra.Preadditive.FullyFaithful
+import HigherAlgebra.Presentable.ArrowTarget
 import HigherAlgebra.Presentable.CatInfinityPresentable
 import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
+import HigherAlgebra.Presentable.ExcisiveTangentBundle
 import HigherAlgebra.Presentable.FiberwiseSpectraEnvelope
 import HigherAlgebra.Presentable.FiberwiseSpectraUniversal
 import HigherAlgebra.Presentable.FibrationLimits
@@ -877,6 +883,7 @@ import HigherAlgebra.Presentable.SmallGenerators
 import HigherAlgebra.Presentable.SpectrumEnvelope
 import HigherAlgebra.Presentable.StableEnvelope
 import HigherAlgebra.Presentable.StableEnvelopeExistence
+import HigherAlgebra.Presentable.StableEnvelopeInvariance
 import HigherAlgebra.Presentable.StableEnvelopeUniqueness
 import HigherAlgebra.Presentable.StableFamilies
 import HigherAlgebra.Projective.ProjectiveRestriction
@@ -939,6 +946,7 @@ import HigherAlgebra.Quasicategories.UniversalArrows
 import HigherAlgebra.Quasicategory.AdjunctionContractibility
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
+import HigherAlgebra.Quasicategory.ArrowTargetFiber
 import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
 import HigherAlgebra.Quasicategory.CartesianEdgeMappingSpaces
@@ -989,11 +997,13 @@ import HigherAlgebra.Quasicategory.FiberEquivalences
 import HigherAlgebra.Quasicategory.FiberFinalObjects
 import HigherAlgebra.Quasicategory.FiberFullSubcategory
 import HigherAlgebra.Quasicategory.FiberProducts
+import HigherAlgebra.Quasicategory.FiberwiseArrowDiagrams
 import HigherAlgebra.Quasicategory.FiberwiseDiagramSubcategory
 import HigherAlgebra.Quasicategory.FiberwiseDiagrams
 import HigherAlgebra.Quasicategory.FiberwiseEquivalence
 import HigherAlgebra.Quasicategory.FiberwiseRightAdjoints
 import HigherAlgebra.Quasicategory.FilteredColimitFactorization
+import HigherAlgebra.Quasicategory.FinalContraction
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Quasicategory.FullSubcategoryCartesian
 import HigherAlgebra.Quasicategory.FullSubcategoryLift
@@ -1074,6 +1084,7 @@ import HigherAlgebra.Quasicategory.TransportMappingSpaces
 import HigherAlgebra.Quasicategory.TransportNaturality
 import HigherAlgebra.Quasicategory.TransportObjects
 import HigherAlgebra.Quasicategory.TransportRelativeLimits
+import HigherAlgebra.Quasicategory.UndercategoryIdentity
 import HigherAlgebra.Quasicategory.UniversalMapsOver
 import HigherAlgebra.Quasicategory.UniverseLift
 import HigherAlgebra.Recollements.Basic
@@ -1160,6 +1171,7 @@ import HigherAlgebra.SimplicialSet.JointlySurjectiveFamily
 import HigherAlgebra.SimplicialSet.KanSigmaPi
 import HigherAlgebra.SimplicialSet.LeftConeOnTargets
 import HigherAlgebra.SimplicialSet.LeftConePoint
+import HigherAlgebra.SimplicialSet.MonoEdge
 import HigherAlgebra.SimplicialSet.NerveEdgeMono
 import HigherAlgebra.SimplicialSet.OvercategorySimplices
 import HigherAlgebra.SimplicialSet.PresheafElements
@@ -1169,14 +1181,19 @@ import HigherAlgebra.SimplicialSet.StandardSimplexVertices
 import HigherAlgebra.SimplicialSet.SubsetCube
 import HigherAlgebra.SimplicialSet.Translation
 import HigherAlgebra.SimplicialSet.TranslationColimit
+import HigherAlgebra.Spectra.ArrowTargetSpectra
 import HigherAlgebra.Spectra.Defs
+import HigherAlgebra.Spectra.DoubleLoopSymmetry
 import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Spectra.Evaluation.ZeroSpherePushout
 import HigherAlgebra.Spectra.ExactLift
 import HigherAlgebra.Spectra.ExcisiveUniversal
 import HigherAlgebra.Spectra.Fiberwise
 import HigherAlgebra.Spectra.FiberwiseFunctoriality
+import HigherAlgebra.Spectra.FullyFaithful
 import HigherAlgebra.Spectra.FunctorCategory
+import HigherAlgebra.Spectra.LoopTower
+import HigherAlgebra.Spectra.LoopTowerStability
 import HigherAlgebra.Spectra.PointwiseExactness
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.ShiftedEvaluation
