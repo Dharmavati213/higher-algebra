@@ -122,6 +122,22 @@ theorem eHomWhiskerLeft_functorHom_eq (A : SmallQuasicategory.{u})
     (simplicialULiftExpComparison_ihom_map.{u, u + 1} A.1 f)).symm.trans ?_)
   rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, equivalenceCoreMap_ι]
 
+/-- Restriction along `f` as a map of the largest Kan complexes in the ∞-categories of functors. -/
+theorem eHomWhiskerRight_functorHom_eq {C D : SmallQuasicategory.{u}} (f : C.1 ⟶ D.1)
+    (A : SmallQuasicategory.{u}) :
+    eHomWhiskerRight SSet.{u + 1} (functorHom f) (quasicategoryObj A) =
+      (catInfinity.homIsoULiftEquivalenceCore D A).hom ≫
+        SSet.uliftFunctor.{u + 1, u}.map (equivalenceCoreMap ((pre f).app A.1)) ≫
+          (catInfinity.homIsoULiftEquivalenceCore C A).inv := by
+  refine eq_of_inclusions (catInfinity.homIsoULiftEquivalenceCore D A)
+    (catInfinity.homIsoULiftEquivalenceCore C A)
+    (catInfinity.homIsoULiftEquivalenceCore_hom_comp D A)
+    (catInfinity.homIsoULiftEquivalenceCore_hom_comp C A)
+    (eHomWhiskerRight_functorHom_homInclusion f A) ?_
+  refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+    (HigherToposTheory.simplicialULiftExpComparison_pre.{u, u + 1} f A.1)).symm.trans ?_)
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, equivalenceCoreMap_ι]
+
 /-- If `f` is a categorical fibration, then composition with `f` is a Kan fibration on mapping
 spaces. -/
 theorem fibration_eHomWhiskerLeft_functorHom (A : SmallQuasicategory.{u})
