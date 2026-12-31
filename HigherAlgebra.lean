@@ -16,6 +16,7 @@ import HigherAlgebra.Additive.MultiAdditiveComposition
 import HigherAlgebra.Additive.PreadditiveOfGroups
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
+import HigherAlgebra.CategoryTheory.BijectiveOnMaps
 import HigherAlgebra.CategoryTheory.UniqueUpToIso
 import HigherAlgebra.ColoredOperad.Associative
 import HigherAlgebra.ColoredOperad.Basic
@@ -94,6 +95,7 @@ import HigherAlgebra.DGCategory.Nerve.DerivedHeart
 import HigherAlgebra.DGCategory.Nerve.DerivedHeartFunctor
 import HigherAlgebra.DGCategory.Nerve.DerivedHomology
 import HigherAlgebra.DGCategory.Nerve.DerivedLeftComplete
+import HigherAlgebra.DGCategory.Nerve.DerivedRecognition
 import HigherAlgebra.DGCategory.Nerve.DerivedShift
 import HigherAlgebra.DGCategory.Nerve.DerivedTStructure
 import HigherAlgebra.DGCategory.Nerve.DerivedUniversalProperty
@@ -118,6 +120,7 @@ import HigherAlgebra.DGCategory.Nerve.MappingSpace
 import HigherAlgebra.DGCategory.Nerve.ModelMaps
 import HigherAlgebra.DGCategory.Nerve.Opposite
 import HigherAlgebra.DGCategory.Nerve.OrdinaryNerve
+import HigherAlgebra.DGCategory.Nerve.ProjectiveCells
 import HigherAlgebra.DGCategory.Nerve.Quasicategory
 import HigherAlgebra.DGCategory.Nerve.RestrictionToProjectives
 import HigherAlgebra.DGCategory.Nerve.RightQuillen
@@ -125,6 +128,7 @@ import HigherAlgebra.DGCategory.Nerve.StrictDiagrams
 import HigherAlgebra.DGCategory.Nerve.StrictSquareMaps
 import HigherAlgebra.DGCategory.Nerve.StrictSquares
 import HigherAlgebra.DGCategory.Nerve.Subsets
+import HigherAlgebra.DGCategory.Nerve.TExactExtension
 import HigherAlgebra.DGCategory.Nerve.ThickeningChains
 import HigherAlgebra.DGCategory.Nerve.UnderlyingCategory
 import HigherAlgebra.DGCategory.Nerve.UniversalProperty
@@ -390,6 +394,7 @@ import HigherAlgebra.Limits.FiniteColimitsOfRealizations
 import HigherAlgebra.Limits.FiniteSubcoproducts
 import HigherAlgebra.Limits.FreeCocompletionOfGenerators
 import HigherAlgebra.Limits.FullSubcategory
+import HigherAlgebra.Limits.FullyFaithfulFiniteColimits
 import HigherAlgebra.Limits.HomotopyCategoryCoproducts
 import HigherAlgebra.Limits.InfinityConnectiveEdges
 import HigherAlgebra.Limits.InitialPart
@@ -418,6 +423,7 @@ import HigherAlgebra.Limits.PosetKanExtensions
 import HigherAlgebra.Limits.ProductDiagrams
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Limits.PullbackColimits
+import HigherAlgebra.Limits.PullbackSquareFamilies
 import HigherAlgebra.Limits.PushoutCoproduct
 import HigherAlgebra.Limits.PushoutLocality
 import HigherAlgebra.Limits.RealizationsOfFiniteColimits
@@ -458,6 +464,7 @@ import HigherAlgebra.Localization.Quasisaturated
 import HigherAlgebra.Localization.ReflectiveSubcategory
 import HigherAlgebra.Localization.RelativeReflection
 import HigherAlgebra.Localization.SplitUnit
+import HigherAlgebra.Localization.UnitFamilies
 import HigherAlgebra.MarkedSimplicialSet.AbsoluteEquivalences
 import HigherAlgebra.MarkedSimplicialSet.BifibrantNerve
 import HigherAlgebra.MarkedSimplicialSet.CategoricalPattern
@@ -761,6 +768,7 @@ import HigherAlgebra.Quasicategories.TwistedArrowRepresentability
 import HigherAlgebra.Quasicategory.AdjunctionContractibility
 import HigherAlgebra.Quasicategory.ArrowAdjunctionUnit
 import HigherAlgebra.Quasicategory.ArrowCocartesianEdges
+import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherAlgebra.Quasicategory.ArrowsOverMorphism
 import HigherAlgebra.Quasicategory.CategoricalFibrationNerve
 import HigherAlgebra.Quasicategory.CocartesianCommaObject
@@ -784,6 +792,8 @@ import HigherAlgebra.Quasicategory.ColocalizingEdgeOpposite
 import HigherAlgebra.Quasicategory.ColocalizingSquare
 import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherAlgebra.Quasicategory.CommaProjection
+import HigherAlgebra.Quasicategory.CorrespondenceSections
+import HigherAlgebra.Quasicategory.Cylinders
 import HigherAlgebra.Quasicategory.DiscreteCommaLimits
 import HigherAlgebra.Quasicategory.DiscreteCone
 import HigherAlgebra.Quasicategory.DiscreteRelativeLimit
@@ -855,10 +865,16 @@ import HigherAlgebra.Quasicategory.TransportRelativeLimits
 import HigherAlgebra.Quasicategory.UniverseLift
 import HigherAlgebra.Recollements.Basic
 import HigherAlgebra.Recollements.Coreflection
+import HigherAlgebra.Recollements.CorrespondenceOfRecollement
+import HigherAlgebra.Recollements.CorrespondenceSections
 import HigherAlgebra.Recollements.ExtensionByZero
 import HigherAlgebra.Recollements.FractureSquare
+import HigherAlgebra.Recollements.Gluing
+import HigherAlgebra.Recollements.LeftExactGluing
 import HigherAlgebra.Recollements.Reflections
+import HigherAlgebra.Recollements.StabilityCriterion
 import HigherAlgebra.Recollements.Stable
+import HigherAlgebra.Recollements.Transport
 import HigherAlgebra.RelativeSlices.Defs
 import HigherAlgebra.RelativeSlices.Fibers
 import HigherAlgebra.RelativeSlices.Fibrations
@@ -944,6 +960,7 @@ import HigherAlgebra.Stable.BicartesianSequences
 import HigherAlgebra.Stable.Biproducts
 import HigherAlgebra.Stable.BoundedBelowSemisimplicialColimits
 import HigherAlgebra.Stable.BoundedCompleteComparison
+import HigherAlgebra.Stable.BoundedFullyFaithful
 import HigherAlgebra.Stable.BoundedObjects
 import HigherAlgebra.Stable.ClosedUnderFiberSequences
 import HigherAlgebra.Stable.CofiberFunctor
@@ -974,6 +991,7 @@ import HigherAlgebra.Stable.ExactFunctor
 import HigherAlgebra.Stable.ExactFunctorSuspension
 import HigherAlgebra.Stable.ExactInEachVariable
 import HigherAlgebra.Stable.ExactTruncation
+import HigherAlgebra.Stable.ExtVanishing
 import HigherAlgebra.Stable.ExtensionClosure
 import HigherAlgebra.Stable.FiberSequenceClosure
 import HigherAlgebra.Stable.FiberSequences
@@ -982,6 +1000,7 @@ import HigherAlgebra.Stable.FilteredColimits
 import HigherAlgebra.Stable.FilteredObjectConvergence
 import HigherAlgebra.Stable.FiniteLimits
 import HigherAlgebra.Stable.FullSubcategory
+import HigherAlgebra.Stable.FullyFaithfulTExact
 import HigherAlgebra.Stable.FunctorCategory
 import HigherAlgebra.Stable.GeneratedOrthogonality
 import HigherAlgebra.Stable.Generation.ArrowFamily
@@ -1015,6 +1034,7 @@ import HigherAlgebra.Stable.IdempotentCompletion
 import HigherAlgebra.Stable.IndGeneration
 import HigherAlgebra.Stable.IndObjects
 import HigherAlgebra.Stable.LeftCompleteColimits
+import HigherAlgebra.Stable.LeftCompleteFunctors
 import HigherAlgebra.Stable.LeftCompleteRealizations
 import HigherAlgebra.Stable.LeftCompletion
 import HigherAlgebra.Stable.LeftCompletionBounded
@@ -1108,6 +1128,7 @@ import HigherAlgebra.Triangulated.ColimitDetection
 import HigherAlgebra.Triangulated.CompactGeneration
 import HigherAlgebra.Triangulated.DimensionShifting
 import HigherAlgebra.Triangulated.ForwardRotation
+import HigherAlgebra.Triangulated.FullyFaithfulOnBounded
 import HigherAlgebra.Triangulated.GivenShift
 import HigherAlgebra.Triangulated.HeartShortExact
 import HigherAlgebra.Triangulated.HomologicalHeart
