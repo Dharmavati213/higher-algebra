@@ -214,6 +214,7 @@ import HigherAlgebra.Excision.FilteredColimits
 import HigherAlgebra.Excision.FinalEvaluation
 import HigherAlgebra.Excision.FreePointingEquivalence
 import HigherAlgebra.Excision.FunctorCategory
+import HigherAlgebra.Excision.InjectionIndex
 import HigherAlgebra.Excision.Interchange
 import HigherAlgebra.Excision.IntrinsicLoops
 import HigherAlgebra.Excision.LoopComparison

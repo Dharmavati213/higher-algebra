@@ -451,6 +451,7 @@ import HASpec.Ch04.S02.S04.I001
 import HASpec.Ch04.S02.S04.I002
 import HASpec.Ch04.S02.S04.I003
 import HASpec.Ch04.S02.S04.I004
+import HASpec.Ch04.S02.S04.I006
 import HASpec.Ch04.S02.S04.I008
 import HASpec.Ch04.S02.S04.I009
 import HASpec.Ch04.S03.S02.I001
