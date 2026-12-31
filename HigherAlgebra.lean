@@ -748,6 +748,7 @@ import HigherAlgebra.Presentable.CompactGeneration
 import HigherAlgebra.Presentable.CompactlyGeneratedFilteredColimits
 import HigherAlgebra.Presentable.CorepresentableFunctors
 import HigherAlgebra.Presentable.PullbackRightAdjoints
+import HigherAlgebra.Presentable.RightAdjointsFromOpposite
 import HigherAlgebra.Presentable.StableEnvelope
 import HigherAlgebra.Projective.ProjectiveRestriction
 import HigherAlgebra.Projective.RightExactExtension
@@ -909,6 +910,7 @@ import HigherAlgebra.Recollements.Basic
 import HigherAlgebra.Recollements.Coreflection
 import HigherAlgebra.Recollements.CorrespondenceOfRecollement
 import HigherAlgebra.Recollements.CorrespondenceSections
+import HigherAlgebra.Recollements.Equivalence
 import HigherAlgebra.Recollements.ExtensionByZero
 import HigherAlgebra.Recollements.FractureSquare
 import HigherAlgebra.Recollements.Gluing
@@ -995,12 +997,15 @@ import HigherAlgebra.Spectra.Defs
 import HigherAlgebra.Spectra.Evaluation.Defs
 import HigherAlgebra.Spectra.Evaluation.ZeroSpherePushout
 import HigherAlgebra.Spectra.ExactLift
+import HigherAlgebra.Spectra.ExcisiveUniversal
 import HigherAlgebra.Spectra.FunctorCategory
 import HigherAlgebra.Spectra.Presentable
 import HigherAlgebra.Spectra.ShiftedEvaluation
 import HigherAlgebra.Spectra.SphereDetection
+import HigherAlgebra.Spectra.SphereGenerator
 import HigherAlgebra.Spectra.Stability
 import HigherAlgebra.Spectra.StabilityEvaluation
+import HigherAlgebra.Spectra.StabilizationLift
 import HigherAlgebra.Stable.AdditiveHomotopyCategory
 import HigherAlgebra.Stable.BicartesianSequences
 import HigherAlgebra.Stable.Biproducts
@@ -1018,6 +1023,7 @@ import HigherAlgebra.Stable.ColimitsOfCofiberDiagrams
 import HigherAlgebra.Stable.ColimitsOfCofiberSequences
 import HigherAlgebra.Stable.ColocalizingFiberSequences
 import HigherAlgebra.Stable.CompactClosure
+import HigherAlgebra.Stable.CompactColimits
 import HigherAlgebra.Stable.CompactFamilyClosure
 import HigherAlgebra.Stable.CompactGenerators
 import HigherAlgebra.Stable.CompactObjectCriterion
