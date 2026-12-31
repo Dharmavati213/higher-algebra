@@ -1,6 +1,6 @@
 {
   "ref": "2.4.3.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.unitalToCocartesianAlgebras",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/312#issuecomment-8191007357",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.unitalToCocartesianAlgebras",
   "implementation": "HigherAlgebra.Operad.CoproductDiagrams.exists_isCategoricalEquivalence_restriction",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6070#issuecomment-8247467649",
+    "sha256": "c7211574623d3c11cc67b4b6dbc77bbd9e38c8747625c7a7e84e4f10345f8a95"
+  }
 }
