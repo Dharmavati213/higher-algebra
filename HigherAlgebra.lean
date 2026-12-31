@@ -14,6 +14,7 @@ import HigherAlgebra.Additive.MatrixSum
 import HigherAlgebra.Additive.MultiAdditive
 import HigherAlgebra.Additive.MultiAdditiveComposition
 import HigherAlgebra.Additive.PreadditiveOfGroups
+import HigherAlgebra.Adjunction.FiberUniversalArrow
 import HigherAlgebra.Adjunction.RelativeLeftAdjoint
 import HigherAlgebra.Adjunction.RelativeUnit
 import HigherAlgebra.BrownRepresentability.Detection
@@ -971,6 +972,7 @@ import HigherAlgebra.Quasicategory.RelativeRightKanExtension
 import HigherAlgebra.Quasicategory.RelativelyFinal
 import HigherAlgebra.Quasicategory.RelativelyInitial
 import HigherAlgebra.Quasicategory.RightFibrationTransport
+import HigherAlgebra.Quasicategory.SectionRestriction
 import HigherAlgebra.Quasicategory.SequentialRestriction
 import HigherAlgebra.Quasicategory.SourceTransport
 import HigherAlgebra.Quasicategory.SubcategoryLimits
