@@ -1,5 +1,9 @@
 {
   "ref": "4.7.3.17",
-  "state": "draft",
-  "spec": "HASpec.monadicComparisonWeakerCondition"
+  "state": "reviewed",
+  "spec": "HASpec.monadicComparisonWeakerCondition",
+  "review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6246#issuecomment-8255749987",
+    "sha256": "8edfd001ffcae2b22a5a6d92b5bfa71fb6f723a34e5e2b1c2b31b86d59fe73af"
+  }
 }
