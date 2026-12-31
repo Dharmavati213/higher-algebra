@@ -23,7 +23,7 @@ We also construct objects and edges of a strict pullback from their components.
 
 public section
 
-open CategoryTheory Limits Opposite SSet
+open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory (isIso_homMk_iff_nonempty_invStruct)
 open HigherToposTheory.EdgeClass (isEquivalenceEdge_edge_iff)
 open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
@@ -76,11 +76,11 @@ end Pullback
 variable [X.Quasicategory] [S.Quasicategory] {p : X ⟶ S}
 
 /-- **Transport of the source.** Let `p` be a categorical fibration and let `u : s ⟶ p(y)` be an
-equivalence. There is an equivalence `k : y₁ ⟶ y` with `p(y₁) = s`, and every edge `d` with source
+equivalence. There is an equivalence `k : y₁ ⟶ y` over `u`, and every edge `d` with source
 `y` has a composite with `k` over each composite of `u` and `p(d)`. -/
 theorem exists_source_transport (hp : IsCategoricalFibration p) {y : X _⦋0⦌} {s : S _⦋0⦌}
     (u : Edge s (p.app _ y)) (hu : Nonempty u.InvStruct) :
-    ∃ (y₁ : X _⦋0⦌) (k : Edge y₁ y), Nonempty k.InvStruct ∧ p.app _ y₁ = s ∧
+    ∃ (y₁ : X _⦋0⦌) (k : Edge y₁ y), Nonempty k.InvStruct ∧ p.app _ y₁ = s ∧ p.app _ k.edge = u.edge ∧
       ∀ (z : X _⦋0⦌) (d : Edge y z) (v : Edge s (p.app _ z)),
         Nonempty (Edge.CompStruct u (d.map p) v) →
           ∃ d₁ : Edge y₁ z, Nonempty (Edge.CompStruct k d d₁) ∧ p.app _ d₁.edge = v.edge := by
@@ -109,8 +109,52 @@ theorem exists_source_transport (hp : IsCategoricalFibration p) {y : X _⦋0⦌}
   have hkk : IsIso (homMk k) := by
     rw [hk', hk₀]
     infer_instance
-  refine ⟨y₁, k, (isIso_homMk_iff_nonempty_invStruct k).1 hkk, rfl, fun z d v ⟨τ⟩ ↦ ?_⟩
+  refine ⟨y₁, k, (isIso_homMk_iff_nonempty_invStruct k).1 hkk, rfl, congrArg Edge.edge hk, fun z d v ⟨τ⟩ ↦ ?_⟩
   subst hk
   exact exists_compStruct_map_eq p k d τ
+
+/-- The edge of a product with given components. -/
+private def prodEdge {C D : SSet.{u}} {a b : C _⦋0⦌} {m n : D _⦋0⦌} (e : Edge a b) (f : Edge m n) :
+    Edge (X := C ⊗ D) (a, m) (b, n) :=
+  Edge.mk (X := C ⊗ D) (e.edge, f.edge) (Prod.ext e.src_eq f.src_eq) (Prod.ext e.tgt_eq f.tgt_eq)
+
+/-- The triangle of a product with given components. -/
+private def prodCompStruct {C D : SSet.{u}} {a b c : C _⦋0⦌} {m n o : D _⦋0⦌} {e : Edge a b}
+    {f : Edge b c} {g : Edge a c} {e' : Edge m n} {f' : Edge n o} {g' : Edge m o}
+    (τ : Edge.CompStruct e f g) (σ : Edge.CompStruct e' f' g') :
+    Edge.CompStruct (prodEdge e e') (prodEdge f f') (prodEdge g g') :=
+  Edge.CompStruct.mk (X := C ⊗ D) (τ.simplex, σ.simplex) (Prod.ext τ.d₂ σ.d₂)
+    (Prod.ext τ.d₀ σ.d₀) (Prod.ext τ.d₁ σ.d₁)
+
+/-- **Transport of one component of the source.** Let `p : X ⟶ C ⊗ D` be a categorical fibration and
+let `u : c ⟶ c'` be an equivalence whose target is the component of `p(y)` in `C`. There is an
+equivalence `k : y₁ ⟶ y` over `u` and over a degenerate edge of `D`. Every edge `d` with source `y`
+has a composite with `k` whose component in `C` is a prescribed composite and whose component in `D`
+is that of `d`. -/
+theorem exists_source_transport_prod {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
+    {p : X ⟶ C ⊗ D} (hp : IsCategoricalFibration p) {y : X _⦋0⦌} {c : C _⦋0⦌}
+    (u : Edge c ((p ≫ fst C D).app _ y)) (hu : Nonempty u.InvStruct) :
+    ∃ (y₁ : X _⦋0⦌) (k : Edge y₁ y), Nonempty k.InvStruct ∧ (p ≫ fst C D).app _ y₁ = c ∧
+      (p ≫ snd C D).app _ k.edge = D.σ 0 ((p ≫ snd C D).app _ y) ∧
+      ∀ (z : X _⦋0⦌) (d : Edge y z) (v : Edge c ((p ≫ fst C D).app _ z)),
+        Nonempty (Edge.CompStruct u (d.map (p ≫ fst C D)) v) →
+          ∃ d₁ : Edge y₁ z, Nonempty (Edge.CompStruct k d d₁) ∧
+            (p ≫ fst C D).app _ d₁.edge = v.edge ∧
+            (p ≫ snd C D).app _ d₁.edge = (p ≫ snd C D).app _ d.edge := by
+  obtain ⟨I⟩ := hu
+  let m := (p ≫ snd C D).app _ y
+  let U : Edge (X := C ⊗ D) (c, m) (p.app _ y) := prodEdge u (Edge.id m)
+  have hU : Nonempty U.InvStruct :=
+    ⟨⟨prodEdge I.inv (Edge.id m), prodCompStruct I.homInvId (Edge.CompStruct.idCompId m),
+      prodCompStruct I.invHomId (Edge.CompStruct.idCompId m)⟩⟩
+  have : (C ⊗ D).Quasicategory := quasicategory_of_innerFibration (snd C D)
+  obtain ⟨y₁, k, hk, hy, hk', H⟩ := exists_source_transport hp U hU
+  refine ⟨y₁, k, hk, congrArg Prod.fst hy, congrArg Prod.snd hk', fun z d v ⟨τ⟩ ↦ ?_⟩
+  let V : Edge (X := C ⊗ D) (c, m) (p.app _ z) := prodEdge v (d.map (p ≫ snd C D))
+  obtain ⟨d₁, hd₁, h⟩ := H z d V
+    ⟨prodCompStruct τ (Edge.CompStruct.idComp (d.map (p ≫ snd C D)))⟩
+  have h₁ := congrArg Prod.fst h
+  have h₂ := congrArg Prod.snd h
+  exact ⟨d₁, hd₁, h₁, h₂⟩
 
 end HigherAlgebra.Quasicategory

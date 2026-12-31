@@ -15,11 +15,9 @@ import LeanFormalizations.Quasicategories.CartesianComposition
 /-!
 # The projection of a product of quasicategories
 
-Let `C` and `D` be quasicategories. We describe the triangles, the coCartesian edges and some
-relative limits for the projection `C ⊗ D ⟶ D`.
+Let `C` and `D` be quasicategories. We describe the coCartesian edges and some relative
+limits for the projection `C ⊗ D ⟶ D`.
 
-* A triangle of edges in a product commutes if and only if its two components commute
-  (`nonempty_compStruct_prod_iff`).
 * An edge of `C ⊗ D` is coCartesian for the projection to `D` if and only if its component in `C` is
   an equivalence (`isCocartesianEdge_snd_iff`).
 * A square in `C ⊗ D` is a limit relative to the projection to `D` if two opposite edges of its
@@ -55,16 +53,6 @@ theorem isCocartesianEdge_comp_iff_of_image (p : X ⟶ S) [InnerFibration p] (q 
   rw [HigherToposTheory.isCocartesianEdge_iff_shared, isCocartesianEdge_iff_isCartesianEdge_op,
     opFunctor.map_comp]
   exact isCartesianEdge_comp_iff _ _ _ (by rwa [← opEdgeMap_comp])
-
-/-- A triangle of edges in a product commutes if and only if both components commute. -/
-theorem nonempty_compStruct_prod_iff {x y z : (C ⊗ D) _⦋0⦌} {e : Edge x y} {f : Edge y z}
-    {g : Edge x z} : Nonempty (Edge.CompStruct e f g) ↔
-      Nonempty (Edge.CompStruct (e.map (fst C D)) (f.map (fst C D)) (g.map (fst C D))) ∧
-        Nonempty (Edge.CompStruct (e.map (snd C D)) (f.map (snd C D)) (g.map (snd C D))) := by
-  refine ⟨fun ⟨τ⟩ ↦ ⟨⟨τ.map _⟩, ⟨τ.map _⟩⟩, ?_⟩
-  rintro ⟨⟨τ⟩, ⟨σ⟩⟩
-  exact ⟨Edge.CompStruct.mk (X := C ⊗ D) (τ.simplex, σ.simplex) (Prod.ext τ.d₂ σ.d₂)
-    (Prod.ext τ.d₀ σ.d₀) (Prod.ext τ.d₁ σ.d₁)⟩
 
 private theorem quasicategory_terminal : (⊤_ SSet.{u}).Quasicategory := by
   refine (quasicategory_iff_innerFibration _).2 ?_

@@ -3,6 +3,8 @@ module
 public import HigherAlgebra.Operad.Generalized.Criterion
 public import HigherAlgebra.Operad.Generalized.FamilyEdges
 public import HigherAlgebra.Operad.Generalized.PullbackFibers
+public import HigherAlgebra.Quasicategory.RelativelyFinal
+import HigherAlgebra.FinitePointed.Zero
 import HigherAlgebra.Operad.Generalized.ContractibleZero
 import HigherAlgebra.Operad.Generalized.ObjectsOverZero
 import HigherAlgebra.Operad.Generalized.SquareExtensions
@@ -28,6 +30,7 @@ public section
 open CategoryTheory CartesianMonoidalCategory HigherAlgebra.Quasicategory Limits
   MonoidalCategory Opposite SSet
 open HigherToposTheory (IsCocartesianEdge IsEquivalenceEdge nerveEdge)
+open HigherToposTheory.SimplicialMap (IsCategoricalFibration)
 open SSet.HomotopyCategory (homMk homMk_comp_homMk)
 open scoped Simplicial
 
@@ -166,5 +169,180 @@ theorem HasInertProducts.familyFiberMap (h : HasFiberwiseInertLifts p)
   · rw [← Category.assoc, ha, SSet.const_comp]
   · rw [← Category.assoc, ha', SSet.yonedaEquiv_symm_comp]
     rfl
+
+/-! ### Square extensions -/
+
+omit [C.Quasicategory] [O.Quasicategory] [InnerFibration p] in
+private theorem symm_edge_comp_eq_const_iff {x y : O _⦋0⦌} (e : Edge x y) (F : O ⟶ C) :
+    SSet.yonedaEquiv.symm e.edge ≫ F = SSet.const c ↔ F.app _ e.edge = C.σ 0 c := by
+  have h : SSet.yonedaEquiv (SSet.const c : (Δ[1] : SSet.{u}) ⟶ C) = C.σ 0 c := by
+    rw [← SSet.comp_const (stdSimplex.σ (0 : Fin 1)), stdSimplex.yonedaEquiv_σ_comp,
+      SSet.yonedaEquiv_const]
+  rw [SSet.yonedaEquiv_symm_comp, Equiv.symm_apply_eq, h]
+
+omit [C.Quasicategory] [O.Quasicategory] [InnerFibration p] in
+private theorem map_fiberι_edge {x y : (familyFiber p c) _⦋0⦌} (l : Edge x y) :
+    (p ≫ fst C FinitePointed.nerve.{u}).app _ (l.map (fiberι p c)).edge = C.σ 0 c := by
+  rw [← symm_edge_comp_eq_const_iff, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, Category.assoc,
+    fiberι_comp_fst, SSet.comp_const]
+
+omit [O.Quasicategory] [InnerFibration p] in
+/-- An equivalence with target `b` has an inverse whose composite is a degenerate edge at `b`. -/
+private theorem exists_inverse_edge {a b : C _⦋0⦌} (α : Edge a b) [IsIso (homMk α)] (hb : b = c) :
+    ∃ (v : Edge c a) (w : Edge c b), Nonempty v.InvStruct ∧ Nonempty (Edge.CompStruct v α w) ∧
+      w.edge = C.σ 0 c := by
+  subst hb
+  obtain ⟨I⟩ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct α).1 ‹_›
+  exact ⟨I.inv, Edge.id b, ⟨⟨α, I.invHomId, I.homInvId⟩⟩, ⟨I.invHomId⟩, rfl⟩
+
+omit [O.Quasicategory] [InnerFibration p] in
+/-- Two equivalences with common source that agree after composition with degenerate edges have a
+common inverse. -/
+private theorem exists_common_inverse_edge {a b b' w : C _⦋0⦌} {α : Edge a b} {β : Edge a b'}
+    {δ : Edge b w} {ε : Edge b' w} {γ : Edge a w} [IsIso (homMk α)]
+    (τ : Nonempty (Edge.CompStruct α δ γ)) (τ' : Nonempty (Edge.CompStruct β ε γ)) (hb : b = c)
+    (hb' : b' = c) (hw : w = c) (hδ : δ.edge = C.σ 0 c) (hε : ε.edge = C.σ 0 c) :
+    ∃ (v : Edge c a) (v₁ : Edge c b) (v₂ : Edge c b'), Nonempty v.InvStruct ∧
+      Nonempty (Edge.CompStruct v α v₁) ∧ Nonempty (Edge.CompStruct v β v₂) ∧
+      v₁.edge = C.σ 0 c ∧ v₂.edge = C.σ 0 c := by
+  subst hb hb' hw
+  obtain rfl : δ = Edge.id _ := Edge.ext hδ
+  obtain rfl : ε = Edge.id _ := Edge.ext hε
+  have h : homMk α = homMk β := by
+    have h₁ := homMk_comp_homMk τ.some
+    have h₂ := homMk_comp_homMk τ'.some
+    rw [HomotopyCategory.homMk_id, Category.comp_id] at h₁ h₂
+    exact h₁.trans h₂.symm
+  obtain ⟨I⟩ := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct α).1 ‹_›
+  refine ⟨I.inv, Edge.id _, Edge.id _, ⟨⟨α, I.invHomId, I.homInvId⟩⟩, ⟨I.invHomId⟩, ?_, rfl, rfl⟩
+  exact nonempty_compStruct_iff.2 (h ▸ homMk_comp_homMk I.invHomId)
+
+omit [InnerFibration p] in
+/-- Cocartesian edges over inert morphisms are sent to equivalences of `C`. -/
+private theorem isIso_map_fst (hp : IsCategoricalFibration p) (h : HasFiberwiseInertLifts p)
+    {x y : O _⦋0⦌} {e : Edge x y} {M N : FinitePointed.{u}} {f : M ⟶ N} (hf : IsInert f)
+    (he : IsCocartesianLift (p ≫ snd C FinitePointed.nerve.{u}) e f) :
+    IsCocartesianEdge p (SSet.yonedaEquiv.symm e.edge) ∧
+      IsIso (homMk (e.map (p ≫ fst C FinitePointed.nerve.{u}))) := by
+  have : InnerFibration p := IsCategoricalFibration.innerFibration hp
+  have h' := (isFamilyInertEdge_iff ((hasFiberwiseInertLifts_iff hp).1 h).2).2
+    (isInertEdge_iff.2 ⟨M, N, f, hf, he⟩)
+  refine ⟨h'.1, ?_⟩
+  have := h'.2.2
+  rw [SSet.yonedaEquiv_symm_comp] at this
+  exact (HigherToposTheory.EdgeClass.isEquivalenceEdge_edge_iff _).1 this
+
+omit [InnerFibration p] in
+/-- **Gluing in the fibers.** Suppose that coCartesian edges over inert squares extend for the
+projection to `N(Fin∗)`, and that the objects over `⟨0⟩` are final relative to `p`. Then objects of
+a fiber over `⟨n⟩` and `⟨1⟩` can be glued inside this fiber. -/
+theorem HasInertSquareExtensions.hasInertGluing_familyFiberMap (hp : IsCategoricalFibration p)
+    (h : HasFiberwiseInertLifts p)
+    (h' : HasInertSquareExtensions (p ≫ snd C FinitePointed.nerve.{u}))
+    (h₀ : ∀ w : O _⦋0⦌, (p ≫ snd C FinitePointed.nerve.{u}).app (op ⦋0⦌) w =
+      ComposableArrows.mk₀ (FinitePointed.obj 0) → IsRelativelyFinal p w) :
+    HasInertGluing (familyFiberMap p c) := by
+  have : InnerFibration p := IsCategoricalFibration.innerFibration hp
+  have : (familyFiber p c).Quasicategory := quasicategory_familyFiber p c
+  have : InnerFibration (familyFiberMap p c) :=
+    (HigherToposTheory.innerFibration_nerve_iff_quasicategory _).2 ‹_›
+  intro n y y' hy hy'
+  obtain ⟨w, d, hd⟩ := h.hasInertLifts_familyFiberMap _ _ _ (FinitePointed.isInert_toZero _) y hy
+  obtain ⟨w', e, he⟩ :=
+    h.hasInertLifts_familyFiberMap _ _ _ (FinitePointed.isInert_toZero _) y' hy'
+  have hw (v : (familyFiber p c) _⦋0⦌) (hv : (familyFiberMap p c).app _ v =
+      ComposableArrows.mk₀ (FinitePointed.obj 0)) : IsRelativelyFinal (familyFiberMap p c) v :=
+    IsRelativelyFinal.of_isPullback (isPullback_familyFiber p c) (h₀ _ hv)
+  obtain ⟨k, -, hk⟩ := (hw w' he.1.target).exists_invStruct (hw w hd.1.target)
+    (he.1.target.trans hd.1.target.symm)
+  obtain ⟨e', ⟨τ⟩⟩ := exists_compStruct e k
+  have := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct k).2 hk
+  obtain ⟨f, hf⟩ := exists_edgeOver e' hy' hd.1.target
+  rw [FinitePointed.zero_isZero_obj.isTerminal.hom_ext f (FinitePointed.toZero _)] at hf
+  have he' : IsCocartesianLift (familyFiberMap p c) e' (FinitePointed.toZero _) :=
+    ⟨hf, (isCocartesianEdge_iff_of_compStruct τ he.2).1 (isCocartesianEdge_of_isIso_homMk _ k)⟩
+  obtain ⟨x, a, b, g, ha, hb, τ₁, τ₂⟩ := h' _ _ _ _ _ _ _ _
+    (FinitePointed.isInertPushoutSquare_dropLast n) _ _ _ _ _
+    (isCocartesianLift_map_fiberι h (FinitePointed.isInert_toZero _) hd)
+    (isCocartesianLift_map_fiberι h (FinitePointed.isInert_toZero _) he')
+  obtain ⟨ha₁, ha₂⟩ := isIso_map_fst hp h (FinitePointed.isInert_dropLast n) ha
+  obtain ⟨hb₁, -⟩ := isIso_map_fst hp h (FinitePointed.isInert_ρ _ _) hb
+  obtain ⟨v, v₁, v₂, hv, hva, hvb, hv₁, hv₂⟩ := exists_common_inverse_edge
+    (α := a.map (p ≫ fst C FinitePointed.nerve.{u})) (β := b.map (p ≫ fst C _))
+    (δ := (d.map (fiberι p c)).map (p ≫ fst C _)) (ε := (e'.map (fiberι p c)).map (p ≫ fst C _))
+    (τ₁.map fun σ ↦ σ.map (p ≫ fst C FinitePointed.nerve.{u}))
+    (τ₂.map fun σ ↦ σ.map (p ≫ fst C FinitePointed.nerve.{u})) (fiberι_over y) (fiberι_over y')
+    (fiberι_over w) (map_fiberι_edge d) (map_fiberι_edge e')
+  -- move the new object into the fiber
+  obtain ⟨x₁, k₁, hk₁, hx₁, -, H⟩ := exists_source_transport_prod hp v hv
+  obtain ⟨a₁, ⟨σ₁⟩, ha₃, ha₄⟩ := H _ a v₁ hva
+  obtain ⟨b₁, ⟨σ₂⟩, hb₃, hb₄⟩ := H _ b v₂ hvb
+  obtain ⟨x₁, rfl⟩ := exists_fiber_vertex hx₁
+  obtain ⟨a₂, rfl⟩ := exists_fiber_edge a₁ ((symm_edge_comp_eq_const_iff _ _).2 (ha₃.trans hv₁))
+  obtain ⟨b₂, rfl⟩ := exists_fiber_edge b₁ ((symm_edge_comp_eq_const_iff _ _).2 (hb₃.trans hv₂))
+  have : IsIso (homMk k₁) := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct k₁).2 hk₁
+  have : (C ⊗ FinitePointed.nerve.{u}).Quasicategory :=
+    quasicategory_of_innerFibration (snd C FinitePointed.nerve.{u})
+  have hk₂ := isCocartesianEdge_of_isIso_homMk p k₁
+  exact ⟨x₁, a₂, b₂,
+    isCocartesianLift_fiber (ha₄.trans ha.1) ((isCocartesianEdge_iff_of_compStruct σ₁ hk₂).1 ha₁),
+    isCocartesianLift_fiber (hb₄.trans hb.1) ((isCocartesianEdge_iff_of_compStruct σ₂ hk₂).1 hb₁)⟩
+
+omit [InnerFibration p] in
+/-- **Square extensions from the fibers.** If inert morphisms have coCartesian lifts inside the
+fibers over `C` and the fibers are ∞-operads, then coCartesian edges over inert squares extend for
+the projection to `N(Fin∗)`. -/
+theorem HasOperadFibers.hasInertSquareExtensions (hp : IsCategoricalFibration p)
+    (h : HasFiberwiseInertLifts p) (h' : HasOperadFibers p) :
+    HasInertSquareExtensions (p ≫ snd C FinitePointed.nerve.{u}) := by
+  have : InnerFibration p := IsCategoricalFibration.innerFibration hp
+  have : InnerFibration (p ≫ snd C FinitePointed.nerve.{u}) :=
+    (HigherToposTheory.innerFibration_nerve_iff_quasicategory _).2 ‹_›
+  have : (C ⊗ FinitePointed.nerve.{u}).Quasicategory :=
+    quasicategory_of_innerFibration (snd C FinitePointed.nerve.{u})
+  intro M N M' N' f g h₁ k H y y' w d e hd he
+  obtain ⟨-, hf, hg, hh, hk, -⟩ := id H
+  obtain ⟨c, hc⟩ : ∃ c, (p ≫ fst C FinitePointed.nerve.{u}).app _ w = c := ⟨_, rfl⟩
+  obtain ⟨w, rfl⟩ := exists_fiber_vertex hc
+  -- replace the sources by objects of the fiber over `c`
+  have key {y : O _⦋0⦌} {K L : FinitePointed.{u}} {m : K ⟶ L} (hm : IsInert m)
+      {d : Edge y ((fiberι p c).app _ w)}
+      (hd : IsCocartesianLift (p ≫ snd C FinitePointed.nerve.{u}) d m) :
+      ∃ (z : (familyFiber p c) _⦋0⦌) (l : Edge ((fiberι p c).app _ z) y) (d₁ : Edge z w),
+        IsIso (homMk l) ∧ EdgeOver (p ≫ snd C FinitePointed.nerve.{u}) l (𝟙 K) ∧
+          homMk l ≫ homMk d = homMk (d₁.map (fiberι p c)) ∧
+            IsCocartesianLift (familyFiberMap p c) d₁ m := by
+    obtain ⟨hd', hd''⟩ := isIso_map_fst hp h hm hd
+    obtain ⟨v, v₁, hv, hva, hv₁⟩ := exists_inverse_edge (d.map (p ≫ fst C _)) hc
+    obtain ⟨z, l, hl, hz, hl', H⟩ := exists_source_transport_prod hp v hv
+    obtain ⟨d₁, ⟨σ⟩, hd₁, hd₂⟩ := H _ d v₁ hva
+    obtain ⟨z, rfl⟩ := exists_fiber_vertex hz
+    obtain ⟨d₁, rfl⟩ := exists_fiber_edge d₁ ((symm_edge_comp_eq_const_iff _ _).2 (hd₁.trans hv₁))
+    have : IsIso (homMk l) := (HigherToposTheory.isIso_homMk_iff_nonempty_invStruct l).2 hl
+    refine ⟨z, l, d₁, this, ?_, homMk_comp_homMk σ, isCocartesianLift_fiber (hd₂.trans hd.1)
+      ((isCocartesianEdge_iff_of_compStruct σ (isCocartesianEdge_of_isIso_homMk p l)).1 hd')⟩
+    refine hl'.trans ?_
+    rw [hd.1.source]
+    exact nerve.σ₀_mk₀_eq K
+  obtain ⟨z, l, d₁, hl, hl', hd₁, hd₂⟩ := key hh hd
+  obtain ⟨z', l', e₁, hl₁, hl₁', he₁, he₂⟩ := key hk he
+  obtain ⟨hF, hF'⟩ := h' c
+  obtain ⟨x, a, b, r, ha, hb, ⟨τ₁⟩, ⟨τ₂⟩⟩ :=
+    hF'.hasInertSquareExtensions _ _ _ _ _ _ _ _ H z z' w d₁ e₁ hd₂ he₂
+  have ha' := isCocartesianLift_map_fiberι h hf ha
+  have hb' := isCocartesianLift_map_fiberι h hg hb
+  obtain ⟨a₁, ⟨σ₁⟩⟩ := exists_compStruct (a.map (fiberι p c)) l
+  obtain ⟨b₁, ⟨σ₂⟩⟩ := exists_compStruct (b.map (fiberι p c)) l'
+  refine ⟨(fiberι p c).app _ x, a₁, b₁, r.map (fiberι p c), ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩
+  · have := ha'.1.comp σ₁ hl'
+    rwa [Category.comp_id] at this
+  · exact (isCocartesianEdge_iff_of_compStruct σ₁ ha'.2).1 (isCocartesianEdge_of_isIso_homMk _ l)
+  · have := hb'.1.comp σ₂ hl₁'
+    rwa [Category.comp_id] at this
+  · exact (isCocartesianEdge_iff_of_compStruct σ₂ hb'.2).1 (isCocartesianEdge_of_isIso_homMk _ l')
+  · rw [nonempty_compStruct_iff, ← homMk_comp_homMk σ₁, Category.assoc, hd₁]
+    exact homMk_comp_homMk (τ₁.map _)
+  · rw [nonempty_compStruct_iff, ← homMk_comp_homMk σ₂, Category.assoc, he₁]
+    exact homMk_comp_homMk (τ₂.map _)
 
 end HigherAlgebra.Operad
