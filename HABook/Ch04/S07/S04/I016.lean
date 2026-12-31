@@ -4,7 +4,8 @@ public import HASpec.Ch04.S07.S04.I016
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 
 open CategoryTheory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
-open CartesianMonoidalCategory (lift)
+open CartesianMonoidalCategory (fst lift)
+open LeanFormalizations.Quasicategories HigherAlgebra.Quasicategories
 open scoped Simplicial
 
 universe u v
@@ -97,5 +98,183 @@ private theorem existsUnique_edgeSubcategory {X : SSet.{v}} (V : X _⦋0⦌ → 
   rintro B ⟨⟨hB, _⟩, _, hB₁⟩
   ext n x
   exact (hB n x).trans ((forall_congr' fun θ ↦ (hB₁ _).trans (h₁ _).symm).trans (hA n x).symm)
+
+private theorem functionSpace_face {S X : SSet.{v}} {n : ℕ}
+    (q : S ⊗ (Δ[n + 1] : SSet.{v}) ⟶ X) (i : Fin (n + 2)) :
+    ((ihom S).obj X).δ i (SSet.yonedaEquiv (curry q)) =
+      SSet.yonedaEquiv (curry (S ◁ stdSimplex.δ i ≫ q)) := by
+  rw [curry_natural_left]
+  exact SSet.yonedaEquiv_naturality (SimplexCategory.δ i) (curry q)
+
+private theorem functionSpace_degeneracy {S X : SSet.{v}} (F : S ⟶ X) :
+    ((ihom S).obj X).σ 0 (functionSpaceVertexEquiv S X F) =
+      SSet.yonedaEquiv (curry (fst S (Δ[1] : SSet.{v}) ≫ F)) := by
+  change ((ihom S).obj X).map (SimplexCategory.σ 0).op
+      (SSet.yonedaEquiv (curry (fst S (Δ[0] : SSet.{v}) ≫ F))) = _
+  rw [SSet.yonedaEquiv_naturality, ← curry_natural_left,
+    CartesianMonoidalCategory.whiskerLeft_fst_assoc]
+
+private theorem functionSpace_edge_faces {S X : SSet.{v}}
+    (q : S ⊗ (Δ[1] : SSet.{v}) ⟶ X) :
+    ((ihom S).obj X).δ 1 (SSet.yonedaEquiv (curry q)) =
+        functionSpaceVertexEquiv S X (SSet.ι₀ ≫ q) ∧
+      ((ihom S).obj X).δ 0 (SSet.yonedaEquiv (curry q)) =
+        functionSpaceVertexEquiv S X (SSet.ι₁ ≫ q) := by
+  have h₀ : S ◁ stdSimplex.δ (1 : Fin 2) = fst S Δ[0] ≫ SSet.ι₀ := by
+    ext : 1
+    · simp
+    · rw [CartesianMonoidalCategory.whiskerLeft_snd, Category.assoc, ι₀_snd, SSet.comp_const,
+        stdSimplex.δ_one_eq_const, SSet.comp_const]
+  have h₁ : S ◁ stdSimplex.δ (0 : Fin 2) = fst S Δ[0] ≫ SSet.ι₁ := by
+    ext : 1
+    · simp
+    · rw [CartesianMonoidalCategory.whiskerLeft_snd, Category.assoc, ι₁_snd, SSet.comp_const,
+        stdSimplex.δ_zero_eq_const, SSet.comp_const]
+  constructor
+  · rw [functionSpace_face, h₀, Category.assoc]
+    rfl
+  · rw [functionSpace_face, h₁, Category.assoc]
+    rfl
+
+private theorem existsUnique_diagramSubcategory {S X : SSet.{v}}
+    (R : ((Δ[1] : SSet.{v}) ⟶ X) → Prop)
+    (Q : ((Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ X) → Prop)
+    (hidentity : ∀ f, R f → Q (fst (Δ[1] : SSet.{v}) Δ[1] ≫ f))
+    (hpaste : ∀ p : (Δ[1] : SSet.{v}) ⊗ Δ[2] ⟶ X,
+      Q (Δ[1] ◁ stdSimplex.δ 2 ≫ p) → Q (Δ[1] ◁ stdSimplex.δ 0 ≫ p) →
+        Q (Δ[1] ◁ stdSimplex.δ 1 ≫ p)) :
+    ∃! A : ((ihom S).obj X).Subcomplex,
+      ((∀ (n : SimplexCategoryᵒᵖ) (x : ((ihom S).obj X).obj n),
+        x ∈ A.obj n ↔ ∀ θ : ⦋1⦌ ⟶ n.unop, ((ihom S).obj X).map θ.op x ∈ A.obj (op ⦋1⦌)) ∧
+        (∀ τ : ((ihom S).obj X) _⦋2⦌, ((ihom S).obj X).δ 2 τ ∈ A.obj (op ⦋1⦌) →
+          ((ihom S).obj X).δ 0 τ ∈ A.obj (op ⦋1⦌) → ((ihom S).obj X).δ 1 τ ∈ A.obj (op ⦋1⦌))) ∧
+      (∀ F : S ⟶ X, functionSpaceVertexEquiv S X F ∈ A.obj (op ⦋0⦌) ↔
+        ∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ F)) ∧
+      ∀ q : S ⊗ (Δ[1] : SSet.{v}) ⟶ X, SSet.yonedaEquiv (curry q) ∈ A.obj (op ⦋1⦌) ↔
+        (∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ SSet.ι₀ ≫ q)) ∧
+          (∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ SSet.ι₁ ≫ q)) ∧
+          ∀ e : (Δ[1] : SSet.{v}) ⟶ S, Q (e ▷ (Δ[1] : SSet.{v}) ≫ q) := by
+  let X' := (ihom S).obj X
+  let F := functionSpaceVertexEquiv S X
+  let E (n : ℕ) : (S ⊗ (Δ[n] : SSet.{v}) ⟶ X) ≃ (X' _⦋n⦌) :=
+    ((ihom.adjunction S).homEquiv Δ[n] X).trans SSet.yonedaEquiv
+  let V (x : X' _⦋0⦌) := ∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ F.symm x)
+  let P (a : X' _⦋1⦌) := V (X'.δ 1 a) ∧ V (X'.δ 0 a) ∧
+    ∀ e : (Δ[1] : SSet.{v}) ⟶ S, Q (e ▷ (Δ[1] : SSet.{v}) ≫ (E 1).symm a)
+  have hvertex (f : S ⟶ X) : V (F f) ↔ ∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ f) := by
+    simp only [V, Equiv.symm_apply_apply]
+  have hedge (q : S ⊗ (Δ[1] : SSet.{v}) ⟶ X) :
+      P (E 1 q) ↔
+        (∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ SSet.ι₀ ≫ q)) ∧
+          (∀ e : (Δ[1] : SSet.{v}) ⟶ S, R (e ≫ SSet.ι₁ ≫ q)) ∧
+          ∀ e : (Δ[1] : SSet.{v}) ⟶ S, Q (e ▷ (Δ[1] : SSet.{v}) ≫ q) := by
+    obtain ⟨h₀, h₁⟩ := functionSpace_edge_faces q
+    change (V (X'.δ 1 (SSet.yonedaEquiv (curry q))) ∧
+      V (X'.δ 0 (SSet.yonedaEquiv (curry q))) ∧ _) ↔ _
+    rw [h₀, h₁]
+    change (V (F _) ∧ V (F _) ∧ _) ↔ _
+    rw [hvertex, hvertex]
+    simp only [Equiv.symm_apply_apply]
+  have hdeg (x : X' _⦋0⦌) : P (X'.σ 0 x) ↔ V x := by
+    obtain ⟨f, rfl⟩ := F.surjective x
+    rw [hvertex]
+    have he : X'.σ 0 (F f) = E 1 (fst S (Δ[1] : SSet.{v}) ≫ f) :=
+      functionSpace_degeneracy f
+    rw [he, hedge]
+    simp only [SSet.ι₀_fst_assoc, SSet.ι₁_fst_assoc, CartesianMonoidalCategory.whiskerRight_fst_assoc]
+    exact ⟨And.left, fun h ↦ ⟨h, h, fun e ↦ hidentity (e ≫ f) (h e)⟩⟩
+  have hcomp (τ : X' _⦋2⦌) : P (X'.δ 2 τ) → P (X'.δ 0 τ) → P (X'.δ 1 τ) := by
+    obtain ⟨p, rfl⟩ := (E 2).surjective τ
+    have hf (i : Fin 3) : X'.δ i (E 2 p) = E 1 (S ◁ stdSimplex.δ i ≫ p) :=
+      functionSpace_face p i
+    simp only [hf, hedge]
+    rintro ⟨h₀, -, h₂⟩ ⟨-, h₁, h₃⟩
+    refine ⟨?_, ?_, fun e ↦ hpaste (e ▷ (Δ[2] : SSet.{v}) ≫ p) ?_ ?_⟩
+    · have h : SSet.ι₀ ≫ S ◁ stdSimplex.δ (1 : Fin 3) =
+          SSet.ι₀ ≫ S ◁ stdSimplex.δ (2 : Fin 3) := by
+        ext : 1
+        · simp
+        · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
+            ι₀_snd_assoc, SSet.const_comp]
+          rfl
+      intro e
+      simpa only [Category.assoc, ← reassoc_of% h] using h₀ e
+    · have h : SSet.ι₁ ≫ S ◁ stdSimplex.δ (1 : Fin 3) =
+          SSet.ι₁ ≫ S ◁ stdSimplex.δ (0 : Fin 3) := by
+        ext : 1
+        · simp
+        · simp only [Category.assoc, CartesianMonoidalCategory.whiskerLeft_snd,
+            ι₁_snd_assoc, SSet.const_comp]
+          rfl
+      intro e
+      simpa only [Category.assoc, ← reassoc_of% h] using h₁ e
+    · rw [← Category.assoc, whisker_exchange]
+      exact h₂ e
+    · rw [← Category.assoc, whisker_exchange]
+      exact h₃ e
+  obtain ⟨A, hA, hu⟩ := existsUnique_edgeSubcategory V P hdeg (fun _ h ↦ ⟨h.1, h.2.1⟩) hcomp
+  refine ⟨A, ⟨hA.1, fun f ↦ (hA.2.1 (F f)).trans (hvertex f),
+    fun q ↦ (hA.2.2 (E 1 q)).trans (hedge q)⟩, ?_⟩
+  rintro B ⟨hB, hv, he⟩
+  apply hu B
+  refine ⟨hB, ?_, ?_⟩
+  · intro x
+    obtain ⟨f, rfl⟩ := F.surjective x
+    exact (hv f).trans (hvertex f).symm
+  · intro a
+    obtain ⟨q, rfl⟩ := (E 1).surjective a
+    exact (he q).trans (hedge q).symm
+
+section CatInfinity
+
+local instance (C : SmallQuasicategory.{u}) : C.1.Quasicategory := C.2
+
+private def Triangle {C₀ C₁ C₂ : SmallQuasicategory.{u}} (τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u})
+    (f : C₀.1 ⟶ C₁.1) (g : C₁.1 ⟶ C₂.1) (k : C₀.1 ⟶ C₂.1) (h : SSet.Homotopy k (f ≫ g)) : Prop :=
+  ∃ (hf : boundary.ι 2 ≫ (boundary 2).ι ≫ τ = ((catInfinity.edgeEquiv C₀ C₁).symm f).val)
+    (hg : boundary.ι 0 ≫ (boundary 2).ι ≫ τ = ((catInfinity.edgeEquiv C₁ C₂).symm g).val)
+    (hk : boundary.ι 1 ≫ (boundary 2).ι ≫ τ = ((catInfinity.edgeEquiv C₀ C₂).symm k).val),
+    (catInfinity.homInclusion C₀ C₂).app (op ⦋1⦌)
+        (catInfinity.twoSimplexEquiv _ hf hg hk ⟨τ, rfl⟩).edge =
+      (simplicialULiftExpComparison.{u, u + 1} C₀.1 C₂.1).app (op ⦋1⦌)
+        (ULift.up (SSet.yonedaEquiv (curry h.h)))
+private def Represents {C D C' D' : SmallQuasicategory.{u}}
+    (σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
+    {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
+    (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')) : Prop :=
+  ∃ (k : C.1 ⟶ D'.1) (h₁ : SSet.Homotopy k (G ≫ V)) (h₂ : SSet.Homotopy k (U ≫ G')),
+    Triangle (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ σ) G V k h₁ ∧
+    Triangle (lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ σ) U G' k h₂ ∧
+    natTransHom h₁ ≫ α.hom = natTransHom h₂
+
+private def AdjointableEdge (left : Bool) (e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}) :
+    Prop :=
+  catInfinity.EdgeSatisfies
+    (fun C D G ↦ ∃ F : D.1 ⟶ C.1,
+      if left then IsQuasicategoryLeftAdjoint F G else IsQuasicategoryLeftAdjoint G F) e
+
+private def AdjointableSquare (left : Bool)
+    (s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) : Prop :=
+  ∃ (C D C' D' : SmallQuasicategory.{u}) (G : C.1 ⟶ D.1) (U : C.1 ⟶ C'.1)
+    (V : D.1 ⟶ D'.1) (G' : C'.1 ⟶ D'.1)
+    (α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')),
+      Represents s α ∧ if left then LeftAdjointable α else RightAdjointable α
+
+private theorem adjointableDiagrams_of_squareClosure
+    (hidentity : ∀ (left : Bool) f, AdjointableEdge left f →
+      AdjointableSquare left (fst (Δ[1] : SSet.{u + 1}) Δ[1] ≫ f))
+    (hpaste : ∀ (left : Bool) (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}),
+      AdjointableSquare left (Δ[1] ◁ stdSimplex.δ 2 ≫ p) →
+      AdjointableSquare left (Δ[1] ◁ stdSimplex.δ 0 ≫ p) →
+      AdjointableSquare left (Δ[1] ◁ stdSimplex.δ 1 ≫ p)) :
+    HASpec.adjointableDiagrams.{u} := by
+  intro S
+  constructor
+  · exact existsUnique_diagramSubcategory (AdjointableEdge true) (AdjointableSquare true)
+      (hidentity true) (hpaste true)
+  · exact existsUnique_diagramSubcategory (AdjointableEdge false) (AdjointableSquare false)
+      (hidentity false) (hpaste false)
+
+end CatInfinity
 
 end HABook
