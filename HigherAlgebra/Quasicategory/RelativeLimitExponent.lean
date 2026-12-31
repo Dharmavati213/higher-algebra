@@ -184,6 +184,52 @@ theorem exists_extension_joinBoundary {p : X ⟶ S} {c : simplicialLeftCone K �
     (fun x ↦ ⟨⟨x, by rw [boundary_obj_eq_univ 0 _ (Nat.succ_pos n)]; trivial⟩, rfl⟩)
     (boundaryLastVertex n) (fun _ ↦ boundary_last_vertex n) (by exact ha.symm ▸ hc)
 
+section Transpose
+
+open HigherAlgebra.Limits (transpose transpose_bijective comp_transpose)
+
+variable (j : A ⟶ E) (p : X ⟶ S) (g : simplicialLeftCone K ⊗ E ⟶ X)
+
+local notation "J" n =>
+  simplicialJoinBifunctor.map (Subcomplex.ι (boundary (n + 1)) ×ₘ 𝟙 K)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A cone of families is a limit relative to the comparison map if and only if families on joined
+boundaries that end at this cone extend, with a given restriction to `A` and a given image
+in `S`. -/
+theorem isRelativeLimitDiagram_boundaryFamilyComparison_iff :
+    IsRelativeLimitDiagram (boundaryFamilyComparison j p).π (transpose g) ↔
+      ∀ (n : ℕ) (a : simplicialJoin (∂Δ[n + 1] : SSet.{u}) K ⊗ E ⟶ X)
+        (β : simplicialJoin (Δ[n + 1] : SSet.{u}) K ⊗ A ⟶ X)
+        (σ : simplicialJoin (Δ[n + 1] : SSet.{u}) K ⊗ E ⟶ S), β ≫ p = _ ◁ j ≫ σ →
+        _ ◁ j ≫ a = (J n) ▷ A ≫ β → a ≫ p = (J n) ▷ E ≫ σ →
+        simplicialJoinBifunctor.map
+          ((SSet.const (boundaryLastVertex n) : (Δ[0] : SSet.{u}) ⟶ _) ×ₘ 𝟙 K) ▷ E ≫ a = g →
+        ∃ l : simplicialJoin (Δ[n + 1] : SSet.{u}) K ⊗ E ⟶ X,
+          (J n) ▷ E ≫ l = a ∧ _ ◁ j ≫ l = β ∧ l ≫ p = σ := by
+  constructor
+  · intro h n a β σ hσ h₁ h₂ ha
+    obtain ⟨l, hl₁, hl₂⟩ := exists_extension_joinBoundary h n (transpose a)
+      (familyBase j p β σ hσ) (by
+        rw [comp_familyBase]
+        exact (transpose_comp_boundaryFamilyComparison_iff _).2 ⟨h₁, h₂⟩)
+      ((comp_transpose _ _).trans (congrArg transpose ha))
+    obtain ⟨l, rfl⟩ := transpose_bijective.2 l
+    exact ⟨l, transpose_bijective.1 ((comp_transpose _ _).symm.trans hl₁),
+      (transpose_comp_boundaryFamilyComparison_iff _).1 hl₂⟩
+  · intro h
+    refine of_boundary_lifts _ _ fun n a t ht ha ↦ ?_
+    obtain ⟨a, rfl⟩ := transpose_bijective.2 a
+    obtain ⟨β, σ, hσ, rfl⟩ := exists_eq_familyBase t
+    rw [comp_familyBase] at ht
+    obtain ⟨h₁, h₂⟩ := (transpose_comp_boundaryFamilyComparison_iff _).1 ht
+    obtain ⟨l, h₃, h₄⟩ := h n a β σ hσ h₁ h₂
+      (transpose_bijective.1 ((comp_transpose _ _).symm.trans ha))
+    exact ⟨transpose l, (comp_transpose _ _).trans (congrArg transpose h₃),
+      (transpose_comp_boundaryFamilyComparison_iff _).2 h₄⟩
+
+end Transpose
+
 /-- Relative limits pass to retracts. Let `f : X ⟶ Y` and `b : S ⟶ T` be maps over `q : Y ⟶ T`,
 and suppose that `X` is a retract over `S` of the base change of `q` along `b`. A cone in `X` is a
 limit relative to `p` if its image in `Y` is a limit relative to `q`. -/
