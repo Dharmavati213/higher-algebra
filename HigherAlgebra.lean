@@ -393,6 +393,7 @@ import HigherAlgebra.MarkedSimplicialSet.TensorStrength
 import HigherAlgebra.ModelCategory.BifibrantNerve
 import HigherAlgebra.ModelCategory.DerivedAdjunction
 import HigherAlgebra.ModelCategory.DerivedImage
+import HigherAlgebra.ModelCategory.DerivedLocalization
 import HigherAlgebra.ModelCategory.HomotopyPullbackSymmetry
 import HigherAlgebra.ModelCategory.QuillenCofibrantNerve
 import HigherAlgebra.ModelCategory.Recognition
@@ -493,6 +494,7 @@ import HigherAlgebra.Operad.SimplicialNerveCriterion
 import HigherAlgebra.Operad.SmashBaseChange
 import HigherAlgebra.Operad.SmashConeMarkings
 import HigherAlgebra.Operad.SmashPattern
+import HigherAlgebra.Operad.SmashWeakEquivalences
 import HigherAlgebra.Operad.StableTensorFunctor
 import HigherAlgebra.Operad.SubsetDiagramEdges
 import HigherAlgebra.Operad.SubsetDiagrams
@@ -518,6 +520,7 @@ import HigherAlgebra.Operad.UnderlyingCategoryUnit
 import HigherAlgebra.Operad.UnderlyingMarked
 import HigherAlgebra.Operad.UnitalAlgebrasUnder
 import HigherAlgebra.Operad.UnitalEssentialImage
+import HigherAlgebra.Operad.UnitalOperadLocalization
 import HigherAlgebra.Operad.Unitality
 import HigherAlgebra.Operads.CocartesianLifts
 import HigherAlgebra.Operads.InertImage
