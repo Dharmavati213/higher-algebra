@@ -14,9 +14,10 @@ import all HigherAlgebra.Quasicategory.CocartesianLifts
 Let `r : X ⟶ Y` be an inner fibration over `S`, where `p : X ⟶ S` is a coCartesian fibration, and
 suppose that `r` preserves the coCartesian edges over `S`. If the map `r` induces on the fiber over
 each vertex of `S` is a locally coCartesian fibration, then `r` is a locally coCartesian fibration
-(`isLocallyCocartesianFibration_of_fiberwise`). An edge is locally coCartesian for `r` if and only
-if it is the composite of a coCartesian edge over `S` and an edge in a fiber that is locally
-coCartesian for the map of fibers (`isLocallyCocartesianEdge_iff_of_fiberwise`).
+(`isLocallyCocartesianFibration_of_fiberwise`). Let an edge of `X` be the composite of a coCartesian
+edge over `S` and an edge in a fiber. Then it is locally coCartesian for `r` if and only if the edge
+in the fiber is locally coCartesian for the map of fibers
+(`isLocallyCocartesianEdge_last_iff_long_of_comp`, `isLocallyCocartesianEdge_baseChangeMap_iff`).
 
 The corresponding statements on locally Cartesian fibrations are in
 `HigherToposTheory.Chapter2.LocallyCartesianConsequences`.
