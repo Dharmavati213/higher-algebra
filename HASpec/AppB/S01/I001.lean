@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.SimplicialCones
 public import HigherToposTheory.Chapter3.MarkedAnodyne
+public import HigherToposTheory.Chapter3.SourceWeakSaturation
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 
 @[expose] public section
@@ -16,7 +17,8 @@ universe u
 namespace HASpec
 
 /-- Higher Algebra, Definition B.1.1. The pattern-anodyne maps are the least weakly saturated
-class containing the seven indicated families. As in B.0.20 the diagram index is small.
+class containing the seven indicated families. Closure uses HTT A.1.2.2, including the
+comparison maps at limit stages. As in B.0.20 the diagram index is small.
 
 The predicate `liesOver` compares arrows in the ambient marked slice, retaining the entire
 structure map to `S`. In (C0) membership of the first edge in `MS` is forced by the marked
@@ -69,8 +71,7 @@ def categoricalPatternAnodyne : Prop :=
         (∃ (n : ℕ) (α : A) (b : simplicialJoin Δ[n + 1] (K α) ⟶ S), cone n α ≫ b = p α ∧
           liesOver i ((ofEdges _ (Set.range fun e : Δ[1] ⟶ simplicialLeftCone (K α) ↦
             e ≫ cone n α)).comapHom ((simplicialJoinFixedRight (K α)).map ∂Δ[n + 1].ι)) b)) ∧
-      IsLeast {W : MorphismProperty over.FullSubcategory | G ≤ W ∧ W.IsStableUnderCobaseChange ∧
-        W.IsStableUnderTransfiniteComposition.{u} ∧ W.IsStableUnderRetracts}
+      IsLeast {W : MorphismProperty over.FullSubcategory | G ≤ W ∧ IsSourceWeaklySaturated.{u} W}
         (weakSaturation.{u} G)
 
 end HASpec
