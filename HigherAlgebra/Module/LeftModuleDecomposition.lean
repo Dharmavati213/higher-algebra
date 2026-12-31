@@ -192,7 +192,8 @@ private theorem exists_decomposition (x : LeftModuleOperators.{u}) :
       exact ha j
 
 /-- If a morphism from `x` is inert, then the induced morphism from the reflection is inert. -/
-theorem isInert_of_reflection_unit_comp {x : LeftModuleOperators.{u}} {z : FiberOrderedOperators.{u}}
+theorem isInert_of_reflection_unit_comp {x : LeftModuleOperators.{u}}
+    {z : FiberOrderedOperators.{u}}
     (e : reflection.obj x ⟶ z)
     (h : IsInert (projection.map (reflection.unit x ≫ ofAssociative.map e))) :
     IsInert (projection.map (ofAssociative.map e)) := by

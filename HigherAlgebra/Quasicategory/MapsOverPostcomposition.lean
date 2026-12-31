@@ -34,11 +34,12 @@ variable {P E X B S : SSet.{u}} {b : P ⟶ B} {r : X ⟶ B} {g : E ⟶ X}
 
 /-- Composition with a trivial Kan fibration `g` is a trivial Kan fibration between simplicial sets
 of maps over a base. -/
-theorem trivialKanFibrations_mapsOverSubcomplex (hg : trivialKanFibrations g)
-    {Q : (P ⟶ E) → Prop} {Q' : (P ⟶ X) → Prop}
-    {π : (mapsOverSubcomplex b (g ≫ r) Q : SSet.{u}) ⟶ (mapsOverSubcomplex b r Q' : SSet.{u})}
+theorem trivialKanFibrations_mapsOverSubcomplex (hg : trivialKanFibrations g) {p : E ⟶ B}
+    (hp : g ≫ r = p) {b' : P ⟶ B} (hb : b = b') {Q : (P ⟶ E) → Prop} {Q' : (P ⟶ X) → Prop}
+    {π : (mapsOverSubcomplex b' p Q : SSet.{u}) ⟶ (mapsOverSubcomplex b r Q' : SSet.{u})}
     (hπ : π ≫ mapsOverInclusion _ _ _ = mapsOverInclusion _ _ _ ≫ (ihom P).map g)
-    (hQ : ∀ F, F ≫ g ≫ r = b → Q' (F ≫ g) → Q F) : trivialKanFibrations π := by
+    (hQ : ∀ F, F ≫ p = b' → Q' (F ≫ g) → Q F) : trivialKanFibrations π := by
+  subst hp hb
   rw [trivialKanFibrations_eq_rlp_monomorphisms] at hg ⊢
   intro A C j hj
   have : Mono j := hj
@@ -50,7 +51,8 @@ theorem trivialKanFibrations_mapsOverSubcomplex (hg : trivialKanFibrations g)
   have w : U ≫ g = P ◁ j ≫ V := by
     apply curry_injective
     rw [curry_natural_right, hU, curry_natural_left, hV, Category.assoc, ← hπ, sq.w_assoc]
-  obtain ⟨⟨l, h₁, h₂⟩⟩ := (hg (P ◁ j) (inferInstanceAs (Mono ((tensorLeft P).map j)))).sq_hasLift ⟨w⟩
+  obtain ⟨⟨l, h₁, h₂⟩⟩ :=
+    (hg (P ◁ j) (inferInstanceAs (Mono ((tensorLeft P).map j)))).sq_hasLift ⟨w⟩
   obtain ⟨hV₁, hV₂⟩ := (exists_comp_mapsOverInclusion_iff V).1 ⟨v, hV.symm⟩
   have hl (c : C _⦋0⦌) : Q (CartesianMonoidalCategory.lift (𝟙 P) (SSet.const c) ≫ l) := by
     refine hQ _ ?_ ?_

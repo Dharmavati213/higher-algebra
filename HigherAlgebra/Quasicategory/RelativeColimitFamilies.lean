@@ -36,8 +36,8 @@ open HigherToposTheory (IsColimitDiagram IsRelativeColimitDiagram evalAtVertex o
   simplicialLeftCone simplicialLeftConeDiagram simplicialRightCone simplicialRightConeDiagram)
 open HigherToposTheory.ColimitPreservingBifunctors (sliceLeft)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
-open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint sectionSpace oppositeUnderJoinSimplexIso simplicialJoinInl
-  simplicialJoinInr)
+open LeanFormalizations.Quasicategories (functionSpaceDiagramPoint sectionSpace
+  oppositeUnderJoinSimplexIso simplicialJoinInl simplicialJoinInr)
 open scoped Simplicial
 
 universe u

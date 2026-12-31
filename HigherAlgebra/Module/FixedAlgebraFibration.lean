@@ -33,8 +33,8 @@ Let `q : X ⟶ nerve LeftModuleOperators` be a coCartesian fibration such that `
 let `A` be a section of `q` over the associative operad. Each object `x` of the left module operad
 has a universal morphism to an object `reflection.obj x` of the associative operad. An object of
 `FixedAlgebra hA` over `x` is an object of `X` over `x` with a coCartesian arrow over this morphism
-that ends at the value of `A`. So all its components at the color `a` are values of `A`, and only the
-components at the color `m` are free.
+that ends at the value of `A`. So all its components at the color `a` are values of `A`, and only
+the components at the color `m` are free.
 
 ## Main results
 
@@ -82,10 +82,11 @@ variable {X : SSet.{u}} {q : X ⟶ nerve LeftModuleOperators.{u}}
 /-! ### Arrows to objects of the associative operad -/
 
 /-- The source of a coCartesian arrow over the unit of the reflection. -/
-private noncomputable def arrowSource : cocartesianArrows q unitHomotopy.{u} ⟶ X :=
+noncomputable abbrev arrowSource : cocartesianArrows q unitHomotopy.{u} ⟶ X :=
   ι₀ ≫ cocartesianArrows.arrow q _
 
-private theorem arrowSource_comp :
+/-- The source of the arrows lies over the left module operad. -/
+theorem arrowSource_comp :
     arrowSource (q := q) ≫ q = cocartesianArrows.base q unitHomotopy := by
   rw [arrowSource, Category.assoc, cocartesianArrows.arrow_comp, ← Category.assoc, ι₀_comp,
     Category.assoc, reflection.reflectionHomotopy.ι₀_homotopy, Category.comp_id]
@@ -106,13 +107,17 @@ private theorem isIso_fst {Y Z : SSet.{u}} (f : Y ⟶ Z) {g : Z ⟶ Z} (hg : g =
   subst hg
   infer_instance
 
+/-- An arrow is determined up to equivalence by its source. -/
+theorem trivialKanFibrations_arrowSource (hq : IsCocartesianFibration q) :
+    HigherToposTheory.trivialKanFibrations (arrowSource (q := q)) := by
+  have := isIso_fst q (reflection.{u}.reflectionHomotopy.ι₀_homotopy)
+  rw [arrowSource, ← cocartesianArrows.source_fst]
+  exact trivialKanFibrations_comp_isIso _ (cocartesianArrows.trivialKanFibrations_source hq)
+
 private theorem categoricalEquivalences_fiberSource (hq : IsCocartesianFibration q)
     (s : (nerve LeftModuleOperators.{u}) _⦋0⦌) :
     categoricalEquivalences (fiberSource (q := q) s) := by
-  have := isIso_fst q (reflection.{u}.reflectionHomotopy.ι₀_homotopy)
-  have h : HigherToposTheory.trivialKanFibrations (arrowSource (q := q)) := by
-    rw [arrowSource, ← cocartesianArrows.source_fst]
-    exact trivialKanFibrations_comp_isIso _ (cocartesianArrows.trivialKanFibrations_source hq)
+  have h := trivialKanFibrations_arrowSource hq
   rw [HigherToposTheory.trivialKanFibrations_eq_rlp_monomorphisms] at h
   have h' := MorphismProperty.of_isPullback (isPullback_baseChangeMap arrowSource_comp
     (SSet.const s : (Δ[0] : SSet.{u}) ⟶ _)) h
@@ -162,7 +167,6 @@ private theorem categoricalEquivalences_lift_target {x : LeftModuleOperators.{u}
     refine areHomotopic_of_isCocartesianEdge hq (H := fiberSource _ ▷ _ ≫ HU)
       (H' := pullback.fst _ _ ▷ _ ≫ cocartesianArrows.arrow q _) ?_ ?_ ?_ ?_ (fun c ↦ ?_) fun c ↦ ?_
     · rw [ι₀_comp_assoc, hU.ι₀_comp, ι₀_comp_assoc, baseChangeMap_fst]
-      rfl
     · rw [ι₁_comp_assoc, hU.ι₁_comp, Category.assoc]
     · rw [Category.assoc, he, ι₁_comp_assoc, ← cocartesianArrows.target_fst, ← Category.assoc,
         ← Category.assoc, baseChangeMap_fst]
@@ -182,7 +186,8 @@ private theorem categoricalEquivalences_lift_target {x : LeftModuleOperators.{u}
       (AreHomotopic.refl (fiberSource (ComposableArrows.mk₀ x) ≫ F)) key
     refine (HigherToposTheory.categoricalEquivalences_iff_of_areHomotopic
       (B := D ⊗ strictFiber q y) key').1 ?_
-    have h' := categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_fiberSource hq _) (h hU)
+    have h' := categoricalEquivalences.comp_mem _ _
+      (categoricalEquivalences_fiberSource hq _) (h hU)
     exact (congrArg (fun f ↦ categoricalEquivalences f) (comp_lift (fiberSource _) F U)).mp h'
   exact categoricalEquivalences.of_postcomp _ _
     ((categoricalEquivalences.of_isIso e.hom).whiskerLeft D) he'
@@ -256,7 +261,8 @@ private theorem fst_comp_const {Y S W : SSet.{u}} (p : Y ⟶ S) (v : S _⦋0⦌)
       SSet.const (g.app (op ⦋0⦌) v) := by
   rw [← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp, SSet.comp_const]
 
-private theorem ι₀_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u}) (g : S ⟶ W) :
+private theorem ι₀_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u})
+    (g : S ⟶ W) :
     ι₀ ≫ snd Z (Δ[1] : SSet.{u}) ≫ SSet.yonedaEquiv.symm f.edge ≫ g =
       SSet.const (g.app (op ⦋0⦌) s) := by
   have h : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
@@ -266,7 +272,8 @@ private theorem ι₀_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t
   rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), ← SSet.const_comp, ← h, ι₀_snd_assoc,
     ← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), Category.assoc, Category.assoc]
 
-private theorem ι₁_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u}) (g : S ⟶ W) :
+private theorem ι₁_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u})
+    (g : S ⟶ W) :
     ι₁ ≫ snd Z (Δ[1] : SSet.{u}) ≫ SSet.yonedaEquiv.symm f.edge ≫ g =
       SSet.const (g.app (op ⦋0⦌) t) := by
   have h : (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
@@ -317,8 +324,8 @@ private theorem isCocartesianEdge_last_iff_long {Y S : SSet.{u}} [S.Quasicategor
     IsCocartesianEdge p (stdSimplex.δ (0 : Fin 3) ≫ σ) ↔
       IsCocartesianEdge p (stdSimplex.δ (1 : Fin 3) ≫ σ) := by
   simp only [HigherToposTheory.isCocartesianEdge_iff_shared] at h ⊢
-  exact LeanFormalizations.Quasicategories.isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first
-    p σ h
+  open LeanFormalizations.Quasicategories in
+  exact isCocartesianEdge_last_iff_long_of_isCocartesianEdge_first p σ h
 
 private theorem areHomotopic_of_pointwise {Z C : SSet.{u}} [C.Quasicategory]
     (H : Z ⊗ (Δ[1] : SSet.{u}) ⟶ C)
@@ -496,11 +503,7 @@ noncomputable def object : FixedAlgebra hA ⟶ X := ι₀ ≫ arrow hA
 theorem ι₀_arrow : ι₀ ≫ arrow hA = object hA := by rw [object]
 
 /-- The underlying object is the source of the arrow. -/
-theorem toArrows_arrow :
-    toArrows hA ≫ ι₀ ≫ cocartesianArrows.arrow q unitHomotopy = object hA := by
-  rw [object, arrow, ι₀_comp_assoc]
-
-private theorem toArrows_source : toArrows hA ≫ arrowSource = object hA := by
+theorem toArrows_source : toArrows hA ≫ arrowSource = object hA := by
   rw [object, arrow, arrowSource, ι₀_comp_assoc]
 
 /-- The underlying object lies over the same object of the left module operad. -/
@@ -572,8 +575,8 @@ theorem exists_fiberDecomposition (x : LeftModuleOperators.{u}) :
     (fiberArrows hA _) (baseChangeMap_fst _ _)
 
 include hq hX in
-/-- Let `K` be a homotopy of objects of `FixedAlgebra hA` over a morphism `f` with target `x` that is
-locally coCartesian at each object. After composition with the maps induced by inert morphisms
+/-- Let `K` be a homotopy of objects of `FixedAlgebra hA` over a morphism `f` with target `x` that
+is locally coCartesian at each object. After composition with the maps induced by inert morphisms
 `x ⟶ m`, its end is given by a transport along `f` in `X`. -/
 theorem areHomotopic_transport {s : (nerve LeftModuleOperators.{u}) _⦋0⦌}
     {x : LeftModuleOperators.{u}} {f : Edge s (ComposableArrows.mk₀ x)}
@@ -636,7 +639,8 @@ morphism `x ⟶ reflection.obj x` to the constant map at the value of `A`. -/
 private theorem areHomotopic_const {x : LeftModuleOperators.{u}} {U HU}
     (hU : IsEdgeTransport q (operatorEdge (reflection.unit x)) U HU)
     (a : (strictFiber q (ComposableArrows.mk₀ (ofAssociative.obj (reflection.obj x)))) _⦋0⦌)
-    (ha : (pullback.fst q _).app (op ⦋0⦌) a = A.app (op ⦋0⦌) (ComposableArrows.mk₀ (reflection.obj x))) :
+    (ha : (pullback.fst q _).app (op ⦋0⦌) a =
+      A.app (op ⦋0⦌) (ComposableArrows.mk₀ (reflection.obj x))) :
     AreHomotopic (fiberObject hA _ ≫ U) (SSet.const a) := by
   refine areHomotopic_of_isCocartesianEdge hq (H := fiberObject hA _ ▷ _ ≫ HU)
     (H' := pullback.fst _ _ ▷ _ ≫ arrow hA) ?_ ?_ ?_ ?_ (fun c ↦ ?_) fun c ↦ ?_
