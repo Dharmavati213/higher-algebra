@@ -10,11 +10,18 @@ import HigherAlgebra.Quasicategory.CocartesianRestriction
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
-For an object given by an active arrow out of `p x`, the arrow from the identity of
-`p x` in the envelope gives the final object used in the pointwise relative left Kan
-extension in HA 2.2.4.9. We compute that extension on families by coCartesian transport
-along these arrows. Comparing lifts gives the two inverse laws directly, without
-invoking the general relative Kan extension theorem.
+# The universal property of the relative envelope
+
+Let `p : C ⟶ O` be a map of operads and `q : D ⟶ O` a coCartesian fibration. Restriction along the
+inclusion `i` of identity arrows is an equivalence from the maps `obj r p ⟶ D` over `O` that
+preserve coCartesian edges to the maps of operads `C ⟶ D` over `O`
+(`exists_monoidalRestriction`).
+
+An object of the envelope is an object `x` of `C` with an active arrow out of `p x`. It is the
+target of a natural arrow that starts at the identity arrow of `p x`. The inverse of the restriction
+is given by coCartesian transport along these arrows. This is the pointwise formula for the left Kan
+extension along `i` relative to `q`, but the proof compares coCartesian lifts and does not use
+relative Kan extensions.
 -/
 
 open CategoryTheory HigherAlgebra.Quasicategory MonoidalClosed SSet
@@ -26,8 +33,11 @@ universe u
 
 namespace HigherAlgebra.Operad.RelativeEnvelope
 
-/-- HA 2.2.4.9: restriction along the inclusion of identity arrows identifies the
-coCartesian-edge-preserving functors out of the envelope with the algebra maps. -/
+/-- Let `p : C ⟶ O` be a map of operads and `q : D ⟶ O` a coCartesian fibration. Restriction along
+the inclusion of identity arrows is an equivalence from the maps out of the envelope over `O` that
+preserve coCartesian edges to the maps of operads `C ⟶ D` over `O`. Two assumptions concern the
+target projection `proj r p` of the envelope: it is a coCartesian fibration (`hproj`), and an edge
+is coCartesian for it if and only if its image in `C` is inert (`test`). -/
 public theorem exists_monoidalRestriction
     {O C D : SSet.{u}} [O.Quasicategory] [C.Quasicategory] [D.Quasicategory]
     {r : O ⟶ FinitePointed.nerve.{u}} {s : C ⟶ FinitePointed.nerve.{u}}

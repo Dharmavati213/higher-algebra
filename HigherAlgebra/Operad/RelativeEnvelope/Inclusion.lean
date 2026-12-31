@@ -3,10 +3,18 @@ module
 public import HigherAlgebra.Operad.RelativeEnvelope.Basic
 import HigherAlgebra.Quasicategory.Cylinders
 import HigherAlgebra.Quasicategory.ColocalizingTransformation
-import all HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
+import HigherToposTheory.Chapter6.GiraudDisjointnessFromDescent
 import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 
-/-! The identity-arrow inclusion and its contraction (HA 2.2.4.9). -/
+/-!
+# The inclusion of identity arrows in the relative envelope
+
+An object of the relative envelope of `p : C ⟶ O` is an object of `C` with an active arrow of `O`
+out of its image. The map `i` sends an object of `C` to the identity arrow of its image. It is a
+section of the projection to `C`. Shortening an arrow to its initial part gives a natural
+transformation from the composite of the projection and `i` to the identity
+(`exists_inclusion_homotopy`). It is constant on the image of `i` and has constant image in `C`.
+-/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory
@@ -91,7 +99,8 @@ public theorem exists_inclusion_homotopy {O C : SSet.{u}}
   let j : A ⟶ (ihom I).obj O := (activeArrows r).ι
   let s : A ⟶ O := j ≫ evalAtVertex (endpoint 0) O
   have hδv (x : O _⦋0⦌) : P (HomotopyCategory.mk ((diagonalFunctor I O).app (op ⦋0⦌) x)) := by
-    have hx := (functorSimplicialSetVertexEquiv I O).eq_symm_apply.mpr (diagonalFunctor_vertex I O x)
+    have hx :=
+      (functorSimplicialSetVertexEquiv I O).eq_symm_apply.mpr (diagonalFunctor_vertex I O x)
     rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv] at hx
     change ∃ (M N : FinitePointed.{u}) (f : M ⟶ N),
       (functionSpaceVertexEquiv I O).symm ((diagonalFunctor I O).app (op ⦋0⦌) x) ≫ r =
@@ -110,7 +119,8 @@ public theorem exists_inclusion_homotopy {O C : SSet.{u}}
   -- A vertex of the active-arrow cylinder is at time zero or one.
   have hAv (z : (A ⊗ I) _⦋0⦌) : P (HomotopyCategory.mk ((shorten j).app (op ⦋0⦌) z)) := by
     refine HigherAlgebra.Quasicategory.forall_vertex_cylinder
-      (p := fun w ↦ P (HomotopyCategory.mk ((shorten j).app (op ⦋0⦌) w))) (fun x ↦ ?_) (fun x ↦ ?_) z
+      (p := fun w ↦ P (HomotopyCategory.mk ((shorten j).app (op ⦋0⦌) w)))
+      (fun x ↦ ?_) (fun x ↦ ?_) z
     · change P (HomotopyCategory.mk ((SSet.ι₀ ≫ shorten j).app (op ⦋0⦌) x))
       rw [shorten_zero]
       exact hδv (s.app (op ⦋0⦌) x)
@@ -175,12 +185,14 @@ public theorem exists_inclusion_homotopy {O C : SSet.{u}}
       simp only [Category.assoc, hFb, hi₁]
       rw [← Category.assoc (i ▷ I), ← comp_whiskerRight, hi₁, comp_whiskerRight,
         Category.assoc, hJD]; rfl
-  let H : SSet.Homotopy (a ≫ i) (𝟙 (obj r p)) := HigherAlgebra.Quasicategory.homotopyOfCylinder F hF₀ hF₁
+  let H : SSet.Homotopy (a ≫ i) (𝟙 (obj r p)) :=
+    HigherAlgebra.Quasicategory.homotopyOfCylinder F hF₀ hF₁
   refine ⟨i, H, hi₀, ?_, ?_, hFa, hFi⟩
   · change (i ≫ b) ≫ j = _
     rw [hi₁, Category.assoc, hD]; rfl
   · change ((i ≫ b) ≫ j) ≫ evalAtVertex (endpoint 1) O = p
-    rw [hi₁, Category.assoc p D j, hD, Category.assoc, diagonalFunctor_comp_evalAtVertex, Category.comp_id]
+    rw [hi₁, Category.assoc p D j, hD, Category.assoc, diagonalFunctor_comp_evalAtVertex,
+      Category.comp_id]
 
 end
 
