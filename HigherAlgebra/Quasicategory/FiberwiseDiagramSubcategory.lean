@@ -97,6 +97,12 @@ theorem prop_ev (x : (fiberwiseSubdiagrams K p Q : SSet.{u}) _⦋0⦌) :
 
 variable {A : SSet.{u}}
 
+/-- The value at a vertex of `K` of a map to the diagrams with the property `Q`. -/
+theorem comp_eval (L : A ⟶ fiberwiseSubdiagrams K p Q) (k : K _⦋0⦌) :
+    L ≫ eval K p Q k = lift (SSet.const k) (𝟙 A) ≫ K ◁ L ≫ ev K p Q := by
+  rw [eval, ← Category.assoc, ← Category.assoc, comp_lift, SSet.comp_const, Category.comp_id,
+    lift_whiskerLeft, Category.id_comp]
+
 /-- Two maps to the diagrams with the property `Q` are equal if they give the same map to the base
 and the same family of diagrams. -/
 theorem hom_ext {L L' : A ⟶ fiberwiseSubdiagrams K p Q} (h : L ≫ proj K p Q = L' ≫ proj K p Q)

@@ -128,16 +128,22 @@ noncomputable abbrev fiberEval (p : X ⟶ S)
   baseChangeMap (fiberwiseSubdiagrams.eval_comp x) (SSet.const s)
 
 /-- The fiber of the spectrum objects in the fibers of `p` over a vertex `s` consists of the
-spectrum objects of the fiber of `p` over `s`. -/
+spectrum objects of the fiber of `p` over `s`. The isomorphism is compatible with the universal
+families and with the evaluation functors. -/
 theorem exists_strictFiber_iso (p : X ⟶ S) (s : S _⦋0⦌) :
     ∃ e : strictFiber (proj p) s ≅ (spectrumObjects (strictFiber p s) : SSet.{u + 1}),
-      ∀ x, e.hom ≫ (spectrumObjects (strictFiber p s)).ι ≫ evalAtVertex x _ = fiberEval p x s := by
+      uncurry (e.hom ≫ (spectrumObjects (strictFiber p s)).ι) ≫ pullback.fst _ _ =
+          _ ◁ pullback.fst _ _ ≫ fiberwiseSubdiagrams.ev _ p (IsFiberSpectrum p) ∧
+        ∀ x, e.hom ≫ (spectrumObjects (strictFiber p s)).ι ≫ evalAtVertex x _ =
+          fiberEval p x s := by
   obtain ⟨e, he⟩ := fiberwiseSubdiagrams.exists_strictFiber_iso (Q := IsFiberSpectrum p) s
     (spectrumObjects (strictFiber p s)) fun f ↦ (range_le_spectrumObjects_iff f).trans
       (forall_congr' fun x ↦ (isFiberSpectrum_comp_fst_iff _).symm)
-  refine ⟨e, fun x ↦ pullback.hom_ext ?_ (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
-  rw [baseChangeMap_fst, fiberwiseSubdiagrams.eval_eq, Category.assoc, Category.assoc,
-    ← ihom_map_comp_evalAtVertex, reassoc_of% he]
+  refine ⟨e, ?_, fun x ↦ pullback.hom_ext ?_ (stdSimplex.isTerminalObj₀.hom_ext _ _)⟩
+  · rw [← uncurry_natural_right, Category.assoc, he, uncurry_natural_left]
+    rfl
+  · rw [baseChangeMap_fst, fiberwiseSubdiagrams.eval_eq, Category.assoc, Category.assoc,
+      ← ihom_map_comp_evalAtVertex, reassoc_of% he]
 
 section Fibers
 
@@ -147,7 +153,7 @@ include hp
 
 /-- The fibers of `fiberwiseSpectra p` are quasicategories. -/
 theorem quasicategory_strictFiber : (strictFiber (proj p) s).Quasicategory := by
-  obtain ⟨e, -⟩ := exists_strictFiber_iso p s
+  obtain ⟨e, -, -⟩ := exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   exact quasicategory_of_iso e
@@ -155,7 +161,7 @@ theorem quasicategory_strictFiber : (strictFiber (proj p) s).Quasicategory := by
 /-- The fibers of `fiberwiseSpectra p` are presentable. -/
 theorem isPresentableQuasicategory_strictFiber :
     IsPresentableQuasicategory.{u, u + 1} (strictFiber (proj p) s) := by
-  obtain ⟨e, -⟩ := exists_strictFiber_iso p s
+  obtain ⟨e, -, -⟩ := exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   have := quasicategory_strictFiber hp s
@@ -165,7 +171,7 @@ theorem isPresentableQuasicategory_strictFiber :
 
 /-- The fibers of `fiberwiseSpectra p` are stable. -/
 theorem isStable_strictFiber : IsStable (strictFiber (proj p) s) := by
-  obtain ⟨e, -⟩ := exists_strictFiber_iso p s
+  obtain ⟨e, -, -⟩ := exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   have := quasicategory_strictFiber hp s
@@ -175,7 +181,7 @@ theorem isStable_strictFiber : IsStable (strictFiber (proj p) s) := by
 /-- The evaluation functors on the fibers of `fiberwiseSpectra p` have left adjoints. -/
 theorem exists_leftAdjoint_fiberEval (x : (pointedFiniteSpaces.{u} : SSet.{u + 1}) _⦋0⦌) :
     ∃ L, IsQuasicategoryLeftAdjoint L (fiberEval p x s) := by
-  obtain ⟨e, he⟩ := exists_strictFiber_iso p s
+  obtain ⟨e, -, he⟩ := exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   have := quasicategory_strictFiber hp s
@@ -191,7 +197,7 @@ theorem exists_leftAdjoint_of_forall_fiberEval {D : SSet.{u + 1}} [D.Quasicatego
     (G : D ⟶ strictFiber (proj p) s) (hG : ∀ x, HigherToposTheory.PreservesFiniteLimits (G ≫ fiberEval p x s))
     (h : ∃ L, IsQuasicategoryLeftAdjoint L (G ≫ fiberEval p z.1 s)) :
     ∃ L, IsQuasicategoryLeftAdjoint L G := by
-  obtain ⟨e, he⟩ := exists_strictFiber_iso p s
+  obtain ⟨e, -, he⟩ := exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   have := quasicategory_strictFiber hp s

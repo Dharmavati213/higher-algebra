@@ -32,7 +32,7 @@ zero-sphere is a stable envelope. -/
 theorem isStableEnvelope_fiberEval (hp : IsPresentableFibration.{u, u + 1} p)
     (z : {x : (pointedFiniteSpaces.{u} : SSet.{u + 1}) _⦋0⦌ // IsZeroSphere x}) (s : S _⦋0⦌) :
     IsStableEnvelope (strictFiber p s) (fiberwiseSpectra.fiberEval p z.1 s) := by
-  obtain ⟨e, he⟩ := fiberwiseSpectra.exists_strictFiber_iso p s
+  obtain ⟨e, -, he⟩ := fiberwiseSpectra.exists_strictFiber_iso p s
   have := hp.fiberQuasicategory s
   have := quasicategory_spectrumObjects (strictFiber p s)
   have := fiberwiseSpectra.quasicategory_strictFiber hp s

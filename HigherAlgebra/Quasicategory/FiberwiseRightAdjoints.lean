@@ -9,6 +9,8 @@ import HigherAlgebra.Quasicategory.CartesianFamilies
 import HigherAlgebra.Quasicategory.EdgeTransport
 import HigherAlgebra.Quasicategory.MapsOver
 import HigherAlgebra.Quasicategory.RelativeProduct
+import HigherToposTheory.Chapter2.CartesianFiberwiseEquivalence
+import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.PrintedYonedaNaturality
@@ -61,14 +63,12 @@ adjoint on the fiber over each vertex of `S`. -/
 variable {q : E ⟶ S} {p : X ⟶ S} {r : Y ⟶ S}
 
 /-- The map on the fibers of a composite. -/
-@[reassoc]
-theorem baseChangeMap_comp {f : E ⟶ X} {g : X ⟶ Y} (hf : f ≫ p = q) (hg : g ≫ r = p)
-    (h : (f ≫ g) ≫ r = q) {T : SSet.{u}} (b : T ⟶ S) :
-    baseChangeMap hf b ≫ baseChangeMap hg b = baseChangeMap h b := by
-  apply pullback.hom_ext
-  · rw [Category.assoc, baseChangeMap_fst, reassoc_of% (baseChangeMap_fst hf b),
-      baseChangeMap_fst]
-  · rw [Category.assoc, baseChangeMap_snd, baseChangeMap_snd, baseChangeMap_snd]
+theorem mapOnFibers_comp {f : E ⟶ X} {g : X ⟶ Y} (hf : f ≫ p = q) (hg : g ≫ r = p)
+    (h : (f ≫ g) ≫ r = q) (s : S _⦋0⦌) :
+    mapOnFibers hf s ≫ mapOnFibers hg s = mapOnFibers h s := by
+  refine pullback.hom_ext ?_ (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  rw [Category.assoc, baseChangeMap_fst, reassoc_of% (baseChangeMap_fst hf (SSet.const s)),
+    baseChangeMap_fst]
 
 /-- Fiberwise right adjoints are closed under composition. -/
 theorem IsFiberwiseRightAdjoint.comp {f : E ⟶ X} {g : X ⟶ Y} (hf : IsFiberwiseRightAdjoint q p f)
@@ -81,7 +81,7 @@ theorem IsFiberwiseRightAdjoint.comp {f : E ⟶ X} {g : X ⟶ Y} (hf : IsFiberwi
     exact hgc _ (hfc e he)
   · obtain ⟨L, hL⟩ := hfa s
     obtain ⟨L', hL'⟩ := hga s
-    rw [mapOnFibers, ← baseChangeMap_comp w w' h]
+    rw [← mapOnFibers_comp w w' h]
     exact ⟨_, isQuasicategoryLeftAdjoint_comp L' L _ _ hL' hL⟩
 
 /-- Equivalent edges of the total space of an inner fibration are Cartesian together. -/
@@ -190,6 +190,18 @@ theorem isClosedUnderIsomorphisms_isFiberwiseRightAdjoint [X.Quasicategory] [S.Q
       (Localization.isEquivalenceEdge_iff_homEdge H x).2 (hi x)
 
 /-! ### Equivalences over the base -/
+
+/-- A map over `S` between Cartesian fibrations that preserves Cartesian edges is an equivalence if
+it is an equivalence on the fiber over each vertex of `S`. -/
+theorem categoricalEquivalences_of_mapOnFibers {g : E ⟶ X} (w : g ≫ p = q)
+    (hq : IsCartesianFibration q) (hp : IsCartesianFibration p)
+    (hc : ∀ e, IsCartesianEdge q e → IsCartesianEdge p (e ≫ g))
+    (hf : ∀ s, SSet.categoricalEquivalences (mapOnFibers w s)) :
+    SSet.categoricalEquivalences g := by
+  subst w
+  exact (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1
+    (categoricalEquivalence_of_cartesianFibration_vertexFibers g p hq hp hc
+      fun s ↦ (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2 (hf s))
 
 /-- Let `g` be a trivial Kan fibration over `S`. An edge of its source is Cartesian if its image is
 Cartesian. -/

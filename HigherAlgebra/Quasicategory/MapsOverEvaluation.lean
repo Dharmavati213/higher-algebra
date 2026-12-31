@@ -85,6 +85,25 @@ theorem exists_whiskerLeft_mapsOverEvaluation (h : P ⊗ T ⟶ X) (w : h ≫ p =
       exact hQ t
   exact ⟨L, by rw [← uncurry_comp_mapsOverInclusion, hL, uncurry_curry]⟩
 
+/-- Let `p` be an inner fibration. Two maps to `mapsOverSubcomplex a p Q` are equivalent if their
+composites with the inclusion into the simplicial set of all maps over `S` are equivalent. -/
+theorem exists_mapsOverSubcomplex_inclusion (a : P ⟶ S) (p : X ⟶ S) [InnerFibration p]
+    (Q : (P ⟶ X) → Prop) :
+    ∃ j : (mapsOverSubcomplex a p Q : SSet.{u}) ⟶ (mapsOverSubcomplex a p fun _ ↦ True : SSet.{u}),
+      P ◁ j ≫ mapsOverEvaluation a p _ = mapsOverEvaluation a p Q ∧
+        ∀ {T : SSet.{u}} (f g : T ⟶ (mapsOverSubcomplex a p Q : SSet.{u})),
+          AreHomotopic (f ≫ j) (g ≫ j) → AreHomotopic f g := by
+  have : InnerFibration (Over.mk p).hom := ‹InnerFibration p›
+  have : (HigherToposTheory.overMappingSpace (Over.mk a) (Over.mk p)).Quasicategory :=
+    HigherToposTheory.PointwiseKanExtension.quasicategory_sectionSpace_of_innerFibration _ _
+  have h : mapsOverSubcomplex a p Q ≤ mapsOverSubcomplex a p fun _ ↦ True :=
+    fun _ _ _ _ ↦ trivial
+  refine ⟨Subcomplex.homOfLE h, ?_, fun f g hfg ↦ ?_⟩
+  · rw [← uncurry_comp_mapsOverInclusion]
+    rfl
+  · exact HigherToposTheory.SliceClassification.areHomotopic_of_comp_fullSubcategory_ι ⟨_, rfl⟩
+      (hfg.comp_right (mapsOverSubcomplex a p fun _ ↦ True).ι)
+
 /-- The simplicial set of all maps over `S` is the fiber of composition with `p`. -/
 private theorem isPullback_mapsOverInclusion (a : P ⟶ S) (p : X ⟶ S) :
     IsPullback (mapsOverInclusion a p fun _ ↦ True) (stdSimplex.isTerminalObj₀.from _)
