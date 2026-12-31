@@ -1,6 +1,9 @@
 module
 
 public import HASpec.Ch04.S07.S04.I016
+import all HigherToposTheory.Chapter4.CatInfinityMarkedModel
+import HigherToposTheory.Chapter1.CoherentRealizationUniverseLift
+import all HigherToposTheory.Chapter7.ToposShape.HomotopyBicategory
 import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
 import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
@@ -1040,6 +1043,132 @@ private theorem prism_triangle_classes
   intro B e c ha hb hr hs
   exact prism_side_classes p i (natTransEdge a) (natTransEdge r) (natTransEdge b)
     (natTransEdge s) c (triangle_face_readback 2 ha e) hr (triangle_face_readback 1 hb e) hs
+
+private noncomputable def smallRead (A D : SmallQuasicategory.{u}) :
+    (A ⟶[SSet.{u+1}] D) ⟶ SSet.uliftFunctor.{u+1,u}.obj ((ihom A.1).obj D.1) :=
+  (catInfinity.homIsoULiftEquivalenceCore A D).hom ≫
+      SSet.uliftFunctor.map (equivalenceCore ((ihom A.1).obj D.1)).ι
+
+private theorem read_comp (A C D : SmallQuasicategory.{u}) :
+    eComp SSet.{u+1} A C D ≫ smallRead A D =
+      (smallRead A C ⊗ₘ smallRead C D) ≫
+      Functor.LaxMonoidal.μ (SSet.uliftFunctor.{u+1,u}) _ _ ≫
+      SSet.uliftFunctor.map (MonoidalClosed.comp A.1 C.1 D.1) := by
+  have ht (X Y : SmallQuasicategory.{u}) :
+      smallRead X Y ≫ simplicialULiftExpComparison.{u,u+1} X.1 Y.1 =
+        catInfinity.homInclusion X Y := by
+    unfold smallRead
+    rw [Category.assoc]
+    exact catInfinity.homIsoULiftEquivalenceCore_hom_comp X Y
+  let L := simplicialULiftExpComparison.{u,u+1} A.1 D.1
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  apply (cancel_mono L).1
+  unfold L
+  rw [Category.assoc, ht, catInfinity.eComp_homInclusion, Category.assoc, Category.assoc,
+    CatInfinityMarkedModel.liftExp_comp, tensorHom_comp_tensorHom_assoc, ht, ht]
+
+private theorem read_comp_path {A C D : SmallQuasicategory.{u}}
+    (x : (Δ[1] : SSet.{u+1}) ⟶ (A ⟶[SSet.{u+1}] C))
+    (y : (Δ[1] : SSet.{u+1}) ⟶ (C ⟶[SSet.{u+1}] D)) :
+    (SSet.yonedaEquiv ((lift x y ≫ eComp SSet.{u+1} A C D) ≫ smallRead A D)).down =
+      (MonoidalClosed.comp A.1 C.1 D.1).app (op ⦋1⦌)
+        ((SSet.yonedaEquiv (x ≫ smallRead A C)).down,
+         (SSet.yonedaEquiv (y ≫ smallRead C D)).down) := by
+  rw [Category.assoc, read_comp, ← Category.assoc, CartesianMonoidalCategory.lift_map]
+  exact congrArg ULift.down (uliftFunctor_transport_comp_app (MonoidalClosed.comp A.1 C.1 D.1)
+    (op ⦋1⦌) (SSet.yonedaEquiv (x ≫ smallRead A C)) (SSet.yonedaEquiv (y ≫ smallRead C D)))
+
+set_option maxHeartbeats 600000 in
+private theorem read_id_path {A D : SmallQuasicategory.{u}} (f : A.1 ⟶ D.1) :
+    (SSet.yonedaEquiv (SSet.yonedaEquiv.symm
+      (Edge.id ((catInfinity.homVertexEquiv A D).symm f)).edge ≫ smallRead A D)).down =
+      ((ihom A.1).obj D.1).σ 0 (functionSpaceVertexEquiv A.1 D.1 f) := by
+  let L := simplicialULiftExpComparison.{u,u+1} A.1 D.1
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  have hinj : Function.Injective (L.app (op ⦋0⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance _)
+  have hv : (smallRead A D).app (op ⦋0⦌) ((catInfinity.homVertexEquiv A D).symm f) =
+      ULift.up (functionSpaceVertexEquiv A.1 D.1 f) := by
+    apply hinj
+    rw [simplicialULiftExpComparison_vertex, ← NatTrans.comp_app_apply]
+    unfold smallRead L
+    rw [Category.assoc, catInfinity.homIsoULiftEquivalenceCore_hom_comp,
+      catInfinity.homInclusion_app_vertex, Equiv.apply_symm_apply]
+    rfl
+  rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  have hn := (smallRead A D).naturality_apply (SimplexCategory.σ 0).op
+    ((catInfinity.homVertexEquiv A D).symm f)
+  rw [hv] at hn
+  exact congrArg ULift.down hn
+
+open HigherToposTheory.ToposShape in
+private theorem read_pre_path {A C D : SmallQuasicategory.{u}} (f : A.1 ⟶ C.1)
+    (y : (Δ[1] : SSet.{u+1}) ⟶ (C ⟶[SSet.{u+1}] D)) :
+    (SSet.yonedaEquiv ((lift (SSet.yonedaEquiv.symm
+      (Edge.id ((catInfinity.homVertexEquiv A C).symm f)).edge) y ≫
+        eComp SSet.{u+1} A C D) ≫ smallRead A D)).down =
+      ((pre f).app D.1).app (op ⦋1⦌) (SSet.yonedaEquiv (y ≫ smallRead C D)).down := by
+  rw [read_comp_path, read_id_path, ← enrichedComp_eq]
+  exact enrichedComp_app_left f _
+
+open HigherToposTheory.ToposShape in
+private theorem read_post_path {A C D : SmallQuasicategory.{u}} (g : C.1 ⟶ D.1)
+    (x : (Δ[1] : SSet.{u+1}) ⟶ (A ⟶[SSet.{u+1}] C)) :
+    (SSet.yonedaEquiv ((lift x (SSet.yonedaEquiv.symm
+      (Edge.id ((catInfinity.homVertexEquiv C D).symm g)).edge) ≫
+        eComp SSet.{u+1} A C D) ≫ smallRead A D)).down =
+      ((ihom A.1).map g).app (op ⦋1⦌) (SSet.yonedaEquiv (x ≫ smallRead A C)).down := by
+  rw [read_comp_path, read_id_path, ← enrichedComp_eq]
+  exact enrichedComp_app_right g _
+
+set_option maxHeartbeats 800000 in
+private theorem prism_tetrahedron_classes
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 3)
+    {A C D Z : SmallQuasicategory.{u}}
+    {f : A.1 ⟶ C.1} {g : C.1 ⟶ Z.1} {j : A.1 ⟶ D.1} {l : D.1 ⟶ Z.1}
+    {n : C.1 ⟶ D.1} {k : A.1 ⟶ Z.1}
+    (a : SSet.Homotopy k (f ≫ g)) (b : SSet.Homotopy k (j ≫ l))
+    (v : SSet.Homotopy g (n ≫ l)) (w : SSet.Homotopy j (f ≫ n)) :
+    let B := (boundary 3).ι ≫ prismSimplex i ≫ (β_ (Δ[2] : SSet.{u + 1}) Δ[1]).hom ≫ p
+    tetraVertex B 0 = A → tetraVertex B 1 = C → tetraVertex B 2 = D → tetraVertex B 3 = Z →
+    Triangle (boundary.ι 2 ≫ B) f g k a →
+    Triangle (boundary.ι 1 ≫ B) j l k b →
+    Triangle (boundary.ι 0 ≫ B) n l g v →
+    Triangle (boundary.ι 3 ≫ B) f n j w →
+    natTransHom a ≫ natTransWhiskerLeft f rfl rfl (natTransHom v) =
+      natTransHom b ≫ natTransWhiskerRight l rfl (Category.assoc f n l) (natTransHom w) := by
+  intro B e₀ e₁ e₂ e₃ ha hb hv hw
+  let r := SliceClassification.homotopyPrecomp f v
+  let s : SSet.Homotopy (j ≫ l) (f ≫ n ≫ l) :=
+    SliceClassification.homotopyPostcomp l w
+  rw [natTransWhiskerLeft_natTransHom f rfl rfl v r rfl,
+    natTransWhiskerRight_natTransHom l rfl (Category.assoc f n l) w s rfl]
+  let M := fun x y : catInfinitySimplicial.{u} ↦ x ⟶[SSet.{u+1}] y
+  refine prism_triangle_classes p i a b r s (congrArg₂ M e₀ e₃) ha hb ?_ ?_
+  · have hf : stdSimplex.δ 2 ≫ boundary.ι 3 ≫ B = ((catInfinity.edgeEquiv A C).symm f).val := by
+      obtain ⟨h, -⟩ := hw
+      rwa [boundary.ι_ι_assoc] at h
+    have h := prism_short_edge 3 2 f e₀ e₁ hf
+    have t := triangle_face_readback 0 hv (congrArg₂ M e₁ e₃)
+    change (SSet.yonedaEquiv ((lift (edgePath 0 1 (by decide) ≫ tetraFaceMap B 3 0 1)
+      (trianglePath ≫ tetraFaceMap B 0 0 2) ≫ eComp SSet.{u+1} (tetraVertex B 0)
+        (tetraVertex B 1) (tetraVertex B 3)) ≫ eqToHom (congrArg₂ M e₀ e₃) ≫ smallRead A Z)).down =
+        SSet.yonedaEquiv (curry (f ▷ Δ[1] ≫ v.h))
+    erw [← Category.assoc, transport_lift_eComp e₀ e₁ e₃, h, read_pre_path, Category.assoc, t]
+    rw [← curry_pre_app, SSet.yonedaEquiv_comp]
+    rfl
+  · have hl : stdSimplex.δ 0 ≫ boundary.ι 0 ≫ B = ((catInfinity.edgeEquiv D Z).symm l).val := by
+      obtain ⟨_, h, -⟩ := hv
+      rwa [boundary.ι_ι_assoc] at h
+    have h := prism_short_edge 0 0 l e₂ e₃ hl
+    have t := triangle_face_readback 3 hw (congrArg₂ M e₀ e₂)
+    change (SSet.yonedaEquiv ((lift (trianglePath ≫ tetraFaceMap B 3 0 2)
+      (edgePath 1 2 (by decide) ≫ tetraFaceMap B 0 1 2) ≫ eComp SSet.{u+1} (tetraVertex B 0)
+        (tetraVertex B 2) (tetraVertex B 3)) ≫ eqToHom (congrArg₂ M e₀ e₃) ≫ smallRead A Z)).down =
+        SSet.yonedaEquiv (curry (w.h ≫ l))
+    erw [← Category.assoc, transport_lift_eComp e₀ e₂ e₃, h, read_post_path, Category.assoc, t]
+    rw [curry_natural_right, SSet.yonedaEquiv_comp]
+    rfl
 
 private theorem adjointableDiagrams_of_prismEquation
     (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismEquation p) :
