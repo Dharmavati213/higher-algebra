@@ -40,6 +40,12 @@ private theorem twoOutOfThree :
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
   infer_instance
 
+/-- A right anodyne map over `K` is an equivalence after inverting any set of edges. -/
+theorem isEquivalenceAfterInverting_of_rightAnodyneExtensions {S T : Over K} (j : S ⟶ T)
+    (hj : rightAnodyneExtensions j.left) : IsEquivalenceAfterInverting W j := fun _ _ L _ _ p hp ↦
+  simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne (isPullback_baseChange_left j L p)
+    (leftFibrations.of_isPullback (IsPullback.of_hasPullback (T.hom ≫ L) p).flip hp) hj
+
 /-! ### Maps on fibers -/
 
 /-- The inclusion of the fiber at `x` in the base change to the undercategory of `x`, at the
@@ -76,12 +82,6 @@ theorem isEquivalenceAfterInverting_of_fibers [K.Quasicategory] {S T : Over K} (
   let q : R ⟶ T := Over.homMk F.p rfl
   have hR : rightFibrations R.hom := rightFibrations.comp_mem _ _ F.hp hT
   have hiL : i.left ≫ F.p ≫ T.hom = S.hom := Over.w i
-  -- Base change along a left fibration preserves the first factor.
-  have hi {D A : SSet.{u}} (L : K ⟶ D) (p : A ⟶ D) (hp : leftFibrations p) :
-      simplicialGeometricWeakEquivalences ((Over.map L ⋙ Over.pullback p).map i).left :=
-    simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne
-      (isPullback_baseChange_left i L p)
-      (leftFibrations.of_isPullback (IsPullback.of_hasPullback (R.hom ≫ L) p).flip hp) F.hi
   have hfib (x : K _⦋0⦌) : simplicialGeometricWeakEquivalences
       (vertexFiberMap S.hom R.hom i.left hiL (SSet.const x)) := by
     let p := joinExtensionsProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ K)
@@ -144,7 +144,7 @@ theorem isEquivalenceAfterInverting_of_fibers [K.Quasicategory] {S T : Over K} (
     exact rlp_monomorphisms_of_simplicialGeometricWeakEquivalences _ (hq x)
   have hj : j = i ≫ q := by ext1; exact F.fac.symm
   rw [hj]
-  refine IsEquivalenceAfterInverting.comp (fun D _ L _ A p hp ↦ hi L p hp) ?_
+  refine (isEquivalenceAfterInverting_of_rightAnodyneExtensions i F.hi).comp ?_
   intro D _ L _ A p _
   refine simplicialGeometricWeakEquivalences_of_trivialKanFibrations
     ((MorphismProperty.ext_iff.1 SSet.rlp_monomorphisms.{u} _).1 ?_)
