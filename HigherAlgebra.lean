@@ -30,6 +30,8 @@ import HigherAlgebra.AdjointableDiagrams.CylinderMappingSpaces
 import HigherAlgebra.AdjointableDiagrams.DiagramSubcategories
 import HigherAlgebra.AdjointableDiagrams.IntervalFibrations
 import HigherAlgebra.AdjointableDiagrams.MarkedEdgeRange
+import HigherAlgebra.AdjointableDiagrams.MarkedProjectiveComparison
+import HigherAlgebra.AdjointableDiagrams.MarkedUnstraightening
 import HigherAlgebra.AdjointableDiagrams.PresentableDiagrams
 import HigherAlgebra.AdjointableDiagrams.SubobjectArrows
 import HigherAlgebra.Adjunction.FiberUniversalArrow
@@ -182,6 +184,7 @@ import HigherAlgebra.DGCategory.SimplicialSquares
 import HigherAlgebra.DGCategory.TensorProduct
 import HigherAlgebra.DGCategory.UnderlyingSimplicialCategory
 import HigherAlgebra.DGCategory.UniverseLift
+import HigherAlgebra.Differentiation.Defs
 import HigherAlgebra.DoldKan.AlexanderWhitney.Basic
 import HigherAlgebra.DoldKan.AlexanderWhitney.Bifunctor
 import HigherAlgebra.DoldKan.AlexanderWhitney.BifunctorAssociativity
