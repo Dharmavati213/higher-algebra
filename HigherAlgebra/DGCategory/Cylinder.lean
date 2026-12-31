@@ -147,9 +147,9 @@ end Cylinder
 
 variable {D} in
 /-- Let `i₀` and `i₁` be cycles of degree `0` from `X` to `Z`, let `h` be a homotopy between them,
-and suppose that an element of `D.Map Z X` or `D.Map Z Z` is zero if its composites with `i₀`, `i₁`
-and `h` are zero. Two projections `r₀` and `r₁` that are orthogonal to the other maps then extend to
-the structure of a cylinder. -/
+and suppose that, for every object `Y`, an element of `D.Map Z Y` is zero if its composites with
+`i₀`, `i₁` and `h` are zero. Two projections `r₀` and `r₁` that are orthogonal to the other maps
+then extend to the structure of a cylinder. -/
 theorem nonempty_cylinder {X Z : C} (i₀ i₁ : (D.Map X Z).X 0) (h : (D.Map X Z).X 1)
     (r₀ r₁ : (D.Map Z X).X 0) (d_i₀ : (D.Map X Z).d 0 (-1) i₀ = 0)
     (d_i₁ : (D.Map X Z).d 0 (-1) i₁ = 0) (d_h : (D.Map X Z).d 1 0 h = i₀ - i₁)

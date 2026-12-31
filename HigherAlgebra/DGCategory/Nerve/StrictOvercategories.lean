@@ -71,15 +71,15 @@ private noncomputable abbrev overAt : SSet.{u} :=
 
 /-- The set of `n`-simplices of the diagonal of the elements of `U.familyPresheaf Y`. -/
 private abbrev Elt (n : ℕ) : Type u :=
-  ComposableArrows (PresheafElement (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋n⦌))) n
+  ComposableArrows (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋n⦌)).Elementsᵒᵖ n
 
 variable {U M Y}
 
 /-- The relation between a chain of elements and a simplex of the overcategory. -/
 private def IsCone {n : ℕ} (c : Elt U Y n) (s : (overAt U M Y) _⦋n⦌) : Prop :=
-  ∃ f : ConeFamily (D.Map (c.obj (Fin.last n)).obj Y) n,
-    f.toSimplexFamily = (c.obj (Fin.last n)).val.1 ∧
-      IsStrictCone U (c ⋙ PresheafElement.π _) f (M.equiv (n + 1) (toSimplex s)).1
+  ∃ f : ConeFamily (D.Map (c.obj (Fin.last n)).unop.obj.unop Y) n,
+    f.toSimplexFamily = (c.obj (Fin.last n)).unop.val.1 ∧
+      IsStrictCone U (c ⋙ (Functor.Elements.π _).leftOp) f (M.equiv (n + 1) (toSimplex s)).1
 
 private theorem last_vertex_eq_iff {n : ℕ} {t : M.toSSet _⦋n + 1⦌} :
     M.toSSet.map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ (Fin.last (n + 1))).op t = vertexAt U M Y ↔
@@ -89,8 +89,8 @@ private theorem last_vertex_eq_iff {n : ℕ} {t : M.toSSet _⦋n + 1⦌} :
 
 private theorem exists_isCone (M : D.NerveModel) {n : ℕ} (c : Elt U Y n) :
     ∃ s : (overAt U M Y) _⦋n⦌, IsCone c s := by
-  obtain ⟨f, hf⟩ := (ConeFamily.equiv _ n).surjective (c.obj (Fin.last n)).val
-  obtain ⟨T, hT⟩ := exists_isStrictCone U (c ⋙ PresheafElement.π _) f.1
+  obtain ⟨f, hf⟩ := (ConeFamily.equiv _ n).surjective (c.obj (Fin.last n)).unop.val
+  obtain ⟨T, hT⟩ := exists_isStrictCone U (c ⋙ (Functor.Elements.π _).leftOp) f.1
   obtain ⟨t, ht⟩ := (M.equiv (n + 1)).surjective ⟨T, hT.isCoherent f.2⟩
   obtain rfl : (M.equiv (n + 1) t).1 = T := congrArg Subtype.val ht
   obtain ⟨s, hs⟩ := (exists_toSimplex_eq_iff t).2 ((last_vertex_eq_iff (U := U)).2 hT.obj_last)
@@ -107,12 +107,12 @@ private theorem IsCone.eq {n : ℕ} {c : Elt U Y n} {s s' : (overAt U M Y) _⦋n
 /-- The projection of a cone is the image of the chain. -/
 private theorem IsCone.projection {n : ℕ} {c : Elt U Y n} {s : (overAt U M Y) _⦋n⦌}
     (h : IsCone c s) : (leftJoinExtensionsProjection (SSet.const (vertexAt U M Y))).app (op ⦋n⦌) s =
-      (M.ofDiagram U (𝟭 C)).app (op ⦋n⦌) (c ⋙ PresheafElement.π _) := by
+      (M.ofDiagram U (𝟭 C)).app (op ⦋n⦌) (c ⋙ (Functor.Elements.π _).leftOp) := by
   obtain ⟨f, hf, h⟩ := h
   rw [← δ_last_toSimplex]
   refine (M.equiv n).injective (Subtype.ext ?_)
   refine (M.equiv_map _ _ (SimplexCategory.δ (Fin.last (n + 1))) _).trans (Eq.trans ?_
-    (h.base.trans (M.equiv_ofDiagram U (𝟭 C) (c ⋙ PresheafElement.π _)).symm))
+    (h.base.trans (M.equiv_ofDiagram U (𝟭 C) (c ⋙ (Functor.Elements.π _).leftOp)).symm))
   congr 1
   ext i : 2
   exact Fin.succAbove_last_apply i
@@ -120,18 +120,18 @@ private theorem IsCone.projection {n : ℕ} {c : Elt U Y n} {s : (overAt U M Y) 
 /-- The relation between chains and simplices is compatible with monotone maps. -/
 private theorem IsCone.map {n l : ℕ} {c : Elt U Y n} {s : (overAt U M Y) _⦋n⦌} (h : IsCone c s)
     (α : ⦋l⦌ ⟶ ⦋n⦌) : IsCone
-      (ComposableArrows.whiskerLeft (c ⋙ PresheafElement.map (Functor.whiskerLeft
-        (U.familyPresheaf Y) ((evaluation _ _).map α.op))) α.toOrderHom.monotone.functor)
+      (ComposableArrows.whiskerLeft (c ⋙ (NatTrans.mapElements (Functor.whiskerLeft
+        (U.familyPresheaf Y) ((evaluation _ _).map α.op))).op) α.toOrderHom.monotone.functor)
       ((overAt U M Y).map α.op s) := by
   obtain ⟨f, hf, h⟩ := h
-  let g := c.map (homOfLE (Fin.le_last (α.toOrderHom (Fin.last l))))
+  let g := (c.map (homOfLE (Fin.le_last (α.toOrderHom (Fin.last l))))).unop
   obtain ⟨f', hf'⟩ := (ConeFamily.equiv _ l).surjective
-    ⟨(f.toSimplexFamily.pullback α).map (U.precomp g.hom Y), by
-      rw [hf]; exact ((c.obj (Fin.last n)).val.2.pullback α).map _⟩
+    ⟨(f.toSimplexFamily.pullback α).map (U.precomp g.hom.unop Y), by
+      rw [hf]; exact ((c.obj (Fin.last n)).unop.val.2.pullback α).map _⟩
   have hf' : f'.1.toSimplexFamily = _ := congrArg Subtype.val hf'
   refine ⟨f'.1, hf'.trans ?_, ?_⟩
-  · exact (congrArg (fun F => (SimplexFamily.pullback α F).map (U.precomp g.hom Y)) hf).trans
-      (congrArg (fun x : ((U.familyPresheaf Y).obj (op (c.obj (α.toOrderHom (Fin.last l))).obj))
+  · exact (congrArg (fun F => (SimplexFamily.pullback α F).map (U.precomp g.hom.unop Y)) hf).trans
+      (congrArg (fun x : ((U.familyPresheaf Y).obj (c.obj (α.toOrderHom (Fin.last l))).unop.obj)
         _⦋n⦌ => SimplexFamily.pullback α x.1) g.map_val)
   · have e : (M.equiv (l + 1) (toSimplex ((overAt U M Y).map α.op s))).1 =
         D.pullback (extendLast α.toOrderHom) (M.equiv (n + 1) (toSimplex s)).1 := by
@@ -167,7 +167,7 @@ private theorem existsUnique_toOver {n : ℕ} (x : (CategoryTheory.nerve C) _⦋
     (hs : (leftJoinExtensionsProjection (SSet.const (vertexAt U M Y))).app (op ⦋n⦌) s =
       (M.ofDiagram U (𝟭 C)).app (op ⦋n⦌)
         ((CategoryTheory.nerve C).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op x)) :
-    ∃! c : Elt U Y n, c ⋙ PresheafElement.π _ =
+    ∃! c : Elt U Y n, c ⋙ (Functor.Elements.π _).leftOp =
         (CategoryTheory.nerve C).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op x ∧
       (toOver U M Y).app (op ⦋n⦌) c = s := by
   let x' : ComposableArrows C 0 := x
@@ -190,10 +190,10 @@ private theorem existsUnique_toOver {n : ℕ} (x : (CategoryTheory.nerve C) _⦋
   have hf' := (hcone.isCoherent_iff hf).1 (M.equiv (n + 1) (toSimplex s)).2
   let P := U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋n⦌)
   have key (z : ((U.familyPresheaf Y).obj (op (x'.obj 0))) _⦋n⦌) :
-      (toOver U M Y).app (op ⦋n⦌) (PresheafElement.chain τ z) = s ↔ z.1 = f.toSimplexFamily := by
-    obtain ⟨f₁, h₁, h₂⟩ := isCone_toOver U M Y (PresheafElement.chain τ z)
+      (toOver U M Y).app (op ⦋n⦌) (PresheafElements.chain τ z) = s ↔ z.1 = f.toSimplexFamily := by
+    obtain ⟨f₁, h₁, h₂⟩ := isCone_toOver U M Y (PresheafElements.chain τ z)
     have h₁ : f₁.toSimplexFamily = z.1 :=
-      h₁.trans (congrArg Subtype.val (PresheafElement.chain_last (F := P) τ z))
+      h₁.trans (congrArg Subtype.val (PresheafElements.chain_last (F := P) τ z))
     constructor
     · intro h
       rw [h] at h₂
@@ -206,14 +206,14 @@ private theorem existsUnique_toOver {n : ℕ} (x : (CategoryTheory.nerve C) _⦋
           (IsStrictCone.hasConeFamily (x := x') h₂) hf)))
   let z : ((U.familyPresheaf Y).obj (op (x'.obj 0))) _⦋n⦌ :=
     ⟨f.toSimplexFamily, f.isNormalized_toSimplexFamily_iff.2 hf'⟩
-  refine ⟨PresheafElement.chain τ z, ⟨rfl, (key z).2 rfl⟩, ?_⟩
+  refine ⟨PresheafElements.chain τ z, ⟨rfl, (key z).2 rfl⟩, ?_⟩
   rintro c ⟨hc, hc'⟩
   have hτ (τ' : ComposableArrows C n) (h : τ' = τ) (z' : P.obj (op (τ'.obj (Fin.last n)))) :
-      ∃ z, PresheafElement.chain (F := P) τ z = PresheafElement.chain τ' z' := by
+      ∃ z, PresheafElements.chain (F := P) τ z = PresheafElements.chain τ' z' := by
     subst h; exact ⟨z', rfl⟩
-  obtain ⟨z', hz'⟩ := hτ _ hc (c.obj (Fin.last n)).val
-  obtain rfl := hz'.trans (PresheafElement.chain_eq c)
-  exact congrArg (PresheafElement.chain (F := P) τ) (Subtype.ext ((key z').1 hc'))
+  obtain ⟨z', hz'⟩ := hτ _ hc (c.obj (Fin.last n)).unop.val
+  obtain rfl := hz'.trans (PresheafElements.chain_eq c)
+  exact congrArg (PresheafElements.chain (F := P) τ) (Subtype.ext ((key z').1 hc'))
 
 /-- A map over `K` that is bijective over the constant simplices at `x` is an isomorphism on the
 fibers over `x`. -/
@@ -290,14 +290,16 @@ private theorem isEquivalenceAfterInverting_comparison [M.toSSet.Quasicategory]
 
 /-- The unit of `Y` in the presheaf of normalized families in degree `0`. -/
 private noncomputable def unitElement :
-    PresheafElement (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)) :=
-  ⟨Y, ⟨SimplexFamily.unit 0 (U.equiv (𝟙 Y)).1, SimplexFamily.isNormalized_unit (U.equiv (𝟙 Y)).2⟩⟩
+    (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)).Elementsᵒᵖ :=
+  op (Functor.elementsMk _ (op Y)
+    ⟨SimplexFamily.unit 0 (U.equiv (𝟙 Y)).1, SimplexFamily.isNormalized_unit (U.equiv (𝟙 Y)).2⟩)
 
 /-- The unit of `Y` is a terminal object. -/
 private noncomputable def isTerminalUnitElement : IsTerminal (unitElement U Y) := by
   have hc {X : C} (c : ((U.familyPresheaf Y).obj (op X)) _⦋0⦌) (f : X ⟶ Y)
       (h : (U.equiv f).1 = c.1 0 (𝟙 _)) :
-      (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)).map f.op (unitElement U Y).val = c := by
+      (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)).map f.op (unitElement U Y).unop.val =
+        c := by
     refine Subtype.ext (funext₂ fun m α => ?_)
     cases m with
     | zero =>
@@ -308,31 +310,32 @@ private noncomputable def isTerminalUnitElement : IsTerminal (unitElement U Y) :
       refine (map_zero _).trans (c.2.eq_zero α fun hα => ?_).symm
       exact absurd (hα (Subsingleton.elim (α := Fin 1) (α.toOrderHom 0) (α.toOrderHom 1)))
         (by simp)
-  let g (x : PresheafElement (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌))) :
-      ((U.familyPresheaf Y).obj (op x.obj)) _⦋0⦌ := x.val
-  let z (x : PresheafElement (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌))) :
-      {a : (D.Map x.obj Y).X 0 // (D.Map x.obj Y).d 0 (-1) a = 0} :=
+  let g (x : (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)).Elementsᵒᵖ) :
+      ((U.familyPresheaf Y).obj x.unop.obj) _⦋0⦌ := x.unop.val
+  let z (x : (U.familyPresheaf Y ⋙ (evaluation _ _).obj (op ⦋0⦌)).Elementsᵒᵖ) :
+      {a : (D.Map x.unop.obj.unop Y).X 0 // (D.Map x.unop.obj.unop Y).d 0 (-1) a = 0} :=
     ⟨(g x).1 0 (𝟙 _), (g x).2.d_zero _⟩
-  refine IsTerminal.ofUniqueHom (fun x => ⟨U.equiv.symm (z x),
-    hc (g x) _ (congrArg Subtype.val (U.equiv.apply_symm_apply (z x)))⟩) fun x f =>
-      PresheafElement.hom_ext (U.equiv.injective (Subtype.ext ?_))
-  have h : ((U.equiv (𝟙 Y)).1 |> fun z => D.comp (add_zero 0) z (U.equiv f.hom).1) =
-      (g x).1 0 (𝟙 _) := congrArg (fun c : ((U.familyPresheaf Y).obj (op x.obj)) _⦋0⦌ =>
-        c.1 0 (𝟙 _)) f.map_val
-  have e : (U.equiv f.hom).1 = (U.equiv (f.hom ≫ 𝟙 Y)).1 :=
-    congrArg (fun l => (U.equiv l).1) (Category.comp_id f.hom).symm
-  exact ((e.trans (U.equiv_comp f.hom (𝟙 Y))).trans h).trans
+  refine IsTerminal.ofUniqueHom (fun x => (Functor.Elements.homMk (U.equiv.symm (z x)).op
+    (hc (g x) _ (congrArg Subtype.val (U.equiv.apply_symm_apply (z x))))).op) fun x f =>
+      Quiver.Hom.unop_inj (Functor.Elements.hom_ext (Quiver.Hom.unop_inj
+        (U.equiv.injective (Subtype.ext ?_))))
+  have h : ((U.equiv (𝟙 Y)).1 |> fun z => D.comp (add_zero 0) z (U.equiv f.unop.hom.unop).1) =
+      (g x).1 0 (𝟙 _) := congrArg (fun c : ((U.familyPresheaf Y).obj x.unop.obj) _⦋0⦌ =>
+        c.1 0 (𝟙 _)) f.unop.map_val
+  have e : (U.equiv f.unop.hom.unop).1 = (U.equiv (f.unop.hom.unop ≫ 𝟙 Y)).1 :=
+    congrArg (fun l => (U.equiv l).1) (Category.comp_id f.unop.hom.unop).symm
+  exact ((e.trans (U.equiv_comp f.unop.hom.unop (𝟙 Y))).trans h).trans
     (congrArg Subtype.val (U.equiv.apply_symm_apply (z x))).symm
 
 /-- The maps from the vertex `Y` to all degrees of the elements of `U.familyPresheaf Y`. -/
 private noncomputable def unitMap : (Functor.const SimplexCategoryᵒᵖ).obj
     (Over.mk (SSet.const (base Y) : (Δ[0] : SSet.{u}) ⟶ CategoryTheory.nerve C)) ⟶
       elementsOver (U.familyPresheaf Y) where
-  app n := (unitElement U Y).vertexOver ≫ (elementsOver (U.familyPresheaf Y)).map
+  app n := PresheafElements.vertexOver (unitElement U Y) ≫ (elementsOver (U.familyPresheaf Y)).map
     (SimplexCategory.const n.unop ⦋0⦌ 0).op
   naturality n l α := by
     refine (Category.id_comp _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
-    exact congrArg ((unitElement U Y).vertexOver ≫ ·)
+    exact congrArg (PresheafElements.vertexOver (unitElement U Y) ≫ ·)
       ((elementsOver (U.familyPresheaf Y)).map_comp (SimplexCategory.const n.unop ⦋0⦌ 0).op α)
 
 private theorem toDiagonalOver_comparison : toDiagonalOver (unitMap U Y) ≫ comparison U M Y =
@@ -379,8 +382,8 @@ private theorem toDiagonalOver_comparison : toDiagonalOver (unitMap U Y) ≫ com
       rw [ofComposableArrows_pair, h₁]
       have h₂ : (e.whiskerLeft (OrderHom.const (Fin 2) (0 : Fin 1)).monotone.functor).map
         (homOfLE hI.2.2.1.le) = 𝟙 Y := e.map_id 0
-      have h₃ : (c₀ ⋙ PresheafElement.π _).map (homOfLE (Fin.le_last 0)) = 𝟙 Y :=
-        (c₀ ⋙ PresheafElement.π _).map_id 0
+      have h₃ : (c₀ ⋙ (Functor.Elements.π _).leftOp).map (homOfLE (Fin.le_last 0)) = 𝟙 Y :=
+        (c₀ ⋙ (Functor.Elements.π _).leftOp).map_id 0
       rw [h₂, h₃]
       exact congrArg (fun z => (⟨Y, Y, z⟩ : Σ X Y : C, (D.Map X Y).X 0))
         (U.precomp_id_apply Y Y _).symm
@@ -408,7 +411,7 @@ theorem isEquivalenceAfterInverting_toOvercategoryBaseChange [M.toSSet.Quasicate
   rw [← toDiagonalOver_comparison]
   refine (isEquivalenceAfterInverting_toDiagonalOver _ fun n => ?_).comp
     (isEquivalenceAfterInverting_comparison U M Y W)
-  exact (PresheafElement.isEquivalenceAfterInverting_vertexOver (isTerminalUnitElement U Y) W).comp
+  exact (PresheafElements.isEquivalenceAfterInverting_vertexOver (isTerminalUnitElement U Y) W).comp
     (h n.unop.len)
 
 end HigherAlgebra.DGCategory

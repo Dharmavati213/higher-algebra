@@ -5,6 +5,7 @@ import HigherAlgebra.SimplicialSet.FibrationBaseChange
 import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
+import HigherToposTheory.Chapter3.MappingRightFibration
 import HigherToposTheory.Chapter4.RelativeColimits
 import LeanFormalizations.Quasicategories.CoherentIsomorphismExtensions
 
@@ -26,6 +27,10 @@ open scoped Simplicial
 universe u
 
 namespace HigherAlgebra.Localization
+
+private local instance : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
+  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+  infer_instance
 
 /-! ### Ends of cylinders -/
 
@@ -97,7 +102,6 @@ private theorem weakEquivalence_ends [D.Quasicategory] {p : A ⟶ D} (hp : leftF
   have hm₁ : simplicialGeometricWeakEquivalences m₁ :=
     simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne sq₁
       (leftFibrations.of_isPullback sq hp) (rightAnodyneExtensions_terminalCylinderEndpoint S)
-  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   exact ⟨simplicialGeometricWeakEquivalences.of_postcomp _ _
     (simplicialGeometricWeakEquivalences.of_precomp _ _ hm₁ h₁) h₀, hm₁⟩
 
@@ -115,7 +119,6 @@ public theorem isEquivalenceAfterInverting_ends_iff {T : Over K} {f₀ f₁ : S 
     IsEquivalenceAfterInverting W (Over.homMk f₀ : Over.mk (f₀ ≫ T.hom) ⟶ T) ↔
       IsEquivalenceAfterInverting W (Over.homMk f₁ : Over.mk (f₁ ≫ T.hom) ⟶ T) := by
   subst h₀ h₁
-  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   have key (D : SSet.{u}) [D.Quasicategory] (L : K ⟶ D)
       (hL : ∀ w ∈ W, IsEquivalenceEdge (w ≫ L)) (A : SSet.{u}) (p : A ⟶ D)
       (hp : leftFibrations p) (i : S ⟶ S ⊗ Δ[1]) (hi : i = ι₀ ∨ i = ι₁) :
@@ -135,7 +138,7 @@ public theorem isEquivalenceAfterInverting_ends_iff {T : Over K} {f₀ f₁ : S 
           (Over.homMk j (Category.assoc _ _ _).symm :
             Over.mk ((j ≫ h) ≫ T.hom) ⟶ Over.mk (h ≫ T.hom))).left
           (pullback.fst (((j ≫ h) ≫ T.hom) ≫ L) p) (pullback.fst H p) j :=
-        isPullback_baseChange_left _ L p
+        isPullback_overPullbackMap p ((Over.map L).map _)
       have hends := weakEquivalence_ends hp hH (IsPullback.of_hasPullback H p).flip (sq ι₀) (sq ι₁)
       rcases hi with rfl | rfl
       exacts [hends.1, hends.2]

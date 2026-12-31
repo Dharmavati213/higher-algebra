@@ -5,7 +5,9 @@ public import HigherToposTheory.Chapter1.BisimplicialDiagonalHomotopyColimit
 public import LeanFormalizations.Quasicategories.PointUndercategoryYoneda
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 import HigherAlgebra.SimplicialSet.FibrationBaseChange
+import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+import HigherToposTheory.Chapter3.MappingRightFibration
 import HigherToposTheory.Chapter4.QuillenTheoremA
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerBisimplicialDiagonal
 
@@ -34,10 +36,15 @@ namespace HigherAlgebra.Localization
 
 variable {K : SSet.{u}} {W : Set ((Δ[1] : SSet.{u}) ⟶ K)}
 
+private local instance : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
+  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+  infer_instance
+
 /-- A right anodyne map over `K` is an equivalence after inverting any set of edges. -/
 theorem isEquivalenceAfterInverting_of_rightAnodyneExtensions {S T : Over K} (j : S ⟶ T)
     (hj : rightAnodyneExtensions j.left) : IsEquivalenceAfterInverting W j := fun _ _ L _ _ p hp ↦
-  simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne (isPullback_baseChange_left j L p)
+  simplicialGeometricWeakEquivalences_of_isPullback_rightAnodyne
+    (isPullback_overPullbackMap p ((Over.map L).map j))
     (leftFibrations.of_isPullback (IsPullback.of_hasPullback (T.hom ≫ L) p).flip hp) hj
 
 /-! ### Maps on fibers -/
@@ -67,7 +74,6 @@ theorem isEquivalenceAfterInverting_of_fibers [K.Quasicategory] {S T : Over K} (
     (h : ∀ x : K _⦋0⦌, simplicialGeometricWeakEquivalences
       (vertexFiberMap S.hom T.hom j.left (Over.w j) (SSet.const x))) :
     IsEquivalenceAfterInverting W j := by
-  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   let F := factorizationData rightAnodyneExtensions rightFibrations j.left
   let R : Over K := Over.mk (F.p ≫ T.hom)
   let i : S ⟶ R := Over.homMk F.i (by
@@ -142,7 +148,8 @@ theorem isEquivalenceAfterInverting_of_fibers [K.Quasicategory] {S T : Over K} (
   intro D _ L _ A p _
   refine simplicialGeometricWeakEquivalences_of_trivialKanFibrations
     ((MorphismProperty.ext_iff.1 SSet.rlp_monomorphisms.{u} _).1 ?_)
-  exact (monomorphisms SSet.{u}).rlp.of_isPullback (isPullback_baseChange_left q L p).flip htriv
+  exact (monomorphisms SSet.{u}).rlp.of_isPullback
+    (isPullback_overPullbackMap p ((Over.map L).map q)).flip htriv
 
 /-! ### Diagonals -/
 
@@ -176,7 +183,7 @@ private noncomputable def baseChangeProjection (B : SimplexCategoryᵒᵖ ⥤ Ov
     (L : K ⟶ D) (p : A ⟶ D) :
     (B ⋙ Over.map L ⋙ Over.pullback p) ⋙ Over.forget A ⟶ B ⋙ Over.forget K where
   app n := pullback.fst ((B.obj n).hom ≫ L) p
-  naturality _ _ f := (isPullback_baseChange_left (B.map f) L p).w
+  naturality _ _ f := (isPullback_overPullbackMap p ((Over.map L).map (B.map f))).w
 
 /-- The base change of a diagonal is the diagonal of the base changes. -/
 private theorem isPullback_diagonal (B : SimplexCategoryᵒᵖ ⥤ Over K) {D A : SSet.{u}} (L : K ⟶ D)
@@ -199,7 +206,7 @@ theorem isEquivalenceAfterInverting_diagonalOverMap {B B' : SimplexCategoryᵒ�
   refine ((diagonal.map_comp _ _).symm.trans (congrArg diagonal.map ?_)).trans
     (diagonal.map_comp _ _)
   ext1 n
-  exact (isPullback_baseChange_left (f.app n) L p).w
+  exact (isPullback_overPullbackMap p ((Over.map L).map (f.app n))).w
 
 /-- A constant simplicial object is isomorphic to its diagonal. -/
 @[expose] def isoDiagonalOverConst (S : Over K) :
@@ -238,8 +245,8 @@ theorem simplicialGeometricWeakEquivalences_fiberToUndercategory_diagonalOver [K
       (B ⋙ Over.map (𝟙 K) ⋙ Over.pullback p) ⋙ Over.forget _ :=
     { app n := k n
       naturality m n f := by
-        have h₁ := (isPullback_baseChange_left (B.map f) (𝟙 K) v).w
-        have h₂ := (isPullback_baseChange_left (B.map f) (𝟙 K) p).w
+        have h₁ := (isPullback_overPullbackMap v ((Over.map (𝟙 K)).map (B.map f))).w
+        have h₂ := (isPullback_overPullbackMap p ((Over.map (𝟙 K)).map (B.map f))).w
         have h₃ := Over.w ((Over.map (𝟙 K) ⋙ Over.pullback v).map (B.map f))
         have h₄ := Over.w ((Over.map (𝟙 K) ⋙ Over.pullback p).map (B.map f))
         change ((Over.map (𝟙 K) ⋙ Over.pullback v).map (B.map f)).left ≫ k n =

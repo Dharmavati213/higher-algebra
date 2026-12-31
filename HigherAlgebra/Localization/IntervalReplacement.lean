@@ -21,7 +21,9 @@ import LeanFormalizations.Quasicategories.SimplicialDependentProduct
 # Localizations and two-sided fibrations
 
 Every set `W` of edges of a simplicial set `K` can be inverted by a localization `K ⟶ D` that is
-built in steps: attach a walking coherent isomorphism to an edge in `W`, or fill an inner horn.
+built in steps: attach a walking coherent isomorphism to an edge in `W`, or fill an inner horn. In
+the construction the edges to be inverted are marked. So there is a third kind of step, which marks
+all edges of a walking coherent isomorphism and does not change the simplicial set.
 
 This construction gives control over base changes. Let `T ⟶ D` be the fiber product of a left
 fibration and a right fibration. The base change of an inner horn inclusion along `T ⟶ D` is a

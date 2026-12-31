@@ -233,29 +233,38 @@ private abbrev families : Cᵒᵖ ⥤ Type u := U.familyPresheaf Y ⋙ (evaluati
 
 /-- The cylinder functor on the elements of the presheaf of normalized families. -/
 private def cylinderFunctor :
-    PresheafElement (families U Y n) ⥤ PresheafElement (families U Y n) where
-  obj x := ⟨Z x.obj, ⟨(c x.obj).family x.val.1, (c x.obj).isNormalized_family x.val.2⟩⟩
-  map {x y} f := ⟨Cylinder.map U (c x.obj) (c y.obj) f.hom, Subtype.ext
-    ((Cylinder.family_map U (c x.obj) (c y.obj) y.val.1 f.hom).trans
-      (congrArg (fun F => (c x.obj).family F.1) f.map_val))⟩
-  map_id _ := PresheafElement.hom_ext (Cylinder.map_id U _)
-  map_comp _ _ := PresheafElement.hom_ext (Cylinder.map_comp U _ _ _ _ _)
+    (families U Y n).Elementsᵒᵖ ⥤ (families U Y n).Elementsᵒᵖ where
+  obj x := op (Functor.elementsMk _ (op (Z x.unop.obj.unop))
+    ⟨(c x.unop.obj.unop).family x.unop.val.1, (c _).isNormalized_family x.unop.val.2⟩)
+  map {x y} f := (Functor.Elements.homMk (Cylinder.map U (c _) (c _) f.unop.hom.unop).op
+    (Subtype.ext ((Cylinder.family_map U (c _) (c _) y.unop.val.1 f.unop.hom.unop).trans
+      (congrArg (fun F => (c x.unop.obj.unop).family F.1) f.unop.map_val)))).op
+  map_id _ := congrArg Quiver.Hom.op (Functor.Elements.hom_ext
+    (congrArg Quiver.Hom.op (Cylinder.map_id U _)))
+  map_comp _ _ := congrArg Quiver.Hom.op (Functor.Elements.hom_ext
+    (congrArg Quiver.Hom.op (Cylinder.map_comp U _ _ _ _ _)))
 
 /-- The constant families of the values at the vertex `0`. -/
 private def constantFunctor :
-    PresheafElement (families U Y n) ⥤ PresheafElement (families U Y n) :=
-  PresheafElement.map (Functor.whiskerLeft (U.familyPresheaf Y)
-    ((evaluation _ _).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op)) ⋙
-  PresheafElement.map (Functor.whiskerLeft (U.familyPresheaf Y)
-    ((evaluation _ _).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op))
+    (families U Y n).Elementsᵒᵖ ⥤ (families U Y n).Elementsᵒᵖ :=
+  (NatTrans.mapElements (Functor.whiskerLeft (U.familyPresheaf Y)
+    ((evaluation _ _).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op))).op ⋙
+  (NatTrans.mapElements (Functor.whiskerLeft (U.familyPresheaf Y)
+    ((evaluation _ _).map (SimplexCategory.const ⦋n⦌ ⦋0⦌ 0).op))).op
 
 private def inlTrans : 𝟭 _ ⟶ cylinderFunctor U c Y n where
-  app x := ⟨(c x.obj).inl U, Subtype.ext ((c x.obj).family_inl U x.val.1)⟩
-  naturality _ _ f := PresheafElement.hom_ext (Cylinder.inl_map U _ _ f.hom).symm
+  app x := (Functor.Elements.homMk ((c x.unop.obj.unop).inl U).op
+    (Subtype.ext ((c x.unop.obj.unop).family_inl U x.unop.val.1))).op
+  naturality _ _ f := by
+    exact congrArg Quiver.Hom.op (Functor.Elements.hom_ext
+      (congrArg Quiver.Hom.op (Cylinder.inl_map U (c _) (c _) f.unop.hom.unop).symm))
 
 private def inrTrans : constantFunctor U Y n ⟶ cylinderFunctor U c Y n where
-  app x := ⟨(c x.obj).inr U, Subtype.ext ((c x.obj).family_inr U x.val.1)⟩
-  naturality _ _ f := PresheafElement.hom_ext (Cylinder.inr_map U _ _ f.hom).symm
+  app x := (Functor.Elements.homMk ((c x.unop.obj.unop).inr U).op
+    (Subtype.ext ((c x.unop.obj.unop).family_inr U x.unop.val.1))).op
+  naturality _ _ f := by
+    exact congrArg Quiver.Hom.op (Functor.Elements.hom_ext
+      (congrArg Quiver.Hom.op (Cylinder.inr_map U (c _) (c _) f.unop.hom.unop).symm))
 
 private theorem edge_mem {W : Set ((Δ[1] : SSet.{u}) ⟶ CategoryTheory.nerve C)}
     {E : Type u} [SmallCategory E] {G H : E ⥤ E} (α : G ⟶ H) (P : E ⥤ C)
@@ -265,7 +274,7 @@ private theorem edge_mem {W : Set ((Δ[1] : SSet.{u}) ⟶ CategoryTheory.nerve C
   convert h (t.obj 0) using 1
   refine SSet.yonedaEquiv.injective (Eq.trans ?_ (Equiv.apply_symm_apply _ _).symm)
   rw [← Category.assoc, SSet.yonedaEquiv_comp]
-  refine (congrArg ((nerveMap P).app (op ⦋1⦌)) 
+  refine (congrArg ((nerveMap P).app (op ⦋1⦌))
     (WeakExponentialLimit.cylinderEdge_nerveNatTransCylinder α t)).trans ?_
   exact ComposableArrows.ext₁ rfl rfl ((Category.id_comp _).trans (Category.comp_id _)).symm
 
@@ -280,8 +289,8 @@ theorem isEquivalenceAfterInverting_elementsOver_const
   refine isEquivalenceAfterInverting_of_section
     (v := (elementsOver (U.familyPresheaf Y)).map (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0).op) ?_
     (nerveNatTransCylinder (inlTrans U c Y n)) (nerveNatTransCylinder (inrTrans U c Y n))
-    (edge_mem _ (PresheafElement.π _) fun x => h₀ x.obj)
-    (edge_mem _ (PresheafElement.π _) fun x => h₁ x.obj)
+    (edge_mem _ ((Functor.Elements.π _).leftOp) fun x => h₀ x.unop.obj.unop)
+    (edge_mem _ ((Functor.Elements.π _).leftOp) fun x => h₁ x.unop.obj.unop)
     (ι₀_nerveNatTransCylinder _) (ι₁_nerveNatTransCylinder _) (ι₀_nerveNatTransCylinder _)
     (ι₁_nerveNatTransCylinder _)
   rw [← Functor.map_comp, ← op_comp, Subsingleton.elim (SimplexCategory.const ⦋0⦌ ⦋n⦌ 0 ≫ _) (𝟙 _),

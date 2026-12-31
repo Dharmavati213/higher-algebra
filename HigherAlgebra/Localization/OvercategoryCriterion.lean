@@ -8,6 +8,7 @@ import HigherAlgebra.Localization.IntervalReplacement
 import HigherAlgebra.Localization.InvertingEdgeClasses
 import HigherAlgebra.Quasicategories.HomotopyExtension
 import HigherAlgebra.SimplicialSet.FibrationBaseChange
+import HigherToposTheory.Chapter1.GeometricKanComparison
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter6.SpacesDescent.OriginalArrowKanLimit
 import LeanFormalizations.Quasicategories.OvercategoryRightFibration
@@ -41,6 +42,10 @@ universe u
 namespace HigherAlgebra.Localization
 
 variable {K D M : SSet.{u}}
+
+private local instance : simplicialGeometricWeakEquivalences.{u}.HasTwoOutOfThreeProperty := by
+  rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms]
+  infer_instance
 
 /-! ### The functor of overcategories -/
 
@@ -185,7 +190,6 @@ private theorem weakEquivalence_overMap [D.Quasicategory] [M.Quasicategory] {L :
     · rw [Category.assoc, Category.assoc, hk₁, pullback.lift_fst_assoc, Category.assoc,
         const_identity_overMap, Category.assoc, Category.assoc, reassoc_of% hk₃', hι,
         reassoc_of% hk₂'', hs]
-  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   refine simplicialGeometricWeakEquivalences.of_precomp _ _ hk₁' ?_
   rw [hc]
   exact simplicialGeometricWeakEquivalences.comp_mem _ _ hk₂' hk₃
@@ -267,7 +271,6 @@ private theorem weakEquivalence_rightMappingSpaceMap [D.Quasicategory] [M.Quasic
       rw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, reassoc_of% hj₁,
         reassoc_of% hk₁, hf, hm, ← hi₁, Category.assoc]
       exact congrArg (i ≫ ·) (pullback.lift_snd _ _ _).symm
-  have := hasTwoOutOfThreeProperty_simplicialGeometricWeakEquivalences.{u}
   refine simplicialGeometricWeakEquivalences.of_postcomp _ _ hj ?_
   change simplicialGeometricWeakEquivalences (m ≫ j)
   rw [hc]
