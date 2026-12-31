@@ -999,6 +999,48 @@ private theorem prism_side_classes
   · exact hh
   · exact hk
 
+private theorem prism_short_edge
+    {B : (∂Δ[3] : SSet.{u + 1}) ⟶ catInfinity.{u}} (i : Fin 4) (j : Fin 3)
+    {A D : SmallQuasicategory.{u}} (f : A.1 ⟶ D.1)
+    (hx : tetraVertex B (i.succAbove (j.succAbove 0)) = A)
+    (hy : tetraVertex B (i.succAbove (j.succAbove 1)) = D)
+    (hf : stdSimplex.δ j ≫ boundary.ι i ≫ B = ((catInfinity.edgeEquiv A D).symm f).val) :
+    (edgePath (j.succAbove 0) (j.succAbove 1) (j.succAboveOrderEmb.monotone (by decide)) ≫
+        tetraFaceMap B i (j.succAbove 0) (j.succAbove 1)) ≫
+        eqToHom (congrArg₂ (fun v w : catInfinitySimplicial.{u} ↦ v ⟶[SSet.{u+1}] w) hx hy) =
+      SSet.yonedaEquiv.symm (Edge.id ((catInfinity.homVertexEquiv A D).symm f)).edge := by
+  let e := (catInfinity.edgeEquiv A D).symm f
+  have h := tetraFaceEdge_const_at B i j hx hy (SSet.yonedaEquiv e.val)
+    (congrArg SSet.yonedaEquiv hf)
+    ((coherentNerveEdge_source e.val).symm.trans e.property.1)
+    ((coherentNerveEdge_target e.val).symm.trans e.property.2)
+  have he : coherentNerveEdgeEquiv _ _ e = (catInfinity.homVertexEquiv A D).symm f :=
+    (coherentNerveEdgeEquiv _ _).apply_symm_apply _
+  exact h.trans (congrArg (fun v : (A ⟶[SSet.{u+1}] D) _⦋0⦌ ↦
+    SSet.yonedaEquiv.symm (Edge.id v).edge) ((catInfinity.morphismPoint_eq_edgeEquiv e
+      ((coherentNerveEdge_source e.val).symm.trans e.property.1)
+      ((coherentNerveEdge_target e.val).symm.trans e.property.2)).trans he))
+
+/-- The two unwhiskered sides are the literal face transformations. -/
+private theorem prism_triangle_classes
+    (p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}) (i : Fin 3)
+    {A C D Z : SmallQuasicategory.{u}}
+    {f : A.1 ⟶ C.1} {g : C.1 ⟶ Z.1} {j : A.1 ⟶ D.1} {l : D.1 ⟶ Z.1}
+    {k m : A.1 ⟶ Z.1} (a : SSet.Homotopy k (f ≫ g)) (b : SSet.Homotopy k (j ≫ l))
+    (r : SSet.Homotopy (f ≫ g) m) (s : SSet.Homotopy (j ≫ l) m) :
+    let B := (boundary 3).ι ≫ prismSimplex i ≫ (β_ (Δ[2] : SSet.{u + 1}) Δ[1]).hom ≫ p
+    ∀ e : CoherentNerveBoundaryFillers.endpointHom B = (A ⟶[SSet.{u + 1}] Z),
+    let c := eqToHom e ≫ (catInfinity.homIsoULiftEquivalenceCore A Z).hom ≫
+      SSet.uliftFunctor.map (equivalenceCore ((ihom A.1).obj Z.1)).ι
+    Triangle (boundary.ι 2 ≫ B) f g k a →
+    Triangle (boundary.ι 1 ≫ B) j l k b →
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 0 1 ≫ c)).down = (natTransEdge r).edge →
+    (SSet.yonedaEquiv (coherentNerveTetrahedronSide B 1 1 ≫ c)).down = (natTransEdge s).edge →
+    natTransHom a ≫ natTransHom r = natTransHom b ≫ natTransHom s := by
+  intro B e c ha hb hr hs
+  exact prism_side_classes p i (natTransEdge a) (natTransEdge r) (natTransEdge b)
+    (natTransEdge s) c (triangle_face_readback 2 ha e) hr (triangle_face_readback 1 hb e) hs
+
 private theorem adjointableDiagrams_of_prismEquation
     (h : ∀ p : (Δ[1] : SSet.{u + 1}) ⊗ Δ[2] ⟶ catInfinity.{u}, PrismEquation p) :
     HASpec.adjointableDiagrams.{u} :=
