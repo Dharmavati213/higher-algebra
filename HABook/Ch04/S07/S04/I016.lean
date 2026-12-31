@@ -478,6 +478,117 @@ private theorem adjointableSquare_identity (left : Bool)
     · exact rightAdjointable_identitySquare h
     · exact leftAdjointable_identitySquare h
 
+private theorem triangle_class_unique {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+    {τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {k : C₀.1 ⟶ C₂.1}
+    {a b : SSet.Homotopy k (f ≫ g)}
+    (ha : Triangle τ f g k a) (hb : Triangle τ f g k b) :
+    natTransHom a = natTransHom b := by
+  obtain ⟨hf, hg, hk, ha⟩ := ha
+  obtain ⟨hf', hg', hk', hb⟩ := hb
+  let L := simplicialULiftExpComparison.{u, u + 1} C₀.1 C₂.1
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  have hinj : Function.Injective (L.app (op ⦋1⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance _)
+  have h := hinj (ha.symm.trans hb)
+  apply natTransHom_congr
+  exact curry_injective (SSet.yonedaEquiv.injective (congrArg ULift.down h))
+
+private def productEdge {m n : ℕ} {i i' : Fin (m + 1)} {j j' : Fin (n + 1)}
+    (hi : i ≤ i') (hj : j ≤ j') : (Δ[1] : SSet.{v}) ⟶ Δ[m] ⊗ Δ[n] :=
+  lift (stdSimplex.map (SimplexCategory.mkOfLe i i' hi))
+    (stdSimplex.map (SimplexCategory.mkOfLe j j' hj))
+
+private noncomputable def gridObj {m n : ℕ}
+    (p : (Δ[m] : SSet.{u + 1}) ⊗ Δ[n] ⟶ catInfinity.{u})
+    (i : Fin (m + 1)) (j : Fin (n + 1)) : SmallQuasicategory.{u} :=
+  catInfinity.vertexEquiv (p.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j))
+
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def gridEdge {m n : ℕ}
+    (p : (Δ[m] : SSet.{u + 1}) ⊗ Δ[n] ⟶ catInfinity.{u})
+    {i i' : Fin (m + 1)} {j j' : Fin (n + 1)} (hi : i ≤ i') (hj : j ≤ j') :
+    CoherentNerveEdge (show catInfinitySimplicial.{u} from gridObj p i j) (gridObj p i' j') := by
+  refine ⟨productEdge hi hj ≫ p, ?_, ?_⟩
+  · change catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ productEdge hi hj ≫ p)) = _
+    have h : stdSimplex.δ (1 : Fin 2) ≫ productEdge hi hj =
+        (SSet.const (stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j) :
+          (Δ[0] : SSet.{u + 1}) ⟶ Δ[m] ⊗ Δ[n]) := by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl)
+    rw [← Category.assoc, h, SSet.const_comp, SSet.yonedaEquiv_const]
+    rfl
+  · change catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ productEdge hi hj ≫ p)) = _
+    have h : stdSimplex.δ (0 : Fin 2) ≫ productEdge hi hj =
+        (SSet.const (stdSimplex.obj₀Equiv.symm i', stdSimplex.obj₀Equiv.symm j') :
+          (Δ[0] : SSet.{u + 1}) ⟶ Δ[m] ⊗ Δ[n]) := by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro k; fin_cases k; rfl)
+    rw [← Category.assoc, h, SSet.const_comp, SSet.yonedaEquiv_const]
+    rfl
+
+private noncomputable def gridFunctor {m n : ℕ}
+    (p : (Δ[m] : SSet.{u + 1}) ⊗ Δ[n] ⟶ catInfinity.{u})
+    {i i' : Fin (m + 1)} {j j' : Fin (n + 1)} (hi : i ≤ i') (hj : j ≤ j') :
+    (gridObj p i j).1 ⟶ (gridObj p i' j').1 :=
+  catInfinity.edgeEquiv _ _ (gridEdge p hi hj)
+
+private theorem gridFunctor_edge {m n : ℕ}
+    (p : (Δ[m] : SSet.{u + 1}) ⊗ Δ[n] ⟶ catInfinity.{u})
+    {i i' : Fin (m + 1)} {j j' : Fin (n + 1)} (hi : i ≤ i') (hj : j ≤ j') :
+    ((catInfinity.edgeEquiv (gridObj p i j) (gridObj p i' j')).symm (gridFunctor p hi hj)).val =
+      productEdge hi hj ≫ p := by
+  rw [gridFunctor, Equiv.symm_apply_apply]
+  rfl
+
+private theorem square_exists_comparison
+    (s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}) :
+    ∃ α : functorHomotopyObj
+        (gridFunctor s (by decide : (0 : Fin 2) ≤ 1) (le_refl 0) ≫
+          gridFunctor s (le_refl 1) (by decide : (0 : Fin 2) ≤ 1)) ≅
+      functorHomotopyObj (gridFunctor s (le_refl 0) (by decide : (0 : Fin 2) ≤ 1) ≫
+        gridFunctor s (by decide : (0 : Fin 2) ≤ 1) (le_refl 1)),
+      Represents s α := by
+  let G := gridFunctor s (by decide : (0 : Fin 2) ≤ 1) (le_refl 0)
+  let U := gridFunctor s (le_refl 0) (by decide : (0 : Fin 2) ≤ 1)
+  let V := gridFunctor s (le_refl 1) (by decide : (0 : Fin 2) ≤ 1)
+  let G' := gridFunctor s (by decide : (0 : Fin 2) ≤ 1) (le_refl 1)
+  let k := gridFunctor s (by decide : (0 : Fin 2) ≤ 1) (by decide : (0 : Fin 2) ≤ 1)
+  have leg {i i' j j' : Fin 2} {hi : i ≤ i'} {hj : j ≤ j'} {d : Fin 3} {a b : Fin 2}
+      (h : stdSimplex.δ d ≫ lift (stdSimplex.σ a) (stdSimplex.σ b) =
+        (productEdge hi hj : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1] ⊗ Δ[1])) :
+      stdSimplex.δ d ≫ lift (stdSimplex.σ a) (stdSimplex.σ b) ≫ s =
+        ((catInfinity.edgeEquiv (gridObj s i j) (gridObj s i' j')).symm
+          (gridFunctor s hi hj)).val := by
+    rw [gridFunctor_edge, ← Category.assoc, h]
+  obtain ⟨h₁, ht₁, hi₁⟩ := triangle_exists_homotopy
+    (lift (stdSimplex.σ 1) (stdSimplex.σ 0) ≫ s) G V k
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+  obtain ⟨h₂, ht₂, hi₂⟩ := triangle_exists_homotopy
+    (lift (stdSimplex.σ 0) (stdSimplex.σ 1) ≫ s) U G' k
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+    (leg (by
+      apply CartesianMonoidalCategory.hom_ext <;>
+        (apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro i; fin_cases i <;> rfl)))
+  let a := asIso (natTransHom h₁)
+  let b := asIso (natTransHom h₂)
+  refine ⟨a.symm ≪≫ b, k, h₁, h₂, ht₁, ht₂, ?_⟩
+  change a.hom ≫ a.inv ≫ b.hom = b.hom
+  exact a.hom_inv_id_assoc _
+
 end CatInfinity
 
 end HABook
