@@ -7,10 +7,11 @@ public import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherAlgebra.Quasicategory.CocartesianLifts
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.RelativeLimit
-import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
+import HigherToposTheory.Chapter3.CocartesianSliceExponentials
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 import HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import LeanFormalizations.Quasicategories.CartesianComposition
+import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 /-!
 # The projection of a product of quasicategories
@@ -82,29 +83,18 @@ private theorem isCocartesianEdge_point_iff (e : (Δ[1] : SSet.{u}) ⟶ C) :
 omit [C.Quasicategory] in
 private theorem isPullback_prod :
     IsPullback (fst C D) (snd C D) (terminal.from C) (terminal.from D) :=
-  ⟨⟨terminal.hom_ext _ _⟩, ⟨PullbackCone.IsLimit.mk _ (fun s ↦ lift s.fst s.snd)
-    (fun _ ↦ lift_fst _ _) (fun _ ↦ lift_snd _ _) fun _ _ h h' ↦
-      CartesianMonoidalCategory.hom_ext _ _ (h.trans (lift_fst _ _).symm)
-        (h'.trans (lift_snd _ _).symm)⟩⟩
+  .of_is_product' (tensorProductIsBinaryProduct C D) terminalIsTerminal
 
 /-- An edge of a product is coCartesian for the second projection if and only if its first component
 is an equivalence. -/
-theorem isCocartesianEdge_snd_iff [D.Quasicategory] (e : (Δ[1] : SSet.{u}) ⟶ C ⊗ D) :
+theorem isCocartesianEdge_snd_iff (e : (Δ[1] : SSet.{u}) ⟶ C ⊗ D) :
     IsCocartesianEdge (snd C D) e ↔ IsEquivalenceEdge (e ≫ fst C D) := by
-  have : InnerFibration (terminal.from C) := (quasicategory_iff_innerFibration C).1 inferInstance
-  have : (⊤_ SSet.{u}).Quasicategory := quasicategory_terminal
-  rw [← isCocartesianEdge_point_iff]
-  refine ⟨fun h ↦ ?_, HigherToposTheory.isCocartesianEdge_of_isPullback isPullback_prod _⟩
-  let d := Edge.mk' (SSet.yonedaEquiv e)
-  let i := Edge.id ((fst C D).app _ ((C ⊗ D).δ 1 (SSet.yonedaEquiv e)))
-  have hi : IsIso (HomotopyCategory.homMk i) := by
-    rw [HomotopyCategory.homMk_id]
-    infer_instance
-  have := isCocartesianEdge_map_of_isPullback isPullback_prod d
-    (by rwa [Edge.mk'_edge, Equiv.symm_apply_apply]) i
-    (isCocartesianEdge_of_isIso_homMk _ i)
-    (SSet.yonedaEquiv.symm.injective (terminal.hom_ext _ _))
-  rwa [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, Edge.mk'_edge, Equiv.symm_apply_apply] at this
+  have h : HigherToposTheory.IsCocartesianFibration (terminal.from C) :=
+    (HigherToposTheory.isCocartesianFibration_iff_shared _).2
+      (LeanFormalizations.Quasicategories.cocartesianFibrations_of_isTerminal _ terminalIsTerminal)
+  rw [HigherToposTheory.CocartesianSliceExponentials.isCocartesianEdge_iff_of_isPullback h
+      isPullback_prod,
+    isCocartesianEdge_point_iff]
 
 /-- A square in a product is a limit relative to the second projection if two opposite edges of its
 first component are equivalences. -/

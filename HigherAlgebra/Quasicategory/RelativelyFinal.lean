@@ -17,7 +17,9 @@ import LeanFormalizations.Quasicategories.CocartesianInverseEdges
 
 Let `p : X ⟶ S`. An object `x` of `X` is final relative to `p` if every simplex of positive
 dimension of `S` whose boundary is lifted to `X` with last vertex `x` lifts to `X`, compatibly with
-the lift of the boundary (`IsRelativelyFinal`). For maps to a point these are the final objects.
+the lift of the boundary (`IsRelativelyFinal`). For maps to a point these are the final objects. The
+dual condition, with the first vertex, describes relatively initial objects
+(`HigherToposTheory.isRelativeInitialVertex_iff_boundary`).
 
 * An object is final relative to `p` if and only if it is a product relative to `p` of the empty
   family (`isRelativeProduct_iff_isRelativelyFinal`).
@@ -64,7 +66,7 @@ private def liftableEdges (p : X ⟶ S) : Set ((Δ[1] : SSet.{u}) ⟶ S) :=
 /-- Let `b` be a homotopy with values in `S` and `a` a lift of its start to `X`. If every edge of
 the homotopy has coCartesian lifts, then the homotopy lifts to a homotopy that starts with `a` and
 consists of coCartesian edges. -/
-theorem exists_cocartesian_cylinder [InnerFibration p] [S.Quasicategory] {K : SSet.{u}}
+private theorem exists_cocartesian_cylinder [InnerFibration p] [S.Quasicategory] {K : SSet.{u}}
     (a : K ⟶ X) (b : K ⊗ Δ[1] ⟶ S) (w : a ≫ p = ι₀ ≫ b)
     (h : ∀ (k : K _⦋0⦌) (x : (Δ[0] : SSet.{u}) ⟶ X),
       stdSimplex.δ 1 ≫ lift (SSet.const k) (𝟙 _) ≫ b = x ≫ p →
@@ -219,8 +221,8 @@ private theorem exists_cylinder_extension [InnerFibration p] [S.Quasicategory] {
 /-! ### Detecting relatively final objects -/
 
 /-- A coCartesian edge over a degenerate edge is Cartesian. -/
-private theorem isCartesianEdge_of_comp_eq_const [X.Quasicategory] [S.Quasicategory]
-    [InnerFibration p] {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsCocartesianEdge p e) {s : S _⦋0⦌}
+private theorem isCartesianEdge_of_comp_eq_const [S.Quasicategory] [InnerFibration p]
+    {e : (Δ[1] : SSet.{u}) ⟶ X} (he : IsCocartesianEdge p e) {s : S _⦋0⦌}
     (hs : e ≫ p = SSet.const s) : IsCartesianEdge p e := by
   rw [HigherToposTheory.isCartesianEdge_iff_shared]
   apply LeanFormalizations.Quasicategories.isCartesianEdge_of_invStruct
@@ -263,7 +265,7 @@ private theorem lift_const_whiskerRight {K L : SSet.{u}} (f : K ⟶ L) (k : K _�
 `S₁`, and suppose that all edges of the homotopy have coCartesian lifts to `X`. If the base change
 of `p` to `S₁` has the lifting property for the boundaries of simplices of positive dimension, then
 its objects are final relative to `p`. -/
-theorem isRelativelyFinal_of_isPullback [X.Quasicategory] [S.Quasicategory] [InnerFibration p]
+theorem isRelativelyFinal_of_isPullback [S.Quasicategory] [InnerFibration p]
     {S₁ X₁ : SSet.{u}} {i : S₁ ⟶ S} {r : S ⟶ S₁} {H : S ⊗ Δ[1] ⟶ S} (h₀ : ι₀ ≫ H = 𝟙 S)
     (h₁ : ι₁ ≫ H = r ≫ i) (hi : i ▷ _ ≫ H = fst _ _ ≫ i)
     (hH : ∀ x : X _⦋0⦌, ∃ e : (Δ[1] : SSet.{u}) ⟶ X, stdSimplex.δ 1 ≫ e = SSet.const x ∧
@@ -397,8 +399,8 @@ private theorem inr_comp_boundary {n : ℕ}
 
 /-- The inclusion of the empty simplicial set in a point is initial for `x`, relative to `p`, if and
 only if `x` is final relative to `p`. -/
-theorem isRelativelyInitial_iff_isRelativelyFinal {A B : SSet.{u}} (hA : IsInitial A) (e : Δ[0] ≅ B)
-    {k : A ⟶ B} {d : B ⟶ X} {x : X _⦋0⦌} (hd : e.hom ≫ d = SSet.const x) :
+private theorem isRelativelyInitial_iff_isRelativelyFinal {A B : SSet.{u}} (hA : IsInitial A)
+    (e : Δ[0] ≅ B) {k : A ⟶ B} {d : B ⟶ X} {x : X _⦋0⦌} (hd : e.hom ≫ d = SSet.const x) :
     IsRelativelyInitial p k d ↔ IsRelativelyFinal p x := by
   let J := HigherToposTheory.simplicialJoinBifunctor.{u}
   have hJ {K K' L L' M M' : SSet.{u}} (f : K ⟶ L) (g : L ⟶ M) (f' : K' ⟶ L') (g' : L' ⟶ M') :

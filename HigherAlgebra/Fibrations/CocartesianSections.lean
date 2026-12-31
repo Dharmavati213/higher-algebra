@@ -16,8 +16,8 @@ import HigherToposTheory.Chapter6.GeometricMorphismDuality
 
 Let `q : E ⟶ B` be a coCartesian fibration. For `b : A ⟶ B` we consider the ∞-category
 `sections hq b` of coCartesian sections of `q` over `b`, that is, of maps `A ⟶ E` over `B` that send
-each edge to a coCartesian edge. It is defined by the Cartesian sections of the opposite map, and
-`sectionFamily` describes the maps from `T.op` to it as maps `A ⊗ T ⟶ E`.
+each edge to a coCartesian edge. It is defined by the Cartesian sections of the opposite map. In the
+proofs we describe the maps from `T.op` to it as maps `A ⊗ T ⟶ E`.
 
 ## Main results
 
@@ -54,17 +54,17 @@ variable {A A' B T T' : SSet.{u}} {q : E ⟶ B}
 
 /-- The map `φ : A ⊗ T ⟶ E` over `i : A ⟶ B` is a family of coCartesian sections of `q` over `A`
 with parameters in `T`: the edges of `A` go to coCartesian edges for each parameter. -/
-@[expose] def IsSectionFamily (q : E ⟶ B) (i : A ⟶ B) (φ : A ⊗ T ⟶ E) : Prop :=
+private def IsSectionFamily (q : E ⟶ B) (i : A ⟶ B) (φ : A ⊗ T ⟶ E) : Prop :=
   φ ≫ q = fst A T ≫ i ∧ ∀ (e : (Δ[1] : SSet.{u}) ⟶ A) (v : T _⦋0⦌),
     IsCocartesianEdge q (lift e (SSet.const v) ≫ φ)
 
 /-- The section with parameter `x` in a family of sections. -/
-theorem IsSectionFamily.section_comp {i : A ⟶ B} {φ : A ⊗ T ⟶ E} (h : IsSectionFamily q i φ)
+private theorem IsSectionFamily.section_comp {i : A ⟶ B} {φ : A ⊗ T ⟶ E} (h : IsSectionFamily q i φ)
     (x : T _⦋0⦌) : (lift (𝟙 A) (SSet.const x) ≫ φ) ≫ q = i := by
   rw [Category.assoc, h.1, lift_fst_assoc, Category.id_comp]
 
 /-- Each section in a family of coCartesian sections is coCartesian. -/
-theorem IsSectionFamily.isCocartesianEdge_section {i : A ⟶ B} {φ : A ⊗ T ⟶ E}
+private theorem IsSectionFamily.isCocartesianEdge_section {i : A ⟶ B} {φ : A ⊗ T ⟶ E}
     (h : IsSectionFamily q i φ) (x : T _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ A) :
     IsCocartesianEdge q (e ≫ lift (𝟙 A) (SSet.const x) ≫ φ) := by
   have h' : e ≫ lift (𝟙 A) (SSet.const x) = lift e (SSet.const x) := by
@@ -160,7 +160,7 @@ private theorem opTensorIso_hom_snd : (opTensorIso A T).hom ≫ snd _ _ = opFunc
 
 /-- The family of coCartesian sections that corresponds to a map to the simplicial set of
 sections. -/
-noncomputable def sectionFamily (g : T.op ⟶ sections hq b) : A ⊗ T ⟶ E :=
+private noncomputable def sectionFamily (g : T.op ⟶ sections hq b) : A ⊗ T ⟶ E :=
   unopTensor (familyMap hq b g)
 
 private theorem op_sectionFamily (g : T.op ⟶ sections hq b) :
@@ -168,7 +168,7 @@ private theorem op_sectionFamily (g : T.op ⟶ sections hq b) :
   op_unopTensor _
 
 /-- The map of `sectionFamily` is a family of coCartesian sections. -/
-theorem isSectionFamily_sectionFamily (g : T.op ⟶ sections hq b) :
+private theorem isSectionFamily_sectionFamily (g : T.op ⟶ sections hq b) :
     IsSectionFamily q b (sectionFamily hq b g) := by
   constructor
   · apply opFunctor_map_injective
@@ -183,14 +183,14 @@ theorem isSectionFamily_sectionFamily (g : T.op ⟶ sections hq b) :
       (unopEdge_const (opObjEquiv.symm v)).symm))
 
 /-- A map to the simplicial set of sections is determined by its family. -/
-theorem sectionFamily_injective : Function.Injective (sectionFamily (T := T) hq b) := by
+private theorem sectionFamily_injective : Function.Injective (sectionFamily (T := T) hq b) := by
   intro g g' h
   have h₁ := congrArg opFunctor.map h
   rw [op_sectionFamily, op_sectionFamily, cancel_epi] at h₁
   exact familyMap_injective hq b h₁
 
 /-- Every family of coCartesian sections comes from a map to the simplicial set of sections. -/
-theorem exists_sectionFamily_eq {φ : A ⊗ T ⟶ E} (hφ : IsSectionFamily q b φ) :
+private theorem exists_sectionFamily_eq {φ : A ⊗ T ⟶ E} (hφ : IsSectionFamily q b φ) :
     ∃ g : T.op ⟶ sections hq b, sectionFamily hq b g = φ := by
   obtain ⟨g, hg⟩ := exists_familyMap_eq hq b (φ := (opTensorIso A T).inv ≫ opFunctor.map φ) (by
       rw [Category.assoc, ← Functor.map_comp, hφ.1, Functor.map_comp, ← opTensorIso_hom_fst,
@@ -210,14 +210,14 @@ theorem exists_sectionFamily_eq {φ : A ⊗ T ⟶ E} (hφ : IsSectionFamily q b 
   rw [op_sectionFamily, hg, Iso.hom_inv_id_assoc]
 
 /-- `sectionFamily` is natural in the parameters. -/
-theorem sectionFamily_comp (j : T ⟶ T') (g : T'.op ⟶ sections hq b) :
+private theorem sectionFamily_comp (j : T ⟶ T') (g : T'.op ⟶ sections hq b) :
     sectionFamily hq b (opFunctor.map j ≫ g) = A ◁ j ≫ sectionFamily hq b g := by
   apply opFunctor_map_injective
   rw [Functor.map_comp, op_sectionFamily, op_sectionFamily, familyMap_precomp]
   rfl
 
 /-- The family of a restriction is the restriction of the family. -/
-theorem sectionFamily_restriction (i : A' ⟶ A) (g : T.op ⟶ sections hq b) :
+private theorem sectionFamily_restriction (i : A' ⟶ A) (g : T.op ⟶ sections hq b) :
     sectionFamily hq (i ≫ b) (g ≫ sectionsRestriction hq b i) =
       i ▷ T ≫ sectionFamily hq b g := by
   apply opFunctor_map_injective
@@ -401,8 +401,8 @@ private def opEdge {X : SSet.{u}} {x y : X _⦋0⦌} (e : Edge x y) :
 /-- Suppose that the restriction of coCartesian sections along `i : A' ⟶ A` is an equivalence. Then
 each coCartesian section `t` over `A'` is homotopic, through equivalences, to the restriction of a
 coCartesian section `s` over `A`. -/
-theorem exists_section_of_categoricalEquivalences [E.Quasicategory] {A A' B : SSet.{u}}
-    {q : E ⟶ B} (hq : IsCartesianFibration (opFunctor.map q)) (b : A ⟶ B) (i : A' ⟶ A)
+theorem exists_section_of_categoricalEquivalences {A A' B : SSet.{u}} {q : E ⟶ B}
+    (hq : IsCartesianFibration (opFunctor.map q)) (b : A ⟶ B) (i : A' ⟶ A)
     (hR : categoricalEquivalences (sectionsRestriction hq b i)) {t : A' ⟶ E}
     (ht : t ≫ q = i ≫ b) (ht' : ∀ e : (Δ[1] : SSet.{u}) ⟶ A', IsCocartesianEdge q (e ≫ t)) :
     ∃ (s : A ⟶ E) (φ : A' ⊗ Δ[1] ⟶ E), s ≫ q = b ∧
@@ -412,8 +412,7 @@ theorem exists_section_of_categoricalEquivalences [E.Quasicategory] {A A' B : SS
             (Edge.mk' (SSet.yonedaEquiv (lift (SSet.const a) (𝟙 _) ≫ φ))).InvStruct := by
   have : (sections hq b).Quasicategory := quasicategory_flatMapOver_natural _ hq
   have : (sections hq (i ≫ b)).Quasicategory := quasicategory_flatMapOver_natural _ hq
-  obtain ⟨g, -, hg⟩ := (categoricalEquivalences_iff_exists_inverse
-    _).1 hR
+  obtain ⟨g, -, hg⟩ := (categoricalEquivalences_iff_exists_inverse _).1 hR
   obtain ⟨H, hH₀, hH₁⟩ :=
     LeanFormalizations.Quasicategories.exists_coherentCylinder_of_functionSpaceIsoClass_eq hg
   let o : (Δ[0] : SSet.{u}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0

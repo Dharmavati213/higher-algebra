@@ -19,8 +19,8 @@ A cone is a limit relative to `p` if and only if the inclusion of its diagram is
 operations on this one condition.
 
 * Left anodyne maps are initial for all diagrams (`isRelativelyInitial_of_leftAnodyneExtensions`).
-* Initial maps can be composed (`IsRelativelyInitial.comp`) and cancelled on both sides
-  (`IsRelativelyInitial.of_comp_right`, `IsRelativelyInitial.of_comp_left`).
+* Initial maps can be composed (`IsRelativelyInitial.comp`) and cancelled
+  (`IsRelativelyInitial.of_comp_left`).
 * They are stable under pushouts and coproducts (`IsRelativelyInitial.of_isPushout`,
   `IsRelativelyInitial.of_cofan`).
 
@@ -130,7 +130,7 @@ theorem IsRelativelyInitial.hasLift {p : X ⟶ S} {k : A ⟶ B} {d : B ⟶ X}
 
 /-- If all joined lifting problems for boundaries of simplices whose restriction to `B` is the
 diagram `d` have a solution, then `k` is initial for `d`. -/
-theorem isRelativelyInitial_of_hasLift {p : X ⟶ S} {k : A ⟶ B} {d : B ⟶ X}
+private theorem isRelativelyInitial_of_hasLift {p : X ⟶ S} {k : A ⟶ B} {d : B ⟶ X}
     (h : ∀ {U V : SSet.{u}} (j : U ⟶ V) [Mono j] (P : JoinLiftingProblem j k p),
       simplicialJoinInr U B ≫ P.left = d → P.HasLift) : IsRelativelyInitial p k d := by
   refine (HigherToposTheory.trivialKanFibrations_iff _).2 fun m ↦ ?_
@@ -138,7 +138,7 @@ theorem isRelativelyInitial_of_hasLift {p : X ⟶ S} {k : A ⟶ B} {d : B ⟶ X}
     (h _ _ (JoinLiftingProblem.inr_ofOvercategory_left sq))⟩
 
 /-- Every map is initial for every diagram relative to the identity. -/
-theorem isRelativelyInitial_id (k : A ⟶ B) (d : B ⟶ X) : IsRelativelyInitial (𝟙 X) k d :=
+private theorem isRelativelyInitial_id (k : A ⟶ B) (d : B ⟶ X) : IsRelativelyInitial (𝟙 X) k d :=
   isRelativelyInitial_of_hasLift fun _ _ P _ ↦
     ⟨P.base, by rw [P.w_left, Category.comp_id], by rw [P.w_right, Category.comp_id],
       Category.comp_id _⟩
@@ -185,7 +185,7 @@ theorem IsRelativelyInitial.comp {p : X ⟶ S} {k : A ⟶ B} {l : B ⟶ C} {d : 
 
 /-- Let `l` be initial for `d`. A map on `V ⋆ B` that extends the restriction of `d` along `l`
 extends to a map on `V ⋆ C` that extends `d` and lies over a given map to `S`. -/
-theorem IsRelativelyInitial.exists_extension {p : X ⟶ S} {l : B ⟶ C} {d : C ⟶ X}
+private theorem IsRelativelyInitial.exists_extension {p : X ⟶ S} {l : B ⟶ C} {d : C ⟶ X}
     (hl : IsRelativelyInitial p l d) {V : SSet.{u}} (b : simplicialJoin V B ⟶ X)
     (s : simplicialJoin V C ⟶ S) (hb : simplicialJoinInr V B ≫ b = l ≫ d)
     (hs : simplicialJoinInr V C ≫ s = d ≫ p)
@@ -217,7 +217,7 @@ theorem IsRelativelyInitial.exists_extension {p : X ⟶ S} {l : B ⟶ C} {d : C 
 
 /-- If `l` is initial for `d` relative to `p`, and also for `d ≫ p` relative to a point, then an
 initial map `k ≫ l` for `d` gives an initial map `k` for `l ≫ d`. -/
-theorem IsRelativelyInitial.of_comp_right {p : X ⟶ S} {k : A ⟶ B} {l : B ⟶ C} {d : C ⟶ X}
+private theorem IsRelativelyInitial.of_comp_right {p : X ⟶ S} {k : A ⟶ B} {l : B ⟶ C} {d : C ⟶ X}
     (hkl : IsRelativelyInitial p (k ≫ l) d) (hl : IsRelativelyInitial p l d)
     (hl' : IsRelativelyInitial (stdSimplex.isTerminalObj₀.from S) l (d ≫ p)) :
     IsRelativelyInitial p k (l ≫ d) := by
@@ -505,7 +505,7 @@ theorem IsRelativelyInitial.of_cofan {J : Type u} {F G : J → SSet.{u}} {b : �
 
 /-- Let `A ⟶ B` be a monomorphism. The map of cones `A◁ ⟶ B◁` is initial for all diagrams relative
 to an inner fibration, since both cone points are initial. -/
-theorem isRelativelyInitial_simplicialLeftConeFunctor_map (p : X ⟶ S) [InnerFibration p]
+private theorem isRelativelyInitial_simplicialLeftConeFunctor_map (p : X ⟶ S) [InnerFibration p]
     (k : A ⟶ B) [Mono k] (c : simplicialLeftCone B ⟶ X) :
     IsRelativelyInitial p (simplicialLeftConeFunctor.map k) c := by
   have hA := LeanFormalizations.Quasicategories.leftAnodyneExtensions_simplicialJoinInl_point A

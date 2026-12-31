@@ -461,8 +461,8 @@ private theorem mono_discreteConeLeg {J : Type u} (j : J) : Mono (discreteConeLe
   exact @mono_comp _ _ _ _ _ (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).inv
     inferInstance _ h
 
-private theorem isRelativelyInitial_discreteConeLeg [S.Quasicategory] (p : X ⟶ S)
-    [InnerFibration p] {J : Type u} (j : J) (c : simplicialLeftCone (nerve (Discrete J)) ⟶ X) :
+private theorem isRelativelyInitial_discreteConeLeg (p : X ⟶ S) [InnerFibration p]
+    {J : Type u} (j : J) (c : simplicialLeftCone (nerve (Discrete J)) ⟶ X) :
     IsRelativelyInitial p (discreteConeLeg j) c := by
   have := mono_discreteConeLeg j
   refine IsRelativelyInitial.of_comp_left (k := stdSimplex.δ 1) ?_

@@ -77,19 +77,6 @@ theorem exists_source_transport (hp : IsCategoricalFibration p) {y : X _⦋0⦌}
   subst hk
   exact exists_compStruct_map_eq p k d τ
 
-/-- The edge of a product with given components. -/
-private def prodEdge {C D : SSet.{u}} {a b : C _⦋0⦌} {m n : D _⦋0⦌} (e : Edge a b) (f : Edge m n) :
-    Edge (X := C ⊗ D) (a, m) (b, n) :=
-  Edge.mk (X := C ⊗ D) (e.edge, f.edge) (Prod.ext e.src_eq f.src_eq) (Prod.ext e.tgt_eq f.tgt_eq)
-
-/-- The triangle of a product with given components. -/
-private def prodCompStruct {C D : SSet.{u}} {a b c : C _⦋0⦌} {m n o : D _⦋0⦌} {e : Edge a b}
-    {f : Edge b c} {g : Edge a c} {e' : Edge m n} {f' : Edge n o} {g' : Edge m o}
-    (τ : Edge.CompStruct e f g) (σ : Edge.CompStruct e' f' g') :
-    Edge.CompStruct (prodEdge e e') (prodEdge f f') (prodEdge g g') :=
-  Edge.CompStruct.mk (X := C ⊗ D) (τ.simplex, σ.simplex) (Prod.ext τ.d₂ σ.d₂)
-    (Prod.ext τ.d₀ σ.d₀) (Prod.ext τ.d₁ σ.d₁)
-
 /-- **Transport of one component of the source.** Let `p : X ⟶ C ⊗ D` be a categorical fibration and
 let `u : c ⟶ c'` be an equivalence whose target is the component of `p(y)` in `C`. There is an
 equivalence `k : y₁ ⟶ y` over `u` and over a degenerate edge of `D`. Every edge `d` with source `y`
@@ -107,16 +94,16 @@ theorem exists_source_transport_prod {C D : SSet.{u}} [C.Quasicategory] [D.Quasi
             (p ≫ snd C D).app _ d₁.edge = (p ≫ snd C D).app _ d.edge := by
   obtain ⟨I⟩ := hu
   let m := (p ≫ snd C D).app _ y
-  let U : Edge (X := C ⊗ D) (c, m) (p.app _ y) := prodEdge u (Edge.id m)
+  let U : Edge (X := C ⊗ D) (c, m) (p.app _ y) := u.tensor (Edge.id m)
   have hU : Nonempty U.InvStruct :=
-    ⟨⟨prodEdge I.inv (Edge.id m), prodCompStruct I.homInvId (Edge.CompStruct.idCompId m),
-      prodCompStruct I.invHomId (Edge.CompStruct.idCompId m)⟩⟩
+    ⟨⟨I.inv.tensor (Edge.id m), I.homInvId.tensor (Edge.CompStruct.idCompId m),
+      I.invHomId.tensor (Edge.CompStruct.idCompId m)⟩⟩
   have : (C ⊗ D).Quasicategory := quasicategory_of_innerFibration (snd C D)
   obtain ⟨y₁, k, hk, hy, hk', H⟩ := exists_source_transport hp U hU
   refine ⟨y₁, k, hk, congrArg Prod.fst hy, congrArg Prod.snd hk', fun z d v ⟨τ⟩ ↦ ?_⟩
-  let V : Edge (X := C ⊗ D) (c, m) (p.app _ z) := prodEdge v (d.map (p ≫ snd C D))
+  let V : Edge (X := C ⊗ D) (c, m) (p.app _ z) := v.tensor (d.map (p ≫ snd C D))
   obtain ⟨d₁, hd₁, h⟩ := H z d V
-    ⟨prodCompStruct τ (Edge.CompStruct.idComp (d.map (p ≫ snd C D)))⟩
+    ⟨τ.tensor (Edge.CompStruct.idComp (d.map (p ≫ snd C D)))⟩
   have h₁ := congrArg Prod.fst h
   have h₂ := congrArg Prod.snd h
   exact ⟨d₁, hd₁, h₁, h₂⟩

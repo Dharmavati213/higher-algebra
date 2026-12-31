@@ -186,7 +186,7 @@ theorem eq_horn22LeftConeIsoSquare_hom
     horn22LeftConeIsoSquare.hom
 
 /-- The end point of a leg is the vertex of the horn. -/
-theorem δ_zero_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
+private theorem δ_zero_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
     stdSimplex.δ 0 ≫ squareLeg v = v ≫ squareHorn :=
   δ_zero_coneLeg _ v
 
