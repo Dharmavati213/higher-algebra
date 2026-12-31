@@ -7,7 +7,6 @@ public import HigherToposTheory.Chapter2.Bifibrations
 public import HigherToposTheory.Chapter3.MarkedHornSliceGenerators
 public import HigherToposTheory.Chapter3.SourceWeakSaturation
 import HigherAlgebra.Quasicategory.DiscreteCone
-import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter1.SourceWeakSaturationIntersections
 import HigherToposTheory.Chapter1.WeakSaturationMinimality
@@ -23,7 +22,8 @@ A generator is a map `j : U ⟶ V` of marked simplicial sets together with a map
 sends marked edges into `MS`. The map `MarkedOver.cell j b hb` is `j` as a map in `MarkedOver MS`.
 The families are the constructors of `patternAnodyneGenerators`. A constructor and
 `patternAnodyneGenerators_le` show that a given generator is pattern-anodyne. The condition on `b`
-is proved with `MarkedOver.comp_mem_of_mem_ofEdges` or `MarkedOver.comp_mem_of_edge`.
+is proved with `MarkedOver.comp_mem_of_mem_ofEdges` or, for one marked edge, with
+`MarkedSSet.stdSimplex_one_comp_mem`.
 
 Most results only need that `MS` contains the constant edges. For a categorical pattern this is
 `IsCategoricalPattern.const_mem`.
@@ -81,14 +81,6 @@ theorem comp_mem_of_mem_ofEdges (hMS : ∀ s : S _⦋0⦌, SSet.const s ∈ MS) 
     {E : Set ((Δ[1] : SSet.{u}) ⟶ V)} {b : V ⟶ S} (hE : ∀ e ∈ E, e ≫ b ∈ MS) :
     ∀ e ∈ (ofEdges V E).marked, e ≫ b ∈ MS :=
   fun _ he ↦ (ofEdgesLift E ⟨S, MS, hMS⟩ b hE).map_mem he
-
-/-- An edge in `MS` sends all edges of `Δ[1]` into `MS`. -/
-theorem comp_mem_of_edge (hMS : ∀ s : S _⦋0⦌, SSet.const s ∈ MS) {b : (Δ[1] : SSet.{u}) ⟶ S}
-    (hb : b ∈ MS) (e : (Δ[1] : SSet.{u}) ⟶ Δ[1]) : e ≫ b ∈ MS := by
-  obtain rfl | ⟨i, rfl⟩ := stdSimplex_one_edge_eq_id_or_const e
-  · rwa [Category.id_comp]
-  · rw [SSet.const_comp]
-    exact hMS _
 
 end MarkedOver
 
