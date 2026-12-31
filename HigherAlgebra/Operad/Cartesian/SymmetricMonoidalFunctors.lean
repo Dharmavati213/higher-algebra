@@ -18,6 +18,7 @@ import HigherAlgebra.Operad.SymmetricMonoidal
 import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter5.AccessibleCompactRestriction
+import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter6.GeometricMorphismDuality
 import HigherToposTheory.Chapter6.UniversalColimits
 
@@ -49,16 +50,6 @@ open scoped Simplicial
 universe u
 
 namespace HigherAlgebra.Operad
-
-/-- Two maps are homotopic if and only if the corresponding vertices of the function space are
-isomorphic in the homotopy category. -/
-private theorem areHomotopic_iff_nonempty_iso {C D : SSet.{u}} {F G : C ⟶ D} :
-    AreHomotopic F G ↔ Nonempty (HomotopyCategory.mk (functionSpaceVertexEquiv C D F) ≅
-      HomotopyCategory.mk (functionSpaceVertexEquiv C D G)) := by
-  rw [AreHomotopic,
-    HigherToposTheory.functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
-    HigherToposTheory.functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-  exact Iff.rfl
 
 /-- A functor that is homotopic to a functor that preserves finite products preserves finite
 products. -/
@@ -137,7 +128,7 @@ theorem IsSubsetDiagramObject.essImage_restrictSymmetricMonoidal_iff
   · rintro ⟨y, ⟨i⟩⟩
     obtain ⟨y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective y
     refine preservesFiniteProductDiagrams_of_areHomotopic (property_of_hom ψ y)
-      (areHomotopic_iff_nonempty_iso.2 ⟨?_⟩)
+      ((HigherToposTheory.areHomotopic_iff_nonempty_iso _ _).2 ⟨?_⟩)
     rw [Equiv.apply_symm_apply]
     exact i
   · intro hG

@@ -12,6 +12,7 @@ import HigherAlgebra.Quasicategories.TransformationComponents
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.TransportFamilies
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter7.ConnectedPointedObjects
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
@@ -162,11 +163,6 @@ theorem IsCartesianMonoidal.hasFinalUnit (h : IsCartesianMonoidal p)
   obtain ⟨K₀, H₀, hK₀, hH₀⟩ := exists_isTensorChoice_zero hp hz
   exact Equiv.apply_symm_apply SSet.yonedaEquiv z ▸ (h _ T K₀ H₀ K H hK₀ hH₀ hK hT).1
 
-private theorem nonempty_edge_of_isFinal {C : SSet.{u}} {z : C _⦋0⦌} (hz : IsFinal C z)
-    (x : C _⦋0⦌) : Nonempty (Edge x z) := by
-  obtain ⟨f, h₀, h₁⟩ := hz.exists_hom x
-  exact ⟨Edge.mk f h₀ h₁⟩
-
 /-- Let `p` be a Cartesian symmetric monoidal ∞-category with fiber `C` over `⟨1⟩`. For a suitable
 tensor product `T`, each pair `b` of objects of `C` has maps `a 0` and `a 1` such that `a i` is an
 isomorphism in the entry `i` and goes to a unit in the other entry, and such that the maps
@@ -199,8 +195,8 @@ theorem IsCartesianMonoidal.exists_exhibitsProduct (h : IsCartesianMonoidal p)
       (HomotopyCategory.mk ((nerveFiberι p _).app (op ⦋0⦌) z)) := by
     obtain ⟨W, -, m, -, hm⟩ := hK₀.exists_natTrans hH₀
     exact ⟨_, _, hm (.mk (stdSimplex.objEquiv.symm (𝟙 _)))⟩
-  obtain ⟨tc⟩ : Nonempty (Edge c z) := nonempty_edge_of_isFinal he c
-  obtain ⟨td⟩ : Nonempty (Edge d z) := nonempty_edge_of_isFinal he d
+  obtain ⟨tc⟩ : Nonempty (Edge c z) := HigherToposTheory.exists_edge_to_isFinal he c
+  obtain ⟨td⟩ : Nonempty (Edge d z) := HigherToposTheory.exists_edge_to_isFinal he d
   let ac : Edge (X := nerveFiber p (.obj 1) ⊗ nerveFiber p (.obj 1)) (c, d) (c, z) :=
     Edge.mk ((Edge.id c).edge, td.edge) (Prod.ext (Edge.id c).src_eq td.src_eq)
       (Prod.ext (Edge.id c).tgt_eq td.tgt_eq)
