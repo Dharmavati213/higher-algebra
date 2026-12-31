@@ -5,9 +5,15 @@ import HigherAlgebra.Quasicategories.AdjointableSquarePasting
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
+import all HigherToposTheory.Chapter3.CatInfinityTriangles
+import all HigherToposTheory.Chapter4.IdempotentCoherence
+import HigherToposTheory.Chapter5.RealizedCoherentBoundary
+import all HigherToposTheory.Chapter5.TwoVariableHomEdges
 
 open CategoryTheory EnrichedCategory MonoidalCategory MonoidalClosed Opposite HigherToposTheory SSet
 open CartesianMonoidalCategory (fst lift)
+open HigherToposTheory.CoherentNerveBoundaryFillers
+open HigherToposTheory.RealizedCoherentBoundary
 open LeanFormalizations.Quasicategories HigherAlgebra.Quasicategories
 open scoped Simplicial
 
@@ -334,6 +340,143 @@ private theorem triangle_exists_homotopy {C₀ C₁ C₂ : SmallQuasicategory.{u
       apply Edge.ext
       exact hh
     rwa [hhom]
+
+set_option maxHeartbeats 600000 in
+private theorem triangle_degenerate_class {C₀ C₁ C₂ : SmallQuasicategory.{u}}
+    {τ : (Δ[2] : SSet.{u + 1}) ⟶ catInfinity.{u}}
+    {f : C₀.1 ⟶ C₁.1} {g : C₁.1 ⟶ C₂.1} {k : C₀.1 ⟶ C₂.1}
+    {h : SSet.Homotopy k (f ≫ g)} (ht : Triangle τ f g k h)
+    (e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}) (i : Fin 2)
+    (hτ : τ = stdSimplex.σ i ≫ e) (hk : k = f ≫ g) :
+    natTransHom h = eqToHom (congrArg functorHomotopyObj hk) := by
+  obtain ⟨hf, hg, hl, ht⟩ := ht
+  let b := (boundary 2).ι ≫ τ
+  let t : CoherentNerveBoundaryFillers.NerveFillers b := ⟨τ, rfl⟩
+  let w := catInfinity.twoSimplexEquiv b hf hg hl t
+  have h₀ : (boundaryAdjunct b).obj (boundaryVertex 1 0) = C₀ :=
+    catInfinity.boundaryObj_eq (i := 2) (j := 0) b hf
+  have h₂ : (boundaryAdjunct b).obj (boundaryVertex 1 2) = C₂ :=
+    catInfinity.boundaryObj_eq (i := 0) (j := 1) b hg
+  have hHom : CoherentNerveBoundaryFillers.endpointHom b = (C₀ ⟶[SSet.{u + 1}] C₂) := by
+    change ((boundaryAdjunct b).obj (boundaryVertex 1 0) ⟶[SSet.{u + 1}]
+      (boundaryAdjunct b).obj (boundaryVertex 1 2)) = _
+    rw [h₀, h₂]
+    rfl
+  obtain ⟨htHom, hpath⟩ := coherentNerveTriangleEdge_path b t
+  have hconst : ∃ a, coherentNerveTrianglePath τ = SSet.const a := by
+    rw [hτ]
+    exact coherentNerveTrianglePath_degenerate e i
+  obtain ⟨a, ha⟩ := hconst
+  have heq : SSet.yonedaEquiv.symm w.edge =
+      SSet.yonedaEquiv.symm (coherentNerveTriangleEdge b t).edge ≫ eqToHom hHom := by
+    have hw := catInfinity.twoSimplexEquiv_apply_edge b hf hg hl t hHom
+    change w.edge = _ at hw
+    have he : (coherentNerveTriangleEdge b t).edge =
+        SSet.yonedaEquiv (simplicialIntervalCubeIso.hom ≫
+          (CoherentNerveBoundaryFillers.fillerEquiv b t).val) := rfl
+    rw [← he] at hw
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    exact hw
+  have hwConst : SSet.yonedaEquiv.symm w.edge =
+      SSet.const ((eqToHom (htHom.trans hHom)).app (op ⦋0⦌) a) := by
+    rw [heq, hpath]
+    change (coherentNerveTrianglePath τ ≫ eqToHom htHom) ≫ eqToHom hHom = _
+    rw [ha, Category.assoc, eqToHom_trans, SSet.const_comp]
+  let A := (ihom C₀.1).obj C₂.1
+  let E := (catInfinity.homIsoULiftEquivalenceCore C₀ C₂).hom ≫
+    SSet.uliftFunctor.map (equivalenceCore A).ι
+  let L := simplicialULiftExpComparison.{u, u + 1} C₀.1 C₂.1
+  have hE : E ≫ L = catInfinity.homInclusion C₀ C₂ := by
+    rw [Category.assoc]
+    exact catInfinity.homIsoULiftEquivalenceCore_hom_comp C₀ C₂
+  let _ : IsIso L := isIso_simplicialULiftExpComparison _ _
+  have hinj : Function.Injective (L.app (op ⦋1⦌)) :=
+    (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance _)
+  have hh : E.app (op ⦋1⦌) w.edge = ULift.up (SSet.yonedaEquiv (curry h.h)) := by
+    apply hinj
+    rw [← NatTrans.comp_app_apply, hE]
+    exact ht
+  let z := (E.app (op ⦋0⦌) ((eqToHom (htHom.trans hHom)).app (op ⦋0⦌) a)).down
+  have hz : SSet.yonedaEquiv (curry h.h) = (Edge.id z).edge := by
+    have hm := SSet.yonedaEquiv_comp (SSet.yonedaEquiv.symm w.edge) E
+    rw [Equiv.apply_symm_apply, hwConst, SSet.const_comp, yonedaEquiv_const_path] at hm
+    exact congrArg ULift.down (hh.symm.trans hm.symm)
+  have hz' : functionSpaceVertexEquiv _ _ k = z := by
+    have hsrc := (natTransEdge h).src_eq
+    change A.δ 1 (SSet.yonedaEquiv (curry h.h)) = _ at hsrc
+    rw [hz, (Edge.id z).src_eq] at hsrc
+    exact hsrc.symm
+  subst k
+  have H : natTransEdge h = Edge.id (functionSpaceVertexEquiv _ _ (f ≫ g)) := by
+    apply Edge.ext
+    exact hz.trans (congrArg (fun z' ↦ (Edge.id z').edge) hz'.symm)
+  unfold natTransHom
+  rw [H, HomotopyCategory.homMk_id, eqToHom_refl]
+
+set_option maxHeartbeats 500000 in
+private theorem adjointableSquare_identity (left : Bool)
+    (e : (Δ[1] : SSet.{u + 1}) ⟶ catInfinity.{u}) (he : AdjointableEdge left e) :
+    AdjointableSquare left (fst (Δ[1] : SSet.{u + 1}) Δ[1] ≫ e) := by
+  let C := catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ e))
+  let D := catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ 0 ≫ e))
+  let e' : CoherentNerveEdge (show catInfinitySimplicial.{u} from C) D := ⟨e, rfl, rfl⟩
+  let G := catInfinity.edgeEquiv C D e'
+  have hG : ((catInfinity.edgeEquiv C D).symm G).val = e :=
+    congrArg Subtype.val ((catInfinity.edgeEquiv C D).symm_apply_apply e')
+  have hC : ((catInfinity.edgeEquiv C C).symm (𝟙 C.1)).val =
+      SSet.const (catInfinity.vertexEquiv.symm C) := by
+    rw [← catInfinity.edgeEquiv_constantNerveEdge, Equiv.symm_apply_apply]
+    rfl
+  have hD : ((catInfinity.edgeEquiv D D).symm (𝟙 D.1)).val =
+      SSet.const (catInfinity.vertexEquiv.symm D) := by
+    rw [← catInfinity.edgeEquiv_constantNerveEdge, Equiv.symm_apply_apply]
+    rfl
+  have hc : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1]) ≫ e =
+      SSet.const (catInfinity.vertexEquiv.symm C) := by
+    rw [SSet.const_comp]
+    congr 1
+    simp only [C, Equiv.symm_apply_apply, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp,
+      SSet.yonedaEquiv_const]
+  have hd : (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1]) ≫ e =
+      SSet.const (catInfinity.vertexEquiv.symm D) := by
+    rw [SSet.const_comp]
+    congr 1
+    simp only [D, Equiv.symm_apply_apply, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp,
+      SSet.yonedaEquiv_const]
+  have d₂s₁ : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
+      𝟙 (Δ[1] : SSet.{u + 1}) := by decide
+  have d₁s₁ : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
+      𝟙 (Δ[1] : SSet.{u + 1}) := by decide
+  have d₀s₁ : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (1 : Fin 2) =
+      (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1]) := by decide
+  have d₂s₀ : stdSimplex.δ (2 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+      (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[1] : SSet.{u + 1}) ⟶ Δ[1]) := by decide
+  have d₁s₀ : stdSimplex.δ (1 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+      𝟙 (Δ[1] : SSet.{u + 1}) := by decide
+  have d₀s₀ : stdSimplex.δ (0 : Fin 3) ≫ stdSimplex.σ (0 : Fin 2) =
+      𝟙 (Δ[1] : SSet.{u + 1}) := by decide
+  obtain ⟨a, ha, -⟩ := triangle_exists_homotopy (stdSimplex.σ 1 ≫ e) G (𝟙 D.1) G
+    (by rw [← Category.assoc, d₂s₁, Category.id_comp, hG])
+    (by rw [← Category.assoc, d₀s₁, hd, hD])
+    (by rw [← Category.assoc, d₁s₁, Category.id_comp, hG])
+  obtain ⟨b, hb, -⟩ := triangle_exists_homotopy (stdSimplex.σ 0 ≫ e) (𝟙 C.1) G G
+    (by rw [← Category.assoc, d₂s₀, hc, hC])
+    (by rw [← Category.assoc, d₀s₀, Category.id_comp, hG])
+    (by rw [← Category.assoc, d₁s₀, Category.id_comp, hG])
+  refine ⟨C, D, C, D, G, 𝟙 C.1, 𝟙 D.1, G, identitySquare G, ⟨G, a, b, ?_, ?_, ?_⟩, ?_⟩
+  · simpa only [← Category.assoc, CartesianMonoidalCategory.lift_fst] using ha
+  · simpa only [← Category.assoc, CartesianMonoidalCategory.lift_fst] using hb
+  · rw [triangle_degenerate_class ha e 1 rfl (Category.comp_id G).symm,
+      triangle_degenerate_class hb e 0 rfl (Category.id_comp G).symm]
+    change eqToHom (congrArg functorHomotopyObj (Category.comp_id G).symm) ≫
+      eqToHom (congrArg functorHomotopyObj ((Category.comp_id G).trans (Category.id_comp G).symm)) =
+      eqToHom (congrArg functorHomotopyObj (Category.id_comp G).symm)
+    rw [eqToHom_trans]
+  · have h := he C D e' rfl
+    cases left
+    · exact rightAdjointable_identitySquare h
+    · exact leftAdjointable_identitySquare h
 
 end CatInfinity
 
