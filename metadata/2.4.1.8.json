@@ -1,6 +1,6 @@
 {
   "ref": "2.4.1.8",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cartesianSymmetricMonoidalFunctors",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cartesianSymmetricMonoidalFunctors",
   "implementation": "HigherAlgebra.Operad.IsSubsetDiagramObject.essImage_restrictSymmetricMonoidal_iff",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6088#issuecomment-8250636708",
+    "sha256": "76d3eb2dca651971d36bf2956b4f9733e04e8420232d57f2165f3a89ad733540"
+  }
 }

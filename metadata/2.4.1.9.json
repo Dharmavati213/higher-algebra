@@ -1,6 +1,6 @@
 {
   "ref": "2.4.1.9",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.cartesianSymmetricMonoidalEquivalence",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/305#issuecomment-8190469057",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.cartesianSymmetricMonoidalEquivalence",
   "implementation": "HigherAlgebra.Operad.SmallInfinityOperad.exists_categoricalEquivalences_isCartesian",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6088#issuecomment-8250636708",
+    "sha256": "69d528485e068338fc343cbdd59f5b95a26dafd1d1d8ba73feb16a533de56c5e"
+  }
 }
