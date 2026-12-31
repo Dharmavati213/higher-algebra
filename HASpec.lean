@@ -400,6 +400,7 @@ import HASpec.Ch03.S02.S03.I002
 import HASpec.Ch03.S02.S03.I003
 import HASpec.Ch03.S02.S03.I004
 import HASpec.Ch03.S02.S03.I005
+import HASpec.Ch03.S02.S03.I007
 import HASpec.Ch03.S02.S03.I008
 import HASpec.Ch03.S02.S04.I001
 import HASpec.Ch03.S02.S04.I003
