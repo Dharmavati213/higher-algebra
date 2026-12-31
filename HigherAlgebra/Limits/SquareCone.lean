@@ -1,19 +1,22 @@
 module
 
-public import HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter1.IntervalEndomorphisms
 import HigherToposTheory.Chapter5.WellOrderedDiagrams
-public import HigherToposTheory.Chapter6.SquareShapeCharts
-public import LeanFormalizations.Quasicategories.SimplicialSquareGluing
+public import HigherToposTheory.Chapter6.LeftExactLocalizations.BookCospanCoordinates
+-- the definition of `bookCospanInSquare` is not exposed
+import all HigherToposTheory.Chapter6.LeftExactLocalizations.BookCospanCoordinates
+import HigherToposTheory.Chapter6.ProductDiagramLegs
+public import HigherToposTheory.Chapter6.SmallLimitReduction
 
 /-!
 # The square as a cone over a horn
 
 The square `Δ[1] ⊗ Δ[1]` is the cone over the horn `Λ[2, 2]`, whose two edges are the right and
-the bottom edge of the square (`squareHorn`). We show that a map from the cone to the square is
-determined by its restriction to the horn if this restriction is `squareHorn`
-(`eq_horn22LeftConeIsoSquare_hom`), and we describe the edges of the square that start at the cone
-point (`squareLeg`).
+the bottom edge of the square (`HigherToposTheory.bookCospanInSquare`). We show that a map from the
+cone to the square is determined by its restriction to the horn if this restriction is the inclusion
+of the horn into the square (`eq_horn22LeftConeIsoSquare_hom`). We also describe the edges of the
+square that start at the cone point (`leftConeEdge_horn22LeftConeIsoSquare_top`,
+`leftConeEdge_horn22LeftConeIsoSquare_left`) and all edges of the horn (`horn22_edge_cases`).
 -/
 
 public section
@@ -25,31 +28,6 @@ open scoped CategoryTheory.Prod Simplicial
 universe u
 
 namespace HigherAlgebra.Limits
-
-/-- The inclusion of the horn `Λ[2, 2]` into the square, as the right and the bottom edge. -/
-@[expose] noncomputable def squareHorn : (Λ[2, 2] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
-  simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫ horn22LeftConeIsoSquare.hom
-
-private theorem squareHorn_eq : squareHorn.{u} =
-    productSquareCospan ≫ (β_ (Δ[1] : SSet.{u}) Δ[1]).hom := by
-  rw [squareHorn, horn22LeftConeIsoSquare_hom_eq, ← productSquareCospan_eq, Category.assoc]
-  rfl
-
-/-- The first edge of the horn is the right edge of the square. -/
-@[reassoc]
-theorem ι₀₂_squareHorn : horn₂₂.ι₀₂ ≫ squareHorn.{u} =
-    lift (SSet.const (stdSimplex.obj₀Equiv.symm 1)) (𝟙 _) := by
-  rw [squareHorn_eq, ← Category.assoc, productSquareCospan_first]
-  rfl
-
-/-- The second edge of the horn is the bottom edge of the square. -/
-@[reassoc]
-theorem ι₁₂_squareHorn : horn₂₂.ι₁₂ ≫ squareHorn.{u} =
-    lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 1)) := by
-  rw [squareHorn_eq, ← Category.assoc, productSquareCospan_second]
-  rfl
-
-/-! ### Edges of the horn and of the square -/
 
 /-- An edge of the horn is constant or one of the two edges `ι₀₂` and `ι₁₂`. -/
 theorem horn22_edge_cases (t : (Δ[1] : SSet.{u}) ⟶ Λ[2, 2]) :
@@ -66,22 +44,6 @@ theorem horn22_edge_cases (t : (Δ[1] : SSet.{u}) ⟶ Λ[2, 2]) :
     ((evaluation _ _).obj (op ⦋1⦌))) (SSet.yonedaEquiv t) with ⟨x, hx⟩ | ⟨x, hx⟩
   · exact (key hx).imp_right Or.inl
   · exact (key hx).imp_right Or.inr
-
-/-- An edge of the square is constant, one of the four sides or the diagonal. -/
-theorem square_edge_cases (t : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]) :
-    (∃ v, t = SSet.const v) ∨
-      (∃ i : Fin 2, t = lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm i))) ∨
-      (∃ i : Fin 2, t = lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (𝟙 _)) ∨
-        t = LeanFormalizations.Quasicategories.SimplicialSquareGluing.diagonal := by
-  have h : t = lift (t ≫ fst _ _) (t ≫ snd _ _) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp
-  rcases stdSimplex_one_edge_eq_id_or_const (t ≫ fst _ _) with h₁ | ⟨i, h₁⟩ <;>
-    rcases stdSimplex_one_edge_eq_id_or_const (t ≫ snd _ _) with h₂ | ⟨j, h₂⟩ <;>
-    rw [h₁, h₂] at h
-  · exact Or.inr (Or.inr (Or.inr h))
-  · exact Or.inr (Or.inl ⟨j, h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨i, h⟩))
-  · exact Or.inl ⟨(stdSimplex.obj₀Equiv.symm i, stdSimplex.obj₀Equiv.symm j), h⟩
 
 /-- The two coordinates of a vertex of an edge of the square. -/
 private abbrev squareValue {n : ℕ} (f : Δ[n] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]) :
@@ -117,100 +79,87 @@ private theorem squareEdge_ext {f g : (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
   · exact (squareValue_δ f 1).symm.trans ((congrArg (squareValue · 0) h₁).trans (squareValue_δ g 1))
   · exact (squareValue_δ f 0).symm.trans ((congrArg (squareValue · 0) h₀).trans (squareValue_δ g 0))
 
-/-- The edge of a cone from the cone point to a vertex of the horn. -/
-private noncomputable def coneLeg {X : SSet.{u}} (c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ X)
-    (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) : (Δ[1] : SSet.{u}) ⟶ X :=
-  (simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map (𝟙 _ ×ₘ v) ≫ c
+private theorem leftConeEdge_eq {X : SSet.{u}} (c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X)
+    (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) :
+    leftConeEdge c k = SSet.yonedaEquiv.symm (limitConeLeg c k).edge := by
+  refine Eq.trans ?_ ((congrArg SSet.yonedaEquiv.symm (limitConeLeg_edge c k)).trans
+    (Equiv.symm_apply_apply _ _)).symm
+  rw [leftConeEdge, SSet.yonedaEquiv_symm_zero]
 
-private theorem δ_zero_coneLeg {X : SSet.{u}} (c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ X)
-    (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 0 ≫ coneLeg c v = v ≫ simplicialJoinInr Δ[0] Λ[2, 2] ≫ c := by
-  have h : simplicialJoinInr (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ 0 := by
-    rw [simplicialJoinStdIso_inr, show AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌ =
-      SimplexCategory.δ (0 : Fin 2) by decide]
-    rfl
-  rw [coneLeg, ← h, Category.assoc, Iso.hom_inv_id_assoc]
-  exact congrArg (· ≫ c) (simplicialJoinInr_naturality (𝟙 _) v)
+private theorem δ_one_leftConeEdge {X : SSet.{u}}
+    (c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X) (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) :
+    stdSimplex.δ 1 ≫ leftConeEdge c k = simplicialJoinInl Δ[0] Λ[2, 2] ≫ c := by
+  rw [leftConeEdge_eq, Edge.δ_one_yonedaEquiv_symm]
+  exact Equiv.symm_apply_apply _ _
 
-private theorem δ_one_coneLeg {X : SSet.{u}} (c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ X)
-    (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 1 ≫ coneLeg c v = simplicialJoinInl Δ[0] Λ[2, 2] ≫ c := by
-  have h : simplicialJoinInl (Δ[0] : SSet.{u}) Δ[0] ≫ (simplicialJoinStdIso 0 0).hom =
-      stdSimplex.δ 1 := by
-    rw [simplicialJoinStdIso_inl, show AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌ =
-      SimplexCategory.δ (1 : Fin 2) by decide]
-    rfl
-  rw [coneLeg, ← h, Category.assoc, Iso.hom_inv_id_assoc]
-  exact congrArg (· ≫ c) ((simplicialJoinInl_naturality (𝟙 _) v).trans (Category.id_comp _))
+private theorem δ_zero_leftConeEdge {X : SSet.{u}}
+    (c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ X) (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) :
+    stdSimplex.δ 0 ≫ leftConeEdge c k = SSet.const k ≫ simplicialJoinInr Δ[0] Λ[2, 2] ≫ c := by
+  rw [leftConeEdge_eq, Edge.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, SSet.const_comp]
+  rfl
+
+/-- The canonical isomorphism of the cone over the horn with the square extends the inclusion of the
+horn into the square. -/
+theorem simplicialJoinInr_horn22LeftConeIsoSquare_hom :
+    simplicialJoinInr (Δ[0] : SSet.{u}) Λ[2, 2] ≫ horn22LeftConeIsoSquare.hom =
+      bookCospanInSquare := by
+  rfl
 
 /-- If a cone on the horn restricts to the inclusion of the horn into the square, then its cone
 point is the first vertex of the square. -/
-private theorem inl_eq_const
-    {c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]}
-    (hc : simplicialJoinInr Δ[0] Λ[2, 2] ≫ c = squareHorn) :
+private theorem inl_eq_const {c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
+    (hc : simplicialJoinInr Δ[0] Λ[2, 2] ≫ c = bookCospanInSquare) :
     simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫ c = SSet.const (squareShapeVertex 0 0) := by
-  have hm (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-      squareValue (simplicialJoinInl Δ[0] Λ[2, 2] ≫ c) 0 ≤ squareValue (v ≫ squareHorn) 0 := by
-    have h := (squareValue (coneLeg c v)).monotone (show (0 : Fin 2) ≤ 1 by decide)
-    rw [← hc, ← δ_zero_coneLeg, ← δ_one_coneLeg c v, squareValue_δ, squareValue_δ]
+  have hm (k : (Λ[2, 2] : SSet.{u}) _⦋0⦌) : squareValue (simplicialJoinInl Δ[0] Λ[2, 2] ≫ c) 0 ≤
+      squareValue (n := 0) (SSet.const k ≫ bookCospanInSquare) 0 := by
+    have h := (squareValue (leftConeEdge c k)).monotone (show (0 : Fin 2) ≤ 1 by decide)
+    rw [← hc, ← δ_zero_leftConeEdge, ← δ_one_leftConeEdge c k, squareValue_δ, squareValue_δ]
     exact h
-  have h₁ := hm (stdSimplex.δ 1 ≫ horn₂₂.ι₀₂)
-  have h₂ := hm (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂)
-  rw [Category.assoc, ι₀₂_squareHorn] at h₁
-  rw [Category.assoc, ι₁₂_squareHorn] at h₂
+  have h₁ := hm (horn₂₂.ι₀₂.app _ (stdSimplex.obj₀Equiv.symm 0))
+  have h₂ := hm (horn₂₂.ι₁₂.app _ (stdSimplex.obj₀Equiv.symm 0))
+  rw [← SSet.const_comp, Category.assoc, bookCospanInSquare_first] at h₁
+  rw [← SSet.const_comp, Category.assoc, bookCospanInSquare_second] at h₂
   exact squarePoint_ext
     (Prod.ext (le_antisymm h₂.1 (Fin.zero_le _)) (le_antisymm h₁.2 (Fin.zero_le _)))
-
-/-- The cone point of the square is its first vertex. -/
-theorem inl_horn22LeftConeIsoSquare_hom : simplicialJoinInl (Δ[0] : SSet.{u}) Λ[2, 2] ≫
-    horn22LeftConeIsoSquare.hom = SSet.const (squareShapeVertex 0 0) :=
-  inl_eq_const rfl
 
 /-- A cone on the horn that restricts to the inclusion of the horn into the square is the canonical
 isomorphism of the cone with the square. -/
 theorem eq_horn22LeftConeIsoSquare_hom
-    {c : simplicialJoin (Δ[0] : SSet.{u}) Λ[2, 2] ⟶ (Δ[1] : SSet.{u}) ⊗ Δ[1]}
-    (hc : simplicialJoinInr Δ[0] Λ[2, 2] ≫ c = squareHorn) : c = horn22LeftConeIsoSquare.hom := by
+    {c : simplicialLeftCone (Λ[2, 2] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1]}
+    (hc : simplicialJoinInr Δ[0] Λ[2, 2] ≫ c = bookCospanInSquare) :
+    c = horn22LeftConeIsoSquare.hom := by
   refine (cancel_mono squareIsoNerve.hom).1 (nerve_hom_ext_of_vertices fun x ↦ ?_)
   refine congrArg (fun y ↦ (squareIsoNerve.hom.app (op ⦋0⦌) y).obj 0) ?_
   rcases simplicialJoin_vertex_mem_range _ _ x with ⟨a, rfl⟩ | ⟨b, rfl⟩
   · exact ConcreteCategory.congr_hom (NatTrans.congr_app
-      ((inl_eq_const hc).trans inl_horn22LeftConeIsoSquare_hom.symm) _) a
+      ((inl_eq_const hc).trans (bookCospanApexInSquare.trans
+        (SSet.yonedaEquiv_symm_zero _)).symm) _) a
   · exact ConcreteCategory.congr_hom (NatTrans.congr_app hc _) b
 
-/-- The edge of the square from the cone point to a vertex of the horn. -/
-@[expose] noncomputable def squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    (Δ[1] : SSet.{u}) ⟶ Δ[1] ⊗ Δ[1] :=
-  (simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map (𝟙 _ ×ₘ v) ≫
-    horn22LeftConeIsoSquare.hom
-
-/-- The end point of a leg is the vertex of the horn. -/
-private theorem δ_zero_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 0 ≫ squareLeg v = v ≫ squareHorn :=
-  δ_zero_coneLeg _ v
-
-/-- The starting point of a leg is the first vertex. -/
-theorem δ_one_squareLeg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) :
-    stdSimplex.δ 1 ≫ squareLeg v = SSet.const (squareShapeVertex 0 0) :=
-  (δ_one_coneLeg _ v).trans inl_horn22LeftConeIsoSquare_hom
-
-/-- The leg of the square to the first vertex of the horn is the top edge. -/
-theorem squareLeg_top : squareLeg.{u} (stdSimplex.δ 1 ≫ horn₂₂.ι₀₂) =
-    lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) := by
+/-- The edge of the square from the cone point to the first vertex of the horn is the top edge. -/
+theorem leftConeEdge_horn22LeftConeIsoSquare_top :
+    leftConeEdge horn22LeftConeIsoSquare.{u}.hom
+      (horn₂₂.ι₀₂.app _ (stdSimplex.obj₀Equiv.symm 0)) =
+        lift (𝟙 _) (SSet.const (stdSimplex.obj₀Equiv.symm 0)) := by
   apply squareEdge_ext
-  · rw [δ_one_squareLeg]
+  · refine (δ_one_leftConeEdge _ _).trans (bookCospanApexInSquare.trans ?_)
     exact squarePoint_ext rfl
-  · rw [δ_zero_squareLeg, Category.assoc, ι₀₂_squareHorn]
+  · refine (δ_zero_leftConeEdge _ _).trans ?_
+    rw [simplicialJoinInr_horn22LeftConeIsoSquare_hom, ← SSet.const_comp, Category.assoc,
+      bookCospanInSquare_first]
     exact squarePoint_ext rfl
 
-/-- The leg of the square to the second vertex of the horn is the left edge. -/
-theorem squareLeg_left : squareLeg.{u} (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂) =
-    lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) := by
+/-- The edge of the square from the cone point to the second vertex of the horn is the left edge. -/
+theorem leftConeEdge_horn22LeftConeIsoSquare_left :
+    leftConeEdge horn22LeftConeIsoSquare.{u}.hom
+      (horn₂₂.ι₁₂.app _ (stdSimplex.obj₀Equiv.symm 0)) =
+        lift (SSet.const (stdSimplex.obj₀Equiv.symm 0)) (𝟙 _) := by
   apply squareEdge_ext
-  · rw [δ_one_squareLeg]
+  · refine (δ_one_leftConeEdge _ _).trans (bookCospanApexInSquare.trans ?_)
     exact squarePoint_ext rfl
-  · rw [δ_zero_squareLeg, Category.assoc, ι₁₂_squareHorn]
+  · refine (δ_zero_leftConeEdge _ _).trans ?_
+    rw [simplicialJoinInr_horn22LeftConeIsoSquare_hom, ← SSet.const_comp, Category.assoc,
+      bookCospanInSquare_second]
     exact squarePoint_ext rfl
 
 end HigherAlgebra.Limits

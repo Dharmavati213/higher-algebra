@@ -4,7 +4,11 @@ public import HigherAlgebra.Quasicategory.DiscreteCone
 public import HigherAlgebra.Quasicategory.RelativelyInitial
 public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.StronglySaturatedClasses
+public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import HigherAlgebra.Limits.SquareCone
+-- the definition of `IsCompositeTriangle` is not exposed
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
+import HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
 import LeanFormalizations.Quasicategories.CartesianInverseEdges
 
 /-!
@@ -39,7 +43,9 @@ open HigherToposTheory (horn22LeftConeIsoSquare simplicialJoinInl simplicialLeft
   simplicialJoinStdIso_naturality)
 open LeanFormalizations.Quasicategories (leftAnodyneExtensions
   leftAnodyneExtensions_initialEndpoint)
+open HigherToposTheory.BandedGerbeMappingSpaces (const_yonedaEquiv_eq)
 open HigherToposTheory.PointwiseKanExtension (IsRelativeLimitDiagram)
+open HigherToposTheory.PullbackStableSaturation (IsCompositeTriangle)
 open scoped CategoryTheory.Prod Simplicial
 
 universe u
@@ -48,17 +54,13 @@ namespace HigherAlgebra.Quasicategory
 
 variable {X S : SSet.{u}}
 
-/-- The edges `a`, `b` and `c` are the sides `01`, `12` and `02` of a triangle. -/
-def IsTriangle (a b c : (Δ[1] : SSet.{u}) ⟶ X) : Prop :=
-  ∃ t : (Δ[2] : SSet.{u}) ⟶ X, stdSimplex.δ 2 ≫ t = a ∧ stdSimplex.δ 0 ≫ t = b ∧
-    stdSimplex.δ 1 ≫ t = c
-
-/-- The edges `f j` with common source `x` exhibit `x` as a product relative to `p`: the cone over a
-discrete diagram with these edges is a limit relative to `p`. -/
+/-- The edges `f j` exhibit `x` as a product relative to `p`: there is a cone over a discrete
+diagram with cone point `x` and with these edges, and it is a limit relative to `p`. In particular,
+all edges `f j` start at `x`. The cone is unique, see `isRelativeProduct_iff`. -/
 def IsRelativeProduct (p : X ⟶ S) {J : Type u} (x : X _⦋0⦌) (f : J → ((Δ[1] : SSet.{u}) ⟶ X)) :
     Prop :=
-  ∀ c : simplicialLeftCone (nerve (Discrete J)) ⟶ X,
-    simplicialLeftConePoint.app _ ≫ c = SSet.const x → (∀ j, discreteConeLeg j ≫ c = f j) →
+  ∃ c : simplicialLeftCone (nerve (Discrete J)) ⟶ X,
+    simplicialLeftConePoint.app _ ≫ c = SSet.const x ∧ (∀ j, discreteConeLeg j ≫ c = f j) ∧
       IsRelativeLimitDiagram p c
 
 /-! ### Cones and maps to an undercategory -/
@@ -164,7 +166,7 @@ private theorem exists_vertex (f : (Δ[1] : SSet.{u}) ⟶ X) (h : stdSimplex.δ 
   exact h
 
 /-- A triangle whose first vertex is `x` is an edge of the undercategory. -/
-private theorem exists_edge {a b c : (Δ[1] : SSet.{u}) ⟶ X} (h : IsTriangle a b c)
+private theorem exists_edge {a b c : (Δ[1] : SSet.{u}) ⟶ X} (h : IsCompositeTriangle a b c)
     {v w : Δ[0] ⟶ simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)}
     (hv : simplexOf v = a) (hw : simplexOf w = c) :
     ∃ l : Δ[1] ⟶ simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X),
@@ -220,20 +222,22 @@ private theorem leg_coneOf (F : nerve (Discrete J) ⟶ simplicialUndercategory
   (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (map_coneOf _ _)).trans
     (congrArg (fun e ↦ e.inv ≫ coneOf (discreteVertex j ≫ F)) joinStdIso_eq))
 
-private theorem eq_const (v : (Δ[0] : SSet.{u}) ⟶ X) : v = SSet.const (SSet.yonedaEquiv v) := by
-  rw [← SSet.yonedaEquiv_symm_zero, Equiv.symm_apply_apply]
+/-- The edges of a relative product start at its object `x`. -/
+theorem IsRelativeProduct.source {p : X ⟶ S} {f : J → ((Δ[1] : SSet.{u}) ⟶ X)}
+    (h : IsRelativeProduct p x f) (j : J) : stdSimplex.δ 1 ≫ f j = SSet.const x := by
+  obtain ⟨c, hc, hf, -⟩ := h
+  rw [← hf, ← Category.assoc, δ_one_discreteConeLeg, hc]
 
-/-- Edges with common source `x` form a relative product if and only if one cone with these edges is
+/-- Edges with common source `x` form a relative product if and only if the cone with these edges is
 a relative limit. -/
 theorem isRelativeProduct_iff {p : X ⟶ S} {f : J → ((Δ[1] : SSet.{u}) ⟶ X)}
     {c : simplicialLeftCone (nerve (Discrete J)) ⟶ X}
     (hc : simplicialLeftConePoint.app _ ≫ c = SSet.const x)
     (hf : ∀ j, discreteConeLeg j ≫ c = f j) :
     IsRelativeProduct p x f ↔ IsRelativeLimitDiagram p c := by
-  refine ⟨fun h ↦ h c hc hf, fun h c' hc' hf' ↦ ?_⟩
-  have hs (j : J) : stdSimplex.δ 1 ≫ f j = SSet.const x := by
-    rw [← hf, ← Category.assoc, δ_one_discreteConeLeg, hc]
-  rwa [(existsUnique_discreteCone x f hs).unique ⟨hc', hf'⟩ ⟨hc, hf⟩]
+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨c, hc, hf, h⟩⟩
+  obtain ⟨c', hc', hf', h'⟩ := id h
+  rwa [(existsUnique_discreteCone x f h.source).unique ⟨hc, hf⟩ ⟨hc', hf'⟩]
 
 private theorem isRelativeProduct_iff_coneOf {p : X ⟶ S} {f : J → ((Δ[1] : SSet.{u}) ⟶ X)}
     {F : nerve (Discrete J) ⟶ simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)}
@@ -243,7 +247,7 @@ private theorem isRelativeProduct_iff_coneOf {p : X ⟶ S} {f : J → ((Δ[1] : 
 
 /-- Triangles with common side `a` form a cone in the undercategory of `x`. -/
 private theorem exists_underCone {a : (Δ[1] : SSet.{u}) ⟶ X} {g h : J → ((Δ[1] : SSet.{u}) ⟶ X)}
-    (τ : ∀ j, IsTriangle a (g j) (h j))
+    (τ : ∀ j, IsCompositeTriangle a (g j) (h j))
     {v : Δ[0] ⟶ simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)}
     (hv : simplexOf v = a) :
     ∃ C : simplicialLeftCone (nerve (Discrete J)) ⟶
@@ -264,9 +268,9 @@ private theorem exists_underCone {a : (Δ[1] : SSet.{u}) ⟶ X} {g h : J → ((�
     exact (stdSimplex.δ_comp_δ (i := (1 : Fin 2)) (j := 1) le_rfl).symm
   choose w hw using hw
   choose l h₁ h₀ hl using fun j ↦ exists_edge (τ j) hv (hw j)
-  rw [eq_const v] at h₁
+  rw [← const_yonedaEquiv_eq v] at h₁
   obtain ⟨C, ⟨hC, hC'⟩, -⟩ := existsUnique_discreteCone _ l h₁
-  refine ⟨C, hC.trans (eq_const v).symm, fun j ↦ ?_, fun j ↦ ?_⟩
+  refine ⟨C, hC.trans (const_yonedaEquiv_eq v), fun j ↦ ?_, fun j ↦ ?_⟩
   · refine (congrArg simplexOf ?_).trans (hw j)
     rw [← h₀, ← hC', ← Category.assoc, ← Category.assoc, δ_zero_discreteConeLeg]
   · rw [← Category.assoc, hC', hl]
@@ -278,7 +282,8 @@ theorem isRelativeProduct_iff_sigma [S.Quasicategory] {p : X ⟶ S} [InnerFibrat
     {L : J → Type u} {y : J → X _⦋0⦌} {f : J → ((Δ[1] : SSet.{u}) ⟶ X)}
     {g h : ∀ j, L j → ((Δ[1] : SSet.{u}) ⟶ X)} (hf : ∀ j, stdSimplex.δ 1 ≫ f j = SSet.const x)
     (hy : ∀ j, stdSimplex.δ 0 ≫ f j = SSet.const (y j))
-    (τ : ∀ j l, IsTriangle (f j) (g j l) (h j l)) (hg : ∀ j, IsRelativeProduct p (y j) (g j)) :
+    (τ : ∀ j l, IsCompositeTriangle (f j) (g j l) (h j l))
+    (hg : ∀ j, IsRelativeProduct p (y j) (g j)) :
     IsRelativeProduct p x f ↔ IsRelativeProduct p x fun s : Σ j, L j ↦ h s.1 s.2 := by
   choose v hv using fun j ↦ exists_vertex (f j) (hf j)
   choose C hC₀ hC₁ hC₂ using fun j ↦ exists_underCone (τ j) (hv j)
@@ -297,7 +302,7 @@ theorem isRelativeProduct_iff_sigma [S.Quasicategory] {p : X ⟶ S} [InnerFibrat
     refine (SplitMono.mk (Sigma.desc fun j ↦ SSet.const (SSet.yonedaEquiv (discreteVertex j)))
       (discreteMap_ext fun j ↦ ?_)).mono
     rw [← Category.assoc, hi, Category.assoc, Sigma.ι_comp_desc, Category.comp_id, SSet.comp_const]
-    exact (eq_const _).symm
+    exact const_yonedaEquiv_eq _
   have : Mono k := by
     obtain ⟨s, hs⟩ := exists_discreteMap fun t : Σ j, L j ↦ discreteVertex t.2 ≫
       Sigma.ι (fun j ↦ nerve (Discrete (L j))) t.1
@@ -325,7 +330,8 @@ theorem isRelativeProduct_iff_sigma [S.Quasicategory] {p : X ⟶ S} [InnerFibrat
       (fun _ _ h ↦ discreteMap_ext fun s ↦ ?_) (fun j ↦ discreteMap_ext fun l ↦ ?_) fun j ↦ ?_
     · rw [← ha, Category.assoc, Category.assoc, h]
     · rw [← Category.assoc _ (a j), ha, hk]
-    · refine (isRelativeLimitDiagram_iff_isRelativelyInitial _ _).1 (hg j _ ?_ fun l ↦ ?_)
+    · refine (isRelativeLimitDiagram_iff_isRelativelyInitial _ _).1
+        ((isRelativeProduct_iff ?_ fun l ↦ ?_).1 (hg j))
       · rw [diagram_coneOf]
         change _ ≫ Sigma.ι _ j ≫ F ≫ _ = _
         rw [← Category.assoc _ F, hF, ← Category.assoc, hC₀, ← δ_zero_simplexOf_vertex, hv, hy]
@@ -339,8 +345,8 @@ theorem isRelativeProduct_iff_sigma [S.Quasicategory] {p : X ⟶ S} [InnerFibrat
   · rw [← Category.assoc, hi, Category.assoc, hF, hC₀, hv]
 
 /-- A triangle given by composition data for edges with fixed vertices. -/
-theorem isTriangle_of_compStruct {x y z : X _⦋0⦌} {a : Edge x y} {b : Edge y z} {c : Edge x z}
-    (τ : Edge.CompStruct a b c) : IsTriangle (SSet.yonedaEquiv.symm a.edge)
+theorem isCompositeTriangle_of_compStruct {x y z : X _⦋0⦌} {a : Edge x y} {b : Edge y z}
+    {c : Edge x z} (τ : Edge.CompStruct a b c) : IsCompositeTriangle (SSet.yonedaEquiv.symm a.edge)
       (SSet.yonedaEquiv.symm b.edge) (SSet.yonedaEquiv.symm c.edge) :=
   ⟨SSet.yonedaEquiv.symm τ.simplex, τ.δ_two_yonedaEquiv_symm, τ.δ_zero_yonedaEquiv_symm,
     τ.δ_one_yonedaEquiv_symm⟩
@@ -353,8 +359,12 @@ private theorem isRelativelyInitial_of_isIso (p : X ⟶ S) [InnerFibration p] {A
 
 /-- Relative products do not depend on the way in which the edges are indexed. -/
 theorem isRelativeProduct_equiv [S.Quasicategory] {p : X ⟶ S} [InnerFibration p] {J' : Type u}
-    (α : J' ≃ J) {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} (hf : ∀ j, stdSimplex.δ 1 ≫ f j = SSet.const x) :
+    (α : J' ≃ J) {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} :
     IsRelativeProduct p x (fun j ↦ f (α j)) ↔ IsRelativeProduct p x f := by
+  suffices h : (∀ j, stdSimplex.δ 1 ≫ f j = SSet.const x) →
+      (IsRelativeProduct p x (fun j ↦ f (α j)) ↔ IsRelativeProduct p x f) from
+    ⟨fun h' ↦ (h fun j ↦ by simpa using h'.source (α.symm j)).1 h', fun h' ↦ (h h'.source).2 h'⟩
+  intro hf
   choose v hv using fun j ↦ exists_vertex (f j) (hf j)
   obtain ⟨F, hF⟩ := exists_discreteMap v
   obtain ⟨a, ha⟩ := exists_discreteMap fun j ↦ discreteVertex (α j)
@@ -368,11 +378,13 @@ theorem isRelativeProduct_equiv [S.Quasicategory] {p : X ⟶ S} [InnerFibration 
   · rw [hF, hv]
   · rw [← Category.assoc, ha, hF, hv]
 
-/-- A single edge that is Cartesian relative to `p` is a relative product. -/
+/-- A single edge with source `x` that is Cartesian relative to `p` is a relative product. -/
 theorem isRelativeProduct_of_isCartesianEdge {p : X ⟶ S} [Unique J]
-    {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} (hf : HigherToposTheory.IsCartesianEdge p (f default)) :
-    IsRelativeProduct p x f := by
-  intro c _ hc
+    {f : J → ((Δ[1] : SSet.{u}) ⟶ X)} (hx : stdSimplex.δ 1 ≫ f default = SSet.const x)
+    (hf : HigherToposTheory.IsCartesianEdge p (f default)) : IsRelativeProduct p x f := by
+  obtain ⟨c, ⟨hc₀, hc⟩, -⟩ := existsUnique_discreteCone x f fun j ↦ by
+    rwa [Unique.eq_default j]
+  refine ⟨c, hc₀, hc, ?_⟩
   have : IsIso (discreteVertex (default : J)) := by
     refine ⟨stdSimplex.isTerminalObj₀.from _, stdSimplex.isTerminalObj₀.hom_ext _ _,
       discreteMap_ext fun j ↦ ?_⟩
@@ -407,10 +419,10 @@ theorem isRelativeProduct_iff_of_invStruct [S.Quasicategory] {p : X ⟶ S} [Inne
   rw [isRelativeProduct_iff_sigma (L := fun _ ↦ PUnit.{u + 1}) (y := y)
     (g := fun j _ ↦ SSet.yonedaEquiv.symm (k j).edge)
     (h := fun j _ ↦ SSet.yonedaEquiv.symm (g j).edge) (fun j ↦ h₁ _) (fun j ↦ ?_)
-    (fun j _ ↦ isTriangle_of_compStruct (τ j)) fun j ↦
-      isRelativeProduct_of_isCartesianEdge (isCartesianEdge_of_invStruct p (hk j))]
+    (fun j _ ↦ isCompositeTriangle_of_compStruct (τ j)) fun j ↦
+      isRelativeProduct_of_isCartesianEdge (h₁ _) (isCartesianEdge_of_invStruct p (hk j))]
   · exact isRelativeProduct_equiv (Equiv.sigmaPUnit J)
-      (f := fun j ↦ SSet.yonedaEquiv.symm (g j).edge) fun j ↦ h₁ _
+      (f := fun j ↦ SSet.yonedaEquiv.symm (g j).edge)
   · rw [(f j).δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero]
 
 end Discrete
@@ -421,8 +433,10 @@ section Square
 
 open HigherToposTheory.StronglySaturatedClasses (squareTopEdge squareBottomEdge squareLeftEdge
   squareRightEdge)
-open Limits (δ_one_squareLeg inl_horn22LeftConeIsoSquare_hom squareHorn squareLeg squareLeg_left
-  squareLeg_top ι₁₂_squareHorn)
+open HigherToposTheory (bookCospanApexInSquare bookCospanInSquare bookCospanInSquare_second
+  leftConeEdge)
+open Limits (leftConeEdge_horn22LeftConeIsoSquare_left leftConeEdge_horn22LeftConeIsoSquare_top
+  simplicialJoinInr_horn22LeftConeIsoSquare_hom)
 
 /-- Adding a base point: replacing one point of a discrete simplicial set by `B`. -/
 private theorem exists_isPushout_option {A : Type u} {B : SSet.{u}} (b : Δ[0] ⟶ B) :
@@ -451,11 +465,8 @@ private theorem exists_isPushout_option {A : Type u} {B : SSet.{u}} (b : Δ[0] �
     rw [coprod.inl_desc, ← Category.assoc, ← Category.assoc, hr, ← h₁, ← Category.assoc]
     exact (congrArg (· ≫ m) (hk (some a)).symm :)
 
-private theorem mono_of_point (v : Δ[0] ⟶ X) : Mono v :=
-  (SplitMono.mk (stdSimplex.isTerminalObj₀.from X) (stdSimplex.isTerminalObj₀.hom_ext _ _)).mono
-
 private theorem mono_discreteConeLeg {J : Type u} (j : J) : Mono (discreteConeLeg j) := by
-  have : Mono (discreteVertex j) := mono_of_point _
+  have : Mono (discreteVertex j) := stdSimplex.isTerminalObj₀.mono_from _
   have h : Mono (simplicialLeftConeFunctor.map (discreteVertex j)) :=
     HigherToposTheory.simplicialJoin_map_mono (𝟙 _) (discreteVertex j)
   exact @mono_comp _ _ _ _ _ (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).inv
@@ -481,28 +492,37 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
     (hy' : stdSimplex.δ 0 ≫ squareLeftEdge σ = SSet.const y')
     (hd₀ : d none = squareBottomEdge σ) (hd : IsRelativeProduct p y' d)
     (hg₀ : g none = squareTopEdge σ)
-    (hg : ∀ a, IsTriangle (squareLeftEdge σ) (d (some a)) (g (some a))) :
+    (hg : ∀ a, IsCompositeTriangle (squareLeftEdge σ) (d (some a)) (g (some a))) :
     IsRelativeLimitDiagram p (horn22LeftConeIsoSquare.hom ≫ σ) ↔ IsRelativeProduct p x g := by
   obtain ⟨F₀, hF₀⟩ := exists_coneOf (x := x) (T := (Λ[2, 2] : SSet.{u}))
     (horn22LeftConeIsoSquare.hom ≫ σ) (by
     rw [← hx]
-    refine (congrArg (· ≫ σ) inl_horn22LeftConeIsoSquare_hom).trans ?_
-    rw [squareTopEdge, ← squareLeg_top, ← Category.assoc, δ_one_squareLeg])
-  have hproj : F₀ ≫ simplicialUndercategoryProjection _ =
-      simplicialJoinInr Δ[0] _ ≫ horn22LeftConeIsoSquare.hom ≫ σ := by
-    rw [← diagram_coneOf, hF₀]
+    refine (congrArg (· ≫ σ) bookCospanApexInSquare).trans ?_
+    rw [squareTopEdge, ← Category.assoc]
+    refine congrArg (· ≫ σ) ((SSet.yonedaEquiv_symm_zero _).trans ?_)
+    rw [CartesianMonoidalCategory.comp_lift, SSet.comp_const, Category.comp_id,
+      stdSimplex.δ_one_eq_const]
+    rfl)
+  have hproj : F₀ ≫ simplicialUndercategoryProjection _ = bookCospanInSquare ≫ σ := by
+    rw [← diagram_coneOf, hF₀, ← simplicialJoinInr_horn22LeftConeIsoSquare_hom]
     rfl
-  have hleg (v : Δ[0] ⟶ (Λ[2, 2] : SSet.{u})) : simplexOf (v ≫ F₀) = squareLeg v ≫ σ := by
-    have h := map_coneOf v F₀
+  have hleg (i : (Δ[1] : SSet.{u}) ⟶ Λ[2, 2]) : simplexOf ((stdSimplex.δ 1 ≫ i) ≫ F₀) =
+      leftConeEdge horn22LeftConeIsoSquare.hom (i.app _ (stdSimplex.obj₀Equiv.symm 0)) ≫ σ := by
+    have h := map_coneOf (stdSimplex.δ 1 ≫ i) F₀
     rw [hF₀] at h
-    exact congrArg ((simplicialJoinStdIso 0 0).inv ≫ ·) h.symm
+    have hv : stdSimplex.δ 1 ≫ i =
+        SSet.yonedaEquiv.symm (i.app _ (stdSimplex.obj₀Equiv.symm 0)) := by
+      rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_symm_zero]
+    refine (congrArg ((simplicialJoinStdIso 0 0).inv ≫ ·) h.symm).trans ?_
+    rw [hv]
+    rfl
   have hbottom : (horn₂₂.ι₁₂ ≫ F₀) ≫ simplicialUndercategoryProjection _ = d none := by
-    rw [Category.assoc, hproj, hd₀, squareBottomEdge, ← ι₁₂_squareHorn, squareHorn, Category.assoc,
-      Category.assoc]
+    rw [Category.assoc, hproj, hd₀, squareBottomEdge, ← Category.assoc, bookCospanInSquare_second]
+    rfl
   have hleft : simplexOf (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂ ≫ F₀) = squareLeftEdge σ := by
-    rw [← Category.assoc, hleg, squareLeg_left, squareLeftEdge]
+    rw [← Category.assoc, hleg, leftConeEdge_horn22LeftConeIsoSquare_left, squareLeftEdge]
   have htop : simplexOf (stdSimplex.δ 1 ≫ horn₂₂.ι₀₂ ≫ F₀) = squareTopEdge σ := by
-    rw [← Category.assoc, hleg, squareLeg_top, squareTopEdge]
+    rw [← Category.assoc, hleg, leftConeEdge_horn22LeftConeIsoSquare_top, squareTopEdge]
   -- the cone over the edges `d` in the undercategory of `x`
   have hsrc (a : A) : ∃ w : Δ[0] ⟶ simplicialUndercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X),
       simplexOf w = g (some a) := by
@@ -518,8 +538,8 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
     (SSet.yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₂.ι₁₂ ≫ F₀))
     (fun o : Option A ↦ o.elim (horn₂₂.ι₁₂ ≫ F₀) l) (by
       rintro (_ | a)
-      · exact eq_const _
-      · exact (hl₁ a).trans (eq_const _))
+      · exact (const_yonedaEquiv_eq _).symm
+      · exact (hl₁ a).trans ((const_yonedaEquiv_eq _).symm))
   -- glue the horn and this cone along the edge from `y'` to `w`
   obtain ⟨k, hk, sq₁⟩ := exists_isPushout_option (A := A) (stdSimplex.δ 1 : Δ[0] ⟶ Δ[1])
   obtain ⟨k', hk', sq₀⟩ := exists_isPushout_option (A := A) (stdSimplex.δ 0 : Δ[0] ⟶ Δ[1])
@@ -555,11 +575,12 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
     refine .comp (.of_isPushout sq₁.flip
       (isRelativelyInitial_of_leftAnodyneExtensions p leftAnodyneExtensions_initialEndpoint _))
       (.of_isPushout sqP.flip ?_)
-    refine (isRelativeLimitDiagram_iff_isRelativelyInitial _ _).1 (hd _ ?_ ?_)
+    refine (isRelativeLimitDiagram_iff_isRelativelyInitial _ _).1
+      ((isRelativeProduct_iff ?_ ?_).1 hd)
     · rw [hdiag, ← Category.assoc _ F, hF₂, ← Category.assoc, hC, ← hy', ← hleft,
         δ_zero_simplexOf_vertex]
       congr 1
-      exact (eq_const _).symm
+      exact const_yonedaEquiv_eq _
     · rintro (_ | a)
       · rw [hdiag, ← Category.assoc _ F, hF₂, ← Category.assoc, hC', ← hbottom]
         rfl
@@ -569,7 +590,7 @@ theorem isRelativeLimitDiagram_square_iff [S.Quasicategory] {p : X ⟶ S} [Inner
       (sq : IsPushout f g g' f') (hf : Mono f) : Mono f' :=
     MorphismProperty.of_isPushout (P := monomorphisms SSet.{u}) sq.flip hf
   have : Mono i₀ := hmono sqΛ (mono_discreteConeLeg _)
-  have := hmono sq₁.flip (mono_of_point _)
+  have := hmono sq₁.flip (stdSimplex.isTerminalObj₀.mono_from _)
   have := hmono sqP.flip (mono_simplicialLeftConeDiagram _)
   rw [← hF₀, ← hF₁, ← map_coneOf, isRelativeLimitDiagram_map_iff h₀,
     isRelativeProduct_iff_coneOf (F := (k ≫ i₁) ≫ F) ?_, ← map_coneOf,
