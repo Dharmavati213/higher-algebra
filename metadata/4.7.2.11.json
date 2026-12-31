@@ -1,6 +1,6 @@
 {
   "ref": "4.7.2.11",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.splitSimplicialOfRightFibration",
   "review": {
     "url": "https://github.com/higher-category-formalization/higher-algebra/pull/332#issuecomment-8192188311",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.splitSimplicialOfRightFibration",
   "implementation": "HigherToposTheory.isCofinal_iff_isRightAnodyne_of_mono",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6073#issuecomment-8246784210",
+    "sha256": "21fcf8eae42507093699e8ac7a7bf0ed54cce19d47e696db45cce2fc9ade09ec"
+  }
 }
