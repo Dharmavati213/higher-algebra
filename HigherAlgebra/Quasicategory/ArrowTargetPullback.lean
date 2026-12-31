@@ -94,11 +94,6 @@ theorem app_intervalEdge (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ A) (k : K _⦋0⦌) (
     simp
     rfl
 
-/-- The interval at a vertex, followed by a map of the parameter, is the interval at the image. -/
-theorem intervalEdge_whiskerRight (f : K' ⟶ K) (k : K' _⦋0⦌) :
-    intervalEdge k ≫ f ▷ (Δ[1] : SSet.{u}) = intervalEdge (f.app (op ⦋0⦌) k) := by
-  rw [intervalEdge, lift_whiskerRight, SSet.const_comp, intervalEdge]
-
 variable [A.Quasicategory] [D.Quasicategory] (g : D ⟶ A)
 
 /-- The pullback of the target evaluation along a functor of quasicategories is a quasicategory. -/

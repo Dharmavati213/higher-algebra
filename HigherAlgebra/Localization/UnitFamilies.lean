@@ -9,6 +9,7 @@ import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Recollements.Basic
+import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter6.LocalizationIntersection
 import HigherToposTheory.Chapter5.FactorizationLocalization
 
@@ -28,7 +29,6 @@ public section
 open CategoryTheory CartesianMonoidalCategory MonoidalCategory Opposite HigherToposTheory
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.SliceClassification (homEdge)
-open HigherAlgebra.Quasicategory (intervalEdge_whiskerRight)
 open SSet.HomotopyCategory (homMk mk)
 open scoped Simplicial
 
@@ -55,7 +55,6 @@ private theorem ι₁_collar : SSet.ι₁ ≫ lift (fst _ _) (collar K) = lift (
   refine hom_ext_elements fun d z ↦ Prod.ext rfl (SSet.stdSimplex.ext _ _ fun i ↦ ?_)
   change min (SSet.stdSimplex.asOrderHom z.2 i) 1 = SSet.stdSimplex.asOrderHom z.2 i
   exact min_eq_left (Fin.le_last _)
-
 
 /-- The map `(k, s, r) ↦ (k, min s r, s)`. -/
 private def sweep (K : SSet.{u}) :
@@ -125,7 +124,7 @@ theorem areHomotopic_whiskerRight_comp_unit
       exact (congrArg IsEquivalenceEdge (SSet.const_comp _ B)).mpr (isEquivalenceEdge_const _)
     · rw [← Category.assoc, intervalEdge_collar_one]
       have := ((isUnit_iff_forall_isLocalizationMorphism η).1 hη _).isIso_homMk_of_mem (h₁ k)
-      rw [← Category.assoc, intervalEdge_whiskerRight]
+      rw [← Category.assoc, SplitUniverseQuillen.intervalEdge_map]
       exact (isEquivalenceEdge_iff_homEdge η _).2 this
   have a₂ : AreHomotopic ((SSet.ι₀ ≫ τ) ▷ (Δ[1] : SSet.{u}) ≫ η.h)
       (lift (𝟙 _) (snd _ _) ≫ B) := by

@@ -10,6 +10,7 @@ import HigherAlgebra.Quasicategories.RepresentedMorphisms
 import HigherAlgebra.Quasicategories.SimplexVertices
 import HigherAlgebra.Quasicategory.ArrowTargetPullback
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.FactorizationHelpers
 -- The value of `LocalizationUnit.app` is needed to compare a unit with a given cylinder.
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
@@ -55,6 +56,7 @@ open HigherToposTheory.IntervalCorrespondence (intervalEdge)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits
   admitsFiniteLimits_iff_exists_isLimitDiagram)
 open HigherToposTheory.SubcategoryLimitClosureComplete
+open HigherToposTheory.SplitUniverseQuillen (intervalEdge_map)
 open HigherToposTheory.SliceClassification (homEdge)
 open HigherAlgebra.Quasicategory
 open LeanFormalizations.Quasicategories (IsFinal arrowEndpoint exists_edge_of_homotopyCategory_hom
@@ -388,7 +390,7 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
       exact ⟨hc x _, isEquivalenceEdge_const _⟩) (fun x => by
       rw [key₀]
       refine ⟨hc _ _, ?_⟩
-      rw [← Category.assoc (intervalEdge _), intervalEdge_whiskerRight,
+      rw [← Category.assoc (intervalEdge _), intervalEdge_map,
         isEquivalenceEdge_iff_isFinal hd ht₀ ht₁]
       rwa [hd₀ x])
   obtain ⟨hL₁, hP₁⟩ := isLocalizationEndofunctor_of_cylinder H₁ (start _ hS₁ rfl) rfl (fun x => by
@@ -398,13 +400,13 @@ theorem isRecollement_arrowTargetPullback (hA : AdmitsFiniteLimits A) (hD : Admi
       exact ⟨hc x _, hc x _⟩) (fun x => by
       rw [key₁]
       refine ⟨?_, hc _ _⟩
-      rw [← intervalEdge_whiskerRight, Category.assoc, ← runcurry_comp_left, Category.assoc,
+      rw [← intervalEdge_map, Category.assoc, ← runcurry_comp_left, Category.assoc,
         liftCylinder_fst, comp_rcurry, runcurry_rcurry, hS₁α]
       exact hc x _)
   have e₀ : essentialImageProperty (SSet.ι₁ ≫ H₀) = P₀ := by
     ext x
     induction x using SSet.HomotopyCategory.rec with | mk x => ?_
-    rw [hP₀, key₀, h₀, ← Category.assoc _ (pr ▷ _), intervalEdge_whiskerRight,
+    rw [hP₀, key₀, h₀, ← Category.assoc _ (pr ▷ _), intervalEdge_map,
       isEquivalenceEdge_iff_isFinal hd ht₀ ht₁]
     exact and_iff_right (hc x _)
   have e₁ : essentialImageProperty (SSet.ι₁ ≫ H₁) = P₁ := by

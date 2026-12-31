@@ -11,8 +11,10 @@ import HigherAlgebra.Quasicategory.FullSubcategoryLift
 import HigherAlgebra.Quasicategory.FullSubcategory
 import HigherAlgebra.Recollements.FractureSquare
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.HomotopyReflection
 import HigherToposTheory.Chapter6.EquivalencePullbackSquares
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.LocalicLeftRestrictionInputs
 import HigherToposTheory.Chapter6.UniversalColimitsClassification
 import LeanFormalizations.Quasicategories.CategoricalInverses
@@ -51,6 +53,7 @@ open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalCl
 open HigherToposTheory.HypercoverFiniteRefinement (rcurry rcurry_runcurry runcurry
   runcurry_comp_left runcurry_rcurry)
 open HigherToposTheory.IntervalCorrespondence (intervalEdge)
+open HigherToposTheory.SplitUniverseQuillen (intervalEdge_map)
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open HigherAlgebra.Quasicategory
 open SSet.HomotopyCategory (homMk mk)
@@ -96,22 +99,6 @@ private theorem exists_lift {X : SSet.{u}} (P : ObjectProperty X.HomotopyCategor
     (h : ∀ k : K _⦋0⦌, P (mk (g.app (op ⦋0⦌) k))) :
     ∃ f : K ⟶ (fullSubcategory X P : SSet.{u}), f ≫ (fullSubcategory X P).ι = g :=
   ((existsUnique_comp_fullSubcategory_ι_iff P g).2 h).exists
-
-/-- A cylinder lies in a full subcategory if its two ends do. -/
-private theorem exists_lift_cylinder {X : SSet.{u}} {P : ObjectProperty X.HomotopyCategory}
-    (H : K ⊗ (Δ[1] : SSet.{u}) ⟶ X) (f₀ f₁ : K ⟶ (fullSubcategory X P : SSet.{u}))
-    (h₀ : SSet.ι₀ ≫ H = f₀ ≫ (fullSubcategory X P).ι)
-    (h₁ : SSet.ι₁ ≫ H = f₁ ≫ (fullSubcategory X P).ι) :
-    ∃ F : K ⊗ (Δ[1] : SSet.{u}) ⟶ (fullSubcategory X P : SSet.{u}),
-      F ≫ (fullSubcategory X P).ι = H ∧ SSet.ι₀ ≫ F = f₀ ∧ SSet.ι₁ ≫ F = f₁ := by
-  obtain ⟨F, hF⟩ := exists_lift P H (forall_vertex_cylinder
-    (fun k ↦ (congrArg (fun f ↦ P (mk (f.app (op ⦋0⦌) k))) h₀).mpr
-      (prop_fullSubcategory (f₀.app (op ⦋0⦌) k)))
-    (fun k ↦ (congrArg (fun f ↦ P (mk (f.app (op ⦋0⦌) k))) h₁).mpr
-      (prop_fullSubcategory (f₁.app (op ⦋0⦌) k))))
-  refine ⟨F, hF, ?_, ?_⟩
-  · rw [← cancel_mono (fullSubcategory X P).ι, Category.assoc, hF, h₀]
-  · rw [← cancel_mono (fullSubcategory X P).ι, Category.assoc, hF, h₁]
 
 /-- The family of arrows of the inclusion of the gluing arrows. -/
 private theorem gluingArrows_app (m : K ⟶ GluingArrows P₁ L₀) (k : K _⦋0⦌) :
@@ -180,7 +167,7 @@ private theorem exists_gluingUnit : ∃ s : (fullSubcategory C P₁ : SSet.{u}) 
   · have := Localization.isEquivalenceEdge_homEdge_comp_of_isUnit hu
       ((fullSubcategory C P₁).ι.app (op ⦋0⦌) b)
     rw [SliceClassification.homEdge_yoneda] at this
-    rwa [← Category.assoc, ← Category.assoc, intervalEdge_whiskerRight]
+    rwa [← Category.assoc, ← Category.assoc, intervalEdge_map]
 
 variable (P₁) in
 /-- The unit of `L₀` at the objects of `P₁`, as a functor to the gluing arrows. -/
@@ -342,7 +329,7 @@ private theorem intervalEdge_lower (k : K _⦋0⦌) :
   have e (F : (K ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ X) :
       SSet.ι₀ ≫ exchangeCylinders K ≫ F = SSet.ι₀ ▷ (Δ[1] : SSet.{u}) ≫ F :=
     congrArg (· ≫ F) (rfl : SSet.ι₀ ≫ exchangeCylinders K = SSet.ι₀ ▷ (Δ[1] : SSet.{u}))
-  rw [e, ← Category.assoc, intervalEdge_whiskerRight, ← Category.assoc, intervalEdge_whiskerRight]
+  rw [e, ← Category.assoc, intervalEdge_map, ← Category.assoc, intervalEdge_map]
 
 private theorem ι₁_whiskerRight_whiskerRight (r : K ⟶ X)
     (F : (X ⊗ (Δ[1] : SSet.{u})) ⊗ Δ[1] ⟶ X) :
@@ -398,8 +385,8 @@ private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluin
       (m' ≫ pullback.snd _ _) ≫ (fullSubcategory _ (gluingArrows P₁ L₀)).ι := by
     rw [comp_rcurry, ← rcurry_runcurry ((m' ≫ _) ≫ _), ← h₂', ← h₀',
       ← ι₁_right]
-  obtain ⟨A', hA', a₀, a₁⟩ := exists_lift_cylinder A _ _ eA₀ eA₁
-  obtain ⟨B', hB', b₀, b₁⟩ := exists_lift_cylinder _ _ _ eB₀ eB₁
+  obtain ⟨A', hA', a₀, a₁⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ A _ _ eA₀ eA₁
+  obtain ⟨B', hB', b₀, b₁⟩ := SliceClassification.exists_cylinder_lift ⟨_, rfl⟩ _ _ _ eB₀ eB₁
   have w : SSet.ι₁ ≫ exchangeCylinders K ≫ A' = B' ≫ gluingTarget P₁ L₀ := by
     rw [← cancel_mono (fullSubcategory C P₀).ι, Category.assoc, Category.assoc, Category.assoc,
       hA', gluingTarget_ι, ← Category.assoc B', hB', rcurry_arrowEndpoint_one,
@@ -415,7 +402,7 @@ private theorem areHomotopic_of_squares {m m' : K ⟶ arrowTargetPullback (gluin
   · rw [← isEquivalenceEdge_comp_iff_of_isFullyFaithful (isFullyFaithful_fullSubcategory_ι _),
       Category.assoc, hB']
     refine isEquivalenceEdge_comp_rcurry (fun k ↦ ?_) k
-    rw [← Category.assoc, intervalEdge_whiskerRight]
+    rw [← Category.assoc, intervalEdge_map]
     exact hβ _
 
 include hu hv in
@@ -456,7 +443,7 @@ private theorem areHomotopic_fractureSquares (h : IsRecollementWith L₀ L₁)
   refine (Localization.areHomotopic_whiskerRight_comp_unit hu S h₀
     (forall_vertex_cylinder left fun k ↦ ?_)).trans (a₁.whiskerRight_comp u.h)
   have := ((gluingArrows_iff _ k).1 (h₁ k)).2.2
-  rw [Category.assoc, ← Category.assoc, intervalEdge_whiskerRight] at this
+  rw [Category.assoc, ← Category.assoc, intervalEdge_map] at this
   exact this
 
 include hv in
@@ -493,7 +480,7 @@ theorem IsRecollementWith.categoricalEquivalences_gluingFunctor (h : IsRecolleme
         (congrArg (fun f ↦ SSet.ι₀ ≫ v.h ≫ f) u.h₀).trans v.h₀
       rw [e] at this
       exact this
-    · rw [← Category.assoc, ← comp_whiskerRight, intervalEdge_whiskerRight]
+    · rw [← Category.assoc, ← comp_whiskerRight, intervalEdge_map]
       exact hS _
     · rw [← Category.assoc, ← comp_whiskerRight]
       exact h.isPullbackSquare_fractureSquare hu hv x

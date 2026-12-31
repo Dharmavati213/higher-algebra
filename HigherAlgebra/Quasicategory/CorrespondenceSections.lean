@@ -11,6 +11,7 @@ import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter3.CartesianCategoricalFibrations
 import HigherToposTheory.Chapter3.CartesianExponentials
 public import HigherToposTheory.Chapter5.CocartesianSectionPullback
+import HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.FactorizationLocalization
 import HigherToposTheory.Chapter6.UniversalToposSheafMorphisms
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
@@ -564,7 +565,7 @@ theorem exists_isAssociatedRight_totalOver :
     exact ((targetFiberIso g).inv_hom_id_assoc _).trans (Category.id_comp _).symm
   · have : intervalEdge y ≫ (targetFiberIso g).inv ▷ (Δ[1] : SSet.{u}) ≫ H =
         intervalEdge ((targetFiberIso g).inv.app (op ⦋0⦌) y) ≫ (associatedRightCylinder g).hom := by
-      rw [← Category.assoc, intervalEdge_whiskerRight]
+      rw [← Category.assoc, SplitUniverseQuillen.intervalEdge_map]
       exact (congrArg (intervalEdge _ ≫ ·) hH).symm
     exact (congrArg (IsCartesianEdge (totalOver g).hom) this).mpr
       (associatedRightCylinder_edge_isCartesian g _)

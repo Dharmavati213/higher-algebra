@@ -8,6 +8,7 @@ import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter6.AlgebraicMorphismCategories
 import HigherToposTheory.Chapter6.EssentialImageClosure
 import HigherToposTheory.Chapter6.SelfProductSquares
+import HigherToposTheory.Chapter7.ProductLeftExactInverse
 import HigherAlgebra.Limits.PullbackCancellation
 import HigherAlgebra.Quasicategories.SimplexVertices
 
@@ -76,9 +77,7 @@ private theorem symm_functorSimplicialSetVertexEquiv {L : SSet.{u}} {F : K ⊗ L
     {f : K ⟶ C} (h : f = lift (𝟙 _) (SSet.const k) ≫ F) :
     (functorSimplicialSetVertexEquiv K C).symm f = (curry F).app (op ⦋0⦌) k := by
   subst h
-  refine (Equiv.symm_apply_eq _).2 (Eq.trans ?_
-    (functorSimplicialSetVertexEquiv_eq_functionSpaceVertexEquiv_symm _ _ _).symm)
-  rw [curry_vertex]
+  exact (Equiv.symm_apply_eq _).2 (functorSimplicialSetVertexEquiv_curry_app F k).symm
 
 /-- The corners of two families of pullback squares over the same family of cospans are
 homotopic. -/
