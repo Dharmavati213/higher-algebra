@@ -4,7 +4,7 @@ public import HigherAlgebra.Module.FixedAlgebraFibration
 public import HigherAlgebra.Module.ForgetfulFibration
 public import HigherAlgebra.Quasicategory.MapsOverSubcategory
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
-import HigherAlgebra.Fibrations.LocallyCocartesianEdges
+import HigherAlgebra.Fibrations.SectionEvaluation
 import HigherAlgebra.Module.LeftModuleReflection
 import HigherAlgebra.Operad.BaseChange
 import HigherAlgebra.Nerve.ReflectionRetraction
@@ -199,6 +199,30 @@ theorem isCocartesianEdge_of_isOperadMap (F : nerve LeftModuleOperators.{u} ⟶ 
   exact (isOperadMap_iff_isCocartesianEdge isInfinityOperad_leftModule.1 hq hid hF).1 h _
     (by rw [Category.id_comp]; exact isInertEdge_operatorEdge g hg)
 
+omit [X.Quasicategory] in
+include hq in
+/-- An algebra sends inert operations to coCartesian edges. -/
+theorem isCocartesianEdge_of_isOperadMap_associative (hA : A ≫ q = associativeInclusion)
+    (hA' : IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad) A)
+    {y z : FiberOrderedOperators.{u}} (e : y ⟶ z)
+    (he : FinitePointed.IsInert (projection.map (ofAssociative.map e))) :
+    IsCocartesianEdge q (SSet.yonedaEquiv.symm (nerve.edgeMk e).edge ≫ A) := by
+  obtain ⟨_, hi, -⟩ := LeftModuleOperators.exists_isOperadicReflection.{u}
+  exact (isOperadMap_iff_isCocartesianEdge isInfinityOperad_leftModule.1 hq hi.isOperadMap hA).1 hA'
+    _ (isInertEdge_ofAssociative e he)
+
+omit [X.Quasicategory] in
+/-- A vertex of the simplicial set of algebras is a map over the left module operad and a map of
+∞-operads. -/
+theorem exists_algebraMap (a : (LeftModuleAlgebras q) _⦋0⦌) :
+    ∃ A : nerve FiberOrderedOperators.{u} ⟶ X, A ≫ q = associativeInclusion ∧
+      IsOperadMap (associativeInclusion ≫ leftModuleOperad) (q ≫ leftModuleOperad) A ∧
+      (relativeAlgebraInclusion leftModuleOperad associativeInclusion q).app (op ⦋0⦌) a =
+        functionSpaceVertexEquiv _ _ A := by
+  refine ⟨_, ?_, prop_of_mapsOverSubcomplex a, (Equiv.apply_symm_apply _ _).symm⟩
+  refine (congrArg (· ≫ q) (functionSpaceVertexEquiv_symm_mapsOverInclusion a)).trans ?_
+  exact Over.w (overMappingSpaceVertexEquiv (Over.mk associativeInclusion) (Over.mk q) a.1)
+
 include hq hX in
 /-- The underlying section of a section of `FixedAlgebra hA` is a map of ∞-operads if and only if
 the section sends inert morphisms with target `m` to locally coCartesian edges. -/
@@ -217,12 +241,8 @@ theorem isOperadMap_object_iff
     · rw [Category.assoc, hx, Category.comp_id]
     · rw [Category.assoc]
       exact isCocartesianEdge_of_isOperadMap hq _ hF h g hg
-  · have hA'' {y z : FiberOrderedOperators.{u}} (e : y ⟶ z)
-        (he : FinitePointed.IsInert (projection.map (ofAssociative.map e))) :
-        IsCocartesianEdge q (SSet.yonedaEquiv.symm (nerve.edgeMk e).edge ≫ A) := by
-      obtain ⟨_, hi, -⟩ := LeftModuleOperators.exists_isOperadicReflection.{u}
-      exact (isOperadMap_iff_isCocartesianEdge hO hq hi.isOperadMap hA).1 hA' _
-        (isInertEdge_ofAssociative e he)
+  · have hA'' {y z : FiberOrderedOperators.{u}} (e : y ⟶ z) :=
+      isCocartesianEdge_of_isOperadMap_associative hq hA hA' e
     have hr : (x ≫ FixedAlgebra.object hA) ≫ q ≫ leftModuleOperad = 𝟙 _ ≫ leftModuleOperad := by
       rw [← Category.assoc, hF]
     have hO' : HasInertLifts (𝟙 _ ≫ leftModuleOperad.{u}) := by rwa [Category.id_comp]
@@ -451,7 +471,7 @@ private theorem exists_reflectedAlgebras [X.Quasicategory] [InnerFibration q] :
   exact ((HigherToposTheory.areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h₂.symm)
 
 /-- The edges of the left module operad given by the inert morphisms to `m`. -/
-def inertEdgesToModule : Set ((Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :=
+@[expose] def inertEdgesToModule : Set ((Δ[1] : SSet.{u}) ⟶ nerve LeftModuleOperators.{u}) :=
   {e | ∃ (s : LeftModuleOperators.{u}) (g : s ⟶ moduleColor),
     FinitePointed.IsInert (projection.map g) ∧ e = SSet.yonedaEquiv.symm (operatorEdge g).edge}
 
@@ -602,37 +622,10 @@ private theorem exists_targetMap [X.Quasicategory] (hq : IsCocartesianFibration 
   · have := isPullback_comp_mono sq e.hom
     rwa [SSet.const_comp] at this
 
-/-- The sections with values in a locally coCartesian edge, in two descriptions. -/
-private theorem isCocartesianEdge_sectionEdge_iff {Y S : SSet.{u}} (p : Y ⟶ S)
-    (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) (e : (Δ[1] : SSet.{u}) ⟶ S) :
-    IsCocartesianEdge (pullback.snd p e) (HigherToposTheory.sectionEdge p σ e) ↔
-      IsLocallyCocartesianEdge p (e ≫ HigherToposTheory.sectionOfVertex p σ) := by
-  have h₁ : HigherToposTheory.sectionEdge p σ e ≫ pullback.fst _ _ =
-      e ≫ HigherToposTheory.sectionOfVertex p σ := pullback.lift_fst _ _ _
-  have h₂ : HigherToposTheory.sectionEdge p σ e ≫ pullback.snd _ _ = 𝟙 _ := pullback.lift_snd _ _ _
-  rw [← h₁, ← HigherToposTheory.isLocallyCocartesianEdge_iff_of_isPullback
-    (IsPullback.of_hasPullback p e)]
-  exact ⟨fun h ↦ h.isLocallyCocartesianEdge,
-    isCocartesianEdge_of_isLocallyCocartesianEdge_of_comp_eq_id _ _ h₂⟩
-
-/-- The map underlying a section, computed in the function space. -/
-private theorem sectionOfVertex_eq_symm {Y S : SSet.{u}} (p : Y ⟶ S)
-    (σ : (sectionSpace p (𝟙 S)) _⦋0⦌) :
-    HigherToposTheory.sectionOfVertex p σ = (functionSpaceVertexEquiv S Y).symm
-      ((pullback.fst ((ihom S).map p) (functionSpaceDiagramPoint (𝟙 S))).app (op ⦋0⦌) σ) := by
-  have e : (SSet.yonedaEquiv.symm σ).app (op ⦋0⦌) (SSet.stdSimplex.obj₀Equiv.symm 0) = σ := by
-    rw [SSet.yonedaEquiv_symm_zero, SSet.const_app]
-    simp
-  have h := HigherToposTheory.LocalEquivalences.functionSpaceVertexEquiv_symm_app
-    (SSet.yonedaEquiv.symm σ ≫ pullback.fst ((ihom S).map p) (functionSpaceDiagramPoint (𝟙 S)))
-    (SSet.stdSimplex.obj₀Equiv.symm 0)
-  rw [NatTrans.comp_app, types_comp_apply, e] at h
-  exact h.symm
-
 private theorem sectionOfVertex_eq_left {Y S : SSet.{u}} (p : Y ⟶ S)
     (σ : (overMappingSpace (Over.mk (𝟙 S)) (Over.mk p)) _⦋0⦌) :
     HigherToposTheory.sectionOfVertex p σ = (overMappingSpaceVertexEquiv _ _ σ).left :=
-  (sectionOfVertex_eq_symm p σ).trans (functionSpaceVertexEquiv_symm_mapsOverInclusion
+  (HigherAlgebra.Fibrations.sectionOfVertex_eq p σ).trans (functionSpaceVertexEquiv_symm_mapsOverInclusion
     (Q := fun _ ↦ True) ⟨σ, (HigherToposTheory.mem_fullSubcategory_obj_zero _ _).2 trivial⟩)
 
 /-- Left modules over a fixed algebra are the sections of `FixedAlgebra hA` that send the inert
@@ -722,7 +715,7 @@ theorem exists_categoricalEquivalence_edgeCocartesianSections [X.Quasicategory]
       mapsOverSubcomplex (𝟙 _) (FixedAlgebra.base hA) fun F ↦ ∀ e ∈ inertEdgesToModule,
         IsLocallyCocartesianEdge (FixedAlgebra.base hA) (e ≫ F) := by
     refine congrArg (HigherToposTheory.fullSubcategory _) (funext fun x ↦ propext ?_)
-    refine forall₂_congr fun e _ ↦ (isCocartesianEdge_sectionEdge_iff _ _ _).trans ?_
+    refine forall₂_congr fun e _ ↦ (HigherAlgebra.Fibrations.isCocartesianEdge_sectionEdge_iff _ _ _).trans ?_
     rw [sectionOfVertex_eq_left]
   rw [hE]
   refine ⟨m₀ ≫ e.inv, categoricalEquivalences.comp_mem _ _ hm₀

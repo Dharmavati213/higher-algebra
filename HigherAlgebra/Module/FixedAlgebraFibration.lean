@@ -8,7 +8,9 @@ public import HigherToposTheory.Chapter4.RelativeColimitEdgeTransport
 public import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherAlgebra.Fibrations.CocartesianEdgesOver
 import HigherAlgebra.Fibrations.ProductFibers
+import HigherAlgebra.Quasicategory.EdgeEndpoints
 import HigherAlgebra.Quasicategory.EdgeTransportHomotopy
+import HigherAlgebra.Quasicategory.EdgeTransportIdentity
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 import HigherAlgebra.Quasicategory.TransportNaturality
 import HigherToposTheory.Chapter2.FibrationClasses
@@ -260,42 +262,6 @@ private theorem fst_comp_const {Y S W : SSet.{u}} (p : Y ⟶ S) (v : S _⦋0⦌)
     pullback.fst p (SSet.const v : (Δ[0] : SSet.{u}) ⟶ S) ≫ p ≫ g =
       SSet.const (g.app (op ⦋0⦌) v) := by
   rw [← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp, SSet.comp_const]
-
-private theorem ι₀_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u})
-    (g : S ⟶ W) :
-    ι₀ ≫ snd Z (Δ[1] : SSet.{u}) ≫ SSet.yonedaEquiv.symm f.edge ≫ g =
-      SSet.const (g.app (op ⦋0⦌) s) := by
-  have h : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-      SSet.yonedaEquiv.symm f.edge = SSet.const s := by
-    rw [← stdSimplex.δ_one_eq_const, stdSimplex.δ_comp_yonedaEquiv_symm, f.src_eq,
-      SSet.yonedaEquiv_symm_zero]
-  rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), ← SSet.const_comp, ← h, ι₀_snd_assoc,
-    ← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), Category.assoc, Category.assoc]
-
-private theorem ι₁_snd_edge {S W : SSet.{u}} {s t : S _⦋0⦌} (f : Edge s t) (Z : SSet.{u})
-    (g : S ⟶ W) :
-    ι₁ ≫ snd Z (Δ[1] : SSet.{u}) ≫ SSet.yonedaEquiv.symm f.edge ≫ g =
-      SSet.const (g.app (op ⦋0⦌) t) := by
-  have h : (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-      SSet.yonedaEquiv.symm f.edge = SSet.const t := by
-    rw [← stdSimplex.δ_zero_eq_const, stdSimplex.δ_comp_yonedaEquiv_symm, f.tgt_eq,
-      SSet.yonedaEquiv_symm_zero]
-  rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), ← SSet.const_comp, ← h, ι₁_snd_assoc,
-    ← SSet.comp_const (stdSimplex.isTerminalObj₀.from Z), Category.assoc, Category.assoc]
-
-private theorem isEdgeTransport_id {Y S : SSet.{u}} [S.Quasicategory] (p : Y ⟶ S) [InnerFibration p]
-    (s : S _⦋0⦌) : IsEdgeTransport p (Edge.id s) (𝟙 (strictFiber p s))
-      (fst _ _ ≫ pullback.fst _ _) where
-  ι₀_comp := by rw [ι₀_fst_assoc]
-  ι₁_comp := by rw [ι₁_fst_assoc, Category.id_comp]
-  comp_eq := by
-    rw [Category.assoc, pullback.condition, Edge.id_edge, ← stdSimplex.σ_comp_yonedaEquiv_symm,
-      SSet.yonedaEquiv_symm_zero, SSet.comp_const, SSet.comp_const, SSet.comp_const,
-      SSet.comp_const]
-  isCocartesianEdge c := by
-    rw [lift_fst_assoc, SSet.const_comp]
-    exact (HigherToposTheory.isCocartesianEdge_iff_shared _ _).2
-      (LeanFormalizations.Quasicategories.isCocartesianEdge_const p _)
 
 /-- An edge of a fiber is an equivalence if and only if it is coCartesian. -/
 private theorem isEquivalenceEdge_iff_isCocartesianEdge {Y S : SSet.{u}} {p : Y ⟶ S}
@@ -757,10 +723,10 @@ theorem exists_action {l : actionObject.{u} ⟶ algebraColor}
     (H' := snd _ _ ≫ SSet.yonedaEquiv.symm (nerve.edgeMk e).edge ≫ A) ?_ ?_ ?_ ?_
     (fun c ↦ ?_) fun c ↦ ?_
   · rw [ι₀_comp_assoc, hV.ι₀_comp, SSet.const_comp, ha]
-    exact (ι₀_snd_edge (nerve.edgeMk e) Z A).symm
+    exact ((ι₀_snd_edge_assoc (nerve.edgeMk e) Z A).trans (SSet.const_comp _ _)).symm
   · rw [ι₁_comp_assoc, hV.ι₁_comp, ← SSet.const_comp a V, Category.assoc]
   · rw [SSet.const_comp, hc₁]
-    exact ι₁_snd_edge (nerve.edgeMk e) Z A
+    exact (ι₁_snd_edge_assoc (nerve.edgeMk e) Z A).trans (SSet.const_comp _ _)
   · rw [Category.assoc, hV.comp_eq, whiskerRight_snd_assoc, Category.assoc, Category.assoc, hA,
       SSet.yonedaEquiv_symm_comp]
     exact congrArg (fun t ↦ snd _ _ ≫ SSet.yonedaEquiv.symm t)

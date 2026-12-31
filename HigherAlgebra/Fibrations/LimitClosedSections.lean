@@ -3,6 +3,8 @@ module
 public import HigherToposTheory.Chapter2.InitialSectionEvaluation
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.PresentableFibrations
+import HigherAlgebra.Fibrations.SectionEvaluation
+import HigherAlgebra.Quasicategory.EdgeEndpoints
 import HigherAlgebra.Quasicategory.MapsOverBaseChange
 
 /-!
@@ -22,7 +24,8 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory
-open HigherAlgebra.Quasicategory (exists_fiber_iso_of_isPullback)
+open HigherAlgebra.Quasicategory (const_one_comp_edge const_zero_comp_edge
+  exists_fiber_iso_of_isPullback)
 open HigherToposTheory.PresentableFibrations (strictFiber)
 open LeanFormalizations.Quasicategories hiding IsCocartesianEdge
 open HigherToposTheory.IntervalCorrespondence (intervalFace)
@@ -33,16 +36,6 @@ universe u v
 namespace HigherAlgebra.Fibrations
 
 variable {X S : SSet.{v}} {p : X ⟶ S}
-
-/-- The evaluation of sections at a vertex is given by the evaluation of maps. -/
-@[reassoc]
-theorem strictFiberSectionEvaluation_fst (p : X ⟶ S) (s : S _⦋0⦌) :
-    strictFiberSectionEvaluation p s ≫ pullback.fst p (SSet.const s) =
-      pullback.fst _ _ ≫ evalAtVertex s X := by
-  have h := comp_strictFiberSectionEvaluation_fst p s (𝟙 _)
-  rw [Category.id_comp] at h
-  rw [h, comp_evalAtVertex]
-  exact congrArg (fun k ↦ lift (SSet.const s) (𝟙 _) ≫ uncurry k) (Category.id_comp _)
 
 private theorem pre_evalAtVertex {A B Y : SSet.{v}} (f : A ⟶ B) (a : A _⦋0⦌) :
     (pre f).app Y ≫ evalAtVertex a Y = evalAtVertex (f.app _ a) Y := by
@@ -104,20 +97,12 @@ private theorem mor_of_isAssociatedLeft (C : LimitClosedCatSubcategory.{u, v})
   obtain ⟨s, t, f, rfl⟩ : ∃ (s t : S _⦋0⦌) (f : Edge s t), SSet.yonedaEquiv.symm f.edge = e :=
     ⟨_, _, Edge.mk' (SSet.yonedaEquiv e), SSet.yonedaEquiv.symm_apply_apply e⟩
   obtain ⟨H, hH, hH₀, hH₁, hH'⟩ := exists_family_of_isAssociatedLeft hF
-  have hc₀ : (SSet.const (stdSimplex.obj₀Equiv.symm 0) : (Δ[0] : SSet.{v}) ⟶ Δ[1]) ≫
-      SSet.yonedaEquiv.symm f.edge = SSet.const s := by
-    rw [← stdSimplex.δ_one_eq_const, stdSimplex.δ_comp_yonedaEquiv_symm, f.src_eq,
-      SSet.yonedaEquiv_symm_zero]
-  have hc₁ : (SSet.const (stdSimplex.obj₀Equiv.symm 1) : (Δ[0] : SSet.{v}) ⟶ Δ[1]) ≫
-      SSet.yonedaEquiv.symm f.edge = SSet.const t := by
-    rw [← stdSimplex.δ_zero_eq_const, stdSimplex.δ_comp_yonedaEquiv_symm, f.tgt_eq,
-      SSet.yonedaEquiv_symm_zero]
   have hinj {x y : S _⦋0⦌} (h : (SSet.const x : (Δ[0] : SSet.{v}) ⟶ S) = SSet.const y) : x = y := by
     rw [← SSet.yonedaEquiv_symm_zero, ← SSet.yonedaEquiv_symm_zero] at h
     exact SSet.yonedaEquiv.symm.injective h
   have sq := IsPullback.of_hasPullback p (SSet.yonedaEquiv.symm f.edge)
-  obtain ⟨φ, hφ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans hc₀))
-  obtain ⟨ψ, hψ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans hc₁))
+  obtain ⟨φ, hφ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans (const_zero_comp_edge f)))
+  obtain ⟨ψ, hψ⟩ := exists_fiber_iso_of_isPullback sq (hinj ((SSet.const_comp _ _).symm.trans (const_one_comp_edge f)))
   have hφ' := (Iso.inv_comp_eq _).2 hφ.symm
   have h := hC' f (φ.inv ≫ F ≫ ψ.hom) (φ.inv ▷ _ ≫ H ≫ pullback.fst _ _) ?_ ?_ ?_ fun x ↦ ?_
   · have h₁ := C.mor_comp (C.mor_comp (C.mor_of_iso φ (C.obj_of_iso φ.symm (hC s))) h)
