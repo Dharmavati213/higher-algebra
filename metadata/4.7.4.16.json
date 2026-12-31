@@ -1,6 +1,6 @@
 {
   "ref": "4.7.4.16",
-  "state": "linked",
+  "state": "verified",
   "spec": "HASpec.adjointableDiagrams",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5696#issuecomment-8191887262",
@@ -8,5 +8,9 @@
   },
   "proof": "HABook.adjointableDiagrams",
   "implementation": "HigherAlgebra.Quasicategories.LeftAdjointable.pasteSquare",
-  "mode": "derived"
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6108#issuecomment-8258282832",
+    "sha256": "703a696b76efd16de7ce1086cc02487def97cfaac854ddf97d929320838e6fe6"
+  }
 }
