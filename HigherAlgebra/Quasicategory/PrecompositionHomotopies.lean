@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
+import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherToposTheory.Chapter5.LocalObjectLimits
 import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
@@ -43,16 +44,11 @@ theorem areHomotopic_comp_pre_of_isIso {a b : K ⟶ B} (H : SSet.Homotopy a b)
   refine (HigherToposTheory.areHomotopic_curry_iff _ _).2 ?_
   obtain ⟨G, hG⟩ : ∃ G : SSet.Homotopy (a ▷ M ≫ uncurry φ) (b ▷ M ≫ uncurry φ),
       G.h = lift (lift (fst _ _ ≫ fst _ _) (snd _ _) ≫ H.h) (fst _ _ ≫ snd _ _) ≫ uncurry φ :=
-    ⟨{  h := lift (lift (fst _ _ ≫ fst _ _) (snd _ _) ≫ H.h) (fst _ _ ≫ snd _ _) ≫ uncurry φ
-        h₀ := by
-          rw [← Category.assoc]
-          refine congrArg (· ≫ uncurry φ) (CartesianMonoidalCategory.hom_ext _ _ ?_ rfl)
-          exact congrArg (fst K M ≫ ·) H.h₀
-        h₁ := by
-          rw [← Category.assoc]
-          refine congrArg (· ≫ uncurry φ) (CartesianMonoidalCategory.hom_ext _ _ ?_ rfl)
-          exact congrArg (fst K M ≫ ·) H.h₁
-        rel := by ext _ ⟨x, _⟩; exact x.property.elim }, rfl⟩
+    ⟨homotopyOfCylinder _
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ uncurry φ)
+        (CartesianMonoidalCategory.hom_ext _ _ (congrArg (fst K M ≫ ·) H.h₀) rfl)))
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ uncurry φ)
+        (CartesianMonoidalCategory.hom_ext _ _ (congrArg (fst K M ≫ ·) H.h₁) rfl))), rfl⟩
   refine HigherToposTheory.SliceClassification.areHomotopic_of_homotopy G fun y ↦ ?_
   refine (HigherToposTheory.EdgeClass.isEquivalenceEdge_edge_iff _).1 ?_
   have hx := (HigherToposTheory.EdgeClass.isEquivalenceEdge_edge_iff

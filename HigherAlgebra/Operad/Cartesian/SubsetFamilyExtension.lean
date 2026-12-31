@@ -140,7 +140,8 @@ private theorem exists_reflection [O.Quasicategory] (hr : HasInertLifts r)
   obtain ⟨N, g, hg, hi⟩ := exists_isInverseImageMap_allInputs A
   obtain ⟨y, e, he⟩ := hr _ _ (projection.map g) hg x hx
   refine ⟨SSet.yonedaEquiv.symm (pullbackEdge e g he.1).edge, ?_, fun x' A' hx' h ↦ ?_⟩
-  · refine IsLeftAnodyneFamily.of_isCocartesianEdge (r := pullback.snd r (nerveMap projection.{u}))
+  · refine IsLeftAnodyneFamily.of_comp_of_isCocartesianEdge
+      (r := pullback.snd r (nerveMap projection.{u}))
       (snd_pullbackVertex hx) (T' := nerveImage allInputs.{u}) (fun _ ↦ Iff.rfl)
       ((pullbackEdge e g he.1).δ_one_yonedaEquiv_symm.trans (SSet.yonedaEquiv_symm_zero _))
       (isCocartesianEdge_pullbackEdge he.1 he.2) ?_

@@ -1,7 +1,9 @@
 module
 
+public import HigherAlgebra.FinitePointed.InverseImageMaps
 public import HigherAlgebra.Operad.Cartesian.WeakCartesianStructures
 public import HigherAlgebra.Quasicategory.NervePullback
+import HigherAlgebra.Operad.Generalized.InertProducts
 import HigherAlgebra.Operad.InertEdge
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategory.CocartesianEdgeLifts
@@ -111,15 +113,15 @@ theorem isEquivalenceEdge_pullbackEdge_iff [D.Quasicategory] {A B : ChosenSubset
 
 /-- The restriction of `F` to the pairs with all elements is a lax Cartesian structure if and only
 if the edges `(x, N) ⟶ (z i, ⟨1⟩)` over the maps `ρ N i` exhibit products. -/
-theorem isLaxCartesianStructure_allInputsSection_iff [D.Quasicategory] :
-    IsLaxCartesianStructure r (allInputsSection r ≫ F) ↔
+theorem isOperadMonoid_allInputsSection_iff [D.Quasicategory] :
+    IsOperadMonoid r (allInputsSection r ≫ F) ↔
       ∀ (N : FinitePointed.{u}) (x : O _⦋0⦌) (hx : r.app (op ⦋0⦌) x = ComposableArrows.mk₀ N)
         (z : ULift.{u} (Fin N.arity) → O _⦋0⦌) (e : ∀ i, Edge x (z i))
           (he : ∀ i, IsCocartesianLift r (e i) (ρ N i)),
             ExhibitsProduct (D := D) (X := pullbackValue F x (allInputs.obj N) hx)
               (Z := fun i ↦ pullbackValue F (z i) (allInputs.obj _) (he i).1.target)
               fun i ↦ pullbackArrow F (e i) (allInputs.map (ρ N i)) (he i).1 := by
-  rw [isLaxCartesianStructure_iff]
+  rw [isOperadMonoid_iff_exhibitsProduct]
   refine forall₄_congr fun N x hx z ↦ forall₂_congr fun e he ↦ ?_
   refine (isProductCone_iff_exhibitsProduct _).symm.trans
     (Iff.trans ?_ (isProductCone_iff_exhibitsProduct _))
@@ -132,10 +134,10 @@ variable {F}
 
 /-- The value of a product family at all elements, followed by an inverted edge, gives a lax
 Cartesian structure. -/
-theorem IsProductFamily.isLaxCartesianStructure [D.Quasicategory] (hF : IsProductFamily F)
+theorem IsProductFamily.isOperadMonoid [D.Quasicategory] (hF : IsProductFamily F)
     (h : InvertsOver F fun _ _ f ↦ IsInert f) :
-    IsLaxCartesianStructure r (allInputsSection r ≫ F) := by
-  refine (isLaxCartesianStructure_allInputsSection_iff F).2 fun N x hx z e he ↦ ?_
+    IsOperadMonoid r (allInputsSection r ≫ F) := by
+  refine (isOperadMonoid_allInputsSection_iff F).2 fun N x hx z e he ↦ ?_
   have hi (i) : IsIso (pullbackArrow F (e i) (ofSingleton N i) (he i).1) :=
     h (e i) (ofSingleton N i) (he i).1 (isInert_ρ N i) (isInverseImageMap_ofSingleton N i) (he i).2
   have h₁ : ExhibitsProduct (D := D) (X := pullbackValue F x (allInputs.obj N) hx)
@@ -217,14 +219,14 @@ variable [D.Quasicategory]
 /-- If `F` inverts reflections and its restriction to the pairs with all elements is a lax
 Cartesian structure, then `F` is a product family. -/
 theorem InvertsReflections.isProductFamily (hr : HasInertLifts r) (H : InvertsReflections F)
-    (hF : IsLaxCartesianStructure r (allInputsSection r ≫ F)) : IsProductFamily F := by
+    (hF : IsOperadMonoid r (allInputsSection r ≫ F)) : IsProductFamily F := by
   have : InnerFibration r :=
     (HigherToposTheory.innerFibration_nerve_iff_quasicategory r).2 inferInstance
   intro x A hx
   obtain ⟨N, g, hg, hi⟩ := exists_isInverseImageMap_allInputs A
   obtain ⟨y, e, he⟩ := hr _ _ (projection.map g) hg x hx
   choose z e' he' using fun i ↦ hr _ _ (ρ N i) (isInert_ρ N i) y he.1.target
-  have hP := (isLaxCartesianStructure_allInputsSection_iff F).1 hF N y he.1.target z e' he'
+  have hP := (isOperadMonoid_allInputsSection_iff F).1 hF N y he.1.target z e' he'
   obtain ⟨ε, hε⟩ := hi.exists_equiv hg
   let ε' : A.2 ≃ ULift.{u} (Fin N.arity) := ε.trans (Equiv.Set.univ _)
   have hg₁ (j : A.2) : ∃ g₁ : ChosenSubset.mk A.1 {j.1} ⟶ ChosenSubset.mk N {ε' j},

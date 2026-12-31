@@ -173,8 +173,9 @@ private theorem edgeCone_joinStdIso_inv_comp (c : simplicialLeftCone (Δ[0] : SS
 
 /-- **CoCartesian lifts of reflections.** Let `T` consist of the objects of `B` over the class `T'`
 of objects of `S`. An `r`-coCartesian edge with source `x` is a left anodyne family if its image in
-`S` is one. -/
-theorem IsLeftAnodyneFamily.of_isCocartesianEdge [S.Quasicategory]
+`S` is one. In contrast, `isLeftAnodyneFamily_of_isCocartesianEdge` treats families with several
+members and has a condition on cones over simplices in place of the assumption on the image. -/
+theorem IsLeftAnodyneFamily.of_comp_of_isCocartesianEdge [S.Quasicategory]
     (hx' : r.app (op ⦋0⦌) x = x')
     (hT : ∀ b : B _⦋0⦌, T (HomotopyCategory.mk b) ↔
       T' (HomotopyCategory.mk (r.app (op ⦋0⦌) b)))

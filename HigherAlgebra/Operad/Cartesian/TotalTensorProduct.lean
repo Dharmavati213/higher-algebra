@@ -8,10 +8,11 @@ import HigherAlgebra.Quasicategory.CocartesianFamilyExtension
 import HigherAlgebra.Quasicategory.CocartesianHomotopies
 import HigherAlgebra.Quasicategory.CocartesianHomotopyFactorization
 import HigherAlgebra.Quasicategory.CocartesianLifts
+import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherAlgebra.Quasicategory.EquivalenceEdges
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
-import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 /-!
@@ -98,10 +99,8 @@ omit [X.Quasicategory] in
 private theorem exists_homotopy_refl {A : SSet.{u}} (F : A ⟶ X) :
     ∃ I : SSet.Homotopy F F, I.h = fst _ _ ≫ F ∧ ∀ a, homMk (homEdge I a) = 𝟙 _ := by
   obtain ⟨I, hI⟩ : ∃ I : SSet.Homotopy F F, I.h = fst _ _ ≫ F :=
-    ⟨{  h := fst _ _ ≫ F
-        h₀ := by rw [← Category.assoc, ι₀_fst]; exact Category.id_comp F
-        h₁ := by rw [← Category.assoc, ι₁_fst]; exact Category.id_comp F
-        rel := by ext _ ⟨x, _⟩; exact x.property.elim }, rfl⟩
+    ⟨homotopyOfCylinder _ (by rw [← Category.assoc, ι₀_fst]; exact Category.id_comp F)
+      (by rw [← Category.assoc, ι₁_fst]; exact Category.id_comp F), rfl⟩
   refine ⟨I, hI, fun a ↦ ?_⟩
   rw [← homMk_id]
   refine congrArg homMk (Edge.ext (SSet.yonedaEquiv.symm.injective ?_))
@@ -211,10 +210,8 @@ theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
   refine ⟨T, R, K, L, hK, hK', hL, hL', ?_⟩
   -- Compare `M` with the restriction of `L` to the fiber.
   obtain ⟨L₁, hL₁⟩ : ∃ L₁ : SSet.Homotopy (j ≫ R) (j ≫ T ≫ j), L₁.h = j ▷ _ ≫ L.h :=
-    ⟨{  h := j ▷ _ ≫ L.h
-        h₀ := by rw [← Category.assoc, ι₀_comp, Category.assoc, L.h₀]; rfl
-        h₁ := by rw [← Category.assoc, ι₁_comp, Category.assoc, L.h₁]; rfl
-        rel := by ext _ ⟨x, _⟩; exact x.property.elim }, rfl⟩
+    ⟨homotopyOfCylinder _ (by rw [← Category.assoc, ι₀_comp, Category.assoc, L.h₀])
+      (by rw [← Category.assoc, ι₁_comp, Category.assoc, L.h₁]), rfl⟩
   have hL₂ (c) : homEdge L₁ c = homEdge L (j.app (op ⦋0⦌) c) := by
     refine Edge.ext (SSet.yonedaEquiv.symm.injective ?_)
     rw [homEdge_yoneda, homEdge_yoneda, hL₁, ← Category.assoc,
@@ -229,10 +226,7 @@ theorem HasFinalUnit.exists_totalTensorProduct (h : HasFinalUnit p)
     let l : nerveFiber p (.obj 1) ⊗ Δ[1] ⟶ nerveFiber p (.obj 1) :=
       pullback.lift D.h (stdSimplex.isTerminalObj₀.from _) (hD₁.trans (SSet.comp_const _ _).symm)
     have hl : l ≫ j = D.h := pullback.lift_fst _ _ _
-    refine ⟨{ h := l
-              h₀ := ?_
-              h₁ := ?_
-              rel := by ext _ ⟨x, _⟩; exact x.property.elim }, hl⟩
+    refine ⟨homotopyOfCylinder l ?_ ?_, hl⟩
     · rw [← cancel_mono j, Category.assoc, hl, D.h₀]
       rfl
     · rw [← cancel_mono j, Category.assoc, hl, D.h₁]

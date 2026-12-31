@@ -5,7 +5,9 @@ import HigherAlgebra.Operad.Cartesian.WeakCartesianRestriction
 
 public section
 
-open HigherAlgebra.Operad
+open CategoryTheory HigherAlgebra.Operad HigherAlgebra.Quasicategory
+open HigherToposTheory (PreservesFiniteProductDiagrams)
+open HigherToposTheory.FiniteLimitColimit (functorSubcategory restrictFunctors_ι)
 
 universe u
 
@@ -20,7 +22,15 @@ theorem weakCartesianRestriction : HASpec.weakCartesianRestriction.{u} := by
       ⟨fun i ↦ i.down.elim0, hK₀.isCocartesianFamily.1, hK₀.isCocartesianFamily.2⟩ hH₀
       ⟨fun i ↦ ⟨⟨(hK.isCocartesianFamily_ρ i).1, (hK.isCocartesianFamily_ρ i).2⟩, hK.ι₀_comp i,
         hK.ι₁_comp i⟩, hK.isCocartesianFamily.1, hK.isCocartesianFamily.2⟩ hH
-  exact ⟨_, HigherToposTheory.FiniteLimitColimit.restrictFunctors_ι _ _,
-    categoricalEquivalences_restrictFunctors_nerveFiberι h' h.1.1 h.1.2 D⟩
+  have key : ∀ P : (X ⟶ D) → Prop, IsWeakCartesianStructure p = P →
+      ∃ r : (functorSubcategory X D P : SSet.{u}) ⟶ (functorSubcategory
+          (nerveFiber p (.obj 1)) D PreservesFiniteProductDiagrams : SSet.{u}),
+        r ≫ (functorSubcategory _ D _).ι =
+            (functorSubcategory X D P).ι ≫ (MonoidalClosed.pre (nerveFiberι p (.obj 1))).app D ∧
+          SSet.categoricalEquivalences r := by
+    rintro _ rfl
+    exact ⟨_, restrictFunctors_ι _ _,
+      categoricalEquivalences_restrictFunctors_nerveFiberι h' h.1.1 h.1.2 D⟩
+  exact key _ (funext fun _ ↦ propext (and_congr_left' isOperadMonoid_iff_isProductCone))
 
 end HABook

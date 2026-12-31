@@ -17,6 +17,7 @@ import HigherAlgebra.Quasicategory.MapsOverPostcomposition
 import HigherAlgebra.Quasicategory.SimplicialSubcategoryEquivalence
 import HigherAlgebra.Quasicategory.SpannedCores
 import HigherAlgebra.SimplicialSet.InternalHomLift
+import HigherToposTheory.Chapter1.CoherentRealizationUniverseLift
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FiniteCotensorSharpHom
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
@@ -236,18 +237,6 @@ private theorem vertex_id (P : simplicialCategory.{u}) :
     (eId_comp_homInclusion (preoperad P)) (op ⦋0⦌)) PUnit.unit).trans ?_
   exact congrArg (SSet.unitHomEquiv _) (curry'_id P.1.1).symm
 
-/-- The change of universe is compatible with pairs of vertices. -/
-private theorem μ_uliftFunctor_app {X Y : SSet.{u}} (v : (SSet.uliftFunctor.{u + 1, u}.obj X) _⦋0⦌)
-    (w : (SSet.uliftFunctor.{u + 1, u}.obj Y) _⦋0⦌) :
-    (Functor.LaxMonoidal.μ SSet.uliftFunctor.{u + 1, u} X Y).app (op ⦋0⦌) (v, w) =
-      ULift.up (v.down, w.down) := by
-  let t : (SSet.uliftFunctor.{u + 1, u}.obj X ⊗ SSet.uliftFunctor.{u + 1, u}.obj Y) _⦋0⦌ := (v, w)
-  refine ULift.ext (Prod.ext ?_ ?_)
-  · exact congrArg ULift.down (ConcreteCategory.congr_hom (C := Type (u + 1)) (NatTrans.congr_app
-      (Functor.Monoidal.μ_fst SSet.uliftFunctor.{u + 1, u} X Y) (op ⦋0⦌)) t)
-  · exact congrArg ULift.down (ConcreteCategory.congr_hom (C := Type (u + 1)) (NatTrans.congr_app
-      (Functor.Monoidal.μ_snd SSet.uliftFunctor.{u + 1, u} X Y) (op ⦋0⦌)) t)
-
 /-- The map given by a composite of vertices is the composite of the maps. -/
 private theorem vertex_comp {P Q R : simplicialCategory.{u}} (v : (P ⟶[SSet.{u + 1}] Q) _⦋0⦌)
     (w : (Q ⟶[SSet.{u + 1}] R) _⦋0⦌) :
@@ -263,7 +252,7 @@ private theorem vertex_comp {P Q R : simplicialCategory.{u}} (v : (P ⟶[SSet.{u
   have ht : (HigherToposTheory.compVertex v w).down =
       (eComp SSet.{u} (preoperad P) (preoperad Q) (preoperad R)).app (op ⦋0⦌) t :=
     congrArg (fun z ↦ (eComp SSet.{u} (preoperad P) (preoperad Q) (preoperad R)).app (op ⦋0⦌)
-      (ULift.down z)) (μ_uliftFunctor_app v w)
+      (ULift.down z)) (HigherToposTheory.uliftFunctor_μ_app _ v w)
   refine (congrArg ((homInclusion (preoperad P) (preoperad R)).app (op ⦋0⦌)) ht).trans ?_
   refine (ConcreteCategory.congr_hom (C := Type u) (NatTrans.congr_app
     (eComp_comp_homInclusion (preoperad P) (preoperad Q) (preoperad R)) (op ⦋0⦌)) t).trans ?_

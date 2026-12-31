@@ -9,6 +9,7 @@ import HigherAlgebra.Quasicategories.AdjointableSquares
 import HigherAlgebra.Quasicategories.FullSubcategoryHomotopyCategories
 import HigherAlgebra.Quasicategories.LocalizationMorphisms
 import HigherAlgebra.Quasicategories.TransformationComponents
+import HigherAlgebra.Quasicategory.ColocalizingTransformation
 import HigherAlgebra.Quasicategory.MappingSpaceComponents
 import HigherAlgebra.Quasicategory.TransportFamilies
 import HigherToposTheory.Chapter1.DegenerateEdgeMaps
@@ -99,7 +100,7 @@ private theorem exists_natTrans_of_isCocartesianFamily {B : SSet.{u}}
       ∀ b, (homotopyCategoryToBase p).IsStronglyCocartesian f (α.app b) := by
   subst hQ
   obtain ⟨D, hD⟩ : ∃ D : SSet.Homotopy F F', D.h = G :=
-    ⟨{ h := G, h₀ := h₀, h₁ := h₁, rel := by ext _ ⟨x, _⟩; exact x.property.elim }, rfl⟩
+    ⟨homotopyOfCylinder G h₀ h₁, rfl⟩
   refine ⟨homotopyNatTrans (HigherToposTheory.natTransHom D), fun b ↦ ?_⟩
   induction b using HomotopyCategory.rec with | mk b => ?_
   have hb : (homotopyNatTrans (HigherToposTheory.natTransHom D)).app (.mk b) =

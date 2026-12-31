@@ -78,7 +78,7 @@ theorem IsWeakCartesianStructure.isCartesianMonoidal (hπ : IsWeakCartesianStruc
     (hp : IsCocartesianFibration p) (hop : IsInfinityOperad p)
     (hV : categoricalEquivalences (nerveFiberι p (.obj 1) ≫ π)) : IsCartesianMonoidal p := by
   obtain ⟨hπ, hπ'⟩ := (isWeakCartesianStructure_iff_homotopyCategory hp hop).1 hπ
-  rw [isLaxCartesianStructure_iff_homotopyCategory hp] at hπ
+  rw [isOperadMonoid_iff_homotopyCategory hp] at hπ
   intro e T K₀ H₀ K H hK₀ hH₀ hK hH
   let V := mapHomotopyCategory (nerveFiberι p (.obj 1) ≫ π)
   -- a unit is final

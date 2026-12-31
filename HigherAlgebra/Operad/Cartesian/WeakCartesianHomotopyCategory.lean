@@ -36,13 +36,13 @@ variable {X D : SSet.{u}} [X.Quasicategory] [D.Quasicategory] {p : X ⟶ FiniteP
 
 /-- A lax Cartesian structure carries each object of the homotopy category to the product of the
 values of its components. -/
-theorem isLaxCartesianStructure_iff_homotopyCategory (hp : IsCocartesianFibration p) :
-    IsLaxCartesianStructure p F ↔ ∀ (N : FinitePointed.{u}) (s : X.HomotopyCategory)
+theorem isOperadMonoid_iff_homotopyCategory (hp : IsCocartesianFibration p) :
+    IsOperadMonoid p F ↔ ∀ (N : FinitePointed.{u}) (s : X.HomotopyCategory)
       (z : ULift.{u} (Fin N.arity) → X.HomotopyCategory) (e : ∀ i, s ⟶ z i),
         (homotopyCategoryToBase p).obj s = N →
         (∀ i, (homotopyCategoryToBase p).IsStronglyCocartesian (ρ N i) (e i)) →
           ExhibitsProduct fun i ↦ (mapHomotopyCategory F).map (e i) := by
-  rw [isLaxCartesianStructure_iff]
+  rw [isOperadMonoid_iff_exhibitsProduct]
   refine ⟨fun h N s z e hs he ↦ ?_, fun h N x hx z e he ↦ ?_⟩
   · induction s using HomotopyCategory.rec with | mk x => ?_
     obtain ⟨z, rfl⟩ : ∃ z' : ULift.{u} (Fin N.arity) → X _⦋0⦌,
@@ -58,7 +58,7 @@ theorem isLaxCartesianStructure_iff_homotopyCategory (hp : IsCocartesianFibratio
 /-- The conditions for a weak Cartesian structure in terms of homotopy categories. -/
 theorem isWeakCartesianStructure_iff_homotopyCategory (hp : IsCocartesianFibration p)
     (hop : IsInfinityOperad p) :
-    IsWeakCartesianStructure p F ↔ IsLaxCartesianStructure p F ∧
+    IsWeakCartesianStructure p F ↔ IsOperadMonoid p F ∧
       ∀ ⦃N : FinitePointed.{u}⦄ ⦃s t : X.HomotopyCategory⦄ (k : s ⟶ t),
         (homotopyCategoryToBase p).IsStronglyCocartesian (toOne N) k →
           IsIso ((mapHomotopyCategory F).map k) := by

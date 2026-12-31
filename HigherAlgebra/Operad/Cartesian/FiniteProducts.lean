@@ -35,7 +35,7 @@ theorem IsCartesianMonoidal.admitsFiniteProducts (h : IsCartesianMonoidal p)
   obtain ⟨T, R, K, L, hT⟩ := (h.hasFinalUnit hp hop).exists_totalTensorProduct hp hop
   have hT' := hT.isWeakCartesianStructure h hp hop
   rw [isWeakCartesianStructure_iff_homotopyCategory hp hop,
-    isLaxCartesianStructure_iff_homotopyCategory hp] at hT'
+    isOperadMonoid_iff_homotopyCategory hp] at hT'
   obtain ⟨θ⟩ := hT.nonempty_iso
   refine admitsFiniteProducts_of_exists fun J _ Z ↦ ?_
   obtain ⟨n, ⟨ε⟩⟩ := Finite.exists_equiv_fin J

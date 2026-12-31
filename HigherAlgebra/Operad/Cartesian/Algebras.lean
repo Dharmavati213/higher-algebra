@@ -305,10 +305,10 @@ private theorem isOperadMap_iff_and (h : IsSubsetDiagramObject q ev)
     (f : O ⟶ (fullSubcategory E P : SSet.{u})) (hf : (f ≫ (fullSubcategory E P).ι) ≫ q = r) :
     IsOperadMap r ((fullSubcategory E P).ι ≫ q) f ↔
       InvertsReflections (subsetPairsMap _ hf ≫ ev) ∧
-        IsLaxCartesianStructure r (allInputsSection r ≫ subsetPairsMap _ hf ≫ ev) := by
+        IsOperadMonoid r (allInputsSection r ≫ subsetPairsMap _ hf ≫ ev) := by
   rw [h.isOperadMap_iff hP f hf]
   exact ⟨fun H ↦ ⟨fun _ _ e A N g hg hi hg' he ↦ H e g hg hi hg' he,
-    (isProductFamily_of_eq hP f hf).isLaxCartesianStructure H⟩, fun H ↦ H.1.invertsOver hr⟩
+    (isProductFamily_of_eq hP f hf).isOperadMonoid H⟩, fun H ↦ H.1.invertsOver hr⟩
 
 /-- Restriction to the subset of all elements is a trivial Kan fibration from the maps of ∞-operads
 to the product objects to the lax Cartesian structures. -/
@@ -317,7 +317,7 @@ theorem IsSubsetDiagramObject.exists_trivialKanFibrations_isOperadMap
     (hr : HasInertLifts r) :
     ∃ θ : (mapsOverSubcomplex r ((fullSubcategory E P).ι ≫ q)
           (IsOperadMap r ((fullSubcategory E P).ι ≫ q)) : SSet.{u}) ⟶
-        (fullSubcategory ((ihom O).obj D) fun F ↦ IsLaxCartesianStructure r
+        (fullSubcategory ((ihom O).obj D) fun F ↦ IsOperadMonoid r
           ((functionSpaceVertexEquiv O D).symm (HomotopyCategory.objEquiv F)) : SSet.{u}),
       θ ≫ (fullSubcategory _ _).ι = mapsOverInclusion r ((fullSubcategory E P).ι ≫ q) _ ≫
           (ihom O).map ((fullSubcategory E P).ι ≫ allInputsSection q ≫ ev) ∧
