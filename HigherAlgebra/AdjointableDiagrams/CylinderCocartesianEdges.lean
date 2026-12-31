@@ -390,7 +390,8 @@ private theorem nonempty_compStruct {x y z : C _⦋0⦌} {k : Edge x y} {l : Edg
 
 /-- An edge `u : d ⟶ g(c)` is universal if its class in the homotopy category is a universal arrow
 from `d` to `g`. In general this is weaker than `HigherToposTheory.IsUniversalArrow`, which asks for
-equivalences of mapping spaces and not only for bijections between the sets of homotopy classes. -/
+equivalences of mapping spaces and not only for bijections between the sets of homotopy classes
+(`HigherToposTheory.bijective_homMk_comp_map_of_universalArrow`). -/
 def IsUniversalEdge {d : D _⦋0⦌} {c : C _⦋0⦌} (u : Edge d (g.app _ c)) : Prop :=
   Nonempty (StructuredArrow.mk (T := mapHomotopyCategory g) (Y := HomotopyCategory.mk c)
     (homMk u)).IsUniversal

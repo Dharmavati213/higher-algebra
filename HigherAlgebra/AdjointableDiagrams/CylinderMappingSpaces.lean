@@ -15,7 +15,8 @@ import LeanFormalizations.Quasicategories.KanPullbackCospans
 Let `g : C ⟶ D` be a functor of ∞-categories, and let `K` be an ∞-category over the
 interval with fiber `K₁` over `1`. The mapping space of `K` and the Cartesian cylinder of `g` over
 the interval is the strict pullback of the mapping spaces of `K₁` and `C` and of `K` and `D`, if
-this pullback is a Kan complex. This holds if `g` is a categorical fibration. -/
+this pullback is a Kan complex. This holds if `g` is a categorical fibration.
+-/
 
 public section
 
