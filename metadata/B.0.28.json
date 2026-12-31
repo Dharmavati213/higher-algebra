@@ -1,9 +1,16 @@
 {
   "ref": "B.0.28",
-  "state": "reviewed",
+  "state": "verified",
   "spec": "HASpec.patternOfConstantDiagrams",
   "review": {
     "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5703#issuecomment-8192354138",
     "sha256": "4347da9247158156471f59d22676549885ee2521e08ec47232e2eb8eab3bb1db"
+  },
+  "proof": "HABook.patternOfConstantDiagrams",
+  "implementation": "HigherAlgebra.isPatternFibered_univ_iff",
+  "mode": "derived",
+  "proof_review": {
+    "url": "https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/6113#issuecomment-8248310813",
+    "sha256": "4b26129f66ebd55e938d1a5b9651d32051da56d73aab127d25a29b4f8b91f9c0"
   }
 }
