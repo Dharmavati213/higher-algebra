@@ -1,8 +1,12 @@
 module
 
 public import HigherAlgebra.Limits.SquareMaps
+public import HigherAlgebra.Quasicategories.RepresentedMorphisms
 public import HigherAlgebra.Quasicategories.TransformationComponents
-import HigherToposTheory.Chapter6.PresheafToposCotensors
+import HigherAlgebra.Limits.Rectangles
+-- `natTransHom` and `natTransWhiskerLeft` are not exposed, and no public lemma describes them by
+-- an edge and by the functor on homotopy categories.
+import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
 /-!
 # Construction and transport of maps of squares
@@ -10,6 +14,11 @@ import HigherToposTheory.Chapter6.PresheafToposCotensors
 A homotopy between two squares gives a map of squares. Its values at 00 and 11 are the components
 of the homotopy. We also change the ends of the two values of a map of squares along equalities of
 objects, and do the same for the image of a map of squares under a functor.
+
+For squares of functors we need the same operations on natural transformations. A homotopy between
+two functors, as an arrow of the functor quasicategory, represents its class. The restriction of a
+class along a functor is its image in the homotopy category, with the ends changed along
+equalities. The ends of a homotopy are changed by `homotopyCast`.
 -/
 
 public section
@@ -23,6 +32,35 @@ open scoped Simplicial
 
 universe u
 
+namespace HigherAlgebra.Quasicategories
+
+variable {K L C : SSet.{u}}
+
+/-- A homotopy, as an arrow of the functor quasicategory, represents its class. -/
+theorem represents_natTransHom {f g : K ⟶ C} (H : SSet.Homotopy f g) :
+    Represents (curry H.h) (natTransHom H) :=
+  ⟨natTransEdge H, Equiv.symm_apply_apply _ _, rfl⟩
+
+/-- Restriction of a natural transformation along a functor is the image under the restriction
+functor, with the ends changed along equalities. -/
+theorem exists_natTransWhiskerLeft_eq (k : L ⟶ K) {f g : K ⟶ C}
+    {f' g' : L ⟶ C} (hf : k ≫ f = f') (hg : k ≫ g = g') :
+    ∃ p q, natTransWhiskerLeft k hf hg =
+      fun φ ↦ eqToHom p ≫ (mapHomotopyCategory ((pre k).app C)).map φ ≫ eqToHom q :=
+  ⟨_, _, rfl⟩
+
+/-- A homotopy with its ends replaced by equal functors. -/
+@[expose] def homotopyCast {f f' g g' : K ⟶ C} (hf : f = f') (hg : g = g') (H : SSet.Homotopy f g) :
+    SSet.Homotopy f' g' :=
+  hf ▸ hg ▸ H
+
+/-- The change of the ends does not change the cylinder. -/
+theorem homotopyCast_h {f g f' g' : K ⟶ C} (hf : f = f') (hg : g = g')
+    (H : SSet.Homotopy f g) : (homotopyCast hf hg H).h = H.h := by
+  subst hf hg; rfl
+
+end HigherAlgebra.Quasicategories
+
 namespace HigherAlgebra.Limits
 
 /-- A homotopy between two squares gives a map between them. Its values at 00 and 11 are the
@@ -31,29 +69,11 @@ theorem hasSquareMap_of_homotopy {C : SSet.{u}} [C.Quasicategory]
     {s₁ s₂ : (Δ[1] : SSet.{u}) ⊗ Δ[1] ⟶ C} (H : SSet.Homotopy s₁ s₂) :
     HasSquareMap (functionSpaceVertexEquiv _ C s₁) (functionSpaceVertexEquiv _ C s₂)
       (natTransComponent (natTransHom H) (squareShapeVertex 0 0))
-      (natTransComponent (natTransHom H) (squareShapeVertex 1 1)) := by
-  let e : Edge (functionSpaceVertexEquiv _ C s₁) (functionSpaceVertexEquiv _ C s₂) :=
-    Edge.mk (SSet.yonedaEquiv (curry H.h))
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact congrArg (functionSpaceVertexEquiv _ C) H.h₀)
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact congrArg (functionSpaceVertexEquiv _ C) H.h₁)
-  have hmap (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
-      (e.map (evalAtVertex v C)).edge = (homEdge H v).edge := by
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
-    change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (curry H.h)) ≫ evalAtVertex v C = _
-    rw [Equiv.symm_apply_apply, comp_evalAtVertex, uncurry_curry]
-    exact (SliceClassification.homEdge_yoneda H v).symm
-  exact ⟨e, homEdge H (squareShapeVertex 0 0), homEdge H (squareShapeVertex 1 1),
-    hmap _, hmap _, (natTransComponent_natTransHom H _).symm,
-    (natTransComponent_natTransHom H _).symm⟩
+      (natTransComponent (natTransHom H) (squareShapeVertex 1 1)) :=
+  have h (v) : Represents (CartesianMonoidalCategory.lift (SSet.const v) (𝟙 _) ≫ H.h)
+      (natTransComponent (natTransHom H) v) :=
+    ⟨homEdge H v, SliceClassification.homEdge_yoneda H v, (natTransComponent_natTransHom H v).symm⟩
+  hasSquareMap_iff_exists_represents.2 ⟨H.h, H.h₀, H.h₁, h _, h _⟩
 
 /-- Change the ends of the values at 00 and 11 of a map of squares along equalities. -/
 theorem HasSquareMap.comp_eqToHom {C : SSet.{u}}

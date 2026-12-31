@@ -1,13 +1,13 @@
 module
 
 public import HigherAlgebra.Pointed.LoopFunctor
-public import HigherAlgebra.Pointed.SuspensionGroup
-public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
+public import HigherToposTheory.Chapter6.FunctorFamilies
 public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 import HigherAlgebra.Limits.KanExtensionHomotopies
 import HigherAlgebra.Limits.PosetKanExtensions
+import HigherAlgebra.Limits.Rectangles
 import HigherAlgebra.Limits.SquareMapTransport
 import HigherAlgebra.Nerve.Cones
 import HigherAlgebra.Nerve.SmallKanExtensions
@@ -20,18 +20,11 @@ import HigherAlgebra.Stable.FunctorCategory
 import HigherToposTheory.Chapter4.FiniteProductDiagrams
 import HigherToposTheory.Chapter4.PointwiseKanExtensionTransitivity
 import HigherToposTheory.Chapter5.LocalObjectLimits
-import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter6.PresheafToposCotensors
-import HigherToposTheory.Chapter6.PullbackObjects
 import HigherToposTheory.Chapter6.SubterminalSpaceDiagrams
-import HigherToposTheory.Chapter7.CoefficientSheafIntersection
 import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
-import HigherToposTheory.Chapter7.PosetColimitTransitivity
-import LeanFormalizations.Quasicategories.ArrowHomotopyFull
-import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 import Mathlib.AlgebraicTopology.SimplicialSet.NerveNondegenerate
-import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
 /-!
 # Symmetry of double loops in a pointed quasicategory
@@ -55,12 +48,10 @@ public section
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet HigherToposTheory
 open CartesianMonoidalCategory (fst snd lift)
 open HigherAlgebra.Limits HigherAlgebra.Nerve HigherAlgebra.Pointed HigherAlgebra.Quasicategories
-open HigherToposTheory.CoefficientSheafIntersection
-  (functorSwapIso functorSwapIso_hom_evalAtVertex functorSwapIso_inv_evalAtVertex)
 open HigherToposTheory.FullInclusionKanExtension (IsPointwiseLeftKan)
 open HigherToposTheory.LeftExactInfinityCategories (AdmitsFiniteLimits)
 open HigherToposTheory.PointwiseKanExtension
-open HigherToposTheory.SliceClassification (homEdge homotopyPostcomp homotopyPrecomp)
+open HigherToposTheory.SliceClassification
 open LeanFormalizations.Quasicategories (IsPointed IsZero IsInitial IsFinal)
 open SSet.HomotopyCategory (mk homMk)
 open scoped Simplicial CategoryTheory.Prod
@@ -80,12 +71,6 @@ private theorem natTransComponent_whiskerLeft_eq {L K Y : SSet.{u}} [Y.Quasicate
   exact (natTransComponent_whiskerLeft k φ x).trans
     ((Category.id_comp _).trans (Category.comp_id _)).symm
 
-private theorem natTransWhiskerLeft_eq {L K Y : SSet.{u}} (k : L ⟶ K) {f g : K ⟶ Y}
-    {f' g' : L ⟶ Y} (hf : k ≫ f = f') (hg : k ≫ g = g') :
-    ∃ p q, natTransWhiskerLeft k hf hg =
-      fun φ ↦ eqToHom p ≫ (mapHomotopyCategory ((pre k).app Y)).map φ ≫ eqToHom q :=
-  ⟨_, _, rfl⟩
-
 private theorem natTransComponent_eq_of_vertex_eq {K C : SSet.{u}} [C.Quasicategory]
     {f g : K ⟶ C} (φ : functorHomotopyObj f ⟶ functorHomotopyObj g) {v w : K _⦋0⦌} (h : v = w) :
     natTransComponent φ v =
@@ -93,15 +78,6 @@ private theorem natTransComponent_eq_of_vertex_eq {K C : SSet.{u}} [C.Quasicateg
       natTransComponent φ w ≫
       eqToHom (congrArg (fun u => mk (g.app (op ⦋0⦌) u)) h.symm) := by
   subst h; simp
-
-private def homotopyCast {K C : SSet.{u}} {f f' g g' : K ⟶ C}
-    (hf : f = f') (hg : g = g') (H : SSet.Homotopy f g) : SSet.Homotopy f' g' :=
-  hf ▸ hg ▸ H
-
-private theorem homotopyCast_h {K C : SSet.{u}} {f g f' g' : K ⟶ C}
-    (hf : f = f') (hg : g = g') (H : SSet.Homotopy f g) :
-    (homotopyCast hf hg H).h = H.h := by
-  subst hf hg; rfl
 
 private theorem isPointwiseLeftKan_iso_comp_iff {A B C : SSet.{u}} [C.Quasicategory] (e : A ≅ B)
     (P : ObjectProperty B.HomotopyCategory) (F : B ⟶ C) :
@@ -1328,7 +1304,7 @@ private theorem exists_homotopy_base_to_pi {C : SSet.{u}} [C.Quasicategory]
       change Represents (lift _ _ ≫ uncurry e) _
       rw [hcomp_const]
       exact represents_const_eqToHom rfl hbot.symm
-    exact (hrep.unique ⟨homEdge H _, SliceClassification.homEdge_yoneda H _, rfl⟩).symm
+    exact (hrep.unique ⟨homEdge H _, homEdge_yoneda H _, rfl⟩).symm
   refine ⟨H, hbot_comp, ?_⟩
   rw [isIso_iff_isIso_natTransComponent]
   intro v
@@ -1347,8 +1323,128 @@ private theorem exists_homotopy_base_to_pi {C : SSet.{u}} [C.Quasicategory]
     rw [heq]
     infer_instance
 
-/-- Reference cone on `WithTop SubP` pulled back from `WithTop RotP` along `i₀` and `i₁`,
-together with an equivalence `γ : c₀ ⟶ rotTop ≫ c₀` that is the identity at `⊥` and `⊤`. -/
+/-- If the component of a homotopy at a vertex is a constant arrow, then its class is the identity,
+up to an equality of the ends. -/
+private theorem exists_natTransComponent_eq_eqToHom {K C : SSet.{u}} [C.Quasicategory]
+    {f g : K ⟶ C} (H : SSet.Homotopy f g) {v : K _⦋0⦌} {z : C _⦋0⦌}
+    (h : lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ H.h = SSet.const z) :
+    ∃ e, natTransComponent (natTransHom H) v = eqToHom e := by
+  have hr : Represents (lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u})) ≫ H.h)
+      (natTransComponent (natTransHom H) v) :=
+    ⟨homEdge H v, homEdge_yoneda H v, (natTransComponent_natTransHom H v).symm⟩
+  rw [h] at hr
+  have h₀ : f.app (op ⦋0⦌) v = z := hr.app_zero.symm.trans (represents_const z).app_zero
+  have h₁ : g.app (op ⦋0⦌) v = z := hr.app_one.symm.trans (represents_const z).app_one
+  exact ⟨_, hr.unique (represents_const_eqToHom h₀ h₁)⟩
+
+/-- A homotopy between maps out of the cone on `SubP` that is induced by a natural transformation of
+monotone maps to the cone on `RotP` has the identity as its component at the cone point. -/
+private theorem exists_natTransComponent_top {C : SSet.{u}} [C.Quasicategory]
+    (c : smallNerve.{u} (WithTop RotP) ⟶ C) {fTop : WithTop SubP →o WithTop RotP}
+    (hT : fTop ⊤ = ⊤)
+    (α : smallFunctor.{u} mTop.monotone.functor ⟶ smallFunctor.{u} fTop.monotone.functor) :
+    ∃ e, natTransComponent (natTransHom (homotopyPostcomp c (nerveNatTransHomotopy α)))
+      (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) = eqToHom e := by
+  have hconst : lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
+      (nerveNatTransHomotopy α).h =
+        SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP))) := by
+    apply smallNerve_hom_ext
+    intro v
+    obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
+    fin_cases i
+    · have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
+          lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
+          (nerveNatTransHomotopy α).h =
+          (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
+            (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
+          smallNerveMap mTop.monotone.functor := by
+        have : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
+            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
+            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
+              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₀ := by
+          apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
+        rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
+            ι₀_nerveNatTransCylinder]
+      have h0' :=
+          congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
+            f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h0
+      simpa [SSet.const_comp] using h0'.trans
+        (ComposableArrows.ext₀ rfl :
+          (smallNerveMap mTop.monotone.functor).app (op ⦋0⦌)
+            (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
+          nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
+    · have h1 : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
+          lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
+          (nerveNatTransHomotopy α).h =
+          (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
+            (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
+          smallNerveMap fTop.monotone.functor := by
+        have : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
+            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
+            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
+              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₁ := by
+          apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
+        rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
+            ι₁_nerveNatTransCylinder]
+      have h1' :=
+          congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
+            f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h1
+      simpa [SSet.const_comp] using h1'.trans
+        (ComposableArrows.ext₀ (congrArg AsSmall.up.obj hT) :
+          (smallNerveMap fTop.monotone.functor).app (op ⦋0⦌)
+            (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
+          nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
+  refine exists_natTransComponent_eq_eqToHom _
+    (z := c.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))) ?_
+  change (lift _ (𝟙 Δ[1]) ≫ (nerveNatTransHomotopy α).h) ≫ c = _
+  rw [hconst, SSet.const_comp]
+
+/-- A homotopy between maps out of the cone on `SubP` that is constant on `SubP` has the identity as
+its component at each vertex of `SubP`. -/
+private theorem exists_natTransComponent_sub {C : SSet.{u}} [C.Quasicategory]
+    {f g : smallNerve.{u} (WithTop SubP) ⟶ C} (H : SSet.Homotopy f g)
+    {F₀ : smallNerve.{u} SubP ⟶ C}
+    (h : smallNerveMap incSubTop.monotone.functor ▷ Δ[1] ≫ H.h = fst _ _ ≫ F₀) (a : SubP) :
+    ∃ e, natTransComponent (natTransHom H) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
+      eqToHom e := by
+  refine exists_natTransComponent_eq_eqToHom H
+    (z := F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a))) ?_
+  have hfac : lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) =
+      lift (SSet.const (nerveVertex (AsSmall.up.obj a))) (𝟙 Δ[1]) ≫
+        smallNerveMap incSubTop.monotone.functor ▷ Δ[1] := by
+    apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.const_comp]; rfl
+    · simp
+  rw [hfac, Category.assoc, h, ← Category.assoc, CartesianMonoidalCategory.lift_fst,
+    SSet.const_comp]
+
+/-- The nerve of a partial order with a new greatest element is the right cone on the nerve of the
+partial order. -/
+private theorem exists_withTopConeIso {P : Type} [PartialOrder P] (inc : P →o WithTop P)
+    (hinc : ∀ a, inc a = (a : WithTop P)) :
+    ∃ e : simplicialJoin (smallNerve.{u} P) (Δ[0] : SSet.{u}) ≅ smallNerve.{u} (WithTop P),
+      simplicialJoinInl _ _ ≫ e.hom = smallNerveMap inc.monotone.functor ∧
+        simplicialJoinInr _ _ ≫ e.hom =
+          SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop P))) := by
+  obtain rfl : inc = ⟨fun a => (a : WithTop P), fun _ _ h => WithTop.coe_le_coe.mpr h⟩ :=
+    OrderHom.ext _ _ (funext hinc)
+  let inc : P →o WithTop P := ⟨fun a => (a : WithTop P), fun _ _ h => WithTop.coe_le_coe.mpr h⟩
+  have : (smallFunctor.{u} inc.monotone.functor).Full :=
+    ⟨fun f => ⟨AsSmall.up.map (homOfLE (WithTop.coe_le_coe.mp (leOfHom f.down))),
+      Subsingleton.elim _ _⟩⟩
+  have : (smallFunctor.{u} inc.monotone.functor).Faithful := ⟨fun _ => Subsingleton.elim _ _⟩
+  exact exists_rightConeIso_nerve (smallFunctor.{u} inc.monotone.functor)
+    (fun a b h => ULift.ext (WithTop.coe_injective (congrArg ULift.down h)))
+    (AsSmall.up.obj (⊤ : WithTop P))
+    (fun d => by
+      rcases d with ⟨d⟩
+      cases d with
+      | top => exact ⟨fun h => (h rfl).elim, fun ⟨a, ha⟩ => by cases congrArg ULift.down ha⟩
+      | coe r => exact ⟨fun _ => ⟨AsSmall.up.obj r, rfl⟩, fun _ h => by cases h⟩)
+    (fun d => ⟨{ default := AsSmall.up.map (homOfLE le_top)
+                 uniq _ := Subsingleton.elim _ _ }⟩)
+    (fun d f => ULift.ext (top_le_iff.mp (leOfHom f.down)))
+
 private theorem nerveNatTransHomotopy_sub_const {C : SSet.{u}}
     (F_N : smallNerve.{u} RotP ⟶ C)
     (c_N' : smallNerve.{u} (WithTop RotP) ⟶ C)
@@ -1457,6 +1553,8 @@ private theorem nerveNatTransHomotopy_sub_const {C : SSet.{u}}
     ← Category.assoc (nerveNatTransHomotopy α').h, hpi_cyl, Category.assoc]
   rfl
 
+/-- Reference cone on `WithTop SubP` pulled back from `WithTop RotP` along `i₀` and `i₁`,
+together with an equivalence `γ : c₀ ⟶ rotTop ≫ c₀` that is the identity at `⊥` and `⊤`. -/
 private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
     (hc : AdmitsFiniteColimits C) (arrowXz : (Δ[1] : SSet.{u}) ⟶ C) :
     let F_N : smallNerve.{u} RotP ⟶ C := smallNerveMap piMap.monotone.functor ≫ fin2Iso.hom ≫
@@ -1530,40 +1628,13 @@ private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
       hc_N0_colim
   -- Identify `simplicialJoin (smallNerve P) Δ[0]` with `smallNerve (WithTop P)` for `RotP` and
   -- `SubP`.
-  have : (smallFunctor.{u} incRotTop.monotone.functor).Full :=
-    ⟨fun f => ⟨AsSmall.up.map (homOfLE (WithTop.coe_le_coe.mp (leOfHom f.down))),
-      Subsingleton.elim _ _⟩⟩
-  have : (smallFunctor.{u} incRotTop.monotone.functor).Faithful :=
-    ⟨fun _ => Subsingleton.elim _ _⟩
-  obtain ⟨eRot, heRot_inl, heRot_inr⟩ := exists_rightConeIso_nerve
-    (smallFunctor.{u} incRotTop.monotone.functor)
-    (fun a b h => ULift.ext (WithTop.coe_injective (congrArg ULift.down h)))
-    (AsSmall.up.obj (⊤ : WithTop RotP))
-    (fun d => by
-      rcases d with ⟨d⟩
-      cases d with
-      | top => exact ⟨fun h => (h rfl).elim, fun ⟨a, ha⟩ => by cases congrArg ULift.down ha⟩
-      | coe r => exact ⟨fun _ => ⟨AsSmall.up.obj r, rfl⟩, fun _ h => by cases h⟩)
-    (fun d => ⟨{ default := AsSmall.up.map (homOfLE le_top)
-                 uniq _ := Subsingleton.elim _ _ }⟩)
-    (fun d f => ULift.ext (top_le_iff.mp (leOfHom f.down)))
+  obtain ⟨eRot, heRot_inl, heRot_inr⟩ := exists_withTopConeIso.{u} incRotTop fun _ => rfl
   have : (smallFunctor.{u} incSubTop.monotone.functor).Full :=
     ⟨fun f => ⟨AsSmall.up.map (homOfLE (WithTop.coe_le_coe.mp (leOfHom f.down))),
       Subsingleton.elim _ _⟩⟩
   have : (smallFunctor.{u} incSubTop.monotone.functor).Faithful :=
     ⟨fun _ => Subsingleton.elim _ _⟩
-  obtain ⟨eSub, heSub_inl, heSub_inr⟩ := exists_rightConeIso_nerve
-    (smallFunctor.{u} incSubTop.monotone.functor)
-    (fun a b h => ULift.ext (WithTop.coe_injective (congrArg ULift.down h)))
-    (AsSmall.up.obj (⊤ : WithTop SubP))
-    (fun d => by
-      rcases d with ⟨d⟩
-      cases d with
-      | top => exact ⟨fun h => (h rfl).elim, fun ⟨a, ha⟩ => by cases congrArg ULift.down ha⟩
-      | coe r => exact ⟨fun _ => ⟨AsSmall.up.obj r, rfl⟩, fun _ h => by cases h⟩)
-    (fun d => ⟨{ default := AsSmall.up.map (homOfLE le_top)
-                 uniq _ := Subsingleton.elim _ _ }⟩)
-    (fun d f => ULift.ext (top_le_iff.mp (leOfHom f.down)))
+  obtain ⟨eSub, heSub_inl, heSub_inr⟩ := exists_withTopConeIso.{u} incSubTop fun _ => rfl
   have hConeComm : eSub.inv ≫
       simplicialRightConeFunctor.map (smallNerveMap.{u} i₀Map.monotone.functor) ≫ eRot.hom =
       smallNerveMap.{u} i₀Top.monotone.functor := by
@@ -1703,134 +1774,12 @@ private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
     hc0_top_eq.trans hc1_top_eq.symm
   have hH₀_top :
       natTransComponent (natTransHom H₀) (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-      eqToHom (congrArg mk hc0_top_eq.symm) := by
-    rw [natTransComponent_natTransHom]
-    have hconst : lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        (nerveNatTransHomotopy α₀).h =
-          SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP))) := by
-      apply smallNerve_hom_ext
-      intro v
-      obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-      fin_cases i
-      · have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            (nerveNatTransHomotopy α₀).h =
-            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
-            smallNerveMap mTop.monotone.functor := by
-          have : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-              lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
-              (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-                (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₀ := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-          rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
-              ι₀_nerveNatTransCylinder]
-        have h0' :=
-            congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
-              f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h0
-        simpa [SSet.const_comp] using h0'.trans
-          (ComposableArrows.ext₀ rfl :
-            (smallNerveMap mTop.monotone.functor).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-            nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
-      · have h1 : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            (nerveNatTransHomotopy α₀).h =
-            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
-            smallNerveMap i₀Top.monotone.functor := by
-          have : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-              lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
-              (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-                (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₁ := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-          rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
-              ι₁_nerveNatTransCylinder]
-        have h1' :=
-            congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
-              f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h1
-        simpa [SSet.const_comp] using h1'.trans
-          (ComposableArrows.ext₀ rfl :
-            (smallNerveMap i₀Top.monotone.functor).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-            nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
-    have hcomp : lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        H₀.h = SSet.const (c_m.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) := by
-      change (lift _ (𝟙 Δ[1]) ≫ (nerveNatTransHomotopy α₀).h) ≫ c_N' = _
-      rw [hconst, SSet.const_comp]
-      rfl
-    have hrep :
-        Represents (lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            H₀.h)
-        (eqToHom (congrArg mk hc0_top_eq.symm)) := by
-      rw [hcomp]
-      exact represents_const_eqToHom rfl hc0_top_eq
-    exact (hrep.unique ⟨homEdge H₀ _, SliceClassification.homEdge_yoneda H₀ _, rfl⟩).symm
+      eqToHom (congrArg mk hc0_top_eq.symm) :=
+    (exists_natTransComponent_top c_N' rfl α₀).choose_spec
   have hH₁_top :
       natTransComponent (natTransHom H₁) (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-      eqToHom (congrArg mk hc1_top_eq.symm) := by
-    rw [natTransComponent_natTransHom]
-    have hconst : lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        (nerveNatTransHomotopy α₁).h =
-          SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP))) := by
-      apply smallNerve_hom_ext
-      intro v
-      obtain ⟨i, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective v
-      fin_cases i
-      · have h0 : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            (nerveNatTransHomotopy α₁).h =
-            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
-            smallNerveMap mTop.monotone.functor := by
-          have : (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-              lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
-              (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-                (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₀ := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-          rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
-              ι₀_nerveNatTransCylinder]
-        have h0' :=
-            congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
-              f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h0
-        simpa [SSet.const_comp] using h0'.trans
-          (ComposableArrows.ext₀ rfl :
-            (smallNerveMap mTop.monotone.functor).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-            nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
-      · have h1 : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-            lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            (nerveNatTransHomotopy α₁).h =
-            (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-              (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫
-            smallNerveMap i₁Top.monotone.functor := by
-          have : (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) ≫
-              lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) =
-              (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) :
-                (Δ[0] : SSet.{u}) ⟶ smallNerve.{u} (WithTop SubP)) ≫ SSet.ι₁ := by
-            apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-          rw [← Category.assoc, this, Category.assoc, nerveNatTransHomotopy_h,
-              ι₁_nerveNatTransCylinder]
-        have h1' :=
-            congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ _ =>
-              f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h1
-        simpa [SSet.const_comp] using h1'.trans
-          (ComposableArrows.ext₀ rfl :
-            (smallNerveMap i₁Top.monotone.functor).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
-            nerveVertex (AsSmall.up.obj (⊤ : WithTop RotP)))
-    have hcomp : lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        H₁.h = SSet.const (c_m.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) := by
-      change (lift _ (𝟙 Δ[1]) ≫ (nerveNatTransHomotopy α₁).h) ≫ c_N' = _
-      rw [hconst, SSet.const_comp]
-      rfl
-    have hrep :
-        Represents (lift (SSet.const (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            H₁.h)
-        (eqToHom (congrArg mk hc1_top_eq.symm)) := by
-      rw [hcomp]
-      exact represents_const_eqToHom rfl hc1_top_eq
-    exact (hrep.unique ⟨homEdge H₁ _, SliceClassification.homEdge_yoneda H₁ _, rfl⟩).symm
+      eqToHom (congrArg mk hc1_top_eq.symm) :=
+    (exists_natTransComponent_top c_N' rfl α₁).choose_spec
   -- On `SubP`, both `H₀` and `H₁` restrict to the constant homotopy at `F₀`.
   have hH₀_sub : smallNerveMap incSubTop.monotone.functor ▷ Δ[1] ≫ H₀.h = fst _ _ ≫ F₀ :=
     nerveNatTransHomotopy_sub_const F_N c_N' hc_N'_base arrowXz rfl i₀Top i₀Map (fun _ =>
@@ -1838,98 +1787,8 @@ private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
   have hH₁_sub : smallNerveMap incSubTop.monotone.functor ▷ Δ[1] ≫ H₁.h = fst _ _ ≫ F₀ :=
     nerveNatTransHomotopy_sub_const F_N c_N' hc_N'_base arrowXz rfl i₁Top i₁Map (fun _ =>
       rfl) piMap_comp_i₁ α₁
-  have hH₀_comp_sub (a : SubP) :
-      natTransComponent (natTransHom H₀) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        eqToHom (by
-          change mk ((smallNerveMap incSubTop.monotone.functor ≫ c_m).app (op ⦋0⦌)
-            (nerveVertex (AsSmall.up.obj a))) =
-            mk ((smallNerveMap incSubTop.monotone.functor ≫ c₀).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj a)))
-          have h1 : smallNerveMap incSubTop.monotone.functor ≫ c_m = F₀ := by
-            change (smallNerveMap mMap.monotone.functor ≫
-                smallNerveMap incRotTop.monotone.functor) ≫ c_N' = F₀
-            rw [Category.assoc, hc_N'_base, hFm]
-          rw [h1, hc₀_base]) := by
-    rw [natTransComponent_natTransHom]
-    have hcomp : lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        H₀.h = SSet.const (F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a))) := by
-      have hfac : lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) =
-          lift (SSet.const (nerveVertex (AsSmall.up.obj a))) (𝟙 Δ[1]) ≫
-            smallNerveMap incSubTop.monotone.functor ▷ Δ[1] := by
-        apply CartesianMonoidalCategory.hom_ext
-        · simp [SSet.const_comp]; rfl
-        · simp
-      rw [hfac, Category.assoc, hH₀_sub, ← Category.assoc, CartesianMonoidalCategory.lift_fst,
-        SSet.const_comp]
-    have hm_val : c_m.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a)) := by
-      have h1 : smallNerveMap incSubTop.monotone.functor ≫ c_m = F₀ := by
-        change (smallNerveMap mMap.monotone.functor ≫ smallNerveMap incRotTop.monotone.functor) ≫
-            c_N' = F₀
-        rw [Category.assoc, hc_N'_base, hFm]
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app h1 (op ⦋0⦌))
-          (nerveVertex (AsSmall.up.obj a))
-    have hc0_val : c₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a)) :=
-      ConcreteCategory.congr_hom (NatTrans.congr_app hc₀_base (op ⦋0⦌))
-        (nerveVertex (AsSmall.up.obj a))
-    have hrep :
-        Represents (lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            H₀.h)
-        (eqToHom (congrArg mk (hm_val.trans hc0_val.symm))) := by
-      rw [hcomp]
-      exact represents_const_eqToHom hm_val hc0_val
-    exact (hrep.unique ⟨homEdge H₀ _, SliceClassification.homEdge_yoneda H₀ _, rfl⟩).symm
-  have hH₁_comp_sub (a : SubP) :
-      natTransComponent (natTransHom H₁) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        eqToHom (by
-          change mk ((smallNerveMap incSubTop.monotone.functor ≫ c_m).app (op ⦋0⦌)
-            (nerveVertex (AsSmall.up.obj a))) =
-            mk ((smallNerveMap incSubTop.monotone.functor ≫ c₁).app (op ⦋0⦌)
-              (nerveVertex (AsSmall.up.obj a)))
-          have h1 : smallNerveMap incSubTop.monotone.functor ≫ c_m = F₀ := by
-            change (smallNerveMap mMap.monotone.functor ≫
-                smallNerveMap incRotTop.monotone.functor) ≫ c_N' = F₀
-            rw [Category.assoc, hc_N'_base, hFm]
-          have h2 : smallNerveMap incSubTop.monotone.functor ≫ c₁ = F₀ := by
-            change (smallNerveMap i₁Map.monotone.functor ≫
-                smallNerveMap incRotTop.monotone.functor) ≫ c_N' = F₀
-            rw [Category.assoc, hc_N'_base, hF₁]
-          rw [h1, h2]) := by
-    rw [natTransComponent_natTransHom]
-    have hcomp : lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) ≫
-        H₁.h = SSet.const (F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a))) := by
-      have hfac : lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) =
-          lift (SSet.const (nerveVertex (AsSmall.up.obj a))) (𝟙 Δ[1]) ≫
-            smallNerveMap incSubTop.monotone.functor ▷ Δ[1] := by
-        apply CartesianMonoidalCategory.hom_ext
-        · simp [SSet.const_comp]; rfl
-        · simp
-      rw [hfac, Category.assoc, hH₁_sub, ← Category.assoc, CartesianMonoidalCategory.lift_fst,
-        SSet.const_comp]
-    have hm_val : c_m.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a)) := by
-      have h1 : smallNerveMap incSubTop.monotone.functor ≫ c_m = F₀ := by
-        change (smallNerveMap mMap.monotone.functor ≫ smallNerveMap incRotTop.monotone.functor) ≫
-            c_N' = F₀
-        rw [Category.assoc, hc_N'_base, hFm]
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app h1 (op ⦋0⦌))
-          (nerveVertex (AsSmall.up.obj a))
-    have hc1_val : c₁.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (a : WithTop SubP))) =
-        F₀.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj a)) := by
-      have h2 : smallNerveMap incSubTop.monotone.functor ≫ c₁ = F₀ := by
-        change (smallNerveMap i₁Map.monotone.functor ≫ smallNerveMap incRotTop.monotone.functor) ≫
-            c_N' = F₀
-        rw [Category.assoc, hc_N'_base, hF₁]
-      exact ConcreteCategory.congr_hom (NatTrans.congr_app h2 (op ⦋0⦌))
-          (nerveVertex (AsSmall.up.obj a))
-    have hrep :
-        Represents (lift (SSet.const (nerveVertex (AsSmall.up.obj (a : WithTop SubP)))) (𝟙 Δ[1]) ≫
-            H₁.h)
-        (eqToHom (congrArg mk (hm_val.trans hc1_val.symm))) := by
-      rw [hcomp]
-      exact represents_const_eqToHom hm_val hc1_val
-    exact (hrep.unique ⟨homEdge H₁ _, SliceClassification.homEdge_yoneda H₁ _, rfl⟩).symm
+  have hH₀_comp_sub := exists_natTransComponent_sub H₀ hH₀_sub
+  have hH₁_comp_sub := exists_natTransComponent_sub H₁ hH₁_sub
   have : IsIso (natTransHom H₀) := by
     rw [isIso_iff_isIso_natTransComponent]
     intro v
@@ -1937,7 +1796,10 @@ private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
     obtain ⟨x, rfl⟩ : ∃ x : WithTop SubP, AsSmall.up.obj x = y := ⟨AsSmall.down.obj y, rfl⟩
     cases x with
     | top => rw [hH₀_top]; infer_instance
-    | coe a => rw [hH₀_comp_sub a]; infer_instance
+    | coe a =>
+      obtain ⟨e, he⟩ := hH₀_comp_sub a
+      rw [he]
+      infer_instance
   let γ : functorHomotopyObj c₀ ⟶ functorHomotopyObj c₁ := inv (natTransHom H₀) ≫ natTransHom H₁
   have hγ_top : natTransComponent γ (nerveVertex (AsSmall.up.obj (⊤ : WithTop SubP))) =
       eqToHom (congrArg mk hc0_c1_top) := by
@@ -1978,17 +1840,19 @@ private theorem exists_pi_cone_rot_id {C : SSet.{u}} [C.Quasicategory]
       rw [Category.assoc, hc_N'_base, hF₁])
   have hγ_bot : natTransComponent γ (nerveVertex (AsSmall.up.obj ((⊥ : SubP) : WithTop SubP))) =
       eqToHom (congrArg mk (hc0_bot_val.trans hc1_bot_val.symm)) := by
+    obtain ⟨e₀, he₀⟩ := hH₀_comp_sub ⊥
+    obtain ⟨e₁, he₁⟩ := hH₁_comp_sub ⊥
     have h1 := congrArg (natTransComponent · (nerveVertex (AsSmall.up.obj ((⊥ : SubP) :
         WithTop SubP))))
       (IsIso.hom_inv_id (natTransHom H₀))
-    rw [natTransComponent_comp, natTransComponent_id, hH₀_comp_sub ⊥] at h1
+    rw [natTransComponent_comp, natTransComponent_id, he₀] at h1
     have hinv : natTransComponent (inv (natTransHom H₀))
         (nerveVertex (AsSmall.up.obj ((⊥ : SubP) : WithTop SubP))) =
         eqToHom (congrArg mk (hc0_bot_val.trans hcm_bot_val.symm)) := by
       have h2 := congrArg (eqToHom (congrArg mk (hc0_bot_val.trans hcm_bot_val.symm)) ≫ ·) h1
       rw [← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp, Category.comp_id] at h2
       exact h2
-    rw [natTransComponent_comp, hinv, hH₁_comp_sub ⊥, eqToHom_trans]
+    rw [natTransComponent_comp, hinv, he₁, eqToHom_trans]
   exact ⟨c₀, γ, hc0_c1_top, hc0_bot_val, hc1_bot_val, hc₀_base, hKan_c₀, hγ_top, hγ_bot⟩
 
 /-- Morphisms out of a pointwise left Kan extension from `SubP` to `WithTop SubP` are uniquely
@@ -2019,7 +1883,7 @@ private theorem eq_of_whiskerLeft_incSubTop {C : SSet.{u}} [C.Quasicategory]
       (mapHomotopyCategory ((pre (smallNerveMap.{u} incSubTop.monotone.functor)).app C)).map u =
       (mapHomotopyCategory ((pre (smallNerveMap.{u} incSubTop.monotone.functor)).app C)).map v := by
     obtain ⟨p, q, hwl⟩ :=
-        natTransWhiskerLeft_eq (smallNerveMap.{u} incSubTop.monotone.functor) hF' hG'
+        exists_natTransWhiskerLeft_eq (smallNerveMap.{u} incSubTop.monotone.functor) hF' hG'
     rw [hwl] at h
     exact (cancel_mono (eqToHom q)).mp ((cancel_epi (eqToHom p)).mp h)
   apply hbij.1
@@ -2049,16 +1913,16 @@ private theorem eq_of_whiskerLeft_incSubTop {C : SSet.{u}} [C.Quasicategory]
       mapHomotopyCategory ((pre e.hom).app C)).map v
   rw [Functor.congr_hom hcomp_eq.symm u, Functor.congr_hom hcomp_eq.symm v, hpre]
 
-/-- Main cube symmetry theorem in a pointed quasicategory with finite colimits:
-for a double suspension cube `M : (Q ⊗ Q) ⟶ C` whose `a = 00` and `b = 00` faces are the same
-suspension square `s₀`, whose `a = 11` face is `s₁`, whose `b = 11` face is `s₂`, and whose
-remaining 12 vertices are zero objects, there is a homotopy `M ⟶ rot ≫ M` that is `𝟙_X` at
-`(00, 00)` and `𝟙_{S₂}` at `(11, 11)`. -/
 private theorem nerveVertex_rotSq2_eq (p : Sq2) (hp : rotSq2 p = p) :
     (smallNerveMap.{u} (orderIsoToHom rotSq2).monotone.functor).app (op ⦋0⦌)
       (nerveVertex (AsSmall.up.obj p)) = nerveVertex (AsSmall.up.obj p) :=
   ComposableArrows.ext₀ (congrArg AsSmall.up.obj hp)
 
+/-- Main cube symmetry theorem in a pointed quasicategory with finite colimits:
+for a double suspension cube `M : (Q ⊗ Q) ⟶ C` whose `a = 00` and `b = 00` faces are the same
+suspension square `s₀`, whose `a = 11` face is `s₁`, whose `b = 11` face is `s₂`, and whose
+remaining 12 vertices are zero objects, there is a homotopy `M ⟶ rot ≫ M` that is `𝟙_X` at
+`(00, 00)` and `𝟙_{S₂}` at `(11, 11)`. -/
 private theorem doubleSuspensionCube_rot_id {C : SSet.{u}} [C.Quasicategory]
     (hC : IsPointed C) (hc : AdmitsFiniteColimits C)
     (M : smallNerve.{u} Sq2 ⟶ C)
@@ -2077,63 +1941,33 @@ private theorem doubleSuspensionCube_rot_id {C : SSet.{u}} [C.Quasicategory]
       natTransComponent (natTransHom H) (nerveVertex (AsSmall.up.obj (⟨⟨1, 1⟩, ⟨1, 1⟩⟩ : Sq2))) =
         eqToHom (congrArg (fun v => mk (M.app (op ⦋0⦌) v)) (nerveVertex_rotSq2_eq _ rfl).symm) := by
   intro M_rot
+  have hface (f : Sq →o Sq2)
+      (hf : ∀ p, IsZero C (M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (f p))))) :
+      IsPushoutSquare (sqIsoSmall.{u}.hom ≫ smallNerveMap f.monotone.functor ≫ M) := by
+    refine isPushoutSquare_of_forall_isZero fun v => ?_
+    obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective v.1
+    obtain ⟨j, hj⟩ := stdSimplex.obj₀Equiv.symm.surjective v.2
+    obtain rfl : v = squareShapeVertex i j := Prod.ext hi.symm hj.symm
+    have hval : (sqIsoSmall.{u}.hom ≫ smallNerveMap f.monotone.functor ≫ M).app
+        (op ⦋0⦌) (squareShapeVertex i j) =
+        M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (f ⟨i, j⟩))) := by
+      simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, sqIsoSmall_hom_app]
+      exact congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
+    rw [hval]
+    exact hf ⟨i, j⟩
   have hKanM : IsPointwiseLeftKan (smallProperty isBaseSq2) M := by
     refine isPointwiseLeftKan_sq2 M (fun b hb => ?_) (fun a => ?_)
     · rcases b with ⟨b₁, b₂⟩
       fin_cases b₁ <;> fin_cases b₂
       · exact hs₀_row
-      · refine isPushoutSquare_of_forall_isZero fun v => ?_
-        obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective v.1
-        obtain ⟨j, hj⟩ := stdSimplex.obj₀Equiv.symm.surjective v.2
-        have hv : v = squareShapeVertex i j := Prod.ext hi.symm hj.symm
-        rw [hv]
-        have hval : (sqIsoSmall.{u}.hom ≫ smallNerveMap (fixSnd ⟨0, 1⟩).monotone.functor ≫ M).app
-            (op ⦋0⦌) (squareShapeVertex i j) =
-            M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj ⟨⟨i, j⟩, ⟨0, 1⟩⟩)) := by
-          simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, sqIsoSmall_hom_app]
-          exact congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-        rw [hval]
-        exact hzero ⟨⟨i, j⟩, ⟨0, 1⟩⟩ (Or.inr (Or.inr (Or.inr rfl)))
-      · refine isPushoutSquare_of_forall_isZero fun v => ?_
-        obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective v.1
-        obtain ⟨j, hj⟩ := stdSimplex.obj₀Equiv.symm.surjective v.2
-        have hv : v = squareShapeVertex i j := Prod.ext hi.symm hj.symm
-        rw [hv]
-        have hval : (sqIsoSmall.{u}.hom ≫ smallNerveMap (fixSnd ⟨1, 0⟩).monotone.functor ≫ M).app
-            (op ⦋0⦌) (squareShapeVertex i j) =
-            M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj ⟨⟨i, j⟩, ⟨1, 0⟩⟩)) := by
-          simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, sqIsoSmall_hom_app]
-          exact congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-        rw [hval]
-        exact hzero ⟨⟨i, j⟩, ⟨1, 0⟩⟩ (Or.inr (Or.inr (Or.inl rfl)))
+      · exact hface (fixSnd ⟨0, 1⟩) fun p => hzero ⟨p, ⟨0, 1⟩⟩ (Or.inr (Or.inr (Or.inr rfl)))
+      · exact hface (fixSnd ⟨1, 0⟩) fun p => hzero ⟨p, ⟨1, 0⟩⟩ (Or.inr (Or.inr (Or.inl rfl)))
       · exact (hb rfl).elim
     · rcases a with ⟨a₁, a₂⟩
       fin_cases a₁ <;> fin_cases a₂
       · exact hs₀_col
-      · refine isPushoutSquare_of_forall_isZero fun v => ?_
-        obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective v.1
-        obtain ⟨j, hj⟩ := stdSimplex.obj₀Equiv.symm.surjective v.2
-        have hv : v = squareShapeVertex i j := Prod.ext hi.symm hj.symm
-        rw [hv]
-        have hval : (sqIsoSmall.{u}.hom ≫ smallNerveMap (fixFst ⟨0, 1⟩).monotone.functor ≫ M).app
-            (op ⦋0⦌) (squareShapeVertex i j) =
-            M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj ⟨⟨0, 1⟩, ⟨i, j⟩⟩)) := by
-          simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, sqIsoSmall_hom_app]
-          exact congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-        rw [hval]
-        exact hzero ⟨⟨0, 1⟩, ⟨i, j⟩⟩ (Or.inr (Or.inl rfl))
-      · refine isPushoutSquare_of_forall_isZero fun v => ?_
-        obtain ⟨i, hi⟩ := stdSimplex.obj₀Equiv.symm.surjective v.1
-        obtain ⟨j, hj⟩ := stdSimplex.obj₀Equiv.symm.surjective v.2
-        have hv : v = squareShapeVertex i j := Prod.ext hi.symm hj.symm
-        rw [hv]
-        have hval : (sqIsoSmall.{u}.hom ≫ smallNerveMap (fixFst ⟨1, 0⟩).monotone.functor ≫ M).app
-            (op ⦋0⦌) (squareShapeVertex i j) =
-            M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj ⟨⟨1, 0⟩, ⟨i, j⟩⟩)) := by
-          simp only [NatTrans.comp_app, ConcreteCategory.comp_apply, sqIsoSmall_hom_app]
-          exact congrArg (M.app (op ⦋0⦌)) (ComposableArrows.ext₀ rfl)
-        rw [hval]
-        exact hzero ⟨⟨1, 0⟩, ⟨i, j⟩⟩ (Or.inl rfl)
+      · exact hface (fixFst ⟨0, 1⟩) fun p => hzero ⟨⟨0, 1⟩, p⟩ (Or.inr (Or.inl rfl))
+      · exact hface (fixFst ⟨1, 0⟩) fun p => hzero ⟨⟨1, 0⟩, p⟩ (Or.inl rfl)
       · exact hs₁
   obtain ⟨z, hz⟩ := hC
   let X := M.app (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (⟨⟨0, 0⟩, ⟨0, 0⟩⟩ : Sq2)))
@@ -2477,79 +2311,50 @@ private theorem doubleSuspensionCube_rot_id {C : SSet.{u}} [C.Quasicategory]
 
 /-! ### Part 5: Duality and double loop symmetry in `Fun(D, D)` -/
 
-/-- Turn a family of squares `f : K ⟶
-    (ihom Q).obj D` into a vertex of `(ihom Q).obj (Fun(K, D))`. -/
+/-- A family of squares `f` in `D` with parameters in `K`, as a vertex of the simplicial set of
+squares in `Fun(K, D)`. -/
 @[expose] noncomputable def familyToSquareVertex {K D : SSet.{u}}
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) :
     ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj ((ihom K).obj D)) _⦋0⦌ :=
-  functionSpaceVertexEquiv ((Δ[1] : SSet.{u}) ⊗ Δ[1]) ((ihom K).obj D)
-    (curry ((β_ K ((Δ[1] : SSet.{u}) ⊗ Δ[1])).hom ≫ uncurry f))
+  functionSpaceVertexEquiv ((Δ[1] : SSet.{u}) ⊗ Δ[1]) ((ihom K).obj D) (swapFamily f)
 
-/-- Evaluating `familyToSquareVertex f` at a vertex `v` of `Q` yields `f ≫ evalAtVertex v D`. -/
+/-- The value of `familyToSquareVertex f` at a vertex `v` of the square is
+`f ≫ evalAtVertex v D`. -/
 theorem familyToSquareVertex_evalAtVertex {K D : SSet.{u}}
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D)
     (v : ((Δ[1] : SSet.{u}) ⊗ Δ[1]) _⦋0⦌) :
     (evalAtVertex v ((ihom K).obj D)).app (op ⦋0⦌) (familyToSquareVertex f) =
-      functionSpaceVertexEquiv K D (f ≫ evalAtVertex v D) := by
-  dsimp only [familyToSquareVertex]
-  rw [evalAtVertex_app_functionSpaceVertexEquiv]
-  apply (functionSpaceVertexEquiv K D).symm.injective
-  rw [Equiv.symm_apply_apply,
-    LocalEquivalences.functionSpaceVertexEquiv_symm_app, uncurry_curry]
-  have hswap : lift (𝟙 K) (SSet.const v) ≫ (β_ K ((Δ[1] : SSet.{u}) ⊗ Δ[1])).hom =
-      lift (SSet.const v) (𝟙 K) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst,
-        CartesianMonoidalCategory.lift_snd, CartesianMonoidalCategory.lift_fst]
-    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
-        CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_snd]
-  rw [← Category.assoc, hswap, comp_evalAtVertex]
+      functionSpaceVertexEquiv K D (f ≫ evalAtVertex v D) :=
+  (evalAtVertex_app_functionSpaceVertexEquiv _ _).trans (swapFamily_app f v)
 
 private theorem familyToSquareVertex_evalAtDomain {K D : SSet.{u}}
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) (k : K _⦋0⦌) :
     (functionSpaceVertexEquiv ((Δ[1] : SSet.{u}) ⊗ Δ[1]) ((ihom K).obj D)).symm
         (familyToSquareVertex f) ≫ evalAtVertex k D =
       (functionSpaceVertexEquiv ((Δ[1] : SSet.{u}) ⊗ Δ[1]) D).symm (f.app (op ⦋0⦌) k) := by
-  dsimp only [familyToSquareVertex]
-  rw [Equiv.symm_apply_apply, comp_evalAtVertex, uncurry_curry,
-    LocalEquivalences.functionSpaceVertexEquiv_symm_app]
-  have hswap : lift (SSet.const k) (𝟙 ((Δ[1] : SSet.{u}) ⊗ Δ[1])) ≫
-      (β_ K ((Δ[1] : SSet.{u}) ⊗ Δ[1])).hom =
-      lift (𝟙 ((Δ[1] : SSet.{u}) ⊗ Δ[1])) (SSet.const k) := by
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_fst,
-        CartesianMonoidalCategory.lift_snd, CartesianMonoidalCategory.lift_fst]
-    · rw [Category.assoc, CartesianMonoidalCategory.braiding_hom_snd,
-        CartesianMonoidalCategory.lift_fst, CartesianMonoidalCategory.lift_snd]
-  rw [← Category.assoc, hswap]
+  rw [familyToSquareVertex, Equiv.symm_apply_apply, swapFamily_evaluation]
 
-/-- Pre-whiskering `familyToSquareVertex` along `a : L ⟶ K`. -/
+/-- Restriction of the parameters of `familyToSquareVertex` along `a : L ⟶ K`. -/
 theorem familyToSquareVertex_pre {L K D : SSet.{u}} (a : L ⟶ K)
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) :
     ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map ((pre a).app D)).app (op ⦋0⦌) (familyToSquareVertex f) =
       familyToSquareVertex (a ≫ f) := by
-  dsimp only [familyToSquareVertex]
-  rw [functionSpaceVertexEquiv_post]
-  congr 1
+  rw [familyToSquareVertex, functionSpaceVertexEquiv_post, swapFamily_pre, familyToSquareVertex]
 
-/-- Post-whiskering `familyToSquareVertex` along `k : D ⟶ D'`. -/
+/-- Composition of the squares of `familyToSquareVertex` with `k : D ⟶ D'`. -/
 theorem familyToSquareVertex_post {K D D' : SSet.{u}} (k : D ⟶ D')
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) :
     ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map ((ihom K).map k)).app (op ⦋0⦌) (familyToSquareVertex f) =
       familyToSquareVertex (f ≫ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map k) := by
-  dsimp only [familyToSquareVertex]
-  rw [functionSpaceVertexEquiv_post]
-  congr 1
+  rw [familyToSquareVertex, functionSpaceVertexEquiv_post]
+  rfl
 
-/-- Transposing `familyToSquareVertex` swaps the square coordinates. -/
-theorem familyToSquareVertex_swap {K D : SSet.{u}}
+private theorem familyToSquareVertex_swap {K D : SSet.{u}}
     (f : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) :
     ((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app ((ihom K).obj D)).app (op ⦋0⦌)
         (familyToSquareVertex f) =
       familyToSquareVertex (f ≫ (pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app D) := by
-  dsimp only [familyToSquareVertex]
-  rw [functionSpaceVertexEquiv_pre]
-  congr 1
+  rw [familyToSquareVertex, functionSpaceVertexEquiv_pre, comp_swapFamily, familyToSquareVertex]
 
 /-- A family of loop squares `f : K ⟶ (ihom Q).obj D` defines a loop square in `Fun(K, D)`. -/
 theorem isLoopSquare_familyToSquareVertex {K D : SSet.{u}} [D.Quasicategory]
@@ -2566,7 +2371,7 @@ theorem isLoopSquare_familyToSquareVertex {K D : SSet.{u}} [D.Quasicategory]
         (familyToSquareVertex f)) := by
     rw [familyToSquareVertex_evalAtVertex]
     refine ⟨(isInitial_iff_isColimitDiagram_empty _).mpr ?_,
-      SliceClassification.isFinal_functor_of_pointwise fun k => ?_⟩
+      isFinal_functor_of_pointwise fun k => ?_⟩
     · have hcol (k : K _⦋0⦌) : IsColimitDiagram
           (((simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).inv ≫
             SSet.const (functionSpaceVertexEquiv K D (f ≫ evalAtVertex v D))) ≫
@@ -2584,164 +2389,46 @@ theorem isLoopSquare_familyToSquareVertex {K D : SSet.{u}} [D.Quasicategory]
   rw [Category.assoc, familyToSquareVertex_evalAtDomain]
   exact (hf k).isPullbackSquare
 
-/-- Post-composing a natural transformation `φ : a ⟶ b` with a family of squares `s` induces a
-map of squares between `familyToSquareVertex (a ≫ s)` and `familyToSquareVertex (b ≫ s)`. -/
-theorem hasSquareMap_comp_family {K C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
-    {a b : K ⟶ C} (φ : functorHomotopyObj a ⟶ functorHomotopyObj b)
-    (s : C ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D) :
-    HasSquareMap (familyToSquareVertex (a ≫ s)) (familyToSquareVertex (b ≫ s))
-      (natTransWhiskerRight (s ≫ evalAtVertex (squareShapeVertex 0 0) D)
-        (Category.assoc a s _).symm (Category.assoc b s _).symm φ)
-      (natTransWhiskerRight (s ≫ evalAtVertex (squareShapeVertex 1 1) D)
-        (Category.assoc a s _).symm (Category.assoc b s _).symm φ) := by
-  let Q : SSet.{u} := (Δ[1] : SSet.{u}) ⊗ Δ[1]
-  obtain ⟨H, rfl⟩ := exists_natTransHom_eq φ
-  let H' : SSet.Homotopy (a ≫ s) (b ≫ s) := homotopyPostcomp s H
-  let Hq : SSet.Homotopy ((functionSpaceVertexEquiv Q ((ihom K).obj D)).symm
-      (familyToSquareVertex (a ≫ s)))
-      ((functionSpaceVertexEquiv Q ((ihom K).obj D)).symm
-        (familyToSquareVertex (b ≫ s))) :=
-    { h := curry ((α_ K Q (Δ[1] : SSet.{u})).inv ≫
-        ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-        (Q ◁ H'.h) ≫ uncurry (𝟙 ((ihom Q).obj D)))
-      h₀ := by
-        apply uncurry_injective
-        rw [uncurry_natural_left, uncurry_curry, familyToSquareVertex, Equiv.symm_apply_apply]
-        change _ = uncurry (curry ((β_ K Q).hom ≫ uncurry (a ≫ s)))
-        rw [uncurry_curry]
-        have hlift : (K ◁ SSet.ι₀) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-            ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-            (Q ◁ H'.h) = (β_ K Q).hom ≫ (Q ◁ (a ≫ s)) := by
-          have h1 : (K ◁ SSet.ι₀) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom =
-              (β_ K Q).hom ≫ (Q ◁ SSet.ι₀) := by
-            apply CartesianMonoidalCategory.hom_ext
-            · simp [SSet.ι₀]
-            · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
-          calc (K ◁ SSet.ι₀) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-                ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h)
-              = ((K ◁ SSet.ι₀) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-                ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom) ≫
-                  (Q ◁ H'.h) := by
-                  simp only [Category.assoc]
-            _ = (β_ K Q).hom ≫ (Q ◁ SSet.ι₀) ≫ (Q ◁ H'.h) := by rw [h1, Category.assoc]
-            _ = (β_ K Q).hom ≫ (Q ◁ (a ≫ s)) := by
-                  rw [← whiskerLeft_comp, show SSet.ι₀ ≫ H'.h = a ≫ s from H'.h₀]
-        calc (K ◁ SSet.ι₀) ≫ ((α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-              (Q ◁ H'.h) ≫ uncurry (𝟙 ((ihom Q).obj D)))
-            = ((K ◁ SSet.ι₀) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-              (Q ◁ H'.h)) ≫ uncurry (𝟙 ((ihom Q).obj D)) := by simp only [Category.assoc]
-          _ = ((β_ K Q).hom ≫ (Q ◁ (a ≫ s))) ≫ uncurry (𝟙 ((ihom Q).obj D)) := by rw [hlift]
-          _ = (β_ K Q).hom ≫ uncurry (a ≫ s) := by rfl
-      h₁ := by
-        apply uncurry_injective
-        rw [uncurry_natural_left, uncurry_curry, familyToSquareVertex, Equiv.symm_apply_apply]
-        change _ = uncurry (curry ((β_ K Q).hom ≫ uncurry (b ≫ s)))
-        rw [uncurry_curry]
-        have hlift : (K ◁ SSet.ι₁) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-            ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-            (Q ◁ H'.h) = (β_ K Q).hom ≫ (Q ◁ (b ≫ s)) := by
-          have h1 : (K ◁ SSet.ι₁) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom =
-              (β_ K Q).hom ≫ (Q ◁ SSet.ι₁) := by
-            apply CartesianMonoidalCategory.hom_ext
-            · simp [SSet.ι₁]
-            · apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
-          calc (K ◁ SSet.ι₁) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-                ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h)
-              = ((K ◁ SSet.ι₁) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-                ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom) ≫
-                  (Q ◁ H'.h) := by
-                  simp only [Category.assoc]
-            _ = (β_ K Q).hom ≫ (Q ◁ SSet.ι₁) ≫ (Q ◁ H'.h) := by rw [h1, Category.assoc]
-            _ = (β_ K Q).hom ≫ (Q ◁ (b ≫ s)) := by
-                  rw [← whiskerLeft_comp, show SSet.ι₁ ≫ H'.h = b ≫ s from H'.h₁]
-        calc (K ◁ SSet.ι₁) ≫ ((α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-              (Q ◁ H'.h) ≫ uncurry (𝟙 ((ihom Q).obj D)))
-            = ((K ◁ SSet.ι₁) ≫ (α_ K Q (Δ[1] : SSet.{u})).inv ≫
-              ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫ (α_ Q K (Δ[1] : SSet.{u})).hom ≫
-              (Q ◁ H'.h)) ≫ uncurry (𝟙 ((ihom Q).obj D)) := by simp only [Category.assoc]
-          _ = ((β_ K Q).hom ≫ (Q ◁ (b ≫ s))) ≫ uncurry (𝟙 ((ihom Q).obj D)) := by rw [hlift]
-          _ = (β_ K Q).hom ≫ uncurry (b ≫ s) := by rfl
-      rel := ((Subcomplex.isInitialBot (X := Q)).isInitialObj
-        (tensorRight (Δ[1] : SSet.{u}))).hom_ext _ _ }
-  let e : Edge (familyToSquareVertex (a ≫ s)) (familyToSquareVertex (b ≫ s)) :=
-    Edge.mk (SSet.yonedaEquiv (curry Hq.h))
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_one_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact (congrArg (functionSpaceVertexEquiv Q ((ihom K).obj D)) Hq.h₀).trans
-          (Equiv.apply_symm_apply _ _))
-      (by
-        rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, SSet.stdSimplex.δ_zero_eq_const,
-          SSet.const_comp, SSet.yonedaEquiv_const,
-          HigherToposTheory.PresheafToposCotensors.curry_app_vertex]
-        exact (congrArg (functionSpaceVertexEquiv Q ((ihom K).obj D)) Hq.h₁).trans
-          (Equiv.apply_symm_apply _ _))
-  have hmap (v : Q _⦋0⦌) :
-      (e.map (evalAtVertex v ((ihom K).obj D))).edge =
-        SSet.yonedaEquiv (curry (homotopyPostcomp (s ≫ evalAtVertex v D) H).h) := by
-    apply SSet.yonedaEquiv.symm.injective
-    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
-    change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (curry Hq.h)) ≫ evalAtVertex v ((ihom K).obj D) =
-      SSet.yonedaEquiv.symm (SSet.yonedaEquiv (curry (homotopyPostcomp (s ≫ evalAtVertex v D) H).h))
-    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, comp_evalAtVertex]
-    apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_curry, uncurry_curry]
-    have h1 : (K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-        (α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-        (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h) =
-        lift (SSet.const v) H'.h := by
-      apply CartesianMonoidalCategory.hom_ext
-      · simp
-      · have hsnd : (K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-            (α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-            (α_ Q K (Δ[1] : SSet.{u})).hom ≫ snd Q (K ⊗ (Δ[1] : SSet.{u})) =
-              𝟙 (K ⊗ (Δ[1] : SSet.{u})) := by
-          apply CartesianMonoidalCategory.hom_ext <;> simp
-        calc (K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-              (α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-              (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h) ≫ snd Q _
-            = ((K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-                (α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-                (α_ Q K (Δ[1] : SSet.{u})).hom ≫ snd Q (K ⊗ (Δ[1] : SSet.{u}))) ≫ H'.h := by
-                simp only [CartesianMonoidalCategory.whiskerLeft_snd, Category.assoc]
-          _ = lift (SSet.const v) H'.h ≫ snd Q _ :=
-              by rw [hsnd, Category.id_comp, CartesianMonoidalCategory.lift_snd]
-    calc (K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-          ((α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-          (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h) ≫ uncurry (𝟙 ((ihom Q).obj D)))
-        = ((K ◁ lift (SSet.const v) (𝟙 (Δ[1] : SSet.{u}))) ≫
-          (α_ K Q (Δ[1] : SSet.{u})).inv ≫ ((β_ K Q).hom ▷ (Δ[1] : SSet.{u})) ≫
-          (α_ Q K (Δ[1] : SSet.{u})).hom ≫ (Q ◁ H'.h)) ≫ uncurry (𝟙 ((ihom Q).obj D)) := by
-            simp only [Category.assoc]
-      _ = lift (SSet.const v) H'.h ≫ uncurry (𝟙 ((ihom Q).obj D)) := by rw [h1]
-      _ = H'.h ≫ evalAtVertex v D := by
-            have hfac : lift (SSet.const v) H'.h = H'.h ≫ lift (SSet.const v) (𝟙 _) := by
-              apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
-            rw [hfac, Category.assoc, ← comp_evalAtVertex, Category.id_comp]
-      _ = (homotopyPostcomp (s ≫ evalAtVertex v D) H).h := rfl
-  let H0 : SSet.Homotopy ((a ≫ s) ≫ evalAtVertex (squareShapeVertex 0 0) D)
-      ((b ≫ s) ≫ evalAtVertex (squareShapeVertex 0 0) D) :=
-    homotopyCast (Category.assoc a s _).symm (Category.assoc b s _).symm
-      (homotopyPostcomp (s ≫ evalAtVertex (squareShapeVertex 0 0) D) H)
-  let H1 : SSet.Homotopy ((a ≫ s) ≫ evalAtVertex (squareShapeVertex 1 1) D)
-      ((b ≫ s) ≫ evalAtVertex (squareShapeVertex 1 1) D) :=
-    homotopyCast (Category.assoc a s _).symm (Category.assoc b s _).symm
-      (homotopyPostcomp (s ≫ evalAtVertex (squareShapeVertex 1 1) D) H)
-  refine ⟨e, natTransEdge H0, natTransEdge H1, ?_, ?_, ?_, ?_⟩
-  · exact (hmap _).trans (congrArg (fun u => SSet.yonedaEquiv (curry u))
-      (homotopyCast_h _ _ _).symm)
-  · exact (hmap _).trans (congrArg (fun u => SSet.yonedaEquiv (curry u))
-      (homotopyCast_h _ _ _).symm)
-  · exact (natTransWhiskerRight_natTransHom (s ≫ evalAtVertex (squareShapeVertex 0 0) D)
-      (Category.assoc a s _).symm (Category.assoc b s _).symm H H0 (homotopyCast_h _ _ _)).symm
-  · exact (natTransWhiskerRight_natTransHom (s ≫ evalAtVertex (squareShapeVertex 1 1) D)
-      (Category.assoc a s _).symm (Category.assoc b s _).symm H H1 (homotopyCast_h _ _ _)).symm
+private theorem lift_const_swapCylinder {X S T Z : SSet.{u}} (G : X ⊗ S ⟶ (ihom T).obj Z)
+    (t : T _⦋0⦌) : lift (SSet.const t) (𝟙 S) ≫ swapCylinder G = curry (G ≫ evalAtVertex t Z) := by
+  rw [swapCylinder, ← curry_natural_left, comp_evalAtVertex, ← Category.assoc]
+  refine congrArg (fun k ↦ curry (k ≫ uncurry G)) ?_
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · apply CartesianMonoidalCategory.hom_ext <;> simp
+
+/-- A homotopy `H` between two families of squares in `D` with parameters in `K` gives a map of
+squares in `Fun(K, D)`. Its values at 00 and 11 are the classes of the homotopies given by the
+values of `H` at 00 and 11. -/
+theorem hasSquareMap_familyToSquareVertex {K D : SSet.{u}} [D.Quasicategory]
+    {p q : K ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D} (H : SSet.Homotopy p q)
+    {a₀ b₀ a₁ b₁ : K ⟶ D} (H₀ : SSet.Homotopy a₀ b₀) (H₁ : SSet.Homotopy a₁ b₁)
+    (h₀ : H₀.h = H.h ≫ evalAtVertex (squareShapeVertex 0 0) D)
+    (h₁ : H₁.h = H.h ≫ evalAtVertex (squareShapeVertex 1 1) D) :
+    HasSquareMap (familyToSquareVertex p) (familyToSquareVertex q)
+      (natTransHom H₀) (natTransHom H₁) := by
+  refine hasSquareMap_iff_exists_represents.2 ⟨swapCylinder H.h,
+    (ι₀_swapCylinder _).trans (congrArg swapFamily H.h₀),
+    (ι₁_swapCylinder _).trans (congrArg swapFamily H.h₁), ?_, ?_⟩
+  · rw [lift_const_swapCylinder, ← h₀]
+    exact represents_natTransHom H₀
+  · rw [lift_const_swapCylinder, ← h₁]
+    exact represents_natTransHom H₁
+
+/-- Let `t` be a loop section on `D`. A natural transformation `u : f ⟶ g` of functors to `D` gives
+a map between the loop squares of `f` and `g`. Its value at 00 is the image of `u` under the loop
+functor, and its value at 11 is `u`. -/
+theorem hasSquareMap_comp_loopSection {T D : SSet.{u}} [D.Quasicategory]
+    {t : D ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D} (ht : IsLoopSection t)
+    {f g : T ⟶ D} (u : functorHomotopyObj f ⟶ functorHomotopyObj g) :
+    HasSquareMap (familyToSquareVertex (f ≫ t)) (familyToSquareVertex (g ≫ t))
+      (natTransWhiskerRight (loopFunctor t) rfl rfl u) u := by
+  obtain ⟨H, rfl⟩ := exists_natTransHom_eq u
+  rw [natTransWhiskerRight_natTransHom (loopFunctor t) rfl rfl H
+    (homotopyPostcomp (loopFunctor t) H) rfl]
+  refine hasSquareMap_familyToSquareVertex (homotopyPostcomp t H) _ _ (Category.assoc _ _ _).symm ?_
+  change H.h = (H.h ≫ t) ≫ _
+  rw [Category.assoc, ht.comp_evalAtVertex_one_one, Category.comp_id]
 
 private theorem hasSquareMap_squaresOpIso_iff {C : SSet.{u}} [C.Quasicategory]
     {q q' : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) _⦋0⦌}
@@ -2848,34 +2535,6 @@ private theorem hasSquareMap_squaresOpIso_iff {C : SSet.{u}} [C.Quasicategory]
     refine ⟨e', opEdge b', opEdge a', h1, h2, ?_, ?_⟩
     · exact (homMk_opEdge_eq_iff (C := C)).mpr hbeq
     · exact (homMk_opEdge_eq_iff (C := C)).mpr haeq
-
-private theorem hasSquareMap_swap_both {C : SSet.{u}}
-    {q q' : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) _⦋0⦌}
-    {X X' S S' : C _⦋0⦌} {φ : mk X ⟶ mk X'} {ψ : mk S ⟶ mk S'}
-    (h : HasSquareMap q q' φ ψ) :
-    HasSquareMap (((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C).app (op ⦋0⦌) q)
-      (((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C).app (op ⦋0⦌) q') φ ψ := by
-  obtain ⟨e, a, b, ha, hb, rfl, rfl⟩ := h
-  refine ⟨e.map ((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C), a, b, ?_, ?_, rfl, rfl⟩
-  · have hc := ConcreteCategory.congr_hom (NatTrans.congr_app
-      (pre_app_comp_evalAtVertex (β_ (Δ[1] : SSet.{u}) Δ[1]).hom (squareShapeVertex 0 0) C)
-          (op ⦋1⦌))
-      e.edge
-    exact hc.trans ha
-  · have hc := ConcreteCategory.congr_hom (NatTrans.congr_app
-      (pre_app_comp_evalAtVertex (β_ (Δ[1] : SSet.{u}) Δ[1]).hom (squareShapeVertex 1 1) C)
-          (op ⦋1⦌))
-      e.edge
-    exact hc.trans hb
-
-private theorem swap_swap_square {C : SSet.{u}}
-    (q : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj C) _⦋0⦌) :
-    ((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C).app (op ⦋0⦌)
-      (((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C).app (op ⦋0⦌) q) = q := by
-  change (((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C) ≫
-    ((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app C)).app (op ⦋0⦌) q = q
-  rw [← NatTrans.comp_app, ← pre_map, SymmetricCategory.symmetry, pre_id]
-  rfl
 
 /-- Helper constructing the dual double loop cube `M : smallNerve Sq2 ⟶ Fun(D, D)ᵒᵖ`, its
 rotation homotopy `H : M ⟶ M_rot`, and the identifications of its faces and corners. -/
@@ -3038,7 +2697,7 @@ private theorem exists_doubleLoopCube_rot_homotopy {D : SSet.{u}} [D.Quasicatego
       lift (𝟙 Q) (SSet.const v) ≫ N =
         (functionSpaceVertexEquiv Q E).symm
           (familyToSquareVertex ((t ≫ evalAtVertex v D) ≫ t)) := by
-    dsimp only [familyToSquareVertex]
+    dsimp only [familyToSquareVertex, swapFamily]
     rw [Equiv.symm_apply_apply]
     apply uncurry_injective
     rw [uncurry_natural_left, uncurry_curry, uncurry_curry, uncurry_natural_left]
@@ -3059,7 +2718,7 @@ private theorem exists_doubleLoopCube_rot_homotopy {D : SSet.{u}} [D.Quasicatego
       lift (SSet.const v) (𝟙 Q) ≫ N =
         (functionSpaceVertexEquiv Q E).symm
           (familyToSquareVertex (t ≫ (ihom Q).map (t ≫ evalAtVertex v D))) := by
-    dsimp only [familyToSquareVertex]
+    dsimp only [familyToSquareVertex, swapFamily]
     rw [Equiv.symm_apply_apply]
     apply uncurry_injective
     rw [uncurry_natural_left, uncurry_curry, uncurry_curry, uncurry_natural_right]
@@ -3265,7 +2924,7 @@ private theorem exists_doubleLoopCube_rot_homotopy {D : SSet.{u}} [D.Quasicatego
     have hpt_zero (f : D ⟶ D) (hf : ∀ d : D _⦋0⦌, IsZero D (f.app (op ⦋0⦌) d)) :
         IsZero E (functionSpaceVertexEquiv D D f) := by
       refine ⟨(isInitial_iff_isColimitDiagram_empty _).mpr ?_,
-        SliceClassification.isFinal_functor_of_pointwise fun d => by
+        isFinal_functor_of_pointwise fun d => by
           rw [evalAtVertex_app_functionSpaceVertexEquiv]; exact (hf d).2⟩
       have hcol (d : D _⦋0⦌) : IsColimitDiagram
           (((simplicialJoinLeftUnitIso (initialIsInitial (C := SSet.{u})) (Δ[0] : SSet.{u})).inv ≫
@@ -3419,7 +3078,7 @@ private theorem hasSquareMap_pre_inv {D : SSet.{u}}
   have htgt : ((ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).map ((pre g).app D)).app (op ⦋0⦌)
       (familyToSquareVertex t) = familyToSquareVertex (g ≫ t) :=
     familyToSquareVertex_pre g t
-  obtain ⟨p, q, hwl⟩ := natTransWhiskerLeft_eq g (f := a) (g := b) rfl rfl
+  obtain ⟨p, q, hwl⟩ := exists_natTransWhiskerLeft_eq g (f := a) (g := b) rfl rfl
   have h_eq : (mapHomotopyCategory ((pre g).app D)).obj (functorHomotopyObj (𝟙 D)) =
       functorHomotopyObj g :=
     congrArg mk ((functionSpaceVertexEquiv_pre g (𝟙 D)).trans (congrArg _ (Category.comp_id g)))
@@ -3430,11 +3089,14 @@ private theorem hasSquareMap_pre_inv {D : SSet.{u}}
   rw [hwl, ← hψ]
   exact h1.map_comp_eqToHom ((pre g).app D) hsrc htgt p q h_eq.symm h_eq
 
-/-- Symmetry of double loops: for any loop section `t` with loop functor `Ω = loopFunctor t` on a
-pointed quasicategory `D` admitting finite limits, the comparison automorphism
-`swap : Ω ≫ Ω ⟶ Ω ≫ Ω` between the two double loop squares `t ≫ (ihom Q).map Ω` and `Ω ≫ t`
-equals both post-whiskering `Ω(inv)` and pre-whiskering `inv(Ω)` of the inversion involution
-`inv : Ω ⟶ Ω`, and both are involutions. -/
+/-- Let `t` be a loop section with loop functor `Ω` on a pointed quasicategory `D` with finite
+limits. There are two double loop squares for `Ω ≫ Ω`, namely `t ≫ (ihom Q).map Ω` and `Ω ≫ t`.
+Let `swap` be the comparison between them that is the identity at 11. Then `swap` is an involution,
+and there is an involution `inv` of `Ω` such that `swap` is both `Ω(inv)` and `inv(Ω)`.
+
+In the proof, `inv` is the inversion of loops: it is the map from the transposed loop square of `t`
+to the loop square of `t` that is the identity at 11. The statement does not include this
+description of `inv`. -/
 theorem doubleLoop_symmetry {D : SSet.{u}} [D.Quasicategory]
     (hD : IsPointed D) (hlim : AdmitsFiniteLimits D)
     {t : D ⟶ (ihom ((Δ[1] : SSet.{u}) ⊗ Δ[1])).obj D} (ht : IsLoopSection t) :
@@ -3609,8 +3271,10 @@ theorem doubleLoop_symmetry {D : SSet.{u}} [D.Quasicategory]
   have hinv_sq_swap :
       HasSquareMap σ₀ (((pre (β_ (Δ[1] : SSet.{u}) Δ[1]).hom).app E).app (op ⦋0⦌) σ₀)
       inv (𝟙 (functorHomotopyObj (𝟙 D))) := by
-    have h := hasSquareMap_swap_both hinv_sq
-    rwa [swap_swap_square] at h
+    rw [familyToSquareVertex_swap] at hinv_sq ⊢
+    have h := HasSquareMap.transpose hinv_sq
+    rwa [comp_swapFamily, comp_swapFamily, Category.assoc, ← NatTrans.comp_app, ← pre_map,
+      SymmetricCategory.symmetry, pre_id, NatTrans.id_app, Category.comp_id] at h
   have hinv_inv : inv ≫ inv = 𝟙 _ := by
     have hcomp := hinv_sq_swap.comp hinv_sq
     rw [Category.id_comp] at hcomp
@@ -3643,42 +3307,8 @@ theorem doubleLoop_symmetry {D : SSet.{u}} [D.Quasicategory]
     rw [hβ_eq, h1] at hface3
     rw [h2]
     exact hasSquareMap_squaresOpIso_iff.mp hface3
-  have hΩ_inv_sq : HasSquareMap σ₁ σ₁ (natTransWhiskerRight Ω rfl rfl inv) inv := by
-    have h := hasSquareMap_comp_family inv t
-    have heq0 : (Ω ≫ t) ≫ evalAtVertex (squareShapeVertex 0 0) D = Ω ≫ Ω :=
-      Category.assoc Ω t _
-    have heq1 : (Ω ≫ t) ≫ evalAtVertex (squareShapeVertex 1 1) D = Ω :=
-      (Category.assoc Ω t _).trans (by rw [ht.comp_evalAtVertex_one_one, Category.comp_id])
-    have h' := h.comp_eqToHom
-      (congrArg functorHomotopyObj heq0.symm) (congrArg functorHomotopyObj heq0)
-      (congrArg functorHomotopyObj heq1.symm) (congrArg functorHomotopyObj heq1)
-    have h0 : eqToHom (congrArg functorHomotopyObj heq0.symm) ≫
-        natTransWhiskerRight (t ≫ evalAtVertex (squareShapeVertex 0 0) D)
-          (Category.assoc Ω t _).symm (Category.assoc Ω t _).symm inv ≫
-        eqToHom (congrArg functorHomotopyObj heq0) =
-        natTransWhiskerRight Ω rfl rfl inv := by
-      simp only [natTransWhiskerRight, Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
-      rfl
-    have h1 : eqToHom (congrArg functorHomotopyObj heq1.symm) ≫
-        natTransWhiskerRight (t ≫ evalAtVertex (squareShapeVertex 1 1) D)
-          (Category.assoc Ω t _).symm (Category.assoc Ω t _).symm inv ≫
-        eqToHom (congrArg functorHomotopyObj heq1) = inv := by
-      have hgen :
-          ∀ (k : D ⟶ D) (hk : k = 𝟙 D)
-              (p : Ω ≫ k = (Ω ≫ t) ≫ evalAtVertex (squareShapeVertex 1 1) D)
-          (q : (Ω ≫ t) ≫ evalAtVertex (squareShapeVertex 1 1) D = Ω),
-          eqToHom (congrArg functorHomotopyObj q.symm) ≫
-            natTransWhiskerRight k p p inv ≫
-            eqToHom (congrArg functorHomotopyObj q) = inv := by
-        intro k hk p q
-        subst hk
-        have hsub :=
-            natTransWhiskerRight_id_functor (f := Ω) (g := Ω) (Category.comp_id Ω)
-              (Category.comp_id Ω) inv
-        simpa only [natTransWhiskerRight, Category.assoc, eqToHom_trans_assoc, eqToHom_trans,
-          eqToHom_refl, Category.id_comp, Category.comp_id] using hsub
-      exact hgen _ ht.comp_evalAtVertex_one_one (Category.assoc Ω t _).symm heq1
-    rwa [h0, h1] at h'
+  have hΩ_inv_sq : HasSquareMap σ₁ σ₁ (natTransWhiskerRight Ω rfl rfl inv) inv :=
+    hasSquareMap_comp_loopSection ht inv
   have hswap_eq_Ωinv : swap = natTransWhiskerRight Ω rfl rfl inv := by
     have hcomp := hswap_sq.comp hΩ_inv_sq
     rw [Category.id_comp] at hcomp
