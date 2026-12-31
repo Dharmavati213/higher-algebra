@@ -11,7 +11,6 @@ import HigherToposTheory.Chapter4.RelativeColimitInvariance
 import HigherToposTheory.Chapter4.RelativeColimits
 import HigherToposTheory.Chapter4.CofinalComposition
 import LeanFormalizations.Quasicategories.CocartesianInverseEdges
-import HigherToposTheory.Chapter4.PointedMappingFibration
 import HigherToposTheory.Chapter2.RelativeOvercategories
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
 import LeanFormalizations.Quasicategories.StandardSimplexVertexRestriction
@@ -19,7 +18,8 @@ import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 
 open CategoryTheory HigherAlgebra HigherToposTheory Limits MonoidalCategory MorphismProperty Opposite SSet
-open HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.PointwiseKanExtension (parameterOvercategoryIdentity
+  isCofinal_parameterOvercategoryIdentity parameterOvercategoryIdentity_evaluation)
 open CartesianMonoidalCategory (fst snd lift lift_fst lift_snd)
 open LeanFormalizations.Quasicategories (stdSimplex_hom_ext_on_vertices)
 open scoped CategoryTheory.Prod Simplicial
@@ -110,7 +110,7 @@ private theorem isIso_subcomplexProduct {X T : SSet.{u}}
   refine ⟨⟨g, ?_, ?_⟩⟩
   · apply (cancel_mono Q.ι).1
     apply CartesianMonoidalCategory.hom_ext
-    · simp only [Category.assoc, hg,  lift_fst, CartesianMonoidalCategory.lift_fst_assoc, hf, Category.id_comp]
+    · simp only [Category.assoc, hg, lift_fst, CartesianMonoidalCategory.lift_fst_assoc, hf, Category.id_comp]
     · simp only [Category.assoc, hg, lift_snd, Category.id_comp]
   · apply CartesianMonoidalCategory.hom_ext
     · apply (cancel_mono P.ι).1
@@ -476,5 +476,144 @@ private theorem trivialKanFibrations_restrictSquare
         rw [← Category.assoc, hcompL]
         simp only [a', pullbackRestriction, pullback.lift_snd]
       simpa only [Category.assoc, he, l, pullback.lift_snd] using hm
+
+/-- Higher Algebra, Definition 3.1.2.2. The constant correspondence uses the terminal
+identity of the slice over the projected vertex. The identity fibration makes the
+two vertical comparisons isomorphisms. -/
+public theorem operadicLeftKanExtension : HASpec.operadicLeftKanExtension.{u} := by
+  unfold HASpec.operadicLeftKanExtension
+  intro inert active ρ inlProj inrProj isInfinityOperad inertEdge isOperadMap isOperadFibration
+    actSub restrictAct one fiberToAct isWeakOperadicColimit IsConcatenation isOperadicColimit
+    coneEdge isOperadFamily isOperadicLeftKan
+  constructor
+  · intro A C O _ _ _ rA r q _ _ _ hqFib F₀ hF₀
+    dsimp (config := {zeta := false, zetaUnused := false, zetaHave := false})
+      only [isOperadicLeftKan, isOperadicColimit, isWeakOperadicColimit]
+    intro rM MAct FAct B hB kLeft kRight overCone G _ c
+      qAct p₀ iC iO qOne hq cPBar cP oPBar oP cRes oRes cPostP cPostPBar ψ
+    let D := (actSub (q ≫ r) : SSet.{u})
+    let E := (actSub r : SSet.{u})
+    let AAct := actSub rA
+    have hrM : rM = fst A Δ[1] ≫ rA := CartesianMonoidalCategory.tensorHom_fst _ _
+    let toA := restrictAct (fst A Δ[1]) hrM.symm
+    have hToA : toA ≫ AAct.ι = MAct.ι ≫ fst A Δ[1] := rfl
+    let time := MAct.ι ≫ (rA ⊗ₘ 𝟙 (Δ[1] : SSet.{u})) ≫ snd _ _
+    have htime : time = MAct.ι ≫ snd A Δ[1] := by
+      dsimp only [time]
+      rw [CartesianMonoidalCategory.tensorHom_snd, Category.comp_id]
+    have : IsIso (lift toA time) := by
+      rw [htime]
+      apply isIso_subcomplexProduct toA hToA
+      intro n x hx θ
+      change activeMaps ((rM.app (op ⦋1⦌) ((A ⊗ Δ[1]).map θ.op x)).map' 0 1)
+      have he : rM.app (op ⦋1⦌) ((A ⊗ Δ[1]).map θ.op x) =
+          rA.app (op ⦋1⦌) (A.map θ.op x.1) := by
+        rw [hrM]
+        rfl
+      rw [he]
+      exact hx θ
+    have hBtime : (SSet.const B : Δ[0] ⟶ MAct) ≫ time = endpoint 1 := by
+      rw [SSet.const_comp]
+      exact congrArg SSet.const hB
+    have hFAct : FAct = toA ≫ restrictAct F₀ hF₀.1 := by
+      apply (cancel_mono (actSub (q ≫ r)).ι).1
+      rw [Category.assoc, show restrictAct F₀ hF₀.1 ≫ (actSub (q ≫ r)).ι = AAct.ι ≫ F₀ from rfl,
+        ← Category.assoc, hToA, Category.assoc]
+      rfl
+    have : InnerFibration AAct.ι := activeSub_innerFibration rA AAct (fun _ _ ↦ Iff.rfl)
+    have : AAct.toSSet.Quasicategory := quasicategory_of_innerFibration AAct.ι
+    have : InnerFibration (actSub (q ≫ r)).ι :=
+      activeSub_innerFibration (q ≫ r) (actSub (q ≫ r)) (fun _ _ ↦ Iff.rfl)
+    have : D.Quasicategory := quasicategory_of_innerFibration (actSub (q ≫ r)).ι
+    have : InnerFibration (actSub r).ι :=
+      activeSub_innerFibration r (actSub r) (fun _ _ ↦ Iff.rfl)
+    have : E.Quasicategory := quasicategory_of_innerFibration (actSub r).ι
+    have := SimplicialMap.IsCategoricalFibration.innerFibration hqFib.2
+    have : InnerFibration qAct := by
+      apply activeRestriction_innerFibration q qAct rfl
+      intro n x hx θ
+      change activeMaps ((r.app (op ⦋1⦌) (q.app (op ⦋1⦌) (C.map θ.op x))).map' 0 1)
+      have he := NatTrans.naturality_apply q θ.op x
+      exact he.symm ▸ hx θ
+    let K := pullback kLeft kRight
+    let x : simplicialRightCone K ⟶ simplicialRightCone (simplicialOvercategory (SSet.const B)) :=
+      simplicialRightConeFunctor.map (pullback.fst kLeft kRight)
+    let d : simplicialRightCone K ⟶ D := (x ≫ overCone ≫ FAct) ≫ lift (𝟙 D) (SSet.const c) ≫ G
+    -- The identity in the projected slice selects a cofinal point of the actual comma shape.
+    obtain ⟨a, ha, he⟩ := exists_cofinalEndpointSlicePoint toA time (SSet.const B) hBtime
+    let f := restrictAct F₀ hF₀.1 ≫ lift (𝟙 D) (SSet.const c) ≫ G
+    let e : simplicialRightCone K ⟶ (MAct : SSet.{u}) :=
+      coneAt (SSet.const B) (pullback.fst kLeft kRight)
+    have hs : x ≫ overCone = e := by
+      have hh := simplicialOvercategoryHomEquiv_naturality (SSet.const B)
+        (pullback.fst kLeft kRight) (𝟙 _)
+      rw [Category.comp_id] at hh
+      exact hh.symm
+    have hd : d = e ≫ toA ≫ f := by
+      dsimp only [d, f]
+      rw [← Category.assoc x overCone FAct, Category.assoc, hs, hFAct]
+      simp only [Category.assoc]
+    let d' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ D := d
+    have heval : simplicialJoinBifunctor.map (a ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ d' =
+        SSet.const (f.app (op ⦋0⦌) (SSet.yonedaEquiv ((SSet.const B : Δ[0] ⟶ MAct) ≫ toA))) := by
+      let e' : simplicialJoin K (Δ[0] : SSet.{u}) ⟶ (MAct : SSet.{u}) := e
+      have hd' : d' = e' ≫ toA ≫ f := hd
+      have he' : simplicialJoinBifunctor.map (a ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+          e' ≫ toA = _ := he
+      rw [hd', ← Category.assoc _ toA f, ← Category.assoc, ← Category.assoc _ e' toA] at ⊢
+      rw [← Category.assoc _ e' toA] at he'
+      rw [he', SSet.const_comp]
+    -- Check the full relative colimit before pulling it back to the arity-one fibers.
+    have hFull : HigherToposTheory.IsRelativeColimitDiagram qAct d' := by
+      apply (trivialKanFibrations_simplicialUndercategoryRelativeComparison_iff_of_isCofinal
+        qAct ha d').2
+      rw [heval]
+      exact constantRelativeCone qAct _
+    let k := simplicialJoinInl K (Δ[0] : SSet.{u})
+    let p₁ := k ≫ d'
+    let q' : D ⟶ E := qAct
+    have hc : k ≫ d' ≫ 𝟙 D = p₁ := by rw [Category.comp_id]
+    have ho : k ≫ (d' ≫ q') ≫ 𝟙 E = p₁ ≫ q' := by rw [Category.comp_id, ← Category.assoc]
+    let resC := simplicialUndercategoryChange (r := p₁) d' k (𝟙 D) hc
+    let resO := simplicialUndercategoryChange (r := p₁ ≫ q') (d' ≫ q') k (𝟙 E) ho
+    let postBar := simplicialUndercategoryChange (r := d' ≫ q') d' (𝟙 _) q' (Category.id_comp _)
+    let post := simplicialUndercategoryChange (r := p₁ ≫ q') p₁ (𝟙 _) q' (Category.id_comp _)
+    have hcomm : resC ≫ post = postBar ≫ resO := by
+      dsimp only [resC, post, postBar, resO]
+      rw [simplicialUndercategoryChange_comp, simplicialUndercategoryChange_comp]
+      congr 1
+    have hRaw : trivialKanFibrations (pullback.lift resC postBar hcomm) := by
+      have heq : simplicialUndercategoryRelativeComparison k d' q' =
+          pullback.lift resC postBar hcomm := by
+        refine pullback.hom_ext (f := post) (g := resO) ?_ ?_
+        · exact (simplicialUndercategoryRelativeComparison_fst k d' q').trans
+            (pullback.lift_fst _ _ _).symm
+        · exact (simplicialUndercategoryRelativeComparison_snd k d' q').trans
+            (pullback.lift_snd _ _ _).symm
+      exact heq ▸ (show trivialKanFibrations (simplicialUndercategoryRelativeComparison k d' q')
+        from hFull)
+    have hresC : simplicialUndercategoryProjection d' = resC ≫ simplicialUndercategoryProjection p₁ :=
+      (Category.comp_id _).symm.trans (simplicialUndercategoryChange_projection d' k (𝟙 D) hc).symm
+    have hresO : simplicialUndercategoryProjection (d' ≫ q') =
+        resO ≫ simplicialUndercategoryProjection (p₁ ≫ q') :=
+      (Category.comp_id _).symm.trans (simplicialUndercategoryChange_projection (d' ≫ q') k (𝟙 E) ho).symm
+    exact trivialKanFibrations_restrictSquare hcomm hresC
+      (simplicialUndercategoryChange_projection _ _ _ _).symm
+      (simplicialUndercategoryChange_projection _ _ _ _).symm hresO hq hRaw _
+  · intro M O _ _ p r _ _ F hF
+    dsimp (config := {zeta := false, zetaUnused := false, zetaHave := false})
+      only [isOperadicLeftKan, isOperadicColimit, isWeakOperadicColimit]
+    intro rM MAct FAct B hB kLeft kRight overCone G hG c
+      qAct p₀ iC iO qOne hq cPBar cP oPBar oP cRes oRes cPostP cPostPBar ψ
+    have : IsIso qAct :=
+      isIso_subcomplexLiftIdentity (actSub (X := O)) (Category.id_comp r) qAct
+        (by
+          change (actSub (𝟙 O ≫ r)).ι ≫ 𝟙 O = _
+          exact Category.comp_id _)
+    have : IsIso qOne := isIso_identityFiber r _ _
+    have : IsIso cPostP := isIso_restrictedPostcompose p₀ qAct iC iO qOne hq _
+    have : IsIso cPostPBar := isIso_restrictedPostcompose _ qAct iC iO qOne hq _
+    have : IsIso ψ := isIso_comparisonOfIso cRes oRes cPostPBar cPostP _
+    exact trivialKanFibrations.of_isIso ψ
 
 end HABook
