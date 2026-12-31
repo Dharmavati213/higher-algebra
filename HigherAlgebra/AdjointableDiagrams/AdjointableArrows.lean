@@ -42,7 +42,9 @@ private noncomputable abbrev square (σ : ((ihom (Δ[1] : SSet.{u + 1})).obj cat
     (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u} :=
   uncurry (SSet.yonedaEquiv.symm σ)
 
-private theorem square_condition_iff {C D C' D' : SmallQuasicategory.{u}}
+/-- The condition on a square in the definition of `admissibleArrows` can be checked on one square of
+functors that represents it. -/
+theorem Represents.condition_iff {C D C' D' : SmallQuasicategory.{u}}
     {σ : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ catInfinity.{u}} {G : C.1 ⟶ D.1} {U : C.1 ⟶ C'.1}
     {V : D.1 ⟶ D'.1} {G' : C'.1 ⟶ D'.1}
     {α : functorHomotopyObj (G ≫ V) ≅ functorHomotopyObj (U ≫ G')} (H : Represents σ α) :
@@ -144,11 +146,11 @@ theorem quasicategory_and_categoricalFibrations_admissibleArrows
     refine ⟨fun h ↦ ?_, fun h θ ↦ ?_⟩
     · have := h (𝟙 _)
       rw [op_id, Functor.map_id_apply] at this
-      exact ((square_condition_iff H).1 this).2.2
+      exact ((Represents.condition_iff H).1 this).2.2
     · obtain ⟨hG, hG'⟩ := hE _ _ _ _ _ h
       obtain rfl | ⟨i, rfl⟩ := hom_eq_or_const θ
       · rw [op_id, Functor.map_id_apply]
-        exact (square_condition_iff H).2 ⟨hG, hG', h⟩
+        exact (Represents.condition_iff H).2 ⟨hG, hG', h⟩
       · obtain ⟨_, _, _, _, G₀, U₀, V₀, G₁, β, K⟩ := exists_represents
           (square (((ihom (Δ[1] : SSet.{u + 1})).obj catInfinity.{u}).map
             ((⦋1⦌ : SimplexCategory).const ⦋1⦌ i).op σ))
@@ -179,7 +181,7 @@ theorem quasicategory_and_categoricalFibrations_admissibleArrows
         rw [← hx] at K
         obtain ⟨hU, hV⟩ := categoricalEquivalences_of_isIso _ hid K
         rw [hx] at K
-        exact (square_condition_iff K).2 ⟨h₀, h₁, hequiv _ _ _ _ _ hU hV h₀⟩
+        exact (Represents.condition_iff K).2 ⟨h₀, h₁, hequiv _ _ _ _ _ hU hV h₀⟩
   refine quasicategory_and_categoricalFibrations_ι_of_edges (fun n σ h θ ↦ ?_) (fun τ h₂ h₀ ↦ ?_)
     (fun x y e he hx ↦ ?_)
   · have := h θ (𝟙 _)

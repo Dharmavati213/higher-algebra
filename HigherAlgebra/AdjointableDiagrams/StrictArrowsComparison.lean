@@ -107,6 +107,7 @@ private theorem equivalence_nerve_map {C : SmallSimplicialCategory.{u}}
     ((geometric_enrichedMap_iff_rightMappingSpaceMap hC hB Φ x y).1
       (MorphismProperty.of_isIso _ _))
 
+/-- The coherent nerve of the simplicial category of arrows is a quasicategory. -/
 theorem quasicategory_nerve (hB : ∀ x y : B, (x ⟶[SSet.{u}] y).KanComplex) :
     (simplicialNerveFunctor.obj (category B)).Quasicategory :=
   simplicialNerve_quasicategory_of_isFibrant _ fun G G' ↦ kanComplex_hom hB G G'

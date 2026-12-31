@@ -61,13 +61,18 @@ private theorem isCocartesianMap_of_categoricalEquivalences {X X' : SSet.{u}} [X
     fun e he ↦ (CartesianIntervalCorrespondence.isCocartesianEdge_iff_of_equivalence_over m p' h₁ h₂ h e).1 he⟩
 
 /-- The forgetful functor from coCartesian fibrations over the interval to ∞-categories over the
+interval is injective on simplices. -/
+theorem mono_nerve_forgetCocartesian :
+    Mono (simplicialNerveFunctor.map forgetCocartesian.{u}) :=
+  (NatTrans.mono_iff_mono_app _).2 fun ⟨⟨n⟩⟩ ↦ (mono_iff_injective _).2
+    (injective_nerve_restrict (Set.subset_univ _) const_mem_degenerateEdges n)
+
+/-- The forgetful functor from coCartesian fibrations over the interval to ∞-categories over the
 interval is a categorical fibration. -/
 theorem categoricalFibrations_nerve_forgetCocartesian :
     categoricalFibrations (simplicialNerveFunctor.map forgetCocartesian.{u}) := by
   let U := simplicialNerveFunctor.map forgetCocartesian.{u}
-  have hU (n : ℕ) : Function.Injective (U.app (op ⦋n⦌)) :=
-    injective_nerve_restrict (Set.subset_univ _) const_mem_degenerateEdges n
-  have : Mono U := (NatTrans.mono_iff_mono_app _).2 fun ⟨⟨n⟩⟩ ↦ (mono_iff_injective _).2 (hU n)
+  have : Mono U := mono_nerve_forgetCocartesian
   have : InnerFibration U := innerFibration_nerve_restrict (Set.subset_univ _)
     const_mem_degenerateEdges const_mem_univ
   have := quasicategory_nerve const_mem_degenerateEdges.{u}

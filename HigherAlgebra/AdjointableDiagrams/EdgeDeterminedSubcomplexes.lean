@@ -192,6 +192,15 @@ theorem categoricalFibrations_ι_of_innerFibration [S.Quasicategory] [InnerFibra
       fin_cases j
       exacts [h₀, (hj rfl).elim, h₂])) hiso).2
 
+/-- The range of an injective inner fibration is included by an inner fibration. -/
+theorem innerFibration_range_ι {T : SSet.{u}} (U : T ⟶ S) [Mono U] [InnerFibration U] :
+    InnerFibration (Subcomplex.range U).ι := by
+  have hA : Subcomplex.toRange U ≫ (Subcomplex.range U).ι = U := Subfunctor.toRange_ι U
+  have hU : IsIso (Subcomplex.toRange U) := inferInstanceAs (IsIso (Subfunctor.toRange U))
+  exact (innerFibration_iff _).2 ((innerFibrations.arrow_mk_iso_iff
+    (Arrow.isoMk (asIso (Subcomplex.toRange U)) (Iso.refl _)
+      (hA.trans (Category.comp_id _).symm))).1 ((innerFibration_iff _).1 ‹_›))
+
 /-- Let `U` be an inner fibration of quasicategories that is injective. If the range of `U` contains
 all equivalences whose source lies in it, then `U` is a categorical fibration. -/
 theorem categoricalFibrations_of_mono {T : SSet.{u}} (U : T ⟶ S) [S.Quasicategory] [Mono U]
@@ -200,10 +209,7 @@ theorem categoricalFibrations_of_mono {T : SSet.{u}} (U : T ⟶ S) [S.Quasicateg
     categoricalFibrations U := by
   have hA : Subcomplex.toRange U ≫ (Subcomplex.range U).ι = U := Subfunctor.toRange_ι U
   have hU : IsIso (Subcomplex.toRange U) := inferInstanceAs (IsIso (Subfunctor.toRange U))
-  have : InnerFibration (Subcomplex.range U).ι :=
-    (innerFibration_iff _).2 ((innerFibrations.arrow_mk_iso_iff
-      (Arrow.isoMk (asIso (Subcomplex.toRange U)) (Iso.refl _)
-        (hA.trans (Category.comp_id _).symm))).1 ((innerFibration_iff _).1 ‹_›))
+  have := innerFibration_range_ι U
   have h := categoricalFibrations_ι_of_innerFibration (A := Subcomplex.range U) hiso
   rw [← hA]
   exact MorphismProperty.comp_mem _ _ _ (categoricalFibrations.of_isIso _) h
